@@ -101,10 +101,9 @@ def test_list_audit_log__search_exceeds_statement_timeout__returns_503(
     admin_client: APIClient,
     project: Project,
     mocker: MockerFixture,
-    settings: SettingsWrapper,
 ) -> None:
     # Given
-    settings.SEARCH_STATEMENT_TIMEOUT_MS = 1
+    mocker.patch("audit.views.SEARCH_STATEMENT_TIMEOUT_MS", 1)
     AuditLog.objects.create(project=project, log="Flag state updated")
     mocker.patch.object(
         AllAuditLogViewSet,
