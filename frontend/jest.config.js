@@ -19,8 +19,11 @@ module.exports = {
   },
   preset: 'ts-jest',
   roots: ['<rootDir>'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+  // Logic tests run in node. Component tests opt into jsdom per file with a
+  // `@jest-environment jsdom` docblock; see .claude/context/component-tests.md.
   testEnvironment: 'node',
-  testMatch: ['**/__tests__/**/*.test.ts', '**/*.test.ts'],
+  testMatch: ['**/__tests__/**/*.test.{ts,tsx}', '**/*.test.{ts,tsx}'],
   transform: {
     // Code-help snippet templates are ESM .js, so they need transforming too.
     // node_modules stays untransformed, hence the ignore pattern below.
