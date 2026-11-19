@@ -10,18 +10,21 @@ type ConfirmRemoveFeatureType = {
   cb: () => void
   projectFlag: ProjectFlag
   identity?: string
+  // Defaults to closing the global modal
+  onClose?: () => void
 }
 
 const ConfirmRemoveFeature: FC<ConfirmRemoveFeatureType> = ({
   cb,
   identity,
+  onClose = closeModal2,
   projectFlag,
 }) => {
   const [challenge, setChallenge] = useState()
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (challenge == projectFlag.name) {
-      closeModal2()
+      onClose()
       cb()
     }
   }
@@ -63,7 +66,7 @@ const ConfirmRemoveFeature: FC<ConfirmRemoveFeatureType> = ({
 
           <ModalHR />
           <div className='modal-footer'>
-            <Button className='mr-2' theme='secondary' onClick={closeModal2}>
+            <Button className='mr-2' theme='secondary' onClick={onClose}>
               Cancel
             </Button>
             <Button

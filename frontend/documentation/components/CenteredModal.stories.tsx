@@ -11,7 +11,7 @@ const meta: Meta<typeof CenteredModal> = {
     docs: {
       description: {
         component:
-          'Traditional centred modal sized to ~80% of the viewport, with a scrollable body. ' +
+          'Traditional centred modal, ~80% of the viewport by default or `size="small"` for confirmations, with a scrollable body. ' +
           'Unlike the global `openModal` drawer, it is fully declarative: the parent owns the ' +
           'open state and passes `isOpen`/`onClose`, with arbitrary children as the body.',
       },
@@ -97,4 +97,21 @@ const InteractiveExample = () => {
 export const Interactive: Story = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: () => <InteractiveExample />,
+}
+
+export const Small: Story = {
+  render: () => (
+    <CenteredModal
+      isOpen
+      size='small'
+      title='Toggle Feature'
+      onClose={() => {}}
+    >
+      <p>This will turn banner Off for Development.</p>
+      <div className='d-flex justify-content-end gap-2'>
+        <Button theme='secondary'>Cancel</Button>
+        <Button>Confirm</Button>
+      </div>
+    </CenteredModal>
+  ),
 }

@@ -1,6 +1,8 @@
 .centered-modal {
-  width: 80vw;
-  max-width: 80vw;
+  &--wide {
+    width: 80vw;
+    max-width: 80vw;
+  }
 
   .modal-body {
     max-height: 75vh;

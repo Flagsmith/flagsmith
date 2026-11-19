@@ -1,6 +1,13 @@
 import classNames from 'classnames'
 import IconButton from 'components/base/IconButton'
-import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react'
+import React, {
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   FeatureState,
   IdentityFeatureState,
@@ -25,6 +32,7 @@ import Icon from 'components/icons/Icon'
 import CreateFlagModal from 'components/modals/create-feature'
 import { useHistory } from 'react-router-dom'
 import ConfirmToggleFeature from 'components/modals/ConfirmToggleFeature'
+import CenteredModal from 'components/base/CenteredModal'
 import FeatureOverrideCTA from './FeatureOverrideCTA'
 import { useIdentityOverrideActions } from './useIdentityOverrideActions'
 
@@ -76,32 +84,15 @@ const FeatureOverrideRow: FC<FeatureOverrideRowProps> = ({
   const actualEnabled = overrideFeatureState?.enabled ?? flagEnabled
   const actualValue = overrideFeatureState?.feature_state_value ?? flagValue
 
+  const [isToggleConfirmOpen, setIsToggleConfirmOpen] = useState(false)
   const onToggle = () => {
     if (level === 'segment' || !identity) {
       onClick()
       return
     }
-
-    openModal(
-      'Toggle Feature',
-      <ConfirmToggleFeature
-        identity={identity}
-        identityName={identityName}
-        environmentId={environmentId}
-        projectFlag={projectFlag}
-        environmentFlag={overrideFeatureState}
-        cb={() =>
-          toggle({
-            environmentState: environmentFeatureState,
-            featureId,
-            identityId: identity,
-            override: overrideFeatureState,
-          })
-        }
-      />,
-      'p-0',
-    )
+    setIsToggleConfirmOpen(true)
   }
+  const closeToggleConfirm = () => setIsToggleConfirmOpen(false)
 
   const onClick = useCallback(() => {
     if (
@@ -294,6 +285,32 @@ const FeatureOverrideRow: FC<FeatureOverrideRowProps> = ({
             checked={!!actualEnabled}
             onChange={onToggle}
           />,
+        )}
+        {!!identity && (
+          <CenteredModal
+            size='small'
+            bodyClassName='p-0'
+            title='Toggle Feature'
+            isOpen={isToggleConfirmOpen}
+            onClose={closeToggleConfirm}
+          >
+            <ConfirmToggleFeature
+              identity={identity}
+              identityName={identityName}
+              environmentId={environmentId}
+              projectFlag={projectFlag}
+              environmentFlag={overrideFeatureState}
+              onClose={closeToggleConfirm}
+              cb={() =>
+                toggle({
+                  environmentState: environmentFeatureState,
+                  featureId,
+                  identityId: identity,
+                  override: overrideFeatureState,
+                })
+              }
+            />
+          </CenteredModal>
         )}
       </div>
       {level === 'identity' && (

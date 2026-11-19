@@ -1,7 +1,8 @@
-import React, { FC } from 'react'
+import React, { FC, useState } from 'react'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
-import { removeUserOverride } from 'components/RemoveUserOverride'
+import CenteredModal from 'components/base/CenteredModal'
+import ConfirmRemoveFeature from 'components/modals/ConfirmRemoveFeature'
 import Icon from 'components/icons/Icon'
 import {
   FeatureState,
@@ -33,6 +34,8 @@ const FeatureOverrideCTA: FC<FeatureOverrideCTAType> = ({
   projectFlag,
 }) => {
   const { reset } = useIdentityOverrideActions(environmentId)
+  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false)
+  const closeResetConfirm = () => setIsResetConfirmOpen(false)
   const { permission } = Utils.getOverridePermission(level)
   const { permission: hasPermission } = useHasPermission({
     id: environmentId,
@@ -54,17 +57,25 @@ const FeatureOverrideCTA: FC<FeatureOverrideCTAType> = ({
               theme='text'
               size='xSmall'
               disabled={!hasPermission}
-              onClick={() => {
-                removeUserOverride({
-                  identifier,
-                  onConfirm: () => reset(identity, overrideFeatureState),
-                  projectFlag,
-                })
-              }}
+              onClick={() => setIsResetConfirmOpen(true)}
             >
               <Icon name='refresh' fill='#6837FC' width={16} /> Reset
             </Button>,
           )}
+          <CenteredModal
+            size='small'
+            bodyClassName='p-0'
+            title='Reset User Feature'
+            isOpen={isResetConfirmOpen}
+            onClose={closeResetConfirm}
+          >
+            <ConfirmRemoveFeature
+              identity={identifier}
+              projectFlag={projectFlag}
+              onClose={closeResetConfirm}
+              cb={() => reset(identity, overrideFeatureState)}
+            />
+          </CenteredModal>
         </>
       )
     }

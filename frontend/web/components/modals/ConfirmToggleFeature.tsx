@@ -18,6 +18,8 @@ type ConfirmToggleFeatureType = {
   identity?: string
   identityName?: string
   cb: (environments: Environment[]) => void
+  // Defaults to closing the global modal
+  onClose?: () => void
 }
 
 const ConfirmToggleFeature: FC<ConfirmToggleFeatureType> = ({
@@ -26,6 +28,7 @@ const ConfirmToggleFeature: FC<ConfirmToggleFeatureType> = ({
   environmentId,
   identity,
   identityName,
+  onClose = closeModal,
   projectFlag,
 }) => {
   const isEnabled = environmentFlag?.enabled
@@ -69,12 +72,12 @@ const ConfirmToggleFeature: FC<ConfirmToggleFeatureType> = ({
           </div>
           <ModalHR />
           <div className='modal-footer'>
-            <Button theme='secondary' className='mr-2' onClick={closeModal}>
+            <Button theme='secondary' className='mr-2' onClick={onClose}>
               Cancel
             </Button>
             <Button
               onClick={() => {
-                closeModal()
+                onClose()
                 cb([
                   find(project.environments, {
                     api_key: environmentId,
