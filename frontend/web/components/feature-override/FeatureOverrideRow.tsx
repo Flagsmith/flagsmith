@@ -6,7 +6,6 @@ import {
   IdentityFeatureState,
   ProjectFlag,
 } from 'common/types/responses'
-import AppActions from 'common/dispatcher/app-actions'
 
 import FeatureName from 'components/feature-summary/FeatureName'
 import FeatureValue from 'components/feature-summary/FeatureValue'
@@ -27,6 +26,7 @@ import CreateFlagModal from 'components/modals/create-feature'
 import { useHistory } from 'react-router-dom'
 import ConfirmToggleFeature from 'components/modals/ConfirmToggleFeature'
 import FeatureOverrideCTA from './FeatureOverrideCTA'
+import { useIdentityOverrideActions } from './useIdentityOverrideActions'
 
 const COLUMN_WIDTHS = [200, 60, 78]
 
@@ -68,6 +68,7 @@ const FeatureOverrideRow: FC<FeatureOverrideRowProps> = ({
   const viewMode = getViewMode()
   const isCompact = viewMode === 'compact'
   const history = useHistory()
+  const { toggle } = useIdentityOverrideActions(environmentId)
 
   const { description, id: featureId, name, project: projectId } = projectFlag
   const flagEnabled = environmentFeatureState.enabled
@@ -76,7 +77,7 @@ const FeatureOverrideRow: FC<FeatureOverrideRowProps> = ({
   const actualValue = overrideFeatureState?.feature_state_value ?? flagValue
 
   const onToggle = () => {
-    if (level === 'segment') {
+    if (level === 'segment' || !identity) {
       onClick()
       return
     }
@@ -90,14 +91,11 @@ const FeatureOverrideRow: FC<FeatureOverrideRowProps> = ({
         projectFlag={projectFlag}
         environmentFlag={overrideFeatureState}
         cb={() =>
-          AppActions.toggleUserFlag({
-            environmentFlag: environmentFeatureState,
-            environmentId,
-            identity,
-            identityFlag: overrideFeatureState,
-            projectFlag: {
-              id: featureId,
-            },
+          toggle({
+            environmentState: environmentFeatureState,
+            featureId,
+            identityId: identity,
+            override: overrideFeatureState,
           })
         }
       />,

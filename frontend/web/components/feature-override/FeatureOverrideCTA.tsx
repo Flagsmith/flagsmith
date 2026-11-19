@@ -10,6 +10,7 @@ import {
 } from 'common/types/responses'
 import { useHasPermission } from 'common/providers/Permission'
 import Constants from 'common/constants'
+import { useIdentityOverrideActions } from './useIdentityOverrideActions'
 
 type FeatureOverrideCTAType = {
   level: 'identity' | 'segment'
@@ -31,6 +32,7 @@ const FeatureOverrideCTA: FC<FeatureOverrideCTAType> = ({
   overrideFeatureState,
   projectFlag,
 }) => {
+  const { reset } = useIdentityOverrideActions(environmentId)
   const { permission } = Utils.getOverridePermission(level)
   const { permission: hasPermission } = useHasPermission({
     id: environmentId,
@@ -54,11 +56,9 @@ const FeatureOverrideCTA: FC<FeatureOverrideCTAType> = ({
               disabled={!hasPermission}
               onClick={() => {
                 removeUserOverride({
-                  environmentId,
-                  identifier: identifier,
-                  identity: identity,
-                  identityFlag: overrideFeatureState as IdentityFeatureState,
-                  projectFlag: projectFlag,
+                  identifier,
+                  onConfirm: () => reset(identity, overrideFeatureState),
+                  projectFlag,
                 })
               }}
             >

@@ -1,7 +1,6 @@
 import React, { FC, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import Constants from 'common/constants'
-import AppActions from 'common/dispatcher/app-actions'
 import FeatureListStore from 'common/stores/feature-list-store'
 import { useGetProjectQuery } from 'common/services/useProject'
 import Icon from 'components/icons/Icon'
@@ -14,7 +13,6 @@ import { useHasPermission } from 'common/providers/Permission'
 import Utils from 'common/utils/utils'
 import {
   FeatureState,
-  IdentityFeatureState,
   IdentityOverride,
   ProjectFlag,
 } from 'common/types/responses'
@@ -24,6 +22,8 @@ import {
   useCreateIdentityOverrideMutation,
   useGetIdentityOverridesQuery,
 } from 'common/services/useIdentityOverride'
+import { useUpdateIdentityFeatureStateMutation } from 'common/services/useIdentityFeatureState'
+import { useIdentityOverrideActions } from 'components/feature-override/useIdentityOverrideActions'
 
 type IdentityOverridesTabProps = {
   environmentId: string
@@ -84,52 +84,24 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
     })
   }
 
-  const changeIdentity = (items: IdentityOverride[]) => {
-    Promise.all(
-      items.map(
-        (item) =>
-          new Promise<void>((resolve) => {
-            AppActions.changeUserFlag({
-              environmentId,
-              identity: item.identity.id,
-              identityFlag: item.id,
-              onSuccess: resolve,
-              payload: {
-                enabled: enabledIdentity,
-                id: item.identity.id,
-                value: item.identity.identifier,
-              },
-            })
-          }),
-      ),
-    ).then(() => {
-      refetch()
-    })
-    setEnabledIdentity(!enabledIdentity)
-  }
+  const [updateIdentityFeatureState] = useUpdateIdentityFeatureStateMutation()
+  const { reset } = useIdentityOverrideActions(environmentId)
 
-  const toggleUserFlag = ({
-    enabled,
-    id,
-    identity,
-  }: {
-    enabled: boolean
-    id: number
-    identity: { id: string; identifier: string }
-  }) => {
-    AppActions.changeUserFlag({
+  const setOverrideEnabled = (item: IdentityOverride, enabled: boolean) =>
+    updateIdentityFeatureState({
+      body: {
+        enabled,
+        feature: projectFlag.id,
+        feature_state_value: item.feature_state_value,
+      },
       environmentId,
-      identity: identity.id,
-      identityFlag: id,
-      onSuccess: () => {
-        refetch()
-      },
-      payload: {
-        enabled: !enabled,
-        id: identity.id,
-        value: identity.identifier,
-      },
+      featureStateId: item.featurestate_uuid ?? item.id,
+      identityId: item.identity.id,
     })
+
+  const changeIdentity = (items: IdentityOverride[]) => {
+    Promise.all(items.map((item) => setOverrideEnabled(item, enabledIdentity)))
+    setEnabledIdentity(!enabledIdentity)
   }
 
   const renderNoResults = () => {
@@ -252,7 +224,9 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
                   <div className='table-column' style={{ width: '65px' }}>
                     <Switch
                       checked={enabled}
-                      onChange={() => toggleUserFlag({ enabled, id, identity })}
+                      onChange={() =>
+                        setOverrideEnabled(identityFlag, !enabled)
+                      }
                       disabled={isEdge}
                     />
                   </div>
@@ -271,15 +245,11 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
                       onClick={(e: React.MouseEvent) => {
                         e.stopPropagation()
                         removeUserOverride({
-                          cb: () => {
-                            refetch()
-                            FeatureListStore.trigger('saved', {})
-                          },
-                          environmentId,
                           identifier: identity.identifier,
-                          identity: identity.id,
-                          identityFlag:
-                            identityFlag as unknown as IdentityFeatureState,
+                          onConfirm: () =>
+                            reset(identity.id, identityFlag).then(() =>
+                              FeatureListStore.trigger('saved', {}),
+                            ),
                           projectFlag,
                         })
                       }}
