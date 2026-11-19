@@ -4,11 +4,7 @@ import Button from 'components/base/forms/Button'
 import CenteredModal from 'components/base/CenteredModal'
 import ConfirmRemoveFeature from 'components/modals/ConfirmRemoveFeature'
 import Icon from 'components/icons/Icon'
-import {
-  FeatureState,
-  IdentityFeatureState,
-  ProjectFlag,
-} from 'common/types/responses'
+import { FeatureState, ProjectFlag } from 'common/types/responses'
 import { useHasPermission } from 'common/providers/Permission'
 import Constants from 'common/constants'
 import { useIdentityOverrideActions } from './useIdentityOverrideActions'
@@ -21,7 +17,7 @@ type FeatureOverrideCTAType = {
   identity?: string
   identifier?: string
   environmentFeatureState: FeatureState
-  overrideFeatureState?: FeatureState | IdentityFeatureState | null
+  overrideFeatureState?: FeatureState | null
 }
 
 const FeatureOverrideCTA: FC<FeatureOverrideCTAType> = ({

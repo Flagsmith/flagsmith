@@ -41,15 +41,18 @@ describe('getRowFeatureState', () => {
     ).toEqual({ ...override, feature_state_value: 'variation' })
   })
 
-  it('shows the resolved state when there is no override', () => {
-    const resolved = resolvedState(7, 'segment')
+  it('shows what the identity is served when there is no override', () => {
     expect(
       getRowFeatureState({
         environmentState,
         featureId: 7,
-        resolvedState: resolved,
+        resolvedState: resolvedState(7, 'segment'),
       }),
-    ).toBe(resolved)
+    ).toEqual({
+      ...environmentState,
+      enabled: true,
+      feature_state_value: 'segment',
+    })
   })
 
   it('ignores a resolved state for another feature with the same name', () => {

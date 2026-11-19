@@ -6,17 +6,13 @@ import {
 import { FeatureState } from 'common/types/responses'
 import API from 'project/api'
 import Constants from 'common/constants'
-import {
-  getIdentityOverrideId,
-  getToggleBody,
-  RowFeatureState,
-} from './identityOverride'
+import { getIdentityOverrideId, getToggleBody } from './identityOverride'
 
 type ToggleArgs = {
   identityId: string
   environmentState: FeatureState
   featureId: number
-  override: RowFeatureState | null | undefined
+  override: FeatureState | null | undefined
 }
 
 export const useIdentityOverrideActions = (environmentId: string) => {
@@ -40,7 +36,7 @@ export const useIdentityOverrideActions = (environmentId: string) => {
 
   const reset = async (
     identityId: string,
-    override: RowFeatureState | null | undefined,
+    override: FeatureState | null | undefined,
   ) => {
     const featureStateId = getIdentityOverrideId(override)
     if (!featureStateId) return

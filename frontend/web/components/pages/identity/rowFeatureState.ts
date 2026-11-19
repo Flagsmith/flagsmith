@@ -15,7 +15,7 @@ export const getRowFeatureState = ({
   featureId,
   override,
   resolvedState,
-}: RowFeatureStateArgs): FeatureState | IdentityFeatureState => {
+}: RowFeatureStateArgs): FeatureState => {
   // The resolved list is keyed by name, so confirm it is the same feature
   const resolved =
     resolvedState?.feature.id === featureId ? resolvedState : undefined
@@ -27,5 +27,14 @@ export const getRowFeatureState = ({
       feature_state_value: resolved?.feature_state_value ?? null,
     }
   }
-  return resolved ?? environmentState
+  if (resolved) {
+    // The resolved list has its own shape, so carry what the identity is
+    // served over onto the environment state
+    return {
+      ...environmentState,
+      enabled: resolved.enabled,
+      feature_state_value: resolved.feature_state_value,
+    }
+  }
+  return environmentState
 }

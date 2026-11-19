@@ -13,7 +13,6 @@ import { useHasGithubIntegration } from 'common/hooks/useHasGithubIntegration'
 import { useHasGitLabIntegration } from 'common/hooks/useHasGitLabIntegration'
 import { useFeatureExperimentFreeze } from 'common/hooks/useFeatureExperimentFreeze'
 import FeatureListStore from 'common/stores/feature-list-store'
-import IdentityOverrideProvider from './IdentityOverrideProvider'
 import FeatureListProvider from 'common/providers/FeatureListProvider'
 import AppActions from 'common/dispatcher/app-actions'
 import Tabs from 'components/navigation/TabMenu/Tabs'
@@ -27,11 +26,7 @@ import ExternalResourcesTable from 'components/ExternalResourcesTable'
 import GitHubLinkSection from 'components/GitHubLinkSection'
 import GitLabLinkSection from 'components/GitLabLinkSection'
 import type { ExternalResource } from 'common/types/responses'
-import {
-  diffVariations,
-  hasApprovableChanges,
-  hasUnmatchedIdentityOverride,
-} from 'common/utils/multivariate'
+import { diffVariations, hasApprovableChanges } from 'common/utils/multivariate'
 import { saveFeatureWithValidation } from 'components/saveFeatureWithValidation'
 import { getSaveFeedback } from './saveFeedback'
 import FeatureHistory from 'components/FeatureHistory'
@@ -55,7 +50,6 @@ import { useStagedPrerequisites } from './tabs/FeatureDependenciesTab/hooks/useS
 import FeatureLimitAlert from './components/FeatureLimitAlert'
 import FeatureUpdateSummary from './components/FeatureUpdateSummary'
 import FeatureNameInput from './components/FeatureNameInput'
-import IdentitySaveFooter from './components/IdentitySaveFooter'
 import { ProjectPermission } from 'common/types/permissions.types'
 import type {
   ChangeRequest,
@@ -67,9 +61,6 @@ import type {
 type CreateFeatureModalProps = {
   projectFlag?: ProjectFlag
   environmentFlag?: FeatureState
-  identityFlag?: FeatureState
-  identity?: string
-  identityName?: string
   environmentId: string
   projectId: number
   changeRequest?: ChangeRequest
@@ -109,8 +100,6 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     environmentId,
     environmentVariations,
     highlightSegmentId,
-    identity,
-    identityName,
     noPermissions,
     projectId,
     removeMultivariateOption,
@@ -139,8 +128,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
   )
 
   const [environmentFlag, setEnvironmentFlag] = useState<any>(() => {
-    const sourceFlag = props.identityFlag || props.environmentFlag
-    return sourceFlag ? cloneDeep(sourceFlag) : {}
+    return props.environmentFlag ? cloneDeep(props.environmentFlag) : {}
   })
 
   const [_changeRequests, setChangeRequests] = useState<any[]>([])
@@ -263,12 +251,11 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
 
   // Sync environmentFlag from props when updated_at changes
   useEffect(() => {
-    const source = props.identityFlag || props.environmentFlag
-    if (source?.updated_at) {
-      setEnvironmentFlag(cloneDeep(source))
+    if (props.environmentFlag?.updated_at) {
+      setEnvironmentFlag(cloneDeep(props.environmentFlag))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [(props.identityFlag || props.environmentFlag)?.updated_at])
+  }, [props.environmentFlag?.updated_at])
 
   // Sync projectFlag from props only when the flag ID changes (e.g. navigating
   // to a different feature). We intentionally avoid syncing on every reference
@@ -284,7 +271,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
 
   // Sync multivariate options from environment variations
   useEffect(() => {
-    if (!identity && environmentVariations?.length) {
+    if (environmentVariations?.length) {
       setProjectFlag((prev: any) => ({
         ...prev,
         multivariate_options:
@@ -313,7 +300,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     if (!options) {
       return undefined
     }
-    if (identity || !environmentVariations?.length) {
+    if (!environmentVariations?.length) {
       return options
     }
     return mergeEnvironmentWeights(
@@ -335,77 +322,43 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
   }
 
   const save = (func: (...args: any[]) => void, isSaving: boolean) => {
-    const hasMultivariate =
-      props.environmentFlag?.multivariate_feature_state_values?.length
-
-    // A multivariate override is stored as the control value plus a variation
-    // at 100%, so its value is normally re-synced to the control on save. An
-    // override predating the flag becoming multivariate holds a value that
-    // this model cannot express, and re-syncing would destroy it.
-    const keepsOwnValue = hasUnmatchedIdentityOverride({
-      controlValue:
-        projectFlag.environment_feature_state?.feature_state_value ?? null,
-      overrideValue: environmentFlag.feature_state_value ?? null,
-      variationOverrides: environmentFlag.multivariate_feature_state_values,
-    })
-
-    if (identity) {
-      !isSaving &&
-        projectFlag.name &&
-        func({
-          environmentFlag: props.environmentFlag,
-          environmentId,
-          identity,
-          identityFlag: Object.assign({}, props.identityFlag || {}, {
-            enabled: environmentFlag.enabled,
-            feature_state_value:
-              hasMultivariate && !keepsOwnValue
-                ? props.environmentFlag?.feature_state_value
-                : cleanInputValue(environmentFlag.feature_state_value),
-            multivariate_options:
-              environmentFlag.multivariate_feature_state_values,
-          }),
-          projectFlag,
-        })
-    } else {
-      FeatureListStore.isSaving = true
-      FeatureListStore.trigger('change')
-      !isSaving &&
-        projectFlag.name &&
-        func(
-          projectId,
-          environmentId,
-          {
-            default_enabled: environmentFlag.enabled,
-            description: projectFlag.description,
-            ...(ownerIds.length ? { owners: ownerIds } : {}),
-            ...(groupOwnerIds.length ? { group_owners: groupOwnerIds } : {}),
-            initial_value: cleanInputValue(environmentFlag.feature_state_value),
-            is_archived: projectFlag.is_archived,
-            is_server_key_only: projectFlag.is_server_key_only,
-            metadata:
-              !props.projectFlag?.metadata ||
-              (props.projectFlag.metadata !== projectFlag.metadata &&
-                projectFlag.metadata.length)
-                ? projectFlag.metadata
-                : props.projectFlag.metadata,
-            multivariate_options: projectFlag.multivariate_options,
-            name: projectFlag.name,
-            tags: projectFlag.tags,
-          },
-          {
-            skipSaveProjectFeature,
-            ...props.projectFlag,
-          },
-          {
-            ...props.environmentFlag,
-            multivariate_feature_state_values:
-              environmentVariations ||
-              props.environmentFlag?.multivariate_feature_state_values,
-          },
-          segmentOverrides,
-        )
-    }
+    FeatureListStore.isSaving = true
+    FeatureListStore.trigger('change')
+    !isSaving &&
+      projectFlag.name &&
+      func(
+        projectId,
+        environmentId,
+        {
+          default_enabled: environmentFlag.enabled,
+          description: projectFlag.description,
+          ...(ownerIds.length ? { owners: ownerIds } : {}),
+          ...(groupOwnerIds.length ? { group_owners: groupOwnerIds } : {}),
+          initial_value: cleanInputValue(environmentFlag.feature_state_value),
+          is_archived: projectFlag.is_archived,
+          is_server_key_only: projectFlag.is_server_key_only,
+          metadata:
+            !props.projectFlag?.metadata ||
+            (props.projectFlag.metadata !== projectFlag.metadata &&
+              projectFlag.metadata.length)
+              ? projectFlag.metadata
+              : props.projectFlag.metadata,
+          multivariate_options: projectFlag.multivariate_options,
+          name: projectFlag.name,
+          tags: projectFlag.tags,
+        },
+        {
+          skipSaveProjectFeature,
+          ...props.projectFlag,
+        },
+        {
+          ...props.environmentFlag,
+          multivariate_feature_state_values:
+            environmentVariations ||
+            props.environmentFlag?.multivariate_feature_state_values,
+        },
+        segmentOverrides,
+      )
   }
 
   const { getEnvironment, project } = useProjectEnvironments(projectId)
@@ -434,25 +387,18 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     permission: ProjectPermission.CREATE_FEATURE,
   })
 
-  const { permission: savePermission } = useHasPermission({
-    id: environmentId,
-    level: 'environment',
-    permission: Utils.getManageFeaturePermission(is4Eyes, identity),
-    tags: projectFlag.tags,
-  })
-
   useEffect(() => {
     setSkipSaveProjectFeature(!createFeaturePermission)
   }, [createFeaturePermission])
 
   // Shown on the Value tab and the Dependencies tab's label, as
-  // prerequisites that are off serve the flag off. Dependencies don't apply
-  // to identity overrides, nor show for change requests.
+  // prerequisites that are off serve the flag off. They don't show for
+  // change requests.
   const prerequisites = usePrerequisiteStatus({
     environmentId,
     featureId: projectFlag.id,
     projectId,
-    skip: !isEdit || !!identity || !!existingChangeRequest,
+    skip: !isEdit || !!existingChangeRequest,
   })
 
   if (!environment || !project) {
@@ -506,8 +452,6 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     regexValid = false
   }
 
-  const Provider = identity ? IdentityOverrideProvider : FeatureListProvider
-
   const toastChangeRequestSaved = (changeRequestId: number) =>
     toast(
       `${
@@ -528,7 +472,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
   const environmentName = environment.name
 
   return (
-    <Provider
+    <FeatureListProvider
       onError={() => {
         if (mvBaselineRefreshRef.current) {
           // The value save failed — keep the unsaved indicators accurate.
@@ -553,9 +497,6 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
             if (!failure) toastChangeRequestSaved(changeRequestId)
           })
         }
-        if (identity) {
-          close()
-        }
         if (mvBaselineRefreshRef.current) {
           mvBaselineRefreshRef.current = false
           setSavedMultivariateOptions(
@@ -564,7 +505,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
         }
         AppActions.refreshFeatures(projectId, environmentId)
 
-        if (is4Eyes && !identity) {
+        if (is4Eyes) {
           fetchChangeRequests(true)
           fetchScheduledChangeRequests(true)
         }
@@ -648,7 +589,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
 
         const saveFeatureValue = saveFeatureWithValidation(
           (schedule?: boolean) => {
-            if ((is4Eyes || schedule) && !identity) {
+            if (is4Eyes || schedule) {
               const approvable =
                 dependenciesChanged ||
                 hasApprovableChanges({
@@ -796,7 +737,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
           (schedule?: boolean) => {
             setSegmentsChanged(false)
 
-            if ((is4Eyes || schedule) && isVersioned && !identity) {
+            if ((is4Eyes || schedule) && isVersioned) {
               return saveFeatureValue(schedule)
             } else {
               save(editFeatureSegments, isSaving)
@@ -810,7 +751,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
 
         return (
           <div id='create-feature-modal'>
-            {isEdit && !identity ? (
+            {isEdit ? (
               <>
                 <FeaturePipelineStatus
                   projectId={`${projectId}`}
@@ -1023,7 +964,6 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                       isDirty={settingsChanged}
                     >
                       <FeatureSettings
-                        identity={identity}
                         projectId={projectId}
                         environmentId={environmentId}
                         freeze={freeze}
@@ -1055,7 +995,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                   projectId={projectId}
                   onChange={setFeatureLimitAlert}
                 />
-                <div className={identity ? 'px-3' : ''}>
+                <div>
                   <FeatureNameInput
                     value={projectFlag.name}
                     onChange={(name: string) =>
@@ -1074,14 +1014,8 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                   projectId={projectId}
                   error={error}
                   featureState={props.environmentFlag || environmentFlag}
-                  storedFeatureState={
-                    props.identityFlag || props.environmentFlag
-                  }
+                  storedFeatureState={props.environmentFlag}
                   projectFlag={projectFlag}
-                  identity={identity}
-                  overrideFeatureState={
-                    props.identityFlag ? environmentFlag : null
-                  }
                   ownerIds={ownerIds}
                   groupOwnerIds={groupOwnerIds}
                   onOwnerIdsChange={setOwnerIds}
@@ -1106,7 +1040,6 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                 />
                 <FeatureUpdateSummary
                   projectId={projectId}
-                  identity={identity}
                   onCreateFeature={onCreateFeature}
                   isSaving={isSaving}
                   name={projectFlag.name}
@@ -1119,21 +1052,10 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                 />
               </div>
             )}
-            {identity && (
-              <IdentitySaveFooter
-                identityName={identityName}
-                environmentName={environmentName}
-                savePermission={savePermission}
-                isSaving={isSaving}
-                projectFlagName={projectFlag.name}
-                invalid={invalid}
-                onSave={() => saveFeatureValue()}
-              />
-            )}
           </div>
         )
       }}
-    </Provider>
+    </FeatureListProvider>
   )
 }
 

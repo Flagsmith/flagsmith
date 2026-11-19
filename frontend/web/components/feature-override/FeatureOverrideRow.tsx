@@ -8,11 +8,7 @@ import React, {
   useRef,
   useState,
 } from 'react'
-import {
-  FeatureState,
-  IdentityFeatureState,
-  ProjectFlag,
-} from 'common/types/responses'
+import { FeatureState, ProjectFlag } from 'common/types/responses'
 
 import FeatureName from 'components/feature-summary/FeatureName'
 import FeatureValue from 'components/feature-summary/FeatureValue'
@@ -30,6 +26,7 @@ import API from 'project/api'
 import Constants from 'common/constants'
 import Icon from 'components/icons/Icon'
 import CreateFlagModal from 'components/modals/create-feature'
+import IdentityOverrideModal from 'components/modals/create-feature/IdentityOverrideModal'
 import { useHistory } from 'react-router-dom'
 import ConfirmToggleFeature from 'components/modals/ConfirmToggleFeature'
 import CenteredModal from 'components/base/CenteredModal'
@@ -50,7 +47,7 @@ type FeatureOverrideRowProps = {
   toggleDataTest?: string
   projectFlag: ProjectFlag
   environmentFeatureState: FeatureState
-  overrideFeatureState?: FeatureState | IdentityFeatureState | null
+  overrideFeatureState?: FeatureState | null
   highlightSegmentId?: number
 }
 
@@ -70,8 +67,7 @@ const FeatureOverrideRow: FC<FeatureOverrideRowProps> = ({
   valueDataTest,
 }) => {
   const hasUserOverride =
-    !!overrideFeatureState?.identity ||
-    !!(overrideFeatureState as IdentityFeatureState)?.identity_uuid
+    !!overrideFeatureState?.identity || !!overrideFeatureState?.identity_uuid
   const hasPreselected = useRef(false)
   const viewMode = getViewMode()
   const isCompact = viewMode === 'compact'
@@ -129,19 +125,26 @@ const FeatureOverrideRow: FC<FeatureOverrideRowProps> = ({
           </IconButton>
         </Row>
       </span>,
-      <CreateFlagModal
-        history={history}
-        identity={identity}
-        identityName={identityName}
-        environmentId={environmentId}
-        projectId={projectId}
-        projectFlag={projectFlag}
-        identityFlag={{
-          ...overrideFeatureState,
-        }}
-        environmentFlag={environmentFeatureState}
-        highlightSegmentId={highlightSegmentId}
-      />,
+      identity ? (
+        <IdentityOverrideModal
+          environmentId={environmentId}
+          projectId={projectId}
+          identityId={identity}
+          identityName={identityName ?? identity}
+          projectFlag={projectFlag}
+          environmentState={environmentFeatureState}
+          featureState={overrideFeatureState}
+        />
+      ) : (
+        <CreateFlagModal
+          history={history}
+          environmentId={environmentId}
+          projectId={projectId}
+          projectFlag={projectFlag}
+          environmentFlag={environmentFeatureState}
+          highlightSegmentId={highlightSegmentId}
+        />
+      ),
       'side-modal create-feature-modal overflow-y-auto',
       () => {
         const params = Utils.fromParam()
@@ -299,7 +302,7 @@ const FeatureOverrideRow: FC<FeatureOverrideRowProps> = ({
               identityName={identityName}
               environmentId={environmentId}
               projectFlag={projectFlag}
-              environmentFlag={overrideFeatureState}
+              environmentFlag={overrideFeatureState ?? undefined}
               onClose={closeToggleConfirm}
               cb={() =>
                 toggle({

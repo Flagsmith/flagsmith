@@ -1,8 +1,9 @@
 import {
+  getEditedOverrideValue,
   getIdentityOverrideId,
   getToggleBody,
 } from 'components/feature-override/identityOverride'
-import type { FeatureState, IdentityFeatureState } from 'common/types/responses'
+import type { FeatureState } from 'common/types/responses'
 
 const featureState = (overrides: Partial<FeatureState>): FeatureState => ({
   created_at: '2026-01-01T00:00:00Z',
@@ -18,13 +19,11 @@ const featureState = (overrides: Partial<FeatureState>): FeatureState => ({
   ...overrides,
 })
 
-const resolvedState: IdentityFeatureState = {
+// What a row shows when segments decide the state
+const resolvedState = featureState({
   enabled: true,
-  feature: { id: 7, name: 'banner', type: 'STANDARD' },
   feature_state_value: 'segment',
-  overridden_by: 'SEGMENT',
-  segment: null,
-}
+})
 
 describe('getIdentityOverrideId', () => {
   it('returns the id of a Core override', () => {
@@ -79,5 +78,53 @@ describe('getToggleBody', () => {
       feature: 7,
       feature_state_value: 'environment',
     })
+  })
+})
+
+describe('getEditedOverrideValue', () => {
+  const multivariateEnvironment = featureState({
+    feature_state_value: 'control',
+    multivariate_feature_state_values: [
+      { id: 1, multivariate_feature_option: 3, percentage_allocation: 50 },
+    ],
+  })
+
+  it('saves the edited value when the flag is not multivariate', () => {
+    expect(
+      getEditedOverrideValue({
+        controlValue: 'environment',
+        edited: featureState({ feature_state_value: ' mine ' }),
+        environmentState: featureState({}),
+      }),
+    ).toBe('mine')
+  })
+
+  it('saves the control value for a variation override', () => {
+    expect(
+      getEditedOverrideValue({
+        controlValue: 'control',
+        edited: featureState({
+          feature_state_value: 'control',
+          multivariate_feature_state_values: [
+            {
+              id: 1,
+              multivariate_feature_option: 3,
+              percentage_allocation: 100,
+            },
+          ],
+        }),
+        environmentState: multivariateEnvironment,
+      }),
+    ).toBe('control')
+  })
+
+  it('keeps a value that predates the flag being multivariate', () => {
+    expect(
+      getEditedOverrideValue({
+        controlValue: 'control',
+        edited: featureState({ feature_state_value: 'legacy' }),
+        environmentState: multivariateEnvironment,
+      }),
+    ).toBe('legacy')
   })
 })

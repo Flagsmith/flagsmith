@@ -1,18 +1,13 @@
 import { IdentityFeatureStateBody } from 'common/types/requests'
-import { FeatureState, IdentityFeatureState } from 'common/types/responses'
-
-export type RowFeatureState = FeatureState | IdentityFeatureState
-
-// Feature states from the resolved list carry the whole feature, the others its id
-const isFeatureState = (state: RowFeatureState): state is FeatureState =>
-  typeof state.feature === 'number'
+import { FeatureState, FlagsmithValue } from 'common/types/responses'
+import { hasUnmatchedIdentityOverride } from 'common/utils/multivariate'
 
 // Only the identity's own override has an id to update or delete. A segment
 // or environment state shown on the row does not belong to the identity.
 export const getIdentityOverrideId = (
-  state: RowFeatureState | null | undefined,
+  state: FeatureState | null | undefined,
 ): number | string | undefined => {
-  if (!state || !isFeatureState(state)) return undefined
+  if (!state) return undefined
   if (!state.identity && !state.identity_uuid) return undefined
   return state.id || state.featurestate_uuid
 }
@@ -25,7 +20,7 @@ export const getToggleBody = ({
 }: {
   environmentState: FeatureState
   featureId: number
-  override: RowFeatureState | null | undefined
+  override: FeatureState | null | undefined
 }): IdentityFeatureStateBody => {
   const source =
     getIdentityOverrideId(override) && override ? override : environmentState
@@ -34,4 +29,30 @@ export const getToggleBody = ({
     feature: featureId,
     feature_state_value: source.feature_state_value,
   }
+}
+
+// A multivariate override is stored as the control value plus a variation at
+// 100%, so it normally saves the control value. An override made before the
+// flag became multivariate keeps its own value, which re-syncing would destroy.
+export const getEditedOverrideValue = ({
+  controlValue,
+  edited,
+  environmentState,
+}: {
+  controlValue: FlagsmithValue
+  edited: FeatureState
+  environmentState: FeatureState
+}): FlagsmithValue => {
+  const isMultivariate =
+    !!environmentState.multivariate_feature_state_values?.length
+  const keepsOwnValue = hasUnmatchedIdentityOverride({
+    controlValue,
+    overrideValue: edited.feature_state_value ?? null,
+    variationOverrides: edited.multivariate_feature_state_values,
+  })
+  if (isMultivariate && !keepsOwnValue) {
+    return environmentState.feature_state_value
+  }
+  const value = edited.feature_state_value
+  return typeof value === 'string' ? value.trim() : value
 }
