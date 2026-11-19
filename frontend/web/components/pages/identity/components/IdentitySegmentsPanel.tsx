@@ -10,7 +10,7 @@ import Utils from 'common/utils/utils'
 type IdentitySegmentsPanelProps = {
   environmentId: string
   projectId: number
-  segments: PagedResponse<Segment>
+  segments: PagedResponse<Segment> | undefined
   isFetching: boolean
   search: string
   onSearchChange: (search: string) => void
@@ -39,6 +39,14 @@ export const IdentitySegmentsPanel: FC<IdentitySegmentsPanelProps> = ({
         projectId={projectId}
       />,
       'side-modal create-segment-modal',
+    )
+  }
+
+  if (!segments) {
+    return (
+      <div className='text-center'>
+        <Loader />
+      </div>
     )
   }
 

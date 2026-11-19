@@ -1,19 +1,9 @@
-import React, { FC, useEffect, useMemo, useState } from 'react'
-import keyBy from 'lodash/keyBy'
-import { skipToken } from '@reduxjs/toolkit/query'
+import React, { FC, useEffect } from 'react'
 import { useHistory, useRouteMatch } from 'react-router-dom'
 import { useRouteContext } from 'components/providers/RouteContext'
 import { getStore } from 'common/store'
 import { getTags } from 'common/services/useTag'
-import { useGetIdentityQuery } from 'common/services/useIdentity'
-import {
-  useGetIdentityFeatureStatesAllQuery,
-  useGetIdentityFeatureStatesQuery,
-} from 'common/services/useIdentityFeatureState'
-import { useGetIdentitySegmentsQuery } from 'common/services/useIdentitySegment'
-import { useFeatureListWithApiKey } from 'common/hooks/useFeatureListWithApiKey'
 import { useProjectEnvironments } from 'common/hooks/useProjectEnvironments'
-import useDebouncedSearch from 'common/useDebouncedSearch'
 import API from 'project/api'
 import AccountStore from 'common/stores/account-store'
 import ConfigProvider from 'common/providers/ConfigProvider'
@@ -22,7 +12,6 @@ import Utils from 'common/utils/utils'
 import Banner from 'components/base/Banner'
 import IdentityTraits from 'components/IdentityTraits'
 import { removeIdentity } from 'components/pages/IdentitiesPage'
-import { useFeatureFilters } from 'components/pages/features/hooks/useFeatureFilters'
 import {
   DeleteIdentitySection,
   IdentityCodeHelp,
@@ -30,6 +19,9 @@ import {
   IdentityPageHeader,
   IdentitySegmentsPanel,
 } from './components'
+import { useIdentityFeatureStates } from './hooks/useIdentityFeatureStates'
+import { useIdentitySegments } from './hooks/useIdentitySegments'
+import { useIdentityFeatureList } from './hooks/useIdentityFeatureList'
 
 type RouteParams = {
   environmentId: string
@@ -42,53 +34,11 @@ const IdentityPage: FC = () => {
   const { projectId } = useRouteContext()
   const identitiesUrl = `/project/${projectId}/environment/${environmentId}/identities`
 
-  const { filters, goToPage, handleFilterChange, page } =
-    useFeatureFilters(history)
   const { project } = useProjectEnvironments(projectId!)
-  const {
-    data: featureList,
-    isError: isFeatureListError,
-    isFetching: isFetchingFeatures,
-  } = useFeatureListWithApiKey(filters, page, environmentId, projectId, id)
-
-  const { data: identity, isError: isIdentityError } = useGetIdentityQuery({
-    environmentId,
-    id,
-  })
-  const { data: overrides, isError: isOverridesError } =
-    useGetIdentityFeatureStatesQuery({ environmentId, identityId: id })
-  // What the identity actually receives, after segments and overrides
-  const { data: resolvedStates, isError: isResolvedError } =
-    useGetIdentityFeatureStatesAllQuery({
-      environment: environmentId,
-      user: id,
-    })
-  const overridesByFeature = useMemo(
-    () => overrides && keyBy(overrides, (v) => v.feature),
-    [overrides],
-  )
-  const resolvedByName = useMemo(
-    () => resolvedStates && keyBy(resolvedStates, (v) => v.feature.name),
-    [resolvedStates],
-  )
-
-  const [segmentsPage, setSegmentsPage] = useState(1)
-  const { search, searchInput, setSearchInput } = useDebouncedSearch('')
-  const {
-    data: segments,
-    isError: isSegmentsError,
-    isFetching: isFetchingSegments,
-  } = useGetIdentitySegmentsQuery(
-    projectId
-      ? {
-          identity: id,
-          page: segmentsPage,
-          page_size: 10,
-          projectId,
-          q: search,
-        }
-      : skipToken,
-  )
+  const features = useIdentityFeatureList(environmentId, projectId, id)
+  const { identity, isError, overridesByFeature, resolvedByName } =
+    useIdentityFeatureStates(environmentId, id)
+  const segments = useIdentitySegments(id, projectId)
 
   useEffect(() => {
     if (projectId) getTags(getStore(), { projectId })
@@ -96,14 +46,7 @@ const IdentityPage: FC = () => {
     // eslint-disable-next-line
   }, [])
 
-  const isError =
-    isIdentityError ||
-    isOverridesError ||
-    isResolvedError ||
-    isFeatureListError ||
-    isSegmentsError
-
-  if (isError) {
+  if (isError || features.isError || segments.isError) {
     return (
       <div className='app-container container'>
         <Banner type='error'>
@@ -116,7 +59,7 @@ const IdentityPage: FC = () => {
   if (
     !projectId ||
     !identity ||
-    !featureList ||
+    !features.featureList ||
     !overridesByFeature ||
     !resolvedByName
   ) {
@@ -139,20 +82,18 @@ const IdentityPage: FC = () => {
       <div className='row'>
         <div className='col-md-12'>
           <IdentityFeaturesPanel
+            featureList={features.featureList}
+            filters={features.filters}
+            page={features.page}
+            isFetching={features.isFetching}
+            onFilterChange={features.onFilterChange}
+            goToPage={features.goToPage}
             environmentId={environmentId}
             projectId={projectId}
             orgId={organisation?.id}
             identity={identity}
-            projectFlags={featureList.results}
-            environmentStates={featureList.environmentStates}
             overridesByFeature={overridesByFeature}
             resolvedByName={resolvedByName}
-            paging={featureList.pagination}
-            isLoading={isFetchingFeatures}
-            filters={filters}
-            page={page}
-            onFilterChange={handleFilterChange}
-            goToPage={goToPage}
             preselectedFeature={Utils.fromParam().flag}
           />
           {organisation?.persist_trait_data && (
@@ -163,22 +104,16 @@ const IdentityPage: FC = () => {
               identityName={identity.identifier}
             />
           )}
-          {segments ? (
-            <IdentitySegmentsPanel
-              environmentId={environmentId}
-              projectId={projectId}
-              segments={segments}
-              isFetching={isFetchingSegments}
-              search={searchInput}
-              onSearchChange={setSearchInput}
-              page={segmentsPage}
-              onPageChange={setSegmentsPage}
-            />
-          ) : (
-            <div className='text-center'>
-              <Loader />
-            </div>
-          )}
+          <IdentitySegmentsPanel
+            segments={segments.segments}
+            isFetching={segments.isFetching}
+            search={segments.search}
+            onSearchChange={segments.onSearchChange}
+            page={segments.page}
+            onPageChange={segments.onPageChange}
+            environmentId={environmentId}
+            projectId={projectId}
+          />
         </div>
         <div className='col-md-12 mt-2'>
           <IdentityCodeHelp
@@ -187,7 +122,7 @@ const IdentityPage: FC = () => {
             // The list count is filter-aware but live; the project total is
             // unfiltered but cached.
             totalFeatures={Math.max(
-              featureList.pagination.count,
+              features.featureList.pagination.count,
               project?.total_features ?? 0,
             )}
           />

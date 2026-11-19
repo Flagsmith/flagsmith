@@ -3,7 +3,6 @@ import {
   FeatureState,
   Identity,
   IdentityFeatureState,
-  ProjectFlag,
   Res,
 } from 'common/types/responses'
 import { FilterState } from 'common/types/featureFilters'
@@ -19,12 +18,10 @@ type IdentityFeaturesPanelProps = {
   projectId: number
   orgId?: number
   identity: Identity
-  projectFlags: ProjectFlag[]
-  environmentStates: Record<number, FeatureState>
+  featureList: Res['featureList']
   overridesByFeature: Record<number, FeatureState>
   resolvedByName: Record<string, IdentityFeatureState>
-  paging: Res['featureList']['pagination']
-  isLoading: boolean
+  isFetching: boolean
   filters: FilterState
   page: number
   onFilterChange: (updates: Partial<FilterState>) => void
@@ -34,18 +31,16 @@ type IdentityFeaturesPanelProps = {
 
 export const IdentityFeaturesPanel: FC<IdentityFeaturesPanelProps> = ({
   environmentId,
-  environmentStates,
+  featureList: { environmentStates, pagination: paging, results: projectFlags },
   filters,
   goToPage,
   identity,
-  isLoading,
+  isFetching,
   onFilterChange,
   orgId,
   overridesByFeature,
   page,
-  paging,
   preselectedFeature,
-  projectFlags,
   projectId,
   resolvedByName,
 }) => (
@@ -91,7 +86,7 @@ export const IdentityFeaturesPanel: FC<IdentityFeaturesPanelProps> = ({
           value={{ ...filters, is_archived: filters.showArchived, page }}
           projectId={projectId}
           orgId={orgId}
-          isLoading={isLoading}
+          isLoading={isFetching}
           onChange={({ is_archived, value_search, ...next }) =>
             onFilterChange({
               ...next,
@@ -101,7 +96,7 @@ export const IdentityFeaturesPanel: FC<IdentityFeaturesPanelProps> = ({
           }
         />
       }
-      isLoading={isLoading}
+      isLoading={isFetching}
       items={projectFlags}
       renderRow={(projectFlag, i) => {
         const environmentState = environmentStates[projectFlag.id]
