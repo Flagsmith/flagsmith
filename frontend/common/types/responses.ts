@@ -979,6 +979,8 @@ export type FeatureState = {
   identity?: number
   // Edge only. Core returns the numeric `identity` above instead.
   identity_uuid?: string
+  // Edge only. Core identifies a feature state by `id`.
+  featurestate_uuid?: string
   live_from?: string
   multivariate_feature_state_values: MultivariateFeatureStateValue[]
   updated_at: string
@@ -1620,7 +1622,7 @@ export type Res = {
     }
     events_list: UsageEventsList[]
   }
-  identity: { id: string } //todo: we don't consider this until we migrate identity-store
+  identity: Identity
   identities: EdgePagedResponse<Identity>
   permission: Record<string, boolean> & {
     ADMIN: boolean
@@ -1727,6 +1729,7 @@ export type Res = {
   serversideEnvironmentKeys: APIKey[]
   userGroupPermissions: GroupPermission[]
   identityFeatureStates: IdentityFeatureState[]
+  identityOverrideStates: FeatureState[]
   cloneidentityFeatureStates: IdentityFeatureState
   featureStates: PagedResponse<FeatureState>
   identityOverrides: PagedResponse<IdentityOverride>

@@ -262,7 +262,7 @@ const Utils = Object.assign({}, BaseUtils, {
       timeUnit: TimeUnit.MINUTE,
     }
   },
-  getFeatureStatesEndpoint(_project: ProjectType) {
+  getFeatureStatesEndpoint(_project?: ProjectType) {
     const project = _project || ProjectStore.model
     if (project && project.use_edge_identities) {
       return 'edge-featurestates'
@@ -338,7 +338,7 @@ const Utils = Object.assign({}, BaseUtils, {
     return flagsmith.getAllFlags()[key]?.variant
   },
 
-  getIdentitiesEndpoint(_project: ProjectType) {
+  getIdentitiesEndpoint(_project?: ProjectType) {
     const project = _project || ProjectStore.model
     if (project && project.use_edge_identities) {
       return 'edge-identities'

@@ -106,6 +106,12 @@ export const identityService = service
           return transformCorePaging(req, baseQueryReturnValue)
         },
       }),
+      getIdentity: builder.query<Res['identity'], Req['getIdentity']>({
+        providesTags: (res, _, req) => [{ id: req.id, type: 'Identity' }],
+        query: ({ environmentId, id }) => ({
+          url: `environments/${environmentId}/${Utils.getIdentitiesEndpoint()}/${id}/`,
+        }),
+      }),
       updateIdentity: builder.mutation<Res['identity'], Req['updateIdentity']>({
         invalidatesTags: (res) => [
           { id: 'LIST', type: 'Identity' },
@@ -185,6 +191,7 @@ export const {
   useCreateIdentitiesMutation,
   useDeleteIdentityMutation,
   useGetIdentitiesQuery,
+  useGetIdentityQuery,
   useUpdateIdentityMutation,
   // END OF EXPORTS
 } = identityService

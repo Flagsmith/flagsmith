@@ -15,6 +15,8 @@ export function useFeatureListWithApiKey(
   page: number,
   environmentApiKey: string | undefined,
   projectId: number | undefined,
+  // Lets the API include this identity's overrides
+  identity?: string,
 ): ReturnType<typeof useGetFeatureListQuery> {
   const { getEnvironmentIdFromKey, isLoading: isLoadingEnvironments } =
     useProjectEnvironments(projectId!)
@@ -23,14 +25,25 @@ export function useFeatureListWithApiKey(
     if (!environmentApiKey || !projectId || !getEnvironmentIdFromKey) {
       return null
     }
-    return buildApiFilterParams(
+    const params = buildApiFilterParams(
       filters,
       page,
       environmentApiKey,
       projectId,
       getEnvironmentIdFromKey,
     )
-  }, [filters, page, environmentApiKey, projectId, getEnvironmentIdFromKey])
+    if (params && identity) {
+      params.identity = identity
+    }
+    return params
+  }, [
+    filters,
+    page,
+    environmentApiKey,
+    projectId,
+    getEnvironmentIdFromKey,
+    identity,
+  ])
 
   return useGetFeatureListQuery(apiParams ?? skipToken, {
     refetchOnMountOrArgChange: true,

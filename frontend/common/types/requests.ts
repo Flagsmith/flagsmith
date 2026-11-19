@@ -33,6 +33,7 @@ import {
   MetricDirection,
   MetricDefinition,
   FlagsmithValue,
+  MultivariateFeatureStateValue,
   TagStrategy,
   FeatureType,
   LifecycleStage,
@@ -59,6 +60,13 @@ export type UpdateOrganisationBody = {
   force_2fa?: boolean
   restrict_project_create_to_admin?: boolean
   webhook_notification_email?: string | null
+}
+
+export type IdentityFeatureStateBody = {
+  enabled: boolean
+  feature: number
+  feature_state_value: FlagsmithValue
+  multivariate_feature_state_values?: MultivariateFeatureStateValue[]
 }
 
 export type UpdateFeatureStateBody = {
@@ -493,7 +501,8 @@ export type Req = {
   deleteRolePermission: { organisation_id: number; role_id: number }
 
   getIdentityFeatureStatesAll: {
-    environment: number
+    // The environment's API key
+    environment: string
     user: string
   }
   getProjectFlags: {
@@ -1161,6 +1170,25 @@ export type Req = {
     featureId: number
     enabled: boolean
     feature_state_value: FlagsmithValue | null
+  }
+  getIdentity: { environmentId: string; id: string }
+  getIdentityFeatureStates: { environmentId: string; identityId: string }
+  createIdentityFeatureState: {
+    environmentId: string
+    identityId: string
+    body: IdentityFeatureStateBody
+  }
+  updateIdentityFeatureState: {
+    environmentId: string
+    identityId: string
+    // Core keys feature states by id, Edge by featurestate_uuid
+    featureStateId: number | string
+    body: IdentityFeatureStateBody
+  }
+  deleteIdentityFeatureState: {
+    environmentId: string
+    identityId: string
+    featureStateId: number | string
   }
   validateOAuthAuthorize: Record<string, string>
   processOAuthConsent: {
