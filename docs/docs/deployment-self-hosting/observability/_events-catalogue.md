@@ -155,9 +155,9 @@ Attributes:
 
 Logged at `warning` from:
 
-- `api/app_analytics/analytics_db_service.py:83`
-- `api/app_analytics/analytics_db_service.py:240`
-- `api/app_analytics/analytics_db_service.py:331`
+- `api/app_analytics/analytics_db_service.py:91`
+- `api/app_analytics/analytics_db_service.py:238`
+- `api/app_analytics/analytics_db_service.py:329`
 
 Attributes:
 
@@ -1232,9 +1232,9 @@ Attributes:
 
 Logged at `debug` from:
 
-- `api/telemetry/services.py:25`
-- `api/telemetry/services.py:28`
-- `api/telemetry/services.py:31`
+- `api/telemetry/services.py:26`
+- `api/telemetry/services.py:29`
+- `api/telemetry/services.py:32`
 
 Attributes:
 
@@ -1244,29 +1244,31 @@ Attributes:
 
 Logged at `exception` from:
 
-- `api/telemetry/services.py:43`
+- `api/telemetry/services.py:58`
 
 Attributes:
 
-### `usage_reporting.snapshot.push_failed`
-
-Logged at `warning` from:
-
-- `api/telemetry/control_plane/client.py:40`
-
-Attributes:
-
-- `status_code`
+- `reason`
 
 ### `usage_reporting.snapshot.pushed`
 
 Logged at `info` from:
 
-- `api/telemetry/control_plane/client.py:38`
+- `api/telemetry/control_plane/client.py:49`
 
 Attributes:
 
 - `status_code`
+
+### `usage_reporting.snapshot.skipped`
+
+Logged at `debug` from:
+
+- `api/telemetry/services.py:42`
+
+Attributes:
+
+- `reason`
 
 ### `warehouse.connection.connected`
 
