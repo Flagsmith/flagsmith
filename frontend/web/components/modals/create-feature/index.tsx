@@ -13,7 +13,7 @@ import { useHasGithubIntegration } from 'common/hooks/useHasGithubIntegration'
 import { useHasGitLabIntegration } from 'common/hooks/useHasGitLabIntegration'
 import { useFeatureExperimentFreeze } from 'common/hooks/useFeatureExperimentFreeze'
 import FeatureListStore from 'common/stores/feature-list-store'
-import IdentityProvider from 'common/providers/IdentityProvider'
+import IdentityOverrideProvider from './IdentityOverrideProvider'
 import FeatureListProvider from 'common/providers/FeatureListProvider'
 import AppActions from 'common/dispatcher/app-actions'
 import Tabs from 'components/navigation/TabMenu/Tabs'
@@ -506,7 +506,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     regexValid = false
   }
 
-  const Provider = identity ? IdentityProvider : FeatureListProvider
+  const Provider = identity ? IdentityOverrideProvider : FeatureListProvider
 
   const toastChangeRequestSaved = (changeRequestId: number) =>
     toast(

@@ -8,12 +8,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
       id,
     })
   },
-  changeUserFlag(identity) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.CHANGE_USER_FLAG,
-      identity,
-    })
-  },
   confirmTwoFactor(pin, onError, isLoginPage) {
     Dispatcher.handleViewAction({
       actionType: Actions.CONFIRM_TWO_FACTOR,
@@ -161,22 +155,9 @@ const AppActions = Object.assign({}, BaseAppActions, {
       project,
     })
   },
-  editUserFlag(params) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.EDIT_USER_FLAG,
-      ...params,
-    })
-  },
   enableTwoFactor() {
     Dispatcher.handleViewAction({
       actionType: Actions.ENABLE_TWO_FACTOR,
-    })
-  },
-  getIdentity(envId, id) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.GET_IDENTITY,
-      envId,
-      id,
     })
   },
   getOrganisation(organisationId) {
@@ -217,15 +198,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
       force: true,
     })
   },
-  removeUserFlag({ cb, environmentId, identity, identityFlag }) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.REMOVE_USER_FLAG,
-      cb,
-      environmentId,
-      identity,
-      identityFlag,
-    })
-  },
   resetPassword(data) {
     Dispatcher.handleViewAction({
       actionType: Actions.RESET_PASSWORD,
@@ -236,12 +208,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
     Dispatcher.handleViewAction({
       actionType: Actions.SELECT_ORGANISATION,
       id,
-    })
-  },
-  toggleUserFlag(params) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.TOGGLE_USER_FLAG,
-      ...params,
     })
   },
   twoFactorLogin(pin, onError) {
