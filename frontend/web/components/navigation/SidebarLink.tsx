@@ -1,13 +1,13 @@
 import React, { FC, ReactNode } from 'react'
 import { NavLinkProps } from 'react-router-dom'
-import Icon, { IconName } from 'components/icons/Icon'
+import { IconComponent } from 'components/icons'
 import { DropdownMenuLink } from 'components/base/DropdownMenu'
 import { NavItem } from 'components/base/Nav'
 import { useIsInOverflowMenu } from './OverflowNav'
 
 type SidebarLinkType = Omit<Partial<NavLinkProps>, 'className'> & {
   className?: string
-  icon?: IconName
+  icon?: IconComponent
   children?: ReactNode
   to?: string
   active?: boolean
@@ -30,7 +30,7 @@ const SidebarLink: FC<SidebarLinkType> = ({
   if (inMenu && to) {
     return (
       <DropdownMenuLink {...rest} id={id} onClick={onClick} to={to} exact>
-        {!!icon && <Icon name={icon} />}
+        {!!icon && React.createElement(icon, { width: 18 })}
         {children}
       </DropdownMenuLink>
     )

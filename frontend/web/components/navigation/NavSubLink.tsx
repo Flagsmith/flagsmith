@@ -1,7 +1,6 @@
 import React, { FC, ReactNode } from 'react'
 import type * as H from 'history'
 import { LinkProps, NavLink, match } from 'react-router-dom'
-import { IonIcon } from '@ionic/react'
 import classNames from 'classnames'
 import { DropdownMenuLink } from 'components/base/DropdownMenu'
 import { useIsInOverflowMenu } from './OverflowNav'
@@ -22,7 +21,7 @@ const NavSubLink: FC<NavSubLinkType> = ({
   isActive,
   ...rest
 }) => {
-  const iconNode = typeof icon === 'string' ? <IonIcon icon={icon} /> : icon
+  const iconNode = icon
   if (useIsInOverflowMenu()) {
     return (
       <DropdownMenuLink {...rest} isActive={isActive}>

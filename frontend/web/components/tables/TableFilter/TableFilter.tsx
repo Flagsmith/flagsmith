@@ -2,7 +2,7 @@ import React, { FC, ReactNode } from 'react'
 import classNames from 'classnames'
 import Popover from 'components/base/Popover'
 import BareButton from 'components/base/forms/BareButton'
-import Icon from 'components/icons/Icon'
+import { ChevronDownIcon } from 'components/icons'
 import { useBreakpoint } from 'common/hooks/useBreakpoint'
 import './TableFilter.scss'
 
@@ -37,7 +37,7 @@ const TableFilter: FC<TableFilterType> = ({
           )}
         >
           <span>{title} </span>
-          <Icon name='chevron-down' width={16} />
+          <ChevronDownIcon width={16} />
         </BareButton>
       )}
     >

@@ -1,4 +1,4 @@
-import { IconName } from 'components/icons/Icon'
+import { BarChartIcon, IconComponent, SearchIcon } from 'components/icons'
 import SidebarLink from 'components/navigation/SidebarLink'
 import { useHistory } from 'react-router-dom'
 import React from 'react'
@@ -14,19 +14,19 @@ const OrganisationUsageSideBar = ({
 }: OrganisationUsageSideBarProps) => {
   const history = useHistory()
   const sideBarItems: {
-    icon: IconName
+    icon: IconComponent
     id: string
     label: string
     to: string
   }[] = [
     {
-      icon: 'bar-chart',
+      icon: BarChartIcon,
       id: 'global',
       label: 'By Endpoint',
       to: `/organisation/${organisationId}/usage`,
     },
     {
-      icon: 'search',
+      icon: SearchIcon,
       id: 'user-agents',
       label: 'By SDK',
       to: `/organisation/${organisationId}/usage?p=user-agents`,

@@ -4,6 +4,12 @@ import { MemoryRouter } from 'react-router-dom'
 
 import Nav, { NavGroup, NavItem } from 'components/base/Nav'
 import { ReactLogo } from 'components/connect/logos'
+import {
+  FeaturesIcon,
+  FlaskIcon,
+  PeopleIcon,
+  SettingsIcon,
+} from 'components/icons'
 
 const meta: Meta<typeof NavItem> = {
   component: NavItem,
@@ -31,7 +37,7 @@ const Frame = ({ children }: { children: React.ReactNode }) => (
 export const Default: Story = {
   render: () => (
     <Frame>
-      <NavItem icon='features'>Features</NavItem>
+      <NavItem icon={FeaturesIcon}>Features</NavItem>
     </Frame>
   ),
 }
@@ -39,7 +45,7 @@ export const Default: Story = {
 export const Active: Story = {
   render: () => (
     <Frame>
-      <NavItem icon='features' active>
+      <NavItem icon={FeaturesIcon} active>
         Features
       </NavItem>
     </Frame>
@@ -69,7 +75,7 @@ export const Compact: Story = {
 export const Disabled: Story = {
   render: () => (
     <Frame>
-      <NavItem icon='flask' disabled>
+      <NavItem icon={FlaskIcon} disabled>
         Experiments
       </NavItem>
     </Frame>
@@ -82,17 +88,17 @@ export const Links: Story = {
     <MemoryRouter initialEntries={['/features']}>
       <Nav aria-label='Environment'>
         <li>
-          <NavItem icon='features' to='/features' size='compact'>
+          <NavItem icon={FeaturesIcon} to='/features' size='compact'>
             Features
           </NavItem>
         </li>
         <li>
-          <NavItem icon='people' to='/identities' size='compact'>
+          <NavItem icon={PeopleIcon} to='/identities' size='compact'>
             Identities
           </NavItem>
         </li>
         <li>
-          <NavItem icon='setting' to='/settings' size='compact'>
+          <NavItem icon={SettingsIcon} to='/settings' size='compact'>
             Environment Settings
           </NavItem>
         </li>

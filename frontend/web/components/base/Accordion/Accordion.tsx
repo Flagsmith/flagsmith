@@ -5,7 +5,7 @@ import useCollapsibleHeight from 'common/hooks/useCollapsibleHeight'
 import BareButton from 'components/base/forms/BareButton'
 import { HeadingLevel, HeadingText } from 'components/base/typography'
 import IconButton from 'components/base/IconButton'
-import Icon from 'components/icons/Icon'
+import { ChevronDownIcon, CrossIcon } from 'components/icons'
 import './Accordion.scss'
 
 // card: a section of its own. row: an item in a list, which owns the borders.
@@ -90,12 +90,10 @@ const Accordion: FC<AccordionProps> = ({
       >
         {title}
       </span>
-      <Icon
-        name='chevron-down'
+      <ChevronDownIcon
         width={isCard ? 24 : 16}
         fill={colorIconSecondary}
         className='ds-accordion__chevron flex-shrink-0'
-        aria-hidden
       />
     </BareButton>
   )
@@ -141,7 +139,7 @@ const Accordion: FC<AccordionProps> = ({
             aria-label={dismissLabel}
             onClick={onDismiss}
           >
-            <Icon name='close' width={16} />
+            <CrossIcon width={16} />
           </IconButton>
         </div>
       ) : (

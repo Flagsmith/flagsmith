@@ -1,6 +1,6 @@
 import React, { ButtonHTMLAttributes, FC, ReactNode, Ref } from 'react'
 import { NavLink, NavLinkProps } from 'react-router-dom'
-import Icon, { IconName } from 'components/icons/Icon'
+import { IconComponent } from 'components/icons'
 import { BodyText } from 'components/base/typography'
 import './Nav.scss'
 import {
@@ -15,7 +15,7 @@ export type { NavItemSize }
 
 type NavItemOwnProps = {
   // A DS icon at 20px, tinted with the item's state.
-  icon?: IconName
+  icon?: IconComponent
   // Anything else at the start, such as a brand logo, drawn as is.
   leading?: ReactNode
   children: ReactNode
@@ -46,13 +46,13 @@ export type NavItemProps = NavItemLinkProps | NavItemButtonProps
 const NavItemContent: FC<NavItemOwnProps> = ({
   children,
   description,
-  icon,
+  icon: Icon,
   leading,
 }) => (
   <>
-    {icon ? (
+    {Icon ? (
       <span className='ds-nav-item__leading ds-nav-item__icon' aria-hidden>
-        <Icon name={icon} width={20} />
+        <Icon width={20} />
       </span>
     ) : (
       leading && (
