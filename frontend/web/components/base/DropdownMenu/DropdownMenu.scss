@@ -10,10 +10,9 @@
   padding: 4px;
   min-width: 200px;
 
-  // There is no 16px body token
   &--sheet {
     --ds-dropdown-menu-row: 48px;
-    --ds-dropdown-menu-font: 16px;
+    --ds-dropdown-menu-font: var(--font-size-body-lg);
     --ds-dropdown-menu-icon: 20px;
   }
 
