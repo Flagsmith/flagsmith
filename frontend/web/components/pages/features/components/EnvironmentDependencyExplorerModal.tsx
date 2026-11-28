@@ -203,7 +203,7 @@ const EnvironmentDependencyExplorerModal: FC<
         canConnect: draft.canConnect,
         onConnect: (featureId, prerequisiteId) => {
           draft.addEdge(featureId, prerequisiteId)
-          setSelectedEdge(edgeKey(featureId, prerequisiteId))
+          setSelectedEdge(null)
           setSelectedFeatureId(null)
         },
         canReconnect: draft.canReconnect,
@@ -264,8 +264,10 @@ const EnvironmentDependencyExplorerModal: FC<
   }
   function reconnect(key: EdgeKey, prerequisiteId: number) {
     const check = draft.reconnect(key, prerequisiteId)
-    if (check.ok) selectEdge(reconnectedKey(key, prerequisiteId))
-    else toast(check.message, 'danger')
+    if (check.ok) {
+      setSelectedEdge(null)
+      setSelectedFeatureId(null)
+    } else toast(check.message, 'danger')
   }
 
   const openNativeCreate = (pending: PendingExplorerCreate) => {
