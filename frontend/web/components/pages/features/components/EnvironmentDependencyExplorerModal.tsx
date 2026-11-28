@@ -48,6 +48,7 @@ import {
   buildExplorerTableRows,
   featureStateMap,
   filterDependencyEdgesAdvanced,
+  isPrerequisiteFeaturePanel,
 } from './dependencyExplorerUtils'
 
 type ExplorerView = 'graph' | 'table'
@@ -176,6 +177,14 @@ const EnvironmentDependencyExplorerModal: FC<
 
   const selectedState =
     selectedFeatureId !== null ? states.get(selectedFeatureId) : undefined
+  const featureDetailsTitle = useMemo(() => {
+    if (!selectedState) return 'Feature details'
+    const statusOf = (key: EdgeKey) =>
+      draft.isEditing ? draft.edgeStatus(key) : 'live'
+    return isPrerequisiteFeaturePanel(selectedState.id, draft.edges, statusOf)
+      ? 'Prerequisite feature'
+      : 'Feature details'
+  }, [selectedState, draft.edges, draft.isEditing, draft.edgeStatus])
 
   const connectedIds = useMemo(
     () =>
@@ -765,7 +774,7 @@ const EnvironmentDependencyExplorerModal: FC<
                           {shownEdge
                             ? 'Relationship details'
                             : selectedState
-                              ? 'Feature details'
+                              ? featureDetailsTitle
                               : 'Dependency health'}
                         </h6>
                         <Button

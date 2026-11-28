@@ -6,7 +6,7 @@ import { useGetFeatureDependencyImpactQuery } from 'common/services/useFeatureDe
 import { FeatureEnvironmentDependencyState } from 'common/types/responses'
 import {
   configuredLabel,
-  countNoun,
+  isPrerequisiteFeaturePanel,
   statusLabel,
 } from './dependencyExplorerUtils'
 import { LayoutEdge } from './environmentDependencyLayout'
@@ -67,6 +67,201 @@ const prerequisiteSummary = (
   return `${statusLabel(feature.effective_status)} in this environment.`
 }
 
+const dependentMeta = (feature: FeatureEnvironmentDependencyState | undefined) => {
+  if (!feature) return 'Unknown'
+  if (feature.effective_status === 'enabled') {
+    return 'Currently enabled'
+  }
+  return `Currently ${statusLabel(feature.effective_status).toLowerCase()}`
+}
+
+const PrerequisiteFeatureDetails: FC<{
+  environmentId: string
+  feature: FeatureEnvironmentDependencyState
+  activeDependents: LayoutEdge[]
+  totalPrereqs: number
+  isEditing: boolean
+  statusOf: (key: EdgeKey) => EdgeChangeStatus
+  states: Map<number, FeatureEnvironmentDependencyState>
+  onOpenFeature: (featureId: number) => void
+  onSelectFeature: (featureId: number) => void
+}> = ({
+  activeDependents,
+  environmentId,
+  feature,
+  isEditing,
+  onOpenFeature,
+  onSelectFeature,
+  states,
+  statusOf,
+  totalPrereqs,
+}) => {
+  const [simulate, setSimulate] = useState(false)
+  const { data: impact } = useGetFeatureDependencyImpactQuery(
+    { environmentId, featureId: feature.id },
+    { skip: !simulate },
+  )
+  const enabledDependents = activeDependents.filter(
+    (edge) => states.get(edge.feature.id)?.effective_status === 'enabled',
+  ).length
+
+  return (
+    <div className='dependency-explorer-feature-details' aria-live='polite'>
+      <p className='dependency-explorer-feature-details-eyebrow mb-2'>
+        Prerequisite feature
+      </p>
+      <div className='dependency-explorer-feature-details-identity'>
+        <h4 className='dependency-explorer-feature-details-name mb-2'>
+          {feature.name}
+        </h4>
+        <div className='dependency-explorer-feature-details-status'>
+          <span
+            className='rounded-circle d-inline-block flex-shrink-0'
+            style={{
+              backgroundColor: statusColour[feature.effective_status],
+              height: 8,
+              width: 8,
+            }}
+            aria-hidden
+          />
+          <span>{statusLabel(feature.effective_status)}</span>
+        </div>
+      </div>
+
+      <dl className='dependency-explorer-feature-details-metrics'>
+        <div>
+          <dt>Direct dependents</dt>
+          <dd>{activeDependents.length}</dd>
+        </div>
+        <div>
+          <dt>Prerequisites</dt>
+          <dd>{totalPrereqs}</dd>
+        </div>
+      </dl>
+
+      <section className='dependency-explorer-feature-details-section'>
+        <h6 className='dependency-explorer-feature-details-heading'>Required by</h6>
+        <ul className='list-unstyled mb-0 dependency-explorer-feature-details-dependents'>
+          {activeDependents.map((edge) => {
+            const dependent = states.get(edge.feature.id)
+            const change = statusOf(edgeKey(edge.feature.id, feature.id))
+            return (
+              <li key={edge.feature.id}>
+                <button
+                  type='button'
+                  className='dependency-explorer-feature-details-dependent'
+                  onClick={() => onSelectFeature(edge.feature.id)}
+                >
+                  <span
+                    className='rounded-circle d-inline-block flex-shrink-0'
+                    style={{
+                      backgroundColor:
+                        dependent?.effective_status === 'unknown'
+                          ? 'transparent'
+                          : statusColour[
+                              dependent?.effective_status ?? 'unknown'
+                            ],
+                      border: `1px solid ${
+                        statusColour[dependent?.effective_status ?? 'unknown']
+                      }`,
+                      height: 8,
+                      width: 8,
+                    }}
+                    aria-hidden
+                  />
+                  <span className='dependency-explorer-feature-details-dependent-text'>
+                    <span className='dependency-explorer-feature-details-dependent-name'>
+                      {edge.feature.name}
+                      {changeBadge(change)}
+                    </span>
+                    <span className='dependency-explorer-feature-details-dependent-meta'>
+                      {dependentMeta(dependent)}
+                    </span>
+                  </span>
+                  <Icon
+                    name='chevron-right'
+                    width={16}
+                    height={16}
+                    className='dependency-explorer-feature-details-prereq-chevron'
+                    fill='currentColor'
+                  />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      {!isEditing && enabledDependents > 0 && (
+        <div className='dependency-explorer-feature-details-impact'>
+          <Icon name='warning' width={18} height={18} fill='var(--color-icon-warning)' />
+          <div>
+            <div className='dependency-explorer-feature-details-impact-title'>
+              Potential impact
+            </div>
+            <p className='dependency-explorer-feature-details-impact-copy mb-0'>
+              Disabling this flag would block {enabledDependents} currently enabled{' '}
+              {enabledDependents === 1 ? 'feature' : 'features'} at the environment
+              level.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {!isEditing && (
+        <>
+          <Button
+            theme={simulate ? 'primary' : 'primary'}
+            className='dependency-explorer-feature-details-simulate'
+            onClick={() => setSimulate((value) => !value)}
+          >
+            {simulate ? 'Hide simulation' : 'Simulate disabling'}
+          </Button>
+          {simulate && impact && (
+            <>
+              <Banner type='warning' className='my-0'>
+                Structural reachability only – no live values change.
+              </Banner>
+              <ul className='list-unstyled mb-0 dependency-explorer-feature-details-dependents'>
+                {impact.direct_dependents.map((edge) => (
+                  <li key={edge.feature.id}>
+                    <button
+                      type='button'
+                      className='dependency-explorer-feature-details-dependent'
+                      onClick={() => onSelectFeature(edge.feature.id)}
+                    >
+                      <span className='dependency-explorer-feature-details-dependent-text'>
+                        <span className='dependency-explorer-feature-details-dependent-name'>
+                          {edge.feature.name}
+                        </span>
+                        <span className='dependency-explorer-feature-details-dependent-meta'>
+                          Would become{' '}
+                          {statusLabel(
+                            states.get(edge.feature.id)?.effective_status ??
+                              'unknown',
+                          ).toLowerCase()}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )}
+
+      <Button
+        theme='outline'
+        className='dependency-explorer-feature-details-open'
+        onClick={() => onOpenFeature(feature.id)}
+      >
+        Open feature
+      </Button>
+    </div>
+  )
+}
+
 const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
   draft,
   edges,
@@ -76,11 +271,6 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
   onSelectFeature,
   states,
 }) => {
-  const [exploreImpact, setExploreImpact] = useState(false)
-  const { data: impact } = useGetFeatureDependencyImpactQuery(
-    { environmentId, featureId: feature.id },
-    { skip: !exploreImpact },
-  )
   const { isEditing } = draft
   const statusOf = (key: EdgeKey) => draft.edgeStatus(key)
   const prerequisites = edges.filter((edge) => edge.feature.id === feature.id)
@@ -88,15 +278,42 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
   const activePrerequisites = prerequisites.filter(
     (edge) => statusOf(edgeKey(feature.id, edge.prerequisite.id)) !== 'removed',
   )
+  const activeDependents = dependents.filter(
+    (edge) => statusOf(edgeKey(edge.feature.id, feature.id)) !== 'removed',
+  )
   const satisfiedCount = activePrerequisites.filter(
     (edge) => states.get(edge.prerequisite.id)?.configured_enabled === true,
   ).length
   const totalPrereqs = activePrerequisites.length
   const progress =
     totalPrereqs > 0 ? Math.round((satisfiedCount / totalPrereqs) * 100) : 0
+  const prerequisitePanel = isPrerequisiteFeaturePanel(
+    feature.id,
+    edges,
+    statusOf,
+  )
+
+  if (prerequisitePanel) {
+    return (
+      <PrerequisiteFeatureDetails
+        environmentId={environmentId}
+        feature={feature}
+        activeDependents={activeDependents}
+        totalPrereqs={totalPrereqs}
+        isEditing={isEditing}
+        statusOf={statusOf}
+        states={states}
+        onOpenFeature={onOpenFeature}
+        onSelectFeature={onSelectFeature}
+      />
+    )
+  }
 
   return (
     <div className='dependency-explorer-feature-details' aria-live='polite'>
+      <p className='dependency-explorer-feature-details-eyebrow mb-2'>
+        Dependent feature
+      </p>
       <div className='dependency-explorer-feature-details-identity'>
         <h4 className='dependency-explorer-feature-details-name mb-2'>
           {feature.name}
@@ -141,7 +358,7 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
             style={
               {
                 '--dependency-prereq-progress': `${progress}%`,
-              } as React.CSSProperties
+              } as CSSProperties
             }
           />
           <ul className='list-unstyled mb-0 dependency-explorer-feature-details-prereqs'>
@@ -223,47 +440,6 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
         </section>
       )}
 
-      {!!dependents.length && (
-        <section className='dependency-explorer-feature-details-section'>
-          <h6 className='dependency-explorer-feature-details-heading'>
-            Required by ({dependents.length})
-          </h6>
-          <ul className='list-unstyled mb-0 dependency-explorer-feature-details-prereqs'>
-            {dependents.map((edge) => (
-              <li key={edge.feature.id}>
-                <button
-                  type='button'
-                  className='dependency-explorer-feature-details-prereq'
-                  onClick={() => onSelectFeature(edge.feature.id)}
-                >
-                  <span className='dependency-explorer-feature-details-prereq-text'>
-                    <span className='dependency-explorer-feature-details-prereq-name'>
-                      {edge.feature.name}
-                      {changeBadge(
-                        statusOf(edgeKey(edge.feature.id, feature.id)),
-                      )}
-                    </span>
-                    <span className='dependency-explorer-feature-details-prereq-meta'>
-                      {statusLabel(
-                        states.get(edge.feature.id)?.effective_status ??
-                          'unknown',
-                      )}
-                    </span>
-                  </span>
-                  <Icon
-                    name='chevron-right'
-                    width={16}
-                    height={16}
-                    className='dependency-explorer-feature-details-prereq-chevron'
-                    fill='currentColor'
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {isEditing && (
         <AddPrerequisiteControl
           featureId={feature.id}
@@ -272,49 +448,6 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
           canConnect={draft.canConnect}
           onAdd={(prerequisiteId) => draft.addEdge(feature.id, prerequisiteId)}
         />
-      )}
-
-      {!isEditing && feature.dependent_count > 0 && (
-        <>
-          <Button
-            theme={exploreImpact ? 'primary' : 'outline'}
-            size='small'
-            className='mt-2 w-100'
-            onClick={() => setExploreImpact((value) => !value)}
-          >
-            {exploreImpact
-              ? 'Showing structural impact'
-              : 'Explore impact of disabling'}
-          </Button>
-          {exploreImpact && impact && (
-            <>
-              <Banner type='warning' className='my-2'>
-                Structural reachability only – no live values change.
-              </Banner>
-              {impact.direct_dependents.map((edge) => (
-                <div
-                  key={edge.feature.id}
-                  className='d-flex justify-content-between py-1 border-bottom'
-                >
-                  <Button
-                    theme='text'
-                    size='small'
-                    onClick={() => onSelectFeature(edge.feature.id)}
-                  >
-                    {edge.feature.name}
-                  </Button>
-                  <span className='text-muted small'>
-                    Currently{' '}
-                    {statusLabel(
-                      states.get(edge.feature.id)?.effective_status ??
-                        'unknown',
-                    ).toLowerCase()}
-                  </span>
-                </div>
-              ))}
-            </>
-          )}
-        </>
       )}
 
       <Button

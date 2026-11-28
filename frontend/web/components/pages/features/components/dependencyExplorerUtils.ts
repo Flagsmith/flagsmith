@@ -1,4 +1,6 @@
 import { FeatureEnvironmentDependencyState } from 'common/types/responses'
+import type { EdgeChangeStatus, EdgeKey } from './dependencyDraft'
+import { edgeKey } from './dependencyDraft'
 import type { LayoutEdge } from './environmentDependencyLayout'
 
 // The parts of a graph the filters read, live or drafted.
@@ -218,4 +220,17 @@ export function buildExplorerTableRows(
   }
   rows.sort((a, b) => a.name.localeCompare(b.name))
   return rows
+}
+
+export function isPrerequisiteFeaturePanel(
+  featureId: number,
+  edges: LayoutEdge[],
+  edgeStatus: (key: EdgeKey) => EdgeChangeStatus,
+): boolean {
+  const prerequisites = edges.filter((edge) => edge.feature.id === featureId)
+  const dependents = edges.filter((edge) => edge.prerequisite.id === featureId)
+  const activePrerequisites = prerequisites.filter(
+    (edge) => edgeStatus(edgeKey(featureId, edge.prerequisite.id)) !== 'removed',
+  )
+  return dependents.length > 0 && activePrerequisites.length === 0
 }

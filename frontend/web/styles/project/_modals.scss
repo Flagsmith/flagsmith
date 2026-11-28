@@ -320,6 +320,106 @@ $side-width: 800px;
     min-width: 0;
   }
 
+  .dependency-explorer-feature-details-eyebrow {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-transform: none;
+  }
+
+  .dependency-explorer-feature-details-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-border-default);
+    border-bottom: 1px solid var(--color-border-default);
+
+    dt {
+      margin: 0 0 4px;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--color-text-secondary);
+    }
+
+    dd {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+  }
+
+  .dependency-explorer-feature-details-dependents {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .dependency-explorer-feature-details-dependent {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    text-align: left;
+    color: inherit;
+
+    &:hover {
+      background: var(--color-surface-hover, rgba(0, 0, 0, 0.04));
+    }
+  }
+
+  .dependency-explorer-feature-details-dependent-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    gap: 2px;
+  }
+
+  .dependency-explorer-feature-details-dependent-name {
+    font-size: 14px;
+    font-weight: 500;
+    word-break: break-word;
+  }
+
+  .dependency-explorer-feature-details-dependent-meta {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+
+  .dependency-explorer-feature-details-impact {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border-warning, #f3d19e);
+    background: var(--color-surface-warning-subtle, rgba(242, 169, 0, 0.08));
+  }
+
+  .dependency-explorer-feature-details-impact-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .dependency-explorer-feature-details-impact-copy {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+  }
+
+  .dependency-explorer-feature-details-simulate {
+    width: 100%;
+    justify-content: center;
+  }
+
   .dependency-explorer-feature-details-name {
     font-size: 1.25rem;
     font-weight: 600;
