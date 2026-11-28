@@ -1,5 +1,6 @@
 import { FC } from 'react'
-import Button from 'components/base/forms/Button'
+import IconButton from 'components/base/IconButton'
+import Icon from 'components/icons/Icon'
 
 type GraphCanvasControlsProps = {
   zoomPercent: number
@@ -19,31 +20,51 @@ const GraphCanvasControls: FC<GraphCanvasControlsProps> = ({
   zoomPercent,
 }) => (
   <div
-    className='dependency-explorer-canvas-controls d-flex align-items-center gap-1'
+    className='dependency-explorer-canvas-controls'
     role='toolbar'
     aria-label='Graph view controls'
   >
-    <Button theme='outline' size='xSmall' onClick={onZoomOut} aria-label='Zoom out'>
+    <IconButton
+      aria-label='Zoom out'
+      title='Zoom out'
+      variant='ghost'
+      size='small'
+      onClick={onZoomOut}
+    >
       −
-    </Button>
-    <span className='small text-muted' style={{ minWidth: 40, textAlign: 'center' }}>
+    </IconButton>
+    <span className='dependency-explorer-zoom-label' aria-live='polite'>
       {zoomPercent}%
     </span>
-    <Button theme='outline' size='xSmall' onClick={onZoomIn} aria-label='Zoom in'>
+    <IconButton
+      aria-label='Zoom in'
+      title='Zoom in'
+      variant='ghost'
+      size='small'
+      onClick={onZoomIn}
+    >
       +
-    </Button>
-    <Button theme='outline' size='xSmall' onClick={onFit}>
-      Fit to view
-    </Button>
-    <Button
-      theme='outline'
-      size='xSmall'
+    </IconButton>
+    <span className='dependency-explorer-canvas-controls-sep' aria-hidden />
+    <IconButton
+      aria-label='Fit to view'
+      title='Fit to view'
+      variant='ghost'
+      size='small'
+      onClick={onFit}
+    >
+      <Icon name='expand' width={14} height={14} />
+    </IconButton>
+    <IconButton
+      aria-label='Reset layout'
+      title='Put moved nodes back in their columns. Relationships are not affected.'
+      variant='ghost'
+      size='small'
       onClick={onResetLayout}
       disabled={!canResetLayout}
-      title='Put moved nodes back in their columns. Relationships are not affected.'
     >
-      Reset layout
-    </Button>
+      <Icon name='refresh' width={14} height={14} />
+    </IconButton>
   </div>
 )
 

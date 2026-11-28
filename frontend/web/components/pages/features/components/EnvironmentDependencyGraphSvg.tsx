@@ -71,6 +71,7 @@ type EnvironmentDependencyGraphSvgProps = {
   // A feature dragged from the palette was dropped at this canvas point.
   onDropFeature?: (featureId: number, at: Point) => void
   onCanvasContextMenu?: (client: { x: number; y: number }) => void
+  evaluationNote?: string
 }
 
 type Gesture =
@@ -113,19 +114,48 @@ const Arrowhead: FC<{ id: string; fill: string }> = ({ fill, id }) => (
   </marker>
 )
 
-const edgePath = (from: Point, to: Point) => {
+const edgePath = (from: Point, to: Point, endOffset = 0) => {
   const x1 = from.x + W
   const y1 = from.y + H / 2
   const x2 = to.x - ARROW_GAP
-  const y2 = to.y + H / 2
-  const bend = Math.max(60, Math.abs(x2 - x1) / 2)
+  const y2 = to.y + H / 2 + endOffset
+  const bend = Math.max(72, Math.abs(x2 - x1) * 0.45)
   return `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
+}
+
+const linkEndOffsets = (
+  links: { fromKey: string; toKey: string }[],
+  byKey: Map<string, GraphNode>,
+) => {
+  const grouped = new Map<string, typeof links>()
+  links.forEach((link) => {
+    const bucket = grouped.get(link.toKey) ?? []
+    bucket.push(link)
+    grouped.set(link.toKey, bucket)
+  })
+  const offsets = new Map<string, number>()
+  grouped.forEach((bucket) => {
+    bucket
+      .slice()
+      .sort(
+        (a, b) =>
+          (byKey.get(a.fromKey)?.y ?? 0) - (byKey.get(b.fromKey)?.y ?? 0),
+      )
+      .forEach((link, index) => {
+        offsets.set(
+          `${link.fromKey}->${link.toKey}`,
+          (index - (bucket.length - 1) / 2) * 12,
+        )
+      })
+  })
+  return offsets
 }
 
 const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   connect,
   edgeStatus,
   edges,
+  evaluationNote,
   extraFeatureIds = NO_EXTRAS,
   features,
   onCanvasContextMenu,
@@ -158,6 +188,10 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   const byKey = useMemo(
     () => new Map(nodes.map((node) => [node.key, node])),
     [nodes],
+  )
+  const endOffsets = useMemo(
+    () => linkEndOffsets(layout.links, byKey),
+    [layout.links, byKey],
   )
   const viewport = useGraphViewport(svgRef, layout.width, layout.height)
   const lastFitSize = useRef({ h: 0, w: 0 })
@@ -417,16 +451,6 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
         onCanvasContextMenu({ x: event.clientX, y: event.clientY })
       }}
     >
-      <div className='d-flex flex-wrap align-items-center gap-2 px-2 py-1 border-bottom'>
-        <GraphCanvasControls
-          zoomPercent={viewport.zoomPercent}
-          onZoomIn={viewport.zoomIn}
-          onZoomOut={viewport.zoomOut}
-          onFit={viewport.fit}
-          onResetLayout={onResetLayout}
-          canResetLayout={Object.keys(positions).length > 0}
-        />
-      </div>
       <div className='dependency-explorer-canvas-wrap'>
       <svg
         ref={svgRef}
@@ -503,7 +527,11 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
             const key = edgeKey(link.fromId, link.toId)
             const status = edgeStatus?.(key) ?? 'live'
             const active = isLinkActive(link.fromId, link.toId)
-            const d = edgePath(from, to)
+            const d = edgePath(
+              from,
+              to,
+              endOffsets.get(`${link.fromKey}->${link.toKey}`) ?? 0,
+            )
             const faded = hasSelection && !active && status === 'live'
             const label = `${from.name} requires ${to.name}${
               status === 'added'
@@ -600,7 +628,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
             aria-expanded={minimapOpen}
             aria-label={minimapOpen ? 'Hide minimap' : 'Show minimap'}
           >
-            {minimapOpen ? 'Hide map' : 'Map'}
+            {minimapOpen ? 'Hide' : 'Map'}
           </button>
           {minimapOpen && (
             <svg
@@ -656,8 +684,8 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                       y1={from.y + H / 2}
                       x2={to.x}
                       y2={to.y + H / 2}
-                      stroke='var(--color-border-default)'
-                      strokeWidth={6}
+                      stroke='var(--color-text-secondary)'
+                      strokeWidth={8}
                     />
                   )
                 })}
@@ -669,42 +697,46 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                     width={W}
                     height={H}
                     rx={6}
-                    fill='var(--color-text-secondary)'
-                    opacity={0.35}
+                    fill='var(--color-text-default)'
+                    opacity={0.55}
                   />
                 ))}
               </g>
               <rect
                 x={4 + worldLeft * miniScale}
                 y={4 + worldTop * miniScale}
-                width={worldW * miniScale}
-                height={worldH * miniScale}
-                fill='var(--color-text-secondary)'
-                fillOpacity={0.12}
-                stroke='var(--color-text-secondary)'
-                strokeWidth={1.5}
+                width={Math.max(8, worldW * miniScale)}
+                height={Math.max(8, worldH * miniScale)}
+                fill='var(--color-surface-action-subtle, rgba(99, 91, 255, 0.12))'
+                fillOpacity={0.35}
+                stroke='var(--color-text-default)'
+                strokeWidth={1.75}
                 pointerEvents='none'
               />
             </svg>
           )}
         </div>
       )}
+        <GraphCanvasControls
+          zoomPercent={viewport.zoomPercent}
+          onZoomIn={viewport.zoomIn}
+          onZoomOut={viewport.zoomOut}
+          onFit={viewport.fit}
+          onResetLayout={onResetLayout}
+          canResetLayout={Object.keys(positions).length > 0}
+        />
       </div>
-      <div
-        className='d-flex flex-wrap align-items-center gap-3 px-3 py-2 border-top'
-        aria-live='polite'
-      >
+      <div className='dependency-explorer-status-bar' aria-live='polite'>
         {refusalText ? (
           <span className='small text-danger'>{refusalText}</span>
         ) : (
           <>
-            {(['enabled', 'disabled', 'blocked', 'unknown'] as const).map((s) => (
+            {(['enabled', 'disabled', 'blocked'] as const).map((s) => (
               <span key={s} className='d-flex align-items-center gap-1 small'>
                 <span
                   className='rounded-circle d-inline-block'
                   style={{
-                    backgroundColor: s === 'unknown' ? 'transparent' : statusColour[s],
-                    border: `1px solid ${statusColour[s]}`,
+                    backgroundColor: statusColour[s],
                     height: 8,
                     width: 8,
                   }}
@@ -716,15 +748,15 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
             {edgeStatus && (
               <>
                 <span className='small' style={{ color: ADDED_EDGE }}>
-                  - - Pending addition
+                  Pending addition
                 </span>
                 <span className='small' style={{ color: REMOVED_EDGE }}>
-                  ··· Pending removal
+                  Pending removal
                 </span>
               </>
             )}
             <span className='text-muted small ms-auto'>
-              Arrows: dependent → prerequisite
+              {evaluationNote || 'Environment-level evaluation'}
             </span>
           </>
         )}

@@ -30,6 +30,7 @@ import DependencyEditBar from './DependencyEditBar'
 import DependencyChangesReview from './DependencyChangesReview'
 import SelectedEdgePanel from './SelectedEdgePanel'
 import SelectedFeaturePanel from './SelectedFeaturePanel'
+import DependencyHealthPanel from './DependencyHealthPanel'
 import { EdgeKey, edgeKey, reconnectedKey } from './dependencyDraft'
 import { FEATURE_DRAG_TYPE } from './graphTheme'
 import { useDependencyDraft } from './useDependencyDraft'
@@ -479,16 +480,27 @@ const EnvironmentDependencyExplorerModal: FC<
         />
       )}
       {inThreePanes && !shownEdge && !selectedState && (
-        <p className='text-muted small border rounded p-3 mt-3 mb-0'>
-          Select a feature or a relationship to see its details.
-        </p>
+        <DependencyHealthPanel
+          features={draft.states}
+          edges={draft.edges}
+          onSelectFeature={selectFeature}
+        />
       )}
     </>
   )
 
   return (
     <ModalDefault
-      title='Dependency explorer'
+      title={
+        <div className='dependency-explorer-title'>
+          <div>Dependency explorer</div>
+          <div className='dependency-explorer-title-meta'>
+            {resolvedEnvName}
+            {' · '}
+            {draft.isEditing ? 'Editing draft' : 'Read-only'}
+          </div>
+        </div>
+      }
       isOpen={isOpen}
       toggle={close}
       onDismiss={close}
@@ -496,85 +508,64 @@ const EnvironmentDependencyExplorerModal: FC<
         isExpanded ? 'dependency-explorer-modal--expanded' : ''
       }`}
       headerExtra={
-        <IconButton
-          aria-label={isExpanded ? 'Exit full screen' : 'Full screen'}
-          title={isExpanded ? 'Exit full screen' : 'Full screen'}
-          variant='ghost'
-          size='medium'
-          onClick={() => setIsExpanded((value) => !value)}
-          aria-pressed={isExpanded}
-        >
-          <Icon
-            name={isExpanded ? 'height' : 'expand'}
-            width={20}
-            height={20}
-          />
-        </IconButton>
-      }
-    >
-      <DirtyFormModal />
-      <div className='dependency-explorer-header'>
-        <div className='dependency-explorer-meta'>
-          <span className='fw-semibold text-body' title={resolvedEnvName}>
-            {resolvedEnvName}
-          </span>
-          <span
-            aria-live='polite'
-            title={
-              draft.isEditing
-                ? 'Changes stay in this draft until you review and apply them.'
-                : 'Inspecting dependencies does not change any flag values.'
-            }
-          >
-            {draft.isEditing ? 'Editing draft' : 'Read-only'}
-          </span>
-        </div>
-        {!!cards.length && (
-          <div
-            className='dependency-explorer-stats'
-            role='group'
-            aria-label='Dependency statistics'
-          >
-            {cards.map((card, index) => (
-              <span key={card.label}>
-                {index > 0 && (
-                  <span className='dependency-explorer-sep' aria-hidden>
-                    ·
-                  </span>
-                )}
-                <span
-                  className={
-                    card.label === 'Blocked'
-                      ? 'dependency-explorer-stat-blocked'
-                      : undefined
-                  }
-                  title={card.help}
-                >
-                  {card.label}{' '}
-                  <strong>
-                    {card.value}
-                    {draft.isEditing && card.label !== 'Features' ? '*' : ''}
-                  </strong>
-                </span>
-              </span>
-            ))}
-          </div>
-        )}
-        <div className='dependency-explorer-header-actions'>
+        <>
           {!draft.isEditing && canEdit && (
             <Button
               theme='primary'
               size='small'
+              className='me-2'
               onClick={draft.start}
               disabled={isLoading || isError}
               data-test='edit-dependencies-btn'
             >
-              <Icon name='edit' width={14} height={14} className='me-1' />
               Edit dependencies
             </Button>
           )}
+          <IconButton
+            aria-label={isExpanded ? 'Exit full screen' : 'Full screen'}
+            title={isExpanded ? 'Exit full screen' : 'Full screen'}
+            variant='ghost'
+            size='medium'
+            onClick={() => setIsExpanded((value) => !value)}
+            aria-pressed={isExpanded}
+          >
+            <Icon
+              name={isExpanded ? 'height' : 'expand'}
+              width={20}
+              height={20}
+            />
+          </IconButton>
+        </>
+      }
+    >
+      <DirtyFormModal />
+      {!!cards.length && (
+        <div
+          className='dependency-explorer-stats'
+          role='group'
+          aria-label='Dependency statistics'
+        >
+          {cards.map((card) => (
+            <div
+              key={card.label}
+              className={`dependency-explorer-stat ${
+                card.label === 'Blocked'
+                  ? 'dependency-explorer-stat-blocked'
+                  : ''
+              }`}
+              title={card.help}
+            >
+              <span className='dependency-explorer-stat-label'>
+                {card.label}
+              </span>
+              <span className='dependency-explorer-stat-value'>
+                {card.value}
+                {draft.isEditing && card.label !== 'Features' ? '*' : ''}
+              </span>
+            </div>
+          ))}
         </div>
-      </div>
+      )}
       {(!canEdit && mode !== 'direct') ||
       (!canEdit && mode === 'direct' && canManage === false) ? (
         <p className='text-muted small mb-2'>
@@ -601,6 +592,7 @@ const EnvironmentDependencyExplorerModal: FC<
             <Input
               search
               size='small'
+              className='dependency-explorer-search'
               value={filterText}
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 setFilterText(e.target.value)
@@ -643,18 +635,18 @@ const EnvironmentDependencyExplorerModal: FC<
                 type='button'
                 theme={view === 'graph' ? 'primary' : 'outline'}
                 size='small'
+                className={view === 'graph' ? '' : 'text-muted'}
                 onClick={() => setView('graph')}
               >
-                <Icon name='layers' width={14} height={14} className='me-1' />
                 Graph
               </Button>
               <Button
                 type='button'
                 theme={view === 'table' ? 'primary' : 'outline'}
                 size='small'
+                className={view === 'table' ? '' : 'text-muted'}
                 onClick={() => setView('table')}
               >
-                <Icon name='list' width={14} height={14} className='me-1' />
                 Table
               </Button>
             </div>
@@ -761,6 +753,7 @@ const EnvironmentDependencyExplorerModal: FC<
                           setConnectPick(null)
                           setCanvasMenu(client)
                         }}
+                        evaluationNote='Environment-level evaluation'
                       />
                     ) : (
                       <div
@@ -781,7 +774,11 @@ const EnvironmentDependencyExplorerModal: FC<
                   {inThreePanes && detailsOpen && (
                     <div className='dependency-explorer-workspace-details'>
                       <div className='dependency-explorer-sidebar-header'>
-                        <h6 className='mb-0'>Details</h6>
+                        <h6 className='mb-0'>
+                          {shownEdge || selectedState
+                            ? 'Details'
+                            : 'Dependency health'}
+                        </h6>
                         <Button
                           theme='text'
                           size='xSmall'
@@ -823,14 +820,6 @@ const EnvironmentDependencyExplorerModal: FC<
                 />
               )}
 
-              {data?.limitations?.includes(
-                'identity_overrides_not_evaluated',
-              ) && (
-                <p className='text-muted small mt-3 mb-0'>
-                  Identity and segment overrides are not evaluated in this
-                  view – states reflect environment-level configuration only.
-                </p>
-              )}
             </>
           )}
         </div>

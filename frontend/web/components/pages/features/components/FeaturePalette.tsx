@@ -62,8 +62,8 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
         )}
       </div>
       <Button
-        theme='primary'
-        className='w-100 mb-2'
+        theme='outline'
+        className='w-100 mb-2 dependency-explorer-create-btn'
         onClick={onCreateFeature}
         disabled={!canCreate}
         title={

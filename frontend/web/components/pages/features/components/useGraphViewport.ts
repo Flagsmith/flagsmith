@@ -7,7 +7,7 @@ const MIN_ZOOM = 0.3
 const MAX_ZOOM = 2
 const STEP = 1.2
 const FIT_PADDING = 24
-const FIT_MAX = 1.35
+const FIT_MAX = 1
 
 const clamp = (k: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, k))
 

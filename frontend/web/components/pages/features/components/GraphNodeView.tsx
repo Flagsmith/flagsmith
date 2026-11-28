@@ -90,15 +90,15 @@ const GraphNodeView: FC<GraphNodeViewProps> = ({
       />
       <text
         x={node.x + 26}
-        y={node.y + 24}
+        y={node.y + 22}
         fill='var(--color-text-default)'
         style={{ fontSize: 13, fontWeight: 600, pointerEvents: 'none' }}
       >
-        {node.name.length > 24 ? `${node.name.slice(0, 22)}…` : node.name}
+        {node.name.length > 22 ? `${node.name.slice(0, 20)}…` : node.name}
       </text>
       <text
         x={node.x + 26}
-        y={node.y + 42}
+        y={node.y + H - 12}
         fill='var(--color-text-secondary)'
         style={{ fontSize: 11, pointerEvents: 'none' }}
       >

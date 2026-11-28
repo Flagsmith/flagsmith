@@ -35,14 +35,14 @@ export type DependencyGraphLayout = {
 export type LayoutEdge = Pick<DependencyEdge, 'feature' | 'prerequisite'>
 
 export const graphNodeDimensions = {
-  width: 220,
-  height: 58,
+  width: 196,
+  height: 52,
 }
 
-const PADDING_X = 24
+const PADDING_X = 28
 const HEADER_Y = 22
-const COLUMN_GAP = 168
-const ROW_GAP = 76
+const COLUMN_GAP = 200
+const ROW_GAP = 68
 const NODE_TOP = 44
 
 const columnX = (column: 'dependent' | 'prerequisite') =>
@@ -93,11 +93,60 @@ export function buildDependencyGraphLayout(
       (nameById.get(a) ?? '').localeCompare(nameById.get(b) ?? ''),
     )
 
+  const leftNeighbors = new Map<number, number[]>()
+  const rightNeighbors = new Map<number, number[]>()
+  edges.forEach((edge) => {
+    leftNeighbors.set(edge.feature.id, [
+      ...(leftNeighbors.get(edge.feature.id) ?? []),
+      edge.prerequisite.id,
+    ])
+    rightNeighbors.set(edge.prerequisite.id, [
+      ...(rightNeighbors.get(edge.prerequisite.id) ?? []),
+      edge.feature.id,
+    ])
+  })
+
+  const byBarycenter = (
+    ids: number[],
+    neighbors: Map<number, number[]>,
+    other: number[],
+  ) => {
+    const indexOf = new Map(other.map((id, index) => [id, index]))
+    return [...ids].sort((a, b) => {
+      const avg = (id: number) => {
+        const linked = neighbors.get(id) ?? []
+        if (!linked.length) return other.length / 2
+        return (
+          linked.reduce((sum, item) => sum + (indexOf.get(item) ?? 0), 0) /
+          linked.length
+        )
+      }
+      const delta = avg(a) - avg(b)
+      if (Math.abs(delta) > 1e-6) return delta
+      return (nameById.get(a) ?? '').localeCompare(nameById.get(b) ?? '')
+    })
+  }
+
+  let orderedDependents = sortByName(dependentIds)
+  let orderedPrerequisites = sortByName(prerequisiteIds)
+  for (let pass = 0; pass < 6; pass += 1) {
+    orderedDependents = byBarycenter(
+      orderedDependents,
+      leftNeighbors,
+      orderedPrerequisites,
+    )
+    orderedPrerequisites = byBarycenter(
+      orderedPrerequisites,
+      rightNeighbors,
+      orderedDependents,
+    )
+  }
+
   const placeColumn = (
     ids: number[],
     column: 'dependent' | 'prerequisite',
   ): GraphNode[] =>
-    sortByName(ids).map((id, index) => ({
+    ids.map((id, index) => ({
       key: nodeKey(column, id),
       id,
       column,
@@ -124,8 +173,8 @@ export function buildDependencyGraphLayout(
   }))
 
   const nodes = [
-    ...placeColumn(dependentIds, 'dependent'),
-    ...placeColumn(prerequisiteIds, 'prerequisite'),
+    ...placeColumn(orderedDependents, 'dependent'),
+    ...placeColumn(orderedPrerequisites, 'prerequisite'),
     ...looseNodes,
   ]
 

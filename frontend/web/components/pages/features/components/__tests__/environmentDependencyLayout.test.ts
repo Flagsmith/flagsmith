@@ -59,6 +59,18 @@ describe('environmentDependencyLayout', () => {
     )
   })
 
+  it('keeps features that share a prerequisite next to each other', () => {
+    const layout = buildDependencyGraphLayout(starEdges)
+    const left = layout.nodes
+      .filter((node) => node.column === 'dependent')
+      .sort((a, b) => a.y - b.y)
+      .map((node) => node.name)
+    const paymentKids = ['discount_engine', 'legacy_checkout']
+      .map((name) => left.indexOf(name))
+      .sort((a, b) => a - b)
+    expect(paymentKids[1] - paymentKids[0]).toBe(1)
+  })
+
   it('returns empty layout for no edges', () => {
     const layout = buildDependencyGraphLayout([])
     expect(layout.nodes).toHaveLength(0)
