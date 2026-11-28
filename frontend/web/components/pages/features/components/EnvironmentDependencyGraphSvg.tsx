@@ -44,6 +44,11 @@ export type GraphConnect = {
   canReconnect: (key: EdgeKey, prerequisiteId: number) => ConnectCheck
   onReconnect: (key: EdgeKey, prerequisiteId: number) => void
   onRefused: (message: string) => void
+  onConnectEmpty?: (
+    fromId: number,
+    client: { x: number; y: number },
+    reconnectKey?: EdgeKey,
+  ) => void
 }
 
 type EnvironmentDependencyGraphSvgProps = {
@@ -65,12 +70,18 @@ type EnvironmentDependencyGraphSvgProps = {
   connect?: GraphConnect
   // A feature dragged from the palette was dropped at this canvas point.
   onDropFeature?: (featureId: number, at: Point) => void
+  onCanvasContextMenu?: (client: { x: number; y: number }) => void
 }
 
 type Gesture =
   | { kind: 'pan'; last: Point }
   | { kind: 'node'; node: GraphNode; grab: Point; start: Point; moved: boolean }
-  | { kind: 'connect'; fromId: number; reconnectKey?: EdgeKey }
+  | {
+      kind: 'connect'
+      fromId: number
+      reconnectKey?: EdgeKey
+      lastClient: Point
+    }
 
 // The line drawn while dragging a new edge, or an edge's prerequisite end.
 type ConnectPreview = {
@@ -117,6 +128,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   edges,
   extraFeatureIds = NO_EXTRAS,
   features,
+  onCanvasContextMenu,
   onDropFeature,
   onMoveNode,
   onResetLayout,
@@ -220,7 +232,11 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     if (event.button !== 0) return
     event.stopPropagation()
     const from = { x: node.x + W, y: node.y + H / 2 }
-    gesture.current = { fromId: node.id, kind: 'connect' }
+    gesture.current = {
+      fromId: node.id,
+      kind: 'connect',
+      lastClient: { x: event.clientX, y: event.clientY },
+    }
     setPreview({ from, fromId: node.id, overId: null, to: from })
     capture(event)
   }
@@ -235,7 +251,12 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     if (event.button !== 0) return
     event.stopPropagation()
     const from = { x: dependent.x + W, y: dependent.y + H / 2 }
-    gesture.current = { fromId: dependent.id, kind: 'connect', reconnectKey: key }
+    gesture.current = {
+      fromId: dependent.id,
+      kind: 'connect',
+      lastClient: { x: event.clientX, y: event.clientY },
+      reconnectKey: key,
+    }
     setPreview({ from, fromId: dependent.id, overId: null, reconnectKey: key, to: at })
     capture(event)
   }
@@ -262,6 +283,8 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
       })
       return
     }
+    if (current.kind !== 'connect') return
+    current.lastClient = { x: event.clientX, y: event.clientY }
     const over = nodeAt(world)
     setPreview((previous) =>
       previous && {
@@ -279,14 +302,29 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     if (current?.kind === 'node' && !current.moved) {
       onSelectFeature(current.node.id)
     }
-    if (current?.kind === 'connect' && preview?.overId && connect) {
-      const { reconnectKey } = current
-      const check = reconnectKey
-        ? connect.canReconnect(reconnectKey, preview.overId)
-        : connect.canConnect(current.fromId, preview.overId)
-      if (!check.ok) connect.onRefused(check.message)
-      else if (reconnectKey) connect.onReconnect(reconnectKey, preview.overId)
-      else connect.onConnect(current.fromId, preview.overId)
+    if (current?.kind === 'connect' && connect) {
+      if (preview?.overId) {
+        const { reconnectKey } = current
+        const check = reconnectKey
+          ? connect.canReconnect(reconnectKey, preview.overId)
+          : connect.canConnect(current.fromId, preview.overId)
+        if (!check.ok) connect.onRefused(check.message)
+        else if (reconnectKey) connect.onReconnect(reconnectKey, preview.overId)
+        else connect.onConnect(current.fromId, preview.overId)
+      } else if (preview && connect.onConnectEmpty) {
+        const dragged =
+          Math.hypot(
+            preview.to.x - preview.from.x,
+            preview.to.y - preview.from.y,
+          ) > 24
+        if (dragged) {
+          connect.onConnectEmpty(
+            current.fromId,
+            current.lastClient,
+            current.reconnectKey,
+          )
+        }
+      }
     }
     setPreview(null)
   }
@@ -373,6 +411,11 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
       aria-label='Dependency graph'
       onDragOver={onDragOver}
       onDrop={onDrop}
+      onContextMenu={(event) => {
+        if (!onCanvasContextMenu) return
+        event.preventDefault()
+        onCanvasContextMenu({ x: event.clientX, y: event.clientY })
+      }}
     >
       <div className='d-flex flex-wrap align-items-center gap-2 px-2 py-1 border-bottom'>
         <GraphCanvasControls
@@ -636,8 +679,8 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 y={4 + worldTop * miniScale}
                 width={worldW * miniScale}
                 height={worldH * miniScale}
-                fill='var(--color-surface-action-subtle)'
-                fillOpacity={0.35}
+                fill='var(--color-text-secondary)'
+                fillOpacity={0.12}
                 stroke='var(--color-text-secondary)'
                 strokeWidth={1.5}
                 pointerEvents='none'

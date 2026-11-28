@@ -1,13 +1,20 @@
-import { FC, useEffect, useMemo, useState } from 'react'
+import { ChangeEvent, FC, useEffect, useMemo, useRef, useState } from 'react'
+import { useHistory } from 'react-router-dom'
 import ModalDefault from 'components/modals/base/ModalDefault'
 import useFormNotSavedModal from 'components/hooks/useFormNotSavedModal'
-import { openConfirm } from 'components/modals/base/Modal'
+import { openConfirm, openModal2 } from 'components/modals/base/Modal'
+import CreateFlagModal from 'components/modals/create-feature'
+import FeatureListStore from 'common/stores/feature-list-store'
 import { useGetEnvironmentDependencyGraphQuery } from 'common/services/useFeatureDependency'
 import { useHasPermission } from 'common/providers/Permission'
-import { EnvironmentPermission } from 'common/types/permissions.types'
+import {
+  EnvironmentPermission,
+  ProjectPermission,
+} from 'common/types/permissions.types'
 import Input from 'components/base/forms/Input'
 import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
+import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import { getDependenciesMode } from 'components/modals/create-feature/tabs/FeatureDependenciesTab/dependenciesMode'
 import { dependencyExplorerEmptyMessage } from './environmentDependencyGraph'
@@ -15,6 +22,7 @@ import EnvironmentDependencyGraphSvg, {
   GraphConnect,
 } from './EnvironmentDependencyGraphSvg'
 import FeaturePalette from './FeaturePalette'
+import ConnectTargetPicker from './ConnectTargetPicker'
 import { nodeKey } from './environmentDependencyLayout'
 import { Point } from './useGraphViewport'
 import DependencyExplorerTable from './DependencyExplorerTable'
@@ -25,6 +33,10 @@ import SelectedFeaturePanel from './SelectedFeaturePanel'
 import { EdgeKey, edgeKey, reconnectedKey } from './dependencyDraft'
 import { FEATURE_DRAG_TYPE } from './graphTheme'
 import { useDependencyDraft } from './useDependencyDraft'
+import {
+  PendingExplorerCreate,
+  planAfterCreatedFeature,
+} from './explorerCreate'
 import {
   DependencyExplorerFilter,
   buildExplorerTableRows,
@@ -37,6 +49,7 @@ type ExplorerView = 'graph' | 'table'
 type EnvironmentDependencyExplorerModalProps = {
   environmentId: string
   environmentName: string
+  projectId: number
   requiresChangeRequests: boolean
   isVersioned: boolean
   isOpen: boolean
@@ -67,9 +80,11 @@ const EnvironmentDependencyExplorerModal: FC<
   isOpen,
   isVersioned,
   onOpenFeatureEditor,
+  projectId,
   requiresChangeRequests,
   toggle,
 }) => {
+  const history = useHistory()
   const [filterText, setFilterText] = useState('')
   const [stateFilter, setStateFilter] =
     useState<DependencyExplorerFilter>('all')
@@ -79,7 +94,7 @@ const EnvironmentDependencyExplorerModal: FC<
   )
   const [selectedEdge, setSelectedEdge] = useState<EdgeKey | null>(null)
   const [isReviewing, setIsReviewing] = useState(false)
-  const [isExpanded, setIsExpanded] = useState(true)
+  const [isExpanded, setIsExpanded] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(true)
   const [detailsOpen, setDetailsOpen] = useState(true)
   // Canvas-only state: features shown without relationships, and moved nodes.
@@ -87,11 +102,25 @@ const EnvironmentDependencyExplorerModal: FC<
   const [extraIds, setExtraIds] = useState<number[]>([])
   const [positions, setPositions] = useState<Record<string, Point>>({})
 
-  const { data, isError, isLoading } = useGetEnvironmentDependencyGraphQuery(
-    { environmentId },
-    { skip: !isOpen },
-  )
+  const { data, isError, isLoading, refetch } =
+    useGetEnvironmentDependencyGraphQuery(
+      { environmentId },
+      { skip: !isOpen },
+    )
   const draft = useDependencyDraft(environmentId, data)
+  const draftRef = useRef(draft)
+  draftRef.current = draft
+  const pendingCreate = useRef<PendingExplorerCreate | null>(null)
+  const [connectPick, setConnectPick] = useState<{
+    fromId: number
+    clientX: number
+    clientY: number
+    reconnectKey?: EdgeKey
+  } | null>(null)
+  const [canvasMenu, setCanvasMenu] = useState<{
+    x: number
+    y: number
+  } | null>(null)
 
   // Route changes (such as switching environment) and closing the tab ask
   // before losing a draft with changes.
@@ -110,7 +139,13 @@ const EnvironmentDependencyExplorerModal: FC<
     level: 'environment',
     permission: EnvironmentPermission.MANAGE_SEGMENT_OVERRIDES,
   })
+  const { permission: canCreateFeature } = useHasPermission({
+    id: projectId,
+    level: 'project',
+    permission: ProjectPermission.CREATE_FEATURE,
+  })
   const canEdit = mode === 'direct' && !!canManage
+  const canCreate = !!canCreateFeature
 
   const states = useMemo(() => featureStateMap(draft.states), [draft.states])
   const explorerGraph = useMemo(
@@ -168,6 +203,15 @@ const EnvironmentDependencyExplorerModal: FC<
         canReconnect: draft.canReconnect,
         onReconnect: (key, prerequisiteId) => reconnect(key, prerequisiteId),
         onRefused: (message) => toast(message, 'danger'),
+        onConnectEmpty: (fromId, client, reconnectKey) => {
+          setCanvasMenu(null)
+          setConnectPick({
+            clientX: client.x,
+            clientY: client.y,
+            fromId,
+            reconnectKey,
+          })
+        },
       }
     : undefined
 
@@ -218,6 +262,98 @@ const EnvironmentDependencyExplorerModal: FC<
     else toast(check.message, 'danger')
   }
 
+  const openNativeCreate = (pending: PendingExplorerCreate) => {
+    pendingCreate.current = pending
+    openModal2(
+      'New Feature',
+      <CreateFlagModal
+        environmentId={environmentId}
+        history={history}
+        projectId={projectId}
+      />,
+      'side-modal create-feature-modal',
+      () => {
+        if (pendingCreate.current === pending) pendingCreate.current = null
+      },
+    )
+  }
+
+  const requestCreateFeature = (pending: PendingExplorerCreate = {}) => {
+    setCanvasMenu(null)
+    setConnectPick(null)
+    if (!canCreate) {
+      toast('You need permission to create features', 'danger')
+      return
+    }
+    openConfirm({
+      body: (
+        <div>
+          <p>
+            This opens Flagsmith’s Create Feature form and creates a real flag
+            in this project. Placing a node on the canvas or drafting a
+            relationship is separate.
+          </p>
+          <p className='mb-0'>
+            New flags start disabled unless you enable them in the form.
+            Discarding a dependency draft later will not delete the flag.
+          </p>
+        </div>
+      ),
+      noText: 'Cancel',
+      onYes: () => openNativeCreate(pending),
+      title: 'Create a real feature flag?',
+      yesText: 'Continue',
+    })
+  }
+
+  useEffect(() => {
+    if (!isOpen) return undefined
+    const onSaved = async (payload?: { createdFlag?: string }) => {
+      const name = payload?.createdFlag
+      const pending = pendingCreate.current
+      if (!name || pending === null) return
+      pendingCreate.current = null
+      const result = await refetch()
+      const created = result.data?.features.find((feature) => feature.name === name)
+      if (!created) {
+        toast('Feature created. Refresh the explorer if it is missing.')
+        return
+      }
+      addToCanvas(created.id)
+      selectFeature(created.id)
+      const current = draftRef.current
+      const plan = planAfterCreatedFeature(
+        created.id,
+        pending,
+        current.isEditing,
+        current.canConnect,
+        current.canReconnect,
+      )
+      if (plan.kind === 'add') {
+        current.addEdge(plan.featureId, plan.prerequisiteId)
+        selectEdge(edgeKey(plan.featureId, plan.prerequisiteId))
+        toast(
+          'Flag created. A draft relationship was added — review and apply it to save.',
+        )
+      } else if (plan.kind === 'reconnect') {
+        const check = current.reconnect(plan.key, plan.prerequisiteId)
+        if (check.ok) selectEdge(reconnectedKey(plan.key, plan.prerequisiteId))
+        toast(
+          'Flag created. The draft relationship was updated — review and apply it to save.',
+        )
+      } else if (plan.kind === 'refused') {
+        toast(
+          `Flag created and placed on the canvas. ${plan.message}`,
+          'danger',
+        )
+      } else {
+        toast('Feature created and placed on the canvas.')
+      }
+    }
+    FeatureListStore.on('saved', onSaved)
+    return () => FeatureListStore.off('saved', onSaved)
+  }, [isOpen, refetch])
+
   const leaveEditing = () => {
     draft.discard()
     setIsReviewing(false)
@@ -229,7 +365,7 @@ const EnvironmentDependencyExplorerModal: FC<
       return
     }
     openConfirm({
-      body: 'Your pending dependency changes have not been applied and will be lost.',
+      body: 'Your pending dependency changes have not been applied and will be lost. Feature flags you already created stay in the project.',
       destructive: true,
       noText: 'Keep editing',
       onYes: () => {
@@ -359,13 +495,28 @@ const EnvironmentDependencyExplorerModal: FC<
       className={`side-modal dependency-explorer-modal ${
         isExpanded ? 'dependency-explorer-modal--expanded' : ''
       }`}
+      headerExtra={
+        <IconButton
+          aria-label={isExpanded ? 'Exit full screen' : 'Full screen'}
+          title={isExpanded ? 'Exit full screen' : 'Full screen'}
+          variant='ghost'
+          size='medium'
+          onClick={() => setIsExpanded((value) => !value)}
+          aria-pressed={isExpanded}
+        >
+          <Icon
+            name={isExpanded ? 'height' : 'expand'}
+            width={20}
+            height={20}
+          />
+        </IconButton>
+      }
     >
       <DirtyFormModal />
       <div className='dependency-explorer-header'>
         <div className='dependency-explorer-meta'>
-          <span title={resolvedEnvName}>{resolvedEnvName}</span>
-          <span className='dependency-explorer-sep' aria-hidden>
-            ·
+          <span className='fw-semibold text-body' title={resolvedEnvName}>
+            {resolvedEnvName}
           </span>
           <span
             aria-live='polite'
@@ -410,14 +561,6 @@ const EnvironmentDependencyExplorerModal: FC<
           </div>
         )}
         <div className='dependency-explorer-header-actions'>
-          <Button
-            theme='text'
-            size='small'
-            onClick={() => setIsExpanded((value) => !value)}
-            aria-pressed={isExpanded}
-          >
-            {isExpanded ? 'Exit full screen' : 'Full screen'}
-          </Button>
           {!draft.isEditing && canEdit && (
             <Button
               theme='primary'
@@ -426,6 +569,7 @@ const EnvironmentDependencyExplorerModal: FC<
               disabled={isLoading || isError}
               data-test='edit-dependencies-btn'
             >
+              <Icon name='edit' width={14} height={14} className='me-1' />
               Edit dependencies
             </Button>
           )}
@@ -453,20 +597,19 @@ const EnvironmentDependencyExplorerModal: FC<
         />
       ) : (
         <div className='dependency-explorer-fill'>
-          <div className='dependency-explorer-toolbar d-flex flex-wrap align-items-center gap-2 mb-2'>
-            <div className='flex-grow-1' style={{ minWidth: 160 }}>
-              <Input
-                value={filterText}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setFilterText(e.target.value)
-                }
-                placeholder='Search features…'
-                aria-label='Search features'
-              />
-            </div>
+          <div className='dependency-explorer-toolbar'>
+            <Input
+              search
+              size='small'
+              value={filterText}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setFilterText(e.target.value)
+              }
+              placeholder='Search features…'
+              aria-label='Search features'
+            />
             <select
-              className='form-select'
-              style={{ height: 44, width: 180 }}
+              className='form-select form-select-sm'
               value={stateFilter}
               onChange={(e) =>
                 setStateFilter(e.target.value as DependencyExplorerFilter)
@@ -491,13 +634,18 @@ const EnvironmentDependencyExplorerModal: FC<
                 Reset
               </Button>
             )}
-            <div className='btn-group' role='group' aria-label='Explorer view'>
+            <div
+              className='btn-group dependency-explorer-view-toggle'
+              role='group'
+              aria-label='Explorer view'
+            >
               <Button
                 type='button'
                 theme={view === 'graph' ? 'primary' : 'outline'}
                 size='small'
                 onClick={() => setView('graph')}
               >
+                <Icon name='layers' width={14} height={14} className='me-1' />
                 Graph
               </Button>
               <Button
@@ -506,13 +654,14 @@ const EnvironmentDependencyExplorerModal: FC<
                 size='small'
                 onClick={() => setView('table')}
               >
+                <Icon name='list' width={14} height={14} className='me-1' />
                 Table
               </Button>
             </div>
           </div>
 
           {draft.isEditing && (
-            <div className='d-flex flex-wrap align-items-center gap-2 mb-3'>
+            <div className='dependency-explorer-edit-tools'>
               <label
                 htmlFor='dependency-explorer-feature-picker'
                 className='small fw-semibold mb-0'
@@ -562,21 +711,13 @@ const EnvironmentDependencyExplorerModal: FC<
                 >
                   {paletteOpen ? (
                     <div className='dependency-explorer-workspace-palette'>
-                      <div className='d-flex justify-content-end'>
-                        <Button
-                          theme='text'
-                          size='xSmall'
-                          onClick={() => setPaletteOpen(false)}
-                          aria-label='Collapse feature list'
-                        >
-                          <Icon name='chevron-left' width={14} height={14} />
-                        </Button>
-                      </div>
                       <FeaturePalette
                         features={draft.states}
                         connectedIds={connectedIds}
                         onCanvasIds={onCanvasIds}
-                        search={filterText}
+                        canCreate={canCreate}
+                        onCreateFeature={() => requestCreateFeature()}
+                        onCollapse={() => setPaletteOpen(false)}
                         onAdd={(featureId) => addToCanvas(featureId)}
                         onRemove={removeFromCanvas}
                         onSelect={(featureId) => {
@@ -616,6 +757,10 @@ const EnvironmentDependencyExplorerModal: FC<
                         onResetLayout={() => setPositions({})}
                         connect={connect}
                         onDropFeature={addToCanvas}
+                        onCanvasContextMenu={(client) => {
+                          setConnectPick(null)
+                          setCanvasMenu(client)
+                        }}
                       />
                     ) : (
                       <div
@@ -635,12 +780,14 @@ const EnvironmentDependencyExplorerModal: FC<
                   </div>
                   {inThreePanes && detailsOpen && (
                     <div className='dependency-explorer-workspace-details'>
-                      <div className='d-flex justify-content-end'>
+                      <div className='dependency-explorer-sidebar-header'>
+                        <h6 className='mb-0'>Details</h6>
                         <Button
                           theme='text'
                           size='xSmall'
                           onClick={() => setDetailsOpen(false)}
                           aria-label='Collapse details'
+                          title='Collapse details'
                         >
                           <Icon name='chevron-right' width={14} height={14} />
                         </Button>
@@ -686,6 +833,61 @@ const EnvironmentDependencyExplorerModal: FC<
               )}
             </>
           )}
+        </div>
+      )}
+
+      {connectPick && (
+        <ConnectTargetPicker
+          features={draft.states}
+          canConnect={(featureId) =>
+            connectPick.reconnectKey
+              ? draft.canReconnect(connectPick.reconnectKey, featureId)
+              : draft.canConnect(connectPick.fromId, featureId)
+          }
+          canCreate={canCreate}
+          clientX={connectPick.clientX}
+          clientY={connectPick.clientY}
+          onCancel={() => setConnectPick(null)}
+          onCreateFeature={() =>
+            requestCreateFeature({
+              fromId: connectPick.fromId,
+              reconnectKey: connectPick.reconnectKey,
+            })
+          }
+          onPickExisting={(featureId) => {
+            if (connectPick.reconnectKey) {
+              reconnect(connectPick.reconnectKey, featureId)
+            } else {
+              draft.addEdge(connectPick.fromId, featureId)
+              selectEdge(edgeKey(connectPick.fromId, featureId))
+            }
+            setConnectPick(null)
+          }}
+        />
+      )}
+      {canvasMenu && (
+        <div
+          className='dependency-explorer-context-menu border rounded bg-body shadow-sm p-2'
+          style={{ left: canvasMenu.x, top: canvasMenu.y }}
+          role='menu'
+        >
+          <Button
+            theme='text'
+            size='small'
+            className='w-100 text-start'
+            disabled={!canCreate}
+            onClick={() => requestCreateFeature()}
+          >
+            Create feature
+          </Button>
+          <Button
+            theme='text'
+            size='small'
+            className='w-100 text-start'
+            onClick={() => setCanvasMenu(null)}
+          >
+            Cancel
+          </Button>
         </div>
       )}
 

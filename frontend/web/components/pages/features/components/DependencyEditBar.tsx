@@ -34,6 +34,9 @@ const DependencyEditBar: FC<DependencyEditBarProps> = ({
       {count
         ? `${countNoun(count, 'pending change', 'pending changes')} – not saved yet`
         : 'No pending changes'}
+      <span className='d-block fw-normal text-muted'>
+        Discarding this draft does not undo feature flags you already created.
+      </span>
     </span>
     <Button
       theme='text'

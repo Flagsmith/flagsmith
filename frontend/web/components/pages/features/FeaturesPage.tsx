@@ -434,6 +434,7 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
             <EnvironmentDependencyExplorerModal
               environmentId={environmentId}
               environmentName={currentEnvironment?.name ?? 'Unknown'}
+              projectId={projectId}
               requiresChangeRequests={Utils.changeRequestsEnabled(
                 minimumChangeRequestApprovals,
               )}
