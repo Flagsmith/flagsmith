@@ -753,9 +753,11 @@ const EnvironmentDependencyExplorerModal: FC<
                     <div className='dependency-explorer-workspace-details'>
                       <div className='dependency-explorer-sidebar-header'>
                         <h6 className='mb-0'>
-                          {shownEdge || selectedState
-                            ? 'Details'
-                            : 'Dependency health'}
+                          {shownEdge
+                            ? 'Relationship'
+                            : selectedState
+                              ? 'Feature details'
+                              : 'Dependency health'}
                         </h6>
                         <Button
                           theme='text'
