@@ -189,6 +189,26 @@ export type DependencyEdge = {
   segment: DependencyEdgeSegment
 }
 
+export type DependencyImpactPath = {
+  dependent: DependencyFeature
+  path: DependencyEdge[]
+}
+
+export type FeatureDependencyImpact = {
+  feature: DependencyFeature
+  direct_dependencies: DependencyEdge[]
+  direct_dependents: DependencyEdge[]
+  transitive_dependents: DependencyImpactPath[]
+  referencing_segments: DependencyEdgeSegment[]
+  code_reference_count: number
+  limitations: string[]
+}
+
+export type EnvironmentDependencyGraph = {
+  edges: DependencyEdge[]
+  limitations: string[]
+}
+
 export type StagedAction = 'add' | 'remove'
 
 export type StagedDependencyChange = {
@@ -1715,6 +1735,8 @@ export type Res = {
   featureSegment: FeatureState['feature_segment']
   featureDependencies: { results: DependencyEdge[] }
   featureDependents: { results: DependencyEdge[] }
+  featureDependencyImpact: FeatureDependencyImpact
+  environmentDependencyGraph: EnvironmentDependencyGraph
   featureDependency: DependencyEdge
   featureVersions: PagedResponse<FeatureVersion>
   users: User[]

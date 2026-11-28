@@ -9,6 +9,8 @@ import ModalHR from 'components/modals/ModalHR'
 import BlockedBanner from './BlockedBanner'
 import DependenciesPanel from './DependenciesPanel'
 import DependentFeatures from './DependentFeatures'
+import ImpactAnalysisPanel from './ImpactAnalysisPanel'
+import { useGetFeatureDependencyImpactQuery } from 'common/services/useFeatureDependency'
 import FeatureDependenciesSkeleton from './FeatureDependenciesSkeleton'
 import PrerequisitesTable from './PrerequisitesTable'
 import { PrerequisitesEmptyState } from './DependenciesEmptyStates'
@@ -57,6 +59,14 @@ const FeatureDependenciesTab: FC<FeatureDependenciesTabProps> = ({
     permission: isChangeRequest
       ? EnvironmentPermission.CREATE_CHANGE_REQUEST
       : EnvironmentPermission.MANAGE_SEGMENT_OVERRIDES,
+  })
+  const {
+    data: impactData,
+    isError: isImpactError,
+    isLoading: isImpactLoading,
+  } = useGetFeatureDependencyImpactQuery({
+    environmentId,
+    featureId: projectFlag.id,
   })
   const {
     addingName,
@@ -221,6 +231,22 @@ const FeatureDependenciesTab: FC<FeatureDependenciesTabProps> = ({
         hasPrerequisites={!!rows.length}
         onSelect={onSelectFeature}
       />
+
+      {isImpactLoading && (
+        <div className='text-muted mt-4'>Loading dependency impact…</div>
+      )}
+      {isImpactError && (
+        <Banner type='error' className='mt-4' title='Could not load impact analysis'>
+          Try refreshing this tab.
+        </Banner>
+      )}
+      {impactData && (
+        <ImpactAnalysisPanel
+          featureName={projectFlag.name}
+          impact={impactData}
+          onSelectFeature={onSelectFeature}
+        />
+      )}
     </div>
   )
 }

@@ -124,6 +124,32 @@ export const featureDependencyService = service
           url: `environments/${query.environmentId}/features/${query.featureId}/dependents/`,
         }),
       }),
+      getFeatureDependencyImpact: builder.query<
+        Res['featureDependencyImpact'],
+        Req['getFeatureDependencyImpact']
+      >({
+        providesTags: (res, err, query) => listTags(query),
+        query: (query: Req['getFeatureDependencyImpact']) => ({
+          url: withChangeRequest(
+            `environments/${query.environmentId}/features/${query.featureId}/dependency-impact/`,
+            query.changeRequestId,
+          ),
+        }),
+      }),
+      getEnvironmentDependencyGraph: builder.query<
+        Res['environmentDependencyGraph'],
+        Req['getEnvironmentDependencyGraph']
+      >({
+        providesTags: (res, err, query) => [
+          { id: `LIST-${query.environmentId}`, type: 'FeatureDependency' },
+        ],
+        query: (query: Req['getEnvironmentDependencyGraph']) => ({
+          url: withChangeRequest(
+            `environments/${query.environmentId}/feature-dependency-graph/`,
+            query.changeRequestId,
+          ),
+        }),
+      }),
       // END OF ENDPOINTS
     }),
   })
@@ -191,6 +217,8 @@ export const {
   useDeleteFeatureDependencyMutation,
   useGetFeatureDependenciesQuery,
   useGetFeatureDependentsQuery,
+  useGetFeatureDependencyImpactQuery,
+  useGetEnvironmentDependencyGraphQuery,
   // END OF EXPORTS
 } = featureDependencyService
 

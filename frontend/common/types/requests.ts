@@ -922,6 +922,15 @@ export type Req = {
     changeRequestId?: number
   }
   getFeatureDependents: { environmentId: string; featureId: number }
+  getFeatureDependencyImpact: {
+    environmentId: string
+    featureId: number
+    changeRequestId?: number
+  }
+  getEnvironmentDependencyGraph: {
+    environmentId: string
+    changeRequestId?: number
+  }
   createFeatureDependency: {
     environmentId: string
     featureId: number
