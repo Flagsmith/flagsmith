@@ -36,7 +36,7 @@ import DependencyChangesReview from './DependencyChangesReview'
 import SelectedEdgePanel from './SelectedEdgePanel'
 import SelectedFeaturePanel from './SelectedFeaturePanel'
 import DependencyHealthPanel from './DependencyHealthPanel'
-import { EdgeKey, edgeKey, reconnectedKey } from './dependencyDraft'
+import { EdgeKey, edgeKey, parseEdgeKey, reconnectedKey } from './dependencyDraft'
 import { FEATURE_DRAG_TYPE } from './graphTheme'
 import { useDependencyDraft } from './useDependencyDraft'
 import {
@@ -480,6 +480,15 @@ const EnvironmentDependencyExplorerModal: FC<
           onRestore={() => draft.restoreEdge(shownEdge)}
           onClear={clearSelection}
           onSelectFeature={selectFeature}
+          onChangePrerequisite={
+            draft.isEditing
+              ? (client) => {
+                  const { featureId } = parseEdgeKey(shownEdge)
+                  setCanvasMenu(null)
+                  setConnectPick({ ...client, fromId: featureId, reconnectKey: shownEdge })
+                }
+              : undefined
+          }
         />
       )}
       {selectedState && (
@@ -754,7 +763,7 @@ const EnvironmentDependencyExplorerModal: FC<
                       <div className='dependency-explorer-sidebar-header'>
                         <h6 className='mb-0'>
                           {shownEdge
-                            ? 'Relationship'
+                            ? 'Relationship details'
                             : selectedState
                               ? 'Feature details'
                               : 'Dependency health'}
