@@ -162,13 +162,16 @@ $side-width: 800px;
     flex-shrink: 0;
     margin-bottom: 10px;
 
-    .dependency-explorer-search,
-    .dependency-explorer-search .input-container,
-    .dependency-explorer-search input {
-      flex: 0 0 auto;
-      width: 320px;
+    .dependency-explorer-search {
+      flex: 0 0 320px;
       max-width: 100%;
-      margin-bottom: 0 !important;
+      width: 320px;
+
+      .input-container,
+      input {
+        width: 100%;
+        margin-bottom: 0 !important;
+      }
     }
 
     .form-select {

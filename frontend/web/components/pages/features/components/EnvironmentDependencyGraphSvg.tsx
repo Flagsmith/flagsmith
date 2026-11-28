@@ -144,7 +144,7 @@ const linkEndOffsets = (
       .forEach((link, index) => {
         offsets.set(
           `${link.fromKey}->${link.toKey}`,
-          (index - (bucket.length - 1) / 2) * 12,
+          (index - (bucket.length - 1) / 2) * 16,
         )
       })
   })

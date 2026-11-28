@@ -1,6 +1,6 @@
 import { ChangeEvent, FC, useEffect, useMemo, useRef, useState } from 'react'
 import { useHistory } from 'react-router-dom'
-import ModalDefault from 'components/modals/base/ModalDefault'
+import ModalDefault, { setModalTitle } from 'components/modals/base/ModalDefault'
 import useFormNotSavedModal from 'components/hooks/useFormNotSavedModal'
 import { openConfirm, openModal2 } from 'components/modals/base/Modal'
 import CreateFlagModal from 'components/modals/create-feature'
@@ -432,6 +432,19 @@ const EnvironmentDependencyExplorerModal: FC<
 
   const resolvedEnvName =
     data?.environment?.name || environmentName || 'Unknown environment'
+  const explorerTitle = (
+    <div className='dependency-explorer-title'>
+      <div>Dependency explorer</div>
+      <div className='dependency-explorer-title-meta'>
+        {resolvedEnvName}
+        {' · '}
+        {draft.isEditing ? 'Editing draft' : 'Read-only'}
+      </div>
+    </div>
+  )
+  useEffect(() => {
+    if (isOpen) setModalTitle(explorerTitle)
+  }, [isOpen, resolvedEnvName, draft.isEditing])
   const emptyMessage = dependencyExplorerEmptyMessage(
     draft.edges.length,
     filteredEdges.length,
@@ -491,16 +504,7 @@ const EnvironmentDependencyExplorerModal: FC<
 
   return (
     <ModalDefault
-      title={
-        <div className='dependency-explorer-title'>
-          <div>Dependency explorer</div>
-          <div className='dependency-explorer-title-meta'>
-            {resolvedEnvName}
-            {' · '}
-            {draft.isEditing ? 'Editing draft' : 'Read-only'}
-          </div>
-        </div>
-      }
+      title={explorerTitle}
       isOpen={isOpen}
       toggle={close}
       onDismiss={close}
@@ -589,17 +593,18 @@ const EnvironmentDependencyExplorerModal: FC<
       ) : (
         <div className='dependency-explorer-fill'>
           <div className='dependency-explorer-toolbar'>
-            <Input
-              search
-              size='small'
-              className='dependency-explorer-search'
-              value={filterText}
-              onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                setFilterText(e.target.value)
-              }
-              placeholder='Search features…'
-              aria-label='Search features'
-            />
+            <div className='dependency-explorer-search'>
+              <Input
+                search
+                size='small'
+                value={filterText}
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  setFilterText(e.target.value)
+                }
+                placeholder='Search features…'
+                aria-label='Search features'
+              />
+            </div>
             <select
               className='form-select form-select-sm'
               value={stateFilter}
