@@ -11,6 +11,10 @@ import Table, {
 } from 'components/base/Table'
 import DependenciesPanel from './DependenciesPanel'
 import { formatImpactPath } from './impactPath'
+import {
+  dependentIdsToHighlight,
+  exploreDisableButtonLabel,
+} from './impactPanelState'
 
 type ImpactAnalysisPanelProps = {
   featureName: string
@@ -30,12 +34,10 @@ const ImpactAnalysisPanel: FC<ImpactAnalysisPanelProps> = ({
     [impact.transitive_dependents],
   )
 
-  const highlightedIds = useMemo(() => {
-    if (!exploreDisabled) {
-      return new Set<number>()
-    }
-    return new Set(downstreamRows.map((row) => row.dependent.id))
-  }, [downstreamRows, exploreDisabled])
+  const highlightedIds = useMemo(
+    () => dependentIdsToHighlight(downstreamRows, exploreDisabled),
+    [downstreamRows, exploreDisabled],
+  )
 
   return (
   <>
@@ -51,9 +53,7 @@ const ImpactAnalysisPanel: FC<ImpactAnalysisPanelProps> = ({
       className='mb-3'
       onClick={() => setExploreDisabled((value) => !value)}
     >
-      {exploreDisabled
-        ? 'Hide disable impact'
-        : `Explore if ${featureName} were disabled`}
+      {exploreDisableButtonLabel(featureName, exploreDisabled)}
     </Button>
 
     {exploreDisabled && (
