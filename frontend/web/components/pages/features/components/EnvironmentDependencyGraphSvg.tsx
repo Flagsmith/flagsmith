@@ -226,14 +226,29 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     )
   }, [preview?.fromId, preview?.reconnectKey, connect, nodes]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const nodeAt = (point: Point) =>
-    nodes.find(
+  const nodeAt = (point: Point, fromId?: number) => {
+    const candidates = nodes.filter((node) => node.id !== fromId)
+    const inside = candidates.find(
       (node) =>
-        point.x >= node.x &&
-        point.x <= node.x + W &&
-        point.y >= node.y &&
-        point.y <= node.y + H,
+        point.x >= node.x - 48 &&
+        point.x <= node.x + W + 16 &&
+        point.y >= node.y - 12 &&
+        point.y <= node.y + H + 12,
     )
+    if (inside) return inside
+    let nearest: (typeof nodes)[number] | undefined
+    let best = 72
+    candidates.forEach((node) => {
+      const dx = point.x - (node.x + W / 2)
+      const dy = point.y - (node.y + H / 2)
+      const distance = Math.hypot(dx, dy)
+      if (distance < best) {
+        best = distance
+        nearest = node
+      }
+    })
+    return nearest
+  }
 
   const capture = (event: PointerEvent) =>
     svgRef.current?.setPointerCapture(event.pointerId)
@@ -319,7 +334,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     }
     if (current.kind !== 'connect') return
     current.lastClient = { x: event.clientX, y: event.clientY }
-    const over = nodeAt(world)
+    const over = nodeAt(world, current.fromId)
     setPreview((previous) =>
       previous && {
         ...previous,
@@ -337,14 +352,16 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
       onSelectFeature(current.node.id)
     }
     if (current?.kind === 'connect' && connect) {
-      if (preview?.overId) {
+      const target =
+        preview && nodeAt(preview.to, current.fromId)
+      if (target) {
         const { reconnectKey } = current
         const check = reconnectKey
-          ? connect.canReconnect(reconnectKey, preview.overId)
-          : connect.canConnect(current.fromId, preview.overId)
+          ? connect.canReconnect(reconnectKey, target.id)
+          : connect.canConnect(current.fromId, target.id)
         if (!check.ok) connect.onRefused(check.message)
-        else if (reconnectKey) connect.onReconnect(reconnectKey, preview.overId)
-        else connect.onConnect(current.fromId, preview.overId)
+        else if (reconnectKey) connect.onReconnect(reconnectKey, target.id)
+        else connect.onConnect(current.fromId, target.id)
       } else if (preview && connect.onConnectEmpty) {
         const dragged =
           Math.hypot(

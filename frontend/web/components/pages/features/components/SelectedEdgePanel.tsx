@@ -73,12 +73,6 @@ const SelectedEdgePanel: FC<SelectedEdgePanelProps> = ({
           Done
         </Button>
       </div>
-      {isEditing && status === 'added' && (
-        <p className='text-muted small mb-0 mt-3'>
-          Use Review changes when you are ready to save. Drag the handle on the
-          graph to point this at a different prerequisite.
-        </p>
-      )}
     </div>
   )
 }
