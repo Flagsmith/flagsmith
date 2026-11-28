@@ -23,7 +23,7 @@ export function dependencyExplorerEmptyMessage(
     return 'No feature prerequisites are configured in this environment.'
   }
   if (filteredCount === 0) {
-    return 'No edges match your filter.'
+    return 'No relationships match your search or filters.'
   }
   return ''
 }

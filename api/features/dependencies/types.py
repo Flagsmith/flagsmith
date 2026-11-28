@@ -1,4 +1,10 @@
+from typing import Literal
+
 from typing_extensions import TypedDict
+
+EffectiveDependencyStatus = Literal[
+    "enabled", "disabled", "blocked", "unknown"
+]
 
 from segments.types import SegmentRule
 
@@ -65,8 +71,35 @@ class DependencyImpactAnalysis(TypedDict):
     limitations: list[str]
 
 
+class FeatureEnvironmentDependencyState(TypedDict):
+    """Environment-level configured vs effective status for explorer UI."""
+
+    id: int
+    name: FeatureName
+    configured_enabled: bool
+    effective_status: EffectiveDependencyStatus
+    prerequisite_count: int
+    dependent_count: int
+
+
+class EnvironmentDependencySummary(TypedDict):
+    """Aggregates derived from live edges and environment flag states."""
+
+    total_features: int
+    connected_features: int
+    relationship_count: int
+    blocked_features: int
+    prerequisite_features: int
+    hub_feature_id: int | None
+    hub_feature_name: FeatureName | None
+    hub_dependent_count: int
+
+
 class EnvironmentDependencyGraph(TypedDict):
     """All prerequisite edges materialised for an environment."""
 
     edges: list[DependencyEdge]
     limitations: list[str]
+    environment: ReferencingEnvironment
+    summary: EnvironmentDependencySummary
+    features: list[FeatureEnvironmentDependencyState]

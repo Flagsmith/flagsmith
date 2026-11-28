@@ -1,13 +1,18 @@
 import { DependencyEdge, DependencyEdgeSegment } from 'common/types/responses'
+import { FeatureEnvironmentDependencyState } from 'common/types/responses'
 
 export type GraphNode = {
+  key: string
   id: number
+  column: 'dependent' | 'prerequisite'
   name: string
   x: number
   y: number
 }
 
 export type GraphLink = {
+  fromKey: string
+  toKey: string
   fromId: number
   toId: number
 }
@@ -19,60 +24,74 @@ export type DependencyGraphLayout = {
   links: GraphLink[]
 }
 
-const COLUMN_GAP = 220
-const ROW_GAP = 56
-const PADDING_X = 40
-const PADDING_Y = 36
-const NODE_WIDTH = 140
+const PADDING_X = 48
+const PADDING_Y = 48
+const NODE_WIDTH = 200
+const NODE_HEIGHT = 56
+const COLUMN_GAP = 300
+const ROW_GAP = 72
+const MIN_CANVAS_WIDTH = 920
+
+const columnX = (column: 'dependent' | 'prerequisite') =>
+  PADDING_X + (column === 'dependent' ? 0 : COLUMN_GAP)
 
 export function buildDependencyGraphLayout(
   edges: DependencyEdge[],
+  stateById?: Map<number, FeatureEnvironmentDependencyState>,
 ): DependencyGraphLayout {
   if (!edges.length) {
-    return { width: 400, height: 120, nodes: [], links: [] }
+    return { width: MIN_CANVAS_WIDTH, height: 160, nodes: [], links: [] }
   }
 
-  const featureMap = new Map<number, string>()
-  const prereqMap = new Map<number, string>()
+  const dependentIds = [...new Set(edges.map((e) => e.feature.id))]
+  const prerequisiteIds = [...new Set(edges.map((e) => e.prerequisite.id))]
+  const nameById = new Map<number, string>()
   for (const edge of edges) {
-    featureMap.set(edge.feature.id, edge.feature.name)
-    prereqMap.set(edge.prerequisite.id, edge.prerequisite.name)
+    nameById.set(edge.feature.id, edge.feature.name)
+    nameById.set(edge.prerequisite.id, edge.prerequisite.name)
   }
+  stateById?.forEach((s) => nameById.set(s.id, s.name))
 
-  const prereqIds = new Set(prereqMap.keys())
-  const leftIds = [...featureMap.keys()].filter((id) => !prereqIds.has(id))
-  const rightIds = [...prereqMap.keys()].sort(
-    (a, b) => prereqMap.get(a)!.localeCompare(prereqMap.get(b)!),
-  )
-  leftIds.sort((a, b) => featureMap.get(a)!.localeCompare(featureMap.get(b)!))
+  const sortByName = (ids: number[]) =>
+    [...ids].sort((a, b) =>
+      (nameById.get(a) ?? '').localeCompare(nameById.get(b) ?? ''),
+    )
 
   const placeColumn = (
     ids: number[],
-    nameFor: (id: number) => string,
-    column: number,
+    column: 'dependent' | 'prerequisite',
   ): GraphNode[] =>
-    ids.map((id, index) => ({
+    sortByName(ids).map((id, index) => ({
+      key: `${column === 'dependent' ? 'L' : 'R'}-${id}`,
       id,
-      name: nameFor(id),
-      x: PADDING_X + column * COLUMN_GAP,
+      column,
+      name: nameById.get(id) ?? String(id),
+      x: columnX(column),
       y: PADDING_Y + index * ROW_GAP,
     }))
 
   const nodes = [
-    ...placeColumn(leftIds, (id) => featureMap.get(id)!, 0),
-    ...placeColumn(rightIds, (id) => prereqMap.get(id)!, 1),
+    ...placeColumn(dependentIds, 'dependent'),
+    ...placeColumn(prerequisiteIds, 'prerequisite'),
   ]
 
   const links: GraphLink[] = edges.map((edge) => ({
+    fromKey: `L-${edge.feature.id}`,
+    toKey: `R-${edge.prerequisite.id}`,
     fromId: edge.feature.id,
     toId: edge.prerequisite.id,
   }))
 
-  const maxRows = Math.max(leftIds.length, rightIds.length, 1)
-  const height = PADDING_Y * 2 + (maxRows - 1) * ROW_GAP + 28
-  const width = PADDING_X * 2 + COLUMN_GAP + NODE_WIDTH
+  const leftCount = dependentIds.length
+  const rightCount = prerequisiteIds.length
+  const maxRows = Math.max(leftCount, rightCount, 1)
+  const height = PADDING_Y * 2 + (maxRows - 1) * ROW_GAP + NODE_HEIGHT + 24
+  const width = Math.max(
+    MIN_CANVAS_WIDTH,
+    PADDING_X * 2 + COLUMN_GAP + NODE_WIDTH + 80,
+  )
 
-  return { width, height: Math.max(height, 160), nodes, links }
+  return { width, height: Math.max(height, 200), nodes, links }
 }
 
 export function segmentExplorerCopy(segment: DependencyEdgeSegment): {
@@ -91,4 +110,9 @@ export function segmentExplorerCopy(segment: DependencyEdgeSegment): {
     description:
       'Segment rule that gates the dependent flag when the prerequisite is off.',
   }
+}
+
+export const graphNodeDimensions = {
+  width: NODE_WIDTH,
+  height: NODE_HEIGHT,
 }

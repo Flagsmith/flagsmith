@@ -62,6 +62,10 @@ $side-width: 800px;
 }
 
 @include media-breakpoint-up(md) {
+  .dependency-explorer-modal .modal-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
   .side-modal {
     overflow-y: hidden !important;
     opacity: 1 !important;

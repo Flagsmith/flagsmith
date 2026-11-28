@@ -43,13 +43,17 @@ from features.dependencies.types import (
     DependencyImpactPath,
     DependencyList,
     DependencyPath,
+    EffectiveDependencyStatus,
     EnvironmentDependencyGraph,
+    EnvironmentDependencySummary,
+    FeatureEnvironmentDependencyState,
     FeatureName,
     ReferencingEnvironment,
     ReferencingSegment,
 )
 from features.models import Feature, FeatureSegment
 from features.versioning.models import VersionChangeSet
+from features.versioning.versioning_service import get_environment_flags_list
 from features.workflows.core.models import ChangeRequest
 from projects.models import Project
 from segments.models import Segment, SegmentManagedBy
@@ -523,6 +527,129 @@ def list_referencing_segments_for_feature_in_environment(
     return [map_reference_to_referencing_segment(reference) for reference in references]
 
 
+def _environment_configured_enabled_map(
+    environment: Environment,
+) -> dict[FeatureName, bool]:
+    """Latest live environment-level enabled values (identity overrides excluded)."""
+    enabled: dict[FeatureName, bool] = {}
+    for state in get_environment_flags_list(environment):
+        if state.identity_id is not None:
+            continue
+        if state.feature_id and state.feature:
+            enabled[state.feature.name] = bool(state.enabled)
+    return enabled
+
+
+def _effective_dependency_status(
+    *,
+    feature_id: int,
+    feature_name: FeatureName,
+    configured_enabled: bool,
+    prerequisite_names: list[FeatureName],
+    enabled_map: dict[FeatureName, bool],
+) -> EffectiveDependencyStatus:
+    if feature_name not in enabled_map:
+        return "unknown"
+    if not configured_enabled:
+        return "disabled"
+    if not prerequisite_names:
+        return "enabled"
+    for prerequisite_name in prerequisite_names:
+        if not enabled_map.get(prerequisite_name, False):
+            return "blocked"
+    return "enabled"
+
+
+def _build_environment_dependency_insights(
+    *,
+    environment: Environment,
+    flat_edges: list[DependencyEdge],
+) -> tuple[
+    EnvironmentDependencySummary,
+    list[FeatureEnvironmentDependencyState],
+    list[str],
+]:
+    enabled_map = _environment_configured_enabled_map(environment)
+    limitations = [
+        "structural_impact_only",
+        "no_live_configuration_changed",
+        "identity_overrides_not_evaluated",
+    ]
+
+    prereq_names_by_dependent: dict[int, list[FeatureName]] = defaultdict(list)
+    dependents_by_prereq: dict[int, set[int]] = defaultdict(set)
+    connected_ids: set[int] = set()
+    prerequisite_ids: set[int] = set()
+
+    for edge in flat_edges:
+        dependent_id = edge["feature"]["id"]
+        prereq_id = edge["prerequisite"]["id"]
+        connected_ids.add(dependent_id)
+        connected_ids.add(prereq_id)
+        prerequisite_ids.add(prereq_id)
+        prereq_names_by_dependent[dependent_id].append(edge["prerequisite"]["name"])
+        dependents_by_prereq[prereq_id].add(dependent_id)
+
+    id_by_name = {
+        f.id: f.name
+        for f in Feature.objects.filter(project_id=environment.project_id).only(
+            "id", "name"
+        )
+    }
+    name_by_id = {name: fid for fid, name in id_by_name.items()}
+
+    feature_states: list[FeatureEnvironmentDependencyState] = []
+    blocked_count = 0
+    for feature_id, feature_name in id_by_name.items():
+        configured = enabled_map.get(feature_name)
+        if configured is None:
+            configured_enabled = False
+        else:
+            configured_enabled = bool(configured)
+        prereq_names = prereq_names_by_dependent.get(feature_id, [])
+        status = _effective_dependency_status(
+            feature_id=feature_id,
+            feature_name=feature_name,
+            configured_enabled=configured_enabled,
+            prerequisite_names=prereq_names,
+            enabled_map=enabled_map,
+        )
+        if status == "blocked":
+            blocked_count += 1
+        feature_states.append(
+            {
+                "id": feature_id,
+                "name": feature_name,
+                "configured_enabled": configured_enabled,
+                "effective_status": status,
+                "prerequisite_count": len(prereq_names),
+                "dependent_count": len(dependents_by_prereq.get(feature_id, set())),
+            }
+        )
+
+    hub_feature_id: int | None = None
+    hub_feature_name: FeatureName | None = None
+    hub_dependent_count = 0
+    for prereq_id, dependent_ids in dependents_by_prereq.items():
+        count = len(dependent_ids)
+        if count > hub_dependent_count:
+            hub_dependent_count = count
+            hub_feature_id = prereq_id
+            hub_feature_name = name_by_id.get(prereq_id)
+
+    summary: EnvironmentDependencySummary = {
+        "total_features": len(id_by_name),
+        "connected_features": len(connected_ids),
+        "relationship_count": len(flat_edges),
+        "blocked_features": blocked_count,
+        "prerequisite_features": len(prerequisite_ids),
+        "hub_feature_id": hub_feature_id,
+        "hub_feature_name": hub_feature_name,
+        "hub_dependent_count": hub_dependent_count,
+    }
+    return summary, feature_states, limitations
+
+
 def list_environment_dependency_graph(
     *,
     environment: Environment,
@@ -530,12 +657,22 @@ def list_environment_dependency_graph(
 ) -> EnvironmentDependencyGraph:
     """List every live prerequisite edge in the environment."""
     edges = _get_live_dependency_edges(environment, change_request)
+    flat_edges = [edge for feature_edges in edges.values() for edge in feature_edges]
+    summary, feature_states, limitations = _build_environment_dependency_insights(
+        environment=environment,
+        flat_edges=flat_edges,
+    )
+    if change_request is not None:
+        limitations.append("change_request_edges_only")
     return {
-        "edges": [edge for feature_edges in edges.values() for edge in feature_edges],
-        "limitations": [
-            "structural_impact_only",
-            "no_live_configuration_changed",
-        ],
+        "edges": flat_edges,
+        "limitations": limitations,
+        "environment": {
+            "key": environment.api_key,
+            "name": environment.name,
+        },
+        "summary": summary,
+        "features": feature_states,
     }
 
 

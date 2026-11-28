@@ -29,3 +29,6 @@ def test_get_environment_dependency_graph__with_edges__returns_all(
     body = response.json()
     assert len(body["edges"]) == 1
     assert body["edges"][0]["prerequisite"]["name"] == "payments"
+    assert body["summary"]["relationship_count"] == 1
+    assert "features" in body
+    assert body["environment"]["name"]

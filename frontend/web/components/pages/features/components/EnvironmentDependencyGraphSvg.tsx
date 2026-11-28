@@ -1,20 +1,44 @@
 import { FC, useMemo } from 'react'
-import Button from 'components/base/forms/Button'
 import { DependencyEdge } from 'common/types/responses'
-import { buildDependencyGraphLayout } from './environmentDependencyLayout'
+import {
+  buildDependencyGraphLayout,
+  graphNodeDimensions,
+} from './environmentDependencyLayout'
+import {
+  featureStateMap,
+  statusBadgeClass,
+  statusLabel,
+  type EffectiveDependencyStatus,
+} from './dependencyExplorerUtils'
+import type { FeatureEnvironmentDependencyState } from 'common/types/responses'
 
 type EnvironmentDependencyGraphSvgProps = {
   edges: DependencyEdge[]
+  features?: FeatureEnvironmentDependencyState[]
+  selectedFeatureId: number | null
   onSelectFeature: (featureId: number) => void
+}
+
+const statusStroke: Record<EffectiveDependencyStatus, string> = {
+  enabled: '#28a745',
+  disabled: '#6c757d',
+  blocked: '#fd7e14',
+  unknown: '#adb5bd',
 }
 
 const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   edges,
+  features,
   onSelectFeature,
+  selectedFeatureId,
 }) => {
-  const layout = useMemo(() => buildDependencyGraphLayout(edges), [edges])
+  const states = useMemo(() => featureStateMap(features), [features])
+  const layout = useMemo(
+    () => buildDependencyGraphLayout(edges, states),
+    [edges, states],
+  )
   const positions = useMemo(
-    () => new Map(layout.nodes.map((node) => [node.id, node])),
+    () => new Map(layout.nodes.map((node) => [node.key, node])),
     [layout.nodes],
   )
 
@@ -22,92 +46,164 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     return null
   }
 
+  const isLinkHighlighted = (fromId: number, toId: number) => {
+    if (selectedFeatureId === null) {
+      return true
+    }
+    return selectedFeatureId === fromId || selectedFeatureId === toId
+  }
+
   return (
     <div
-      className='dependency-explorer-graph border rounded-lg bg-light mb-3 overflow-auto'
-      role='img'
-      aria-label='Diagram of feature prerequisite relationships. Arrows run from dependent flags to prerequisites.'
+      className='dependency-explorer-graph border rounded-lg bg-white mb-3 overflow-auto p-3'
+      role='region'
+      aria-label='Dependency graph'
     >
+      <div className='d-flex justify-content-between align-items-center mb-3 px-1'>
+        <span className='text-muted small text-uppercase fw-semibold'>
+          Dependent features
+        </span>
+        <span className='text-muted small text-uppercase fw-semibold'>
+          Prerequisites
+        </span>
+      </div>
       <svg
-        width={layout.width}
+        width='100%'
         height={layout.height}
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         className='d-block'
+        style={{ minWidth: layout.width }}
       >
         <defs>
           <marker
             id='dependency-arrowhead'
-            markerWidth='8'
-            markerHeight='8'
-            refX='7'
-            refY='4'
+            markerWidth='10'
+            markerHeight='10'
+            refX='9'
+            refY='5'
             orient='auto'
           >
-            <polygon points='0 0, 8 4, 0 8' fill='#6c757d' />
+            <polygon points='0 0, 10 5, 0 10' fill='#6c757d' />
+          </marker>
+          <marker
+            id='dependency-arrowhead-active'
+            markerWidth='10'
+            markerHeight='10'
+            refX='9'
+            refY='5'
+            orient='auto'
+          >
+            <polygon points='0 0, 10 5, 0 10' fill='#6610f2' />
           </marker>
         </defs>
         {layout.links.map((link) => {
-          const from = positions.get(link.fromId)
-          const to = positions.get(link.toId)
+          const from = positions.get(link.fromKey)
+          const to = positions.get(link.toKey)
           if (!from || !to) {
             return null
           }
-          const x1 = from.x + 120
-          const y1 = from.y + 14
-          const x2 = to.x - 8
-          const y2 = to.y + 14
+          const highlighted = isLinkHighlighted(link.fromId, link.toId)
+          const x1 = from.x + graphNodeDimensions.width
+          const y1 = from.y + graphNodeDimensions.height / 2
+          const x2 = to.x - 12
+          const y2 = to.y + graphNodeDimensions.height / 2
+          const cx = (x1 + x2) / 2
           return (
-            <line
-              key={`${link.fromId}-${link.toId}`}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke='#6c757d'
-              strokeWidth={1.5}
-              markerEnd='url(#dependency-arrowhead)'
+            <path
+              key={`${link.fromKey}-${link.toKey}`}
+              d={`M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`}
+              fill='none'
+              stroke={highlighted ? '#6610f2' : '#ced4da'}
+              strokeWidth={highlighted ? 2 : 1.25}
+              opacity={highlighted ? 1 : 0.35}
+              markerEnd={
+                highlighted
+                  ? 'url(#dependency-arrowhead-active)'
+                  : 'url(#dependency-arrowhead)'
+              }
             />
           )
         })}
-        {layout.nodes.map((node) => (
-          <g key={node.id}>
-            <rect
-              x={node.x}
-              y={node.y}
-              width={120}
-              height={28}
-              rx={6}
-              fill='#fff'
-              stroke='#dee2e6'
-            />
-            <foreignObject
-              x={node.x}
-              y={node.y}
-              width={120}
-              height={28}
+        {layout.nodes.map((node) => {
+          const state = states.get(node.id)
+          const status: EffectiveDependencyStatus =
+            state?.effective_status ?? 'unknown'
+          const selected = selectedFeatureId === node.id
+          return (
+            <g
+              key={node.key}
+              tabIndex={0}
+              role='button'
+              aria-label={`${node.name}, ${statusLabel(status)}`}
+              className='dependency-explorer-node'
+              onClick={() => onSelectFeature(node.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onSelectFeature(node.id)
+                }
+              }}
             >
-              <div
-                xmlns='http://www.w3.org/1999/xhtml'
-                className='d-flex align-items-center h-100 px-2'
+              <rect
+                x={node.x}
+                y={node.y}
+                width={graphNodeDimensions.width}
+                height={graphNodeDimensions.height}
+                rx={10}
+                fill='#fff'
+                stroke={selected ? '#6610f2' : statusStroke[status]}
+                strokeWidth={selected ? 2.5 : 1.5}
+              />
+              <circle
+                cx={node.x + 14}
+                cy={node.y + graphNodeDimensions.height / 2}
+                r={5}
+                fill={statusStroke[status]}
+              />
+              <text
+                x={node.x + 26}
+                y={node.y + 22}
+                className='small fw-semibold'
+                fill='#212529'
+                style={{ fontSize: 12 }}
               >
-                <Button
-                  type='button'
-                  theme='text'
-                  size='xxSmall'
-                  className='text-truncate p-0'
-                  onClick={() => onSelectFeature(node.id)}
-                  aria-label={`Open feature ${node.name}`}
-                >
-                  {node.name}
-                </Button>
-              </div>
-            </foreignObject>
-          </g>
-        ))}
+                {node.name.length > 22
+                  ? `${node.name.slice(0, 20)}…`
+                  : node.name}
+              </text>
+              <text
+                x={node.x + 26}
+                y={node.y + 40}
+                fill='#6c757d'
+                style={{ fontSize: 11 }}
+              >
+                {statusLabel(status)}
+                {state?.dependent_count
+                  ? ` · ${state.dependent_count} dependents`
+                  : ''}
+              </text>
+            </g>
+          )
+        })}
       </svg>
-      <p className='text-muted small px-3 pb-2 mb-0'>
-        Arrows: dependent flag → prerequisite (required flag).
-      </p>
+      <div className='d-flex flex-wrap gap-3 px-1 pt-2 border-top mt-2'>
+        {(['enabled', 'disabled', 'blocked', 'unknown'] as const).map((s) => (
+          <span key={s} className='d-flex align-items-center gap-1 small'>
+            <span
+              className='rounded-circle d-inline-block'
+              style={{
+                width: 8,
+                height: 8,
+                backgroundColor: statusStroke[s],
+              }}
+            />
+            {statusLabel(s)}
+          </span>
+        ))}
+        <span className='text-muted small ms-auto'>
+          Arrows: dependent → prerequisite
+        </span>
+      </div>
     </div>
   )
 }

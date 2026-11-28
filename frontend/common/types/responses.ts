@@ -204,9 +204,38 @@ export type FeatureDependencyImpact = {
   limitations: string[]
 }
 
+export type EffectiveDependencyStatus =
+  | 'enabled'
+  | 'disabled'
+  | 'blocked'
+  | 'unknown'
+
+export type FeatureEnvironmentDependencyState = {
+  id: number
+  name: string
+  configured_enabled: boolean
+  effective_status: EffectiveDependencyStatus
+  prerequisite_count: number
+  dependent_count: number
+}
+
+export type EnvironmentDependencySummary = {
+  total_features: number
+  connected_features: number
+  relationship_count: number
+  blocked_features: number
+  prerequisite_features: number
+  hub_feature_id: number | null
+  hub_feature_name: string | null
+  hub_dependent_count: number
+}
+
 export type EnvironmentDependencyGraph = {
   edges: DependencyEdge[]
   limitations: string[]
+  environment?: { key: string; name: string }
+  summary?: EnvironmentDependencySummary
+  features?: FeatureEnvironmentDependencyState[]
 }
 
 export type StagedAction = 'add' | 'remove'

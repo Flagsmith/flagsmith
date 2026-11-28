@@ -22,6 +22,7 @@ import {
   EnvironmentDependencyExplorerModal,
 } from './components'
 import Button from 'components/base/forms/Button'
+import Icon from 'components/icons/Icon'
 import { openModal } from 'components/modals/base/Modal'
 import { useDeepLinkedFeature } from './hooks/useDeepLinkedFeature'
 import { useFeatureFilters } from './hooks/useFeatureFilters'
@@ -418,22 +419,26 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
               readOnly={readOnly}
               projectId={projectId}
               title={pageTitle}
+              extraActions={
+                <Button
+                  theme='outline'
+                  size='small'
+                  data-test='dependency-explorer-btn'
+                  onClick={() => setDependencyExplorerOpen(true)}
+                >
+                  <Icon name='layers' width={16} height={16} className='me-1' />
+                  Dependency explorer
+                </Button>
+              }
             />
 
-            <Button
-              theme='outline'
-              size='small'
-              className='mb-3'
-              onClick={() => setDependencyExplorerOpen(true)}
-            >
-              Dependency explorer
-            </Button>
             <EnvironmentDependencyExplorerModal
               environmentId={environmentId}
               environmentName={currentEnvironment?.name ?? 'Unknown'}
               isOpen={dependencyExplorerOpen}
               toggle={() => setDependencyExplorerOpen(false)}
               onSelectFeature={openFeatureFromExplorer}
+              onOpenFeatureEditor={openFeatureFromExplorer}
             />
 
             <FormGroup className='mb-4'>{renderFeaturesList()}</FormGroup>
