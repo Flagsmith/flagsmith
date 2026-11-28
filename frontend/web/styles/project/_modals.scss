@@ -184,13 +184,19 @@ $side-width: 800px;
   }
 
   .dependency-explorer-view-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-left: auto;
     flex-shrink: 0;
 
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      min-width: 72px;
       height: 36px;
+      margin: 0;
     }
   }
 

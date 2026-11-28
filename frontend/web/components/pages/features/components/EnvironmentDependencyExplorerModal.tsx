@@ -632,7 +632,7 @@ const EnvironmentDependencyExplorerModal: FC<
               </Button>
             )}
             <div
-              className='btn-group dependency-explorer-view-toggle'
+              className='dependency-explorer-view-toggle'
               role='group'
               aria-label='Explorer view'
             >
