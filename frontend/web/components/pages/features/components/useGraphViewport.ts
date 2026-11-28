@@ -6,7 +6,8 @@ export type Point = { x: number; y: number }
 const MIN_ZOOM = 0.3
 const MAX_ZOOM = 2
 const STEP = 1.2
-const FIT_PADDING = 16
+const FIT_PADDING = 24
+const FIT_MAX = 1.35
 
 const clamp = (k: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, k))
 
@@ -62,13 +63,13 @@ export const useGraphViewport = (
       Math.min(
         (rect.width - FIT_PADDING * 2) / contentWidth,
         (rect.height - FIT_PADDING * 2) / contentHeight,
-        1,
+        FIT_MAX,
       ),
     )
     setViewport({
       k,
       x: (rect.width - contentWidth * k) / 2,
-      y: Math.max(FIT_PADDING, (rect.height - contentHeight * k) / 2),
+      y: (rect.height - contentHeight * k) / 2,
     })
   }, [svgRef, contentWidth, contentHeight])
 

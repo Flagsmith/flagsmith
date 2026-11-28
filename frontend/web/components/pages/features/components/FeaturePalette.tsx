@@ -1,6 +1,6 @@
 import { FC, useMemo, useState } from 'react'
-import Input from 'components/base/forms/Input'
 import Button from 'components/base/forms/Button'
+import Icon from 'components/icons/Icon'
 import { FeatureEnvironmentDependencyState } from 'common/types/responses'
 import { statusLabel } from './dependencyExplorerUtils'
 import { FEATURE_DRAG_TYPE, statusColour } from './graphTheme'
@@ -9,6 +9,7 @@ type FeaturePaletteProps = {
   features: FeatureEnvironmentDependencyState[]
   connectedIds: Set<number>
   onCanvasIds: Set<number>
+  search: string
   onAdd: (featureId: number) => void
   onRemove: (featureId: number) => void
   onSelect: (featureId: number) => void
@@ -16,9 +17,6 @@ type FeaturePaletteProps = {
 
 type PaletteFilter = 'all' | 'unconnected' | 'connected'
 
-// Every feature in the environment, so ones without relationships can be put
-// on the canvas and connected. Putting a feature on the canvas only shows it:
-// it neither creates a flag nor a relationship.
 const FeaturePalette: FC<FeaturePaletteProps> = ({
   connectedIds,
   features,
@@ -26,8 +24,8 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
   onCanvasIds,
   onRemove,
   onSelect,
+  search,
 }) => {
-  const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<PaletteFilter>('all')
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -47,17 +45,12 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
       aria-label='Features in this environment'
     >
       <div className='small fw-semibold mb-1'>Features</div>
-      <Input
-        value={search}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-          setSearch(e.target.value)
-        }
-        placeholder='Search all features…'
-        aria-label='Search all features'
-        size='small'
-      />
+      <p className='text-muted small mb-2'>
+        Drag a flag onto the canvas to show it. That does not create a flag or a
+        relationship.
+      </p>
       <select
-        className='form-select form-select-sm my-2'
+        className='form-select form-select-sm mb-2'
         value={filter}
         onChange={(e) => setFilter(e.target.value as PaletteFilter)}
         aria-label='Show features'
@@ -70,20 +63,17 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
         {visible.map((feature) => {
           const connected = connectedIds.has(feature.id)
           const onCanvas = onCanvasIds.has(feature.id)
+          const canDrag = !connected && !onCanvas
           return (
             <li
               key={feature.id}
               className='d-flex align-items-center gap-1 py-1'
-              draggable={!connected && !onCanvas}
+              draggable={canDrag}
               onDragStart={(e) => {
                 e.dataTransfer.setData(FEATURE_DRAG_TYPE, String(feature.id))
                 e.dataTransfer.effectAllowed = 'copy'
               }}
-              title={
-                !connected && !onCanvas
-                  ? 'Drag onto the canvas, or use Add'
-                  : undefined
-              }
+              title={canDrag ? 'Drag onto the canvas' : feature.name}
             >
               <span
                 className='rounded-circle d-inline-block flex-shrink-0'
@@ -117,16 +107,17 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
                   onClick={() => onRemove(feature.id)}
                   aria-label={`Take ${feature.name} off the canvas`}
                 >
-                  Hide
+                  <Icon name='close' width={12} height={12} />
                 </Button>
               ) : (
                 <Button
-                  theme='outline'
+                  theme='text'
                   size='xSmall'
                   onClick={() => onAdd(feature.id)}
                   aria-label={`Add ${feature.name} to the canvas`}
+                  title='Add to canvas'
                 >
-                  Add
+                  <Icon name='plus' width={12} height={12} />
                 </Button>
               )}
             </li>

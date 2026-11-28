@@ -65,8 +65,6 @@ type EnvironmentDependencyGraphSvgProps = {
   connect?: GraphConnect
   // A feature dragged from the palette was dropped at this canvas point.
   onDropFeature?: (featureId: number, at: Point) => void
-  // Taller canvas, for the full-screen workspace.
-  maxCanvasHeight?: number
 }
 
 type Gesture =
@@ -86,9 +84,9 @@ type ConnectPreview = {
 const { height: H, width: W } = graphNodeDimensions
 const ARROW_GAP = 10
 const DRAG_THRESHOLD = 4
-const MAX_CANVAS_HEIGHT = 520
-const MIN_CANVAS_HEIGHT = 260
 const NO_EXTRAS: number[] = []
+const MINIMAP_W = 168
+const MINIMAP_H = 108
 
 const Arrowhead: FC<{ id: string; fill: string }> = ({ fill, id }) => (
   <marker
@@ -125,7 +123,6 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   onSelectEdge,
   onSelectFeature,
   positions,
-  maxCanvasHeight = MAX_CANVAS_HEIGHT,
   selectedEdgeKey = null,
   selectedFeatureId,
 }) => {
@@ -133,6 +130,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   const gesture = useRef<Gesture | null>(null)
   const [preview, setPreview] = useState<ConnectPreview | null>(null)
   const [isPanning, setIsPanning] = useState(false)
+  const [hoveredEdge, setHoveredEdge] = useState<EdgeKey | null>(null)
 
   const states = useMemo(() => featureStateMap(features), [features])
   const layout = useMemo(
@@ -148,21 +146,24 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     [nodes],
   )
   const viewport = useGraphViewport(svgRef, layout.width, layout.height)
-  const canvasHeight = Math.min(
-    maxCanvasHeight,
-    Math.max(MIN_CANVAS_HEIGHT, layout.height + 32),
-  )
-
-  // Fit once, when the graph first has something to show. Refitting on every
-  // draft change would move the canvas under the user's pointer.
-  const hasFitted = useRef(false)
-  const hasNodes = nodes.length > 0
+  const lastFitSize = useRef({ h: 0, w: 0 })
   const { fit } = viewport
   useEffect(() => {
-    if (!hasNodes || hasFitted.current) return
-    hasFitted.current = true
-    fit()
-  }, [hasNodes, fit])
+    const svg = svgRef.current
+    if (!svg || !nodes.length) return
+    const observer = new ResizeObserver((entries) => {
+      const { height, width } = entries[0]?.contentRect ?? { height: 0, width: 0 }
+      if (width < 40 || height < 40) return
+      const grew =
+        Math.abs(width - lastFitSize.current.w) > 12 ||
+        Math.abs(height - lastFitSize.current.h) > 12
+      if (!grew && lastFitSize.current.w) return
+      lastFitSize.current = { h: height, w: width }
+      fit()
+    })
+    observer.observe(svg)
+    return () => observer.disconnect()
+  }, [fit, nodes.length])
 
   const targetChecks = useMemo(() => {
     if (!preview || !connect) return null
@@ -321,6 +322,17 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     hoveredRefusal && !hoveredRefusal.ok ? hoveredRefusal.message : null
 
   const { k, x, y } = viewport.viewport
+  const svgBox = svgRef.current?.getBoundingClientRect()
+  const viewW = svgBox?.width ?? 1
+  const viewH = svgBox?.height ?? 1
+  const worldLeft = -x / k
+  const worldTop = -y / k
+  const worldW = viewW / k
+  const worldH = viewH / k
+  const miniScale = Math.min(
+    (MINIMAP_W - 8) / Math.max(layout.width, 1),
+    (MINIMAP_H - 8) / Math.max(layout.height, 1),
+  )
 
   // The selected edge's prerequisite end, draggable while editing.
   const reconnectHandle = (() => {
@@ -354,18 +366,13 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
 
   return (
     <div
-      className='dependency-explorer-graph border rounded mb-3'
+      className='dependency-explorer-graph border rounded'
       role='region'
       aria-label='Dependency graph'
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
       <div className='d-flex flex-wrap align-items-center gap-2 px-2 py-1 border-bottom'>
-        <span className='small text-muted me-auto'>
-          {connect
-            ? 'Drag a node’s handle onto the feature it should require, or a selected arrow’s end to change it. Drag the background to pan, scroll to zoom.'
-            : 'Drag nodes to rearrange, the background to pan, scroll to zoom.'}
-        </span>
         <GraphCanvasControls
           zoomPercent={viewport.zoomPercent}
           onZoomIn={viewport.zoomIn}
@@ -375,10 +382,11 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
           canResetLayout={Object.keys(positions).length > 0}
         />
       </div>
+      <div className='dependency-explorer-canvas-wrap'>
       <svg
         ref={svgRef}
         width='100%'
-        height={canvasHeight}
+        height='100%'
         className='d-block dependency-explorer-canvas'
         onPointerMove={onPointerMove}
         onPointerUp={endGesture}
@@ -386,6 +394,20 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
         style={{ cursor: isPanning ? 'grabbing' : 'default', touchAction: 'none' }}
       >
         <defs>
+          <pattern
+            id='dependency-canvas-dots'
+            width='18'
+            height='18'
+            patternUnits='userSpaceOnUse'
+          >
+            <circle
+              cx='1.5'
+              cy='1.5'
+              r='1.15'
+              fill='var(--color-border-default)'
+              opacity='0.55'
+            />
+          </pattern>
           <Arrowhead id='dependency-arrowhead' fill={EDGE} />
           <Arrowhead id='dependency-arrowhead-active' fill={SELECTED} />
           <Arrowhead id='dependency-arrowhead-added' fill={ADDED_EDGE} />
@@ -394,7 +416,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
         <rect
           width='100%'
           height='100%'
-          fill='transparent'
+          fill='url(#dependency-canvas-dots)'
           onPointerDown={startPan}
           style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
         />
@@ -445,6 +467,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 ? ', pending removal'
                 : ''
             }`
+            const hovered = hoveredEdge === key
             return (
               <g
                 key={key}
@@ -454,6 +477,10 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 aria-label={label}
                 aria-pressed={onSelectEdge ? selectedEdgeKey === key : undefined}
                 onPointerDown={(e) => e.stopPropagation()}
+                onPointerEnter={() => setHoveredEdge(key)}
+                onPointerLeave={() =>
+                  setHoveredEdge((current) => (current === key ? null : current))
+                }
                 onClick={onSelectEdge ? () => onSelectEdge(key) : undefined}
                 onKeyDown={
                   onSelectEdge
@@ -469,12 +496,16 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
               >
                 <title>{label}</title>
                 {/* Wide, invisible hit area, so thin edges are easy to click. */}
-                <path d={d} fill='none' stroke='transparent' strokeWidth={14} />
+                <path d={d} fill='none' stroke='transparent' strokeWidth={20} />
                 <path
                   d={d}
                   fill='none'
-                  stroke={faded ? MUTED_EDGE : edgeStroke(status, active)}
-                  strokeWidth={active ? 3 : 1.75}
+                  stroke={
+                    faded
+                      ? MUTED_EDGE
+                      : edgeStroke(status, active || hovered)
+                  }
+                  strokeWidth={active || hovered ? 3.5 : 2.5}
                   strokeDasharray={edgeDash(status)}
                   opacity={faded ? 0.35 : 1}
                   markerEnd={edgeMarker(status, active)}
@@ -515,6 +546,72 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
           )}
         </g>
       </svg>
+      {nodes.length > 0 && (
+        <svg
+          className='dependency-explorer-minimap'
+          width={MINIMAP_W}
+          height={MINIMAP_H}
+          viewBox={`0 0 ${MINIMAP_W} ${MINIMAP_H}`}
+          role='img'
+          aria-label='Graph overview'
+          onPointerDown={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect()
+            const mx = ((event.clientX - rect.left - 4) / miniScale)
+            const my = ((event.clientY - rect.top - 4) / miniScale)
+            viewport.setViewport({
+              k,
+              x: viewW / 2 - mx * k,
+              y: viewH / 2 - my * k,
+            })
+          }}
+        >
+          <rect
+            width={MINIMAP_W}
+            height={MINIMAP_H}
+            fill='var(--color-surface-default)'
+            stroke='var(--color-border-default)'
+          />
+          <g transform={`translate(4 4) scale(${miniScale})`}>
+            {layout.links.map((link) => {
+              const from = byKey.get(link.fromKey)
+              const to = byKey.get(link.toKey)
+              if (!from || !to) return null
+              return (
+                <line
+                  key={`${link.fromKey}-${link.toKey}`}
+                  x1={from.x + W}
+                  y1={from.y + H / 2}
+                  x2={to.x}
+                  y2={to.y + H / 2}
+                  stroke={EDGE}
+                  strokeWidth={8}
+                />
+              )
+            })}
+            {nodes.map((node) => (
+              <rect
+                key={node.key}
+                x={node.x}
+                y={node.y}
+                width={W}
+                height={H}
+                rx={8}
+                fill={statusColour[states.get(node.id)?.effective_status ?? 'unknown']}
+              />
+            ))}
+            <rect
+              x={worldLeft}
+              y={worldTop}
+              width={worldW}
+              height={worldH}
+              fill='none'
+              stroke={SELECTED}
+              strokeWidth={10}
+            />
+          </g>
+        </svg>
+      )}
+      </div>
       <div
         className='d-flex flex-wrap align-items-center gap-3 px-3 py-2 border-top'
         aria-live='polite'
@@ -549,7 +646,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
               </>
             )}
             <span className='text-muted small ms-auto'>
-              Arrows: dependent → prerequisite it requires
+              Arrows: dependent → prerequisite
             </span>
           </>
         )}

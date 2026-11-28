@@ -8,6 +8,7 @@ import { EnvironmentPermission } from 'common/types/permissions.types'
 import Input from 'components/base/forms/Input'
 import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
+import Icon from 'components/icons/Icon'
 import { getDependenciesMode } from 'components/modals/create-feature/tabs/FeatureDependenciesTab/dependenciesMode'
 import { dependencyExplorerEmptyMessage } from './environmentDependencyGraph'
 import EnvironmentDependencyGraphSvg, {
@@ -78,7 +79,9 @@ const EnvironmentDependencyExplorerModal: FC<
   )
   const [selectedEdge, setSelectedEdge] = useState<EdgeKey | null>(null)
   const [isReviewing, setIsReviewing] = useState(false)
-  const [isExpanded, setIsExpanded] = useState(false)
+  const [isExpanded, setIsExpanded] = useState(true)
+  const [paletteOpen, setPaletteOpen] = useState(true)
+  const [detailsOpen, setDetailsOpen] = useState(true)
   // Canvas-only state: features shown without relationships, and moved nodes.
   // Neither changes any flag or relationship, and neither is saved.
   const [extraIds, setExtraIds] = useState<number[]>([])
@@ -305,7 +308,7 @@ const EnvironmentDependencyExplorerModal: FC<
     )
       ? selectedEdge
       : null
-  const inThreePanes = isExpanded && view === 'graph'
+  const inThreePanes = view === 'graph'
 
   const details = (
     <>
@@ -358,15 +361,27 @@ const EnvironmentDependencyExplorerModal: FC<
       }`}
     >
       <DirtyFormModal />
-      <div className='d-flex flex-wrap align-items-center gap-2 mb-2'>
-        <span className='text-muted small'>Environment</span>
-        <span className='chip'>{resolvedEnvName}</span>
+      <div className='dependency-explorer-header d-flex flex-wrap align-items-center gap-2 mb-2'>
+        <span className='chip' title={resolvedEnvName}>
+          {resolvedEnvName}
+        </span>
         <span
           className={`chip ${draft.isEditing ? 'dependency-explorer-editing-chip' : ''}`}
           aria-live='polite'
+          title={
+            draft.isEditing
+              ? 'Changes stay in this draft until you review and apply them.'
+              : 'Inspecting dependencies does not change any flag values.'
+          }
         >
-          {draft.isEditing ? 'Editing draft – not saved' : 'Viewing live configuration'}
+          {draft.isEditing ? 'Draft' : 'Read-only'}
         </span>
+        {cards.map((card) => (
+          <span key={card.label} className='chip' title={card.help}>
+            {card.label} {card.value}
+            {draft.isEditing && card.label !== 'Features' ? '*' : ''}
+          </span>
+        ))}
         <div className='ms-auto d-flex gap-2'>
           <Button
             theme='text'
@@ -389,40 +404,18 @@ const EnvironmentDependencyExplorerModal: FC<
           )}
         </div>
       </div>
-      <p className='text-muted small mb-3'>
-        {draft.isEditing
-          ? 'Changes stay in this draft until you review and apply them.'
-          : 'Understand how feature flags depend on each other. Inspecting dependencies does not change any flag values.'}
-        {!canEdit && mode === 'changeRequest' && (
-          <>
-            {' '}
-            This environment requires change requests; stage dependency
-            changes from a feature's Dependencies tab.
-          </>
-        )}
-        {!canEdit && mode === 'readOnly' && (
-          <> Dependency changes need feature versioning in this environment.</>
-        )}
-        {!canEdit && mode === 'direct' && canManage === false && (
-          <> Editing dependencies needs the Manage segment overrides permission.</>
-        )}
-      </p>
-
-      {!!cards.length && (
-        <div className='row g-2 mb-3'>
-          {cards.map((card) => (
-            <div key={card.label} className='col-6 col-md-3'>
-              <div className='border rounded p-3 h-100' title={card.help}>
-                <div className='text-muted small'>
-                  {card.label}
-                  {draft.isEditing && card.label !== 'Features' && ' (draft)'}
-                </div>
-                <div className='h4 mb-0'>{card.value}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      {(!canEdit && mode !== 'direct') ||
+      (!canEdit && mode === 'direct' && canManage === false) ? (
+        <p className='text-muted small mb-2'>
+          {mode === 'changeRequest' &&
+            'This environment requires change requests; stage dependency changes from a feature’s Dependencies tab.'}
+          {mode === 'readOnly' &&
+            'Dependency changes need feature versioning in this environment.'}
+          {mode === 'direct' &&
+            canManage === false &&
+            'Editing dependencies needs the Manage segment overrides permission.'}
+        </p>
+      ) : null}
 
       {isReviewing ? (
         <DependencyChangesReview
@@ -432,16 +425,16 @@ const EnvironmentDependencyExplorerModal: FC<
           onApply={apply}
         />
       ) : (
-        <>
-          <div className='dependency-explorer-toolbar d-flex flex-wrap align-items-center gap-2 mb-3'>
-            <div className='flex-grow-1' style={{ minWidth: 180 }}>
+        <div className='dependency-explorer-fill'>
+          <div className='dependency-explorer-toolbar d-flex flex-wrap align-items-center gap-2 mb-2'>
+            <div className='flex-grow-1' style={{ minWidth: 160 }}>
               <Input
                 value={filterText}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setFilterText(e.target.value)
                 }
                 placeholder='Search features…'
-                aria-label='Search features in dependency explorer'
+                aria-label='Search features'
               />
             </div>
             <select
@@ -536,19 +529,46 @@ const EnvironmentDependencyExplorerModal: FC<
                 <div
                   className={`dependency-explorer-workspace ${
                     inThreePanes ? 'dependency-explorer-workspace--three' : ''
+                  } ${!paletteOpen ? 'dependency-explorer-workspace--no-palette' : ''} ${
+                    !detailsOpen ? 'dependency-explorer-workspace--no-details' : ''
                   }`}
                 >
-                  <FeaturePalette
-                    features={draft.states}
-                    connectedIds={connectedIds}
-                    onCanvasIds={onCanvasIds}
-                    onAdd={(featureId) => addToCanvas(featureId)}
-                    onRemove={removeFromCanvas}
-                    onSelect={(featureId) => {
-                      if (!connectedIds.has(featureId)) addToCanvas(featureId)
-                      selectFeature(featureId)
-                    }}
-                  />
+                  {paletteOpen ? (
+                    <div className='dependency-explorer-workspace-palette'>
+                      <div className='d-flex justify-content-end'>
+                        <Button
+                          theme='text'
+                          size='xSmall'
+                          onClick={() => setPaletteOpen(false)}
+                          aria-label='Collapse feature list'
+                        >
+                          <Icon name='chevron-left' width={14} height={14} />
+                        </Button>
+                      </div>
+                      <FeaturePalette
+                        features={draft.states}
+                        connectedIds={connectedIds}
+                        onCanvasIds={onCanvasIds}
+                        search={filterText}
+                        onAdd={(featureId) => addToCanvas(featureId)}
+                        onRemove={removeFromCanvas}
+                        onSelect={(featureId) => {
+                          if (!connectedIds.has(featureId)) addToCanvas(featureId)
+                          selectFeature(featureId)
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <Button
+                      theme='outline'
+                      size='xSmall'
+                      className='dependency-explorer-rail'
+                      onClick={() => setPaletteOpen(true)}
+                      aria-label='Show feature list'
+                    >
+                      <Icon name='chevron-right' width={14} height={14} />
+                    </Button>
+                  )}
                   <div className='dependency-explorer-workspace-canvas'>
                     {showGraph ? (
                       <EnvironmentDependencyGraphSvg
@@ -569,11 +589,6 @@ const EnvironmentDependencyExplorerModal: FC<
                         onResetLayout={() => setPositions({})}
                         connect={connect}
                         onDropFeature={addToCanvas}
-                        maxCanvasHeight={
-                          isExpanded
-                            ? Math.max(window.innerHeight - 380, 360)
-                            : undefined
-                        }
                       />
                     ) : (
                       <div
@@ -591,10 +606,31 @@ const EnvironmentDependencyExplorerModal: FC<
                       </div>
                     )}
                   </div>
-                  {inThreePanes && (
+                  {inThreePanes && detailsOpen && (
                     <div className='dependency-explorer-workspace-details'>
+                      <div className='d-flex justify-content-end'>
+                        <Button
+                          theme='text'
+                          size='xSmall'
+                          onClick={() => setDetailsOpen(false)}
+                          aria-label='Collapse details'
+                        >
+                          <Icon name='chevron-right' width={14} height={14} />
+                        </Button>
+                      </div>
                       {details}
                     </div>
+                  )}
+                  {inThreePanes && !detailsOpen && (
+                    <Button
+                      theme='outline'
+                      size='xSmall'
+                      className='dependency-explorer-rail'
+                      onClick={() => setDetailsOpen(true)}
+                      aria-label='Show details'
+                    >
+                      <Icon name='chevron-left' width={14} height={14} />
+                    </Button>
                   )}
                 </div>
               ) : !filteredEdges.length ? (
@@ -613,8 +649,6 @@ const EnvironmentDependencyExplorerModal: FC<
                 />
               )}
 
-              {!inThreePanes && details}
-
               {data?.limitations?.includes(
                 'identity_overrides_not_evaluated',
               ) && (
@@ -625,7 +659,7 @@ const EnvironmentDependencyExplorerModal: FC<
               )}
             </>
           )}
-        </>
+        </div>
       )}
 
       {draft.isEditing && !isReviewing && (
