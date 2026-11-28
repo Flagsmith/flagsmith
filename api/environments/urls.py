@@ -28,7 +28,7 @@ from integrations.mixpanel.views import MixpanelConfigurationViewSet
 from integrations.rudderstack.views import RudderstackConfigurationViewSet
 from integrations.segment.views import SegmentConfigurationViewSet
 from integrations.sentry.views import SentryChangeTrackingConfigurationViewSet
-from integrations.slask.views import (
+from integrations.slack.views import (
     SlackEnvironmentViewSet,
     SlackGetChannelsViewSet,
 )
