@@ -361,28 +361,55 @@ const EnvironmentDependencyExplorerModal: FC<
       }`}
     >
       <DirtyFormModal />
-      <div className='dependency-explorer-header d-flex flex-wrap align-items-center gap-2 mb-2'>
-        <span className='chip' title={resolvedEnvName}>
-          {resolvedEnvName}
-        </span>
-        <span
-          className={`chip ${draft.isEditing ? 'dependency-explorer-editing-chip' : ''}`}
-          aria-live='polite'
-          title={
-            draft.isEditing
-              ? 'Changes stay in this draft until you review and apply them.'
-              : 'Inspecting dependencies does not change any flag values.'
-          }
-        >
-          {draft.isEditing ? 'Draft' : 'Read-only'}
-        </span>
-        {cards.map((card) => (
-          <span key={card.label} className='chip' title={card.help}>
-            {card.label} {card.value}
-            {draft.isEditing && card.label !== 'Features' ? '*' : ''}
+      <div className='dependency-explorer-header'>
+        <div className='dependency-explorer-meta'>
+          <span title={resolvedEnvName}>{resolvedEnvName}</span>
+          <span className='dependency-explorer-sep' aria-hidden>
+            ·
           </span>
-        ))}
-        <div className='ms-auto d-flex gap-2'>
+          <span
+            aria-live='polite'
+            title={
+              draft.isEditing
+                ? 'Changes stay in this draft until you review and apply them.'
+                : 'Inspecting dependencies does not change any flag values.'
+            }
+          >
+            {draft.isEditing ? 'Editing draft' : 'Read-only'}
+          </span>
+        </div>
+        {!!cards.length && (
+          <div
+            className='dependency-explorer-stats'
+            role='group'
+            aria-label='Dependency statistics'
+          >
+            {cards.map((card, index) => (
+              <span key={card.label}>
+                {index > 0 && (
+                  <span className='dependency-explorer-sep' aria-hidden>
+                    ·
+                  </span>
+                )}
+                <span
+                  className={
+                    card.label === 'Blocked'
+                      ? 'dependency-explorer-stat-blocked'
+                      : undefined
+                  }
+                  title={card.help}
+                >
+                  {card.label}{' '}
+                  <strong>
+                    {card.value}
+                    {draft.isEditing && card.label !== 'Features' ? '*' : ''}
+                  </strong>
+                </span>
+              </span>
+            ))}
+          </div>
+        )}
+        <div className='dependency-explorer-header-actions'>
           <Button
             theme='text'
             size='small'
@@ -393,7 +420,7 @@ const EnvironmentDependencyExplorerModal: FC<
           </Button>
           {!draft.isEditing && canEdit && (
             <Button
-              theme='outline'
+              theme='primary'
               size='small'
               onClick={draft.start}
               disabled={isLoading || isError}

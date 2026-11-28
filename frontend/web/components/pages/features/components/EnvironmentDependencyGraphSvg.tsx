@@ -85,8 +85,8 @@ const { height: H, width: W } = graphNodeDimensions
 const ARROW_GAP = 10
 const DRAG_THRESHOLD = 4
 const NO_EXTRAS: number[] = []
-const MINIMAP_W = 168
-const MINIMAP_H = 108
+const MINIMAP_W = 140
+const MINIMAP_H = 88
 
 const Arrowhead: FC<{ id: string; fill: string }> = ({ fill, id }) => (
   <marker
@@ -131,6 +131,8 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   const [preview, setPreview] = useState<ConnectPreview | null>(null)
   const [isPanning, setIsPanning] = useState(false)
   const [hoveredEdge, setHoveredEdge] = useState<EdgeKey | null>(null)
+  const [minimapOpen, setMinimapOpen] = useState(true)
+  const minimapDrag = useRef(false)
 
   const states = useMemo(() => featureStateMap(features), [features])
   const layout = useMemo(
@@ -547,69 +549,102 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
         </g>
       </svg>
       {nodes.length > 0 && (
-        <svg
-          className='dependency-explorer-minimap'
-          width={MINIMAP_W}
-          height={MINIMAP_H}
-          viewBox={`0 0 ${MINIMAP_W} ${MINIMAP_H}`}
-          role='img'
-          aria-label='Graph overview'
-          onPointerDown={(event) => {
-            const rect = event.currentTarget.getBoundingClientRect()
-            const mx = ((event.clientX - rect.left - 4) / miniScale)
-            const my = ((event.clientY - rect.top - 4) / miniScale)
-            viewport.setViewport({
-              k,
-              x: viewW / 2 - mx * k,
-              y: viewH / 2 - my * k,
-            })
-          }}
-        >
-          <rect
-            width={MINIMAP_W}
-            height={MINIMAP_H}
-            fill='var(--color-surface-default)'
-            stroke='var(--color-border-default)'
-          />
-          <g transform={`translate(4 4) scale(${miniScale})`}>
-            {layout.links.map((link) => {
-              const from = byKey.get(link.fromKey)
-              const to = byKey.get(link.toKey)
-              if (!from || !to) return null
-              return (
-                <line
-                  key={`${link.fromKey}-${link.toKey}`}
-                  x1={from.x + W}
-                  y1={from.y + H / 2}
-                  x2={to.x}
-                  y2={to.y + H / 2}
-                  stroke={EDGE}
-                  strokeWidth={8}
-                />
-              )
-            })}
-            {nodes.map((node) => (
+        <div className='dependency-explorer-minimap'>
+          <button
+            type='button'
+            className='dependency-explorer-minimap-toggle'
+            onClick={() => setMinimapOpen((open) => !open)}
+            aria-expanded={minimapOpen}
+            aria-label={minimapOpen ? 'Hide minimap' : 'Show minimap'}
+          >
+            {minimapOpen ? 'Hide map' : 'Map'}
+          </button>
+          {minimapOpen && (
+            <svg
+              width={MINIMAP_W}
+              height={MINIMAP_H}
+              viewBox={`0 0 ${MINIMAP_W} ${MINIMAP_H}`}
+              role='img'
+              aria-label='Graph overview. Drag to pan the canvas.'
+              onPointerDown={(event) => {
+                minimapDrag.current = true
+                event.currentTarget.setPointerCapture(event.pointerId)
+                const rect = event.currentTarget.getBoundingClientRect()
+                const mx = (event.clientX - rect.left - 4) / miniScale
+                const my = (event.clientY - rect.top - 4) / miniScale
+                viewport.setViewport({
+                  k,
+                  x: viewW / 2 - mx * k,
+                  y: viewH / 2 - my * k,
+                })
+              }}
+              onPointerMove={(event) => {
+                if (!minimapDrag.current) return
+                const rect = event.currentTarget.getBoundingClientRect()
+                const mx = (event.clientX - rect.left - 4) / miniScale
+                const my = (event.clientY - rect.top - 4) / miniScale
+                viewport.setViewport({
+                  k,
+                  x: viewW / 2 - mx * k,
+                  y: viewH / 2 - my * k,
+                })
+              }}
+              onPointerUp={() => {
+                minimapDrag.current = false
+              }}
+              onPointerCancel={() => {
+                minimapDrag.current = false
+              }}
+            >
               <rect
-                key={node.key}
-                x={node.x}
-                y={node.y}
-                width={W}
-                height={H}
-                rx={8}
-                fill={statusColour[states.get(node.id)?.effective_status ?? 'unknown']}
+                width={MINIMAP_W}
+                height={MINIMAP_H}
+                fill='var(--color-surface-default)'
               />
-            ))}
-            <rect
-              x={worldLeft}
-              y={worldTop}
-              width={worldW}
-              height={worldH}
-              fill='none'
-              stroke={SELECTED}
-              strokeWidth={10}
-            />
-          </g>
-        </svg>
+              <g transform={`translate(4 4) scale(${miniScale})`}>
+                {layout.links.map((link) => {
+                  const from = byKey.get(link.fromKey)
+                  const to = byKey.get(link.toKey)
+                  if (!from || !to) return null
+                  return (
+                    <line
+                      key={`${link.fromKey}-${link.toKey}`}
+                      x1={from.x + W}
+                      y1={from.y + H / 2}
+                      x2={to.x}
+                      y2={to.y + H / 2}
+                      stroke='var(--color-border-default)'
+                      strokeWidth={6}
+                    />
+                  )
+                })}
+                {nodes.map((node) => (
+                  <rect
+                    key={node.key}
+                    x={node.x}
+                    y={node.y}
+                    width={W}
+                    height={H}
+                    rx={6}
+                    fill='var(--color-text-secondary)'
+                    opacity={0.35}
+                  />
+                ))}
+              </g>
+              <rect
+                x={4 + worldLeft * miniScale}
+                y={4 + worldTop * miniScale}
+                width={worldW * miniScale}
+                height={worldH * miniScale}
+                fill='var(--color-surface-action-subtle)'
+                fillOpacity={0.35}
+                stroke='var(--color-text-secondary)'
+                strokeWidth={1.5}
+                pointerEvents='none'
+              />
+            </svg>
+          )}
+        </div>
       )}
       </div>
       <div
