@@ -79,6 +79,7 @@ $side-width: 800px;
     padding: 12px 16px !important;
     min-height: 0;
     align-items: center;
+    border-bottom: 1px solid var(--color-border-default);
 
     .modal-title {
       font-size: 1.125rem;
