@@ -682,6 +682,7 @@ const EnvironmentDependencyExplorerModal: FC<
                     <div className='dependency-explorer-workspace-palette'>
                       <FeaturePalette
                         features={draft.states}
+                        search={filterText}
                         connectedIds={connectedIds}
                         onCanvasIds={onCanvasIds}
                         canCreate={canCreate}
@@ -825,7 +826,6 @@ const EnvironmentDependencyExplorerModal: FC<
               reconnect(connectPick.reconnectKey, featureId)
             } else {
               draft.addEdge(connectPick.fromId, featureId)
-              selectEdge(edgeKey(connectPick.fromId, featureId))
             }
             setConnectPick(null)
           }}

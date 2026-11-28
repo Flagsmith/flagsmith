@@ -1,6 +1,5 @@
-import { ChangeEvent, FC, useMemo, useState } from 'react'
+import { FC, useMemo, useState } from 'react'
 import Button from 'components/base/forms/Button'
-import Input from 'components/base/forms/Input'
 import Icon from 'components/icons/Icon'
 import { LeftPanelIcon } from './ExplorerIcons'
 import { FeatureEnvironmentDependencyState } from 'common/types/responses'
@@ -18,6 +17,7 @@ type FeaturePaletteProps = {
   onRemove: (featureId: number) => void
   onSelect: (featureId: number) => void
   onCollapse?: () => void
+  search?: string
 }
 
 type PaletteFilter = 'all' | 'unconnected' | 'connected'
@@ -32,8 +32,8 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
   onCreateFeature,
   onRemove,
   onSelect,
+  search = '',
 }) => {
-  const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<PaletteFilter>('all')
   const visible = useMemo(
     () =>
@@ -77,16 +77,6 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
         <Icon name='plus' width={14} height={14} fill='currentColor' className='me-1' />
         Create feature
       </Button>
-      <Input
-        search
-        value={search}
-        onChange={(e: ChangeEvent<HTMLInputElement>) =>
-          setSearch(e.target.value)
-        }
-        placeholder='Search features…'
-        aria-label='Search features'
-        className='mb-2'
-      />
       <div className='dependency-explorer-palette-section'>
         <select
           className='form-select form-select-sm border-0 bg-transparent px-0'
