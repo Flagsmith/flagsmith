@@ -3,37 +3,26 @@
 ## Problem
 
 As feature flag configurations grow, understanding prerequisites and downstream effects before
-changing a flag is difficult. Flagsmith stores prerequisites per environment, but developers
-needed transitive paths and an environment-level view.
+disabling or removing a flag is difficult. Teams need a read-only way to see environment-wide
+prerequisite edges and the structural impact of turning a flag off.
 
-## Proposed solution
+## Solution
 
-Native, read-only dependency impact analysis:
+This PR adds:
 
-- Per-flag `dependency-impact` API with direct and transitive dependents, segment references,
-  and code reference counts (evidence only).
-- Environment-wide `feature-dependency-graph` API.
-- **Dependencies** tab impact panel and **Features → Dependency explorer** modal.
+- **Dependency impact API** — transitive dependents and context for a single flag in one environment.
+- **Environment dependency graph API** — all prerequisite edges in an environment for the explorer.
+- **Impact analysis panel** on the Dependencies tab (read-only simulation, no live evaluation).
+- **Dependency explorer modal** on the Features page with graph + table views.
 
-## Testing
+## Test plan
 
-```bash
-cd api
-make docker-ready
-make test opts='tests/unit/features/dependencies/test_impact_analysis.py \
-  tests/integration/features/dependencies/test_dependency_impact.py \
-  tests/integration/features/dependencies/test_dependency_graph.py -n0'
-cd ../frontend && npm run test:unit -- --testPathPatterns=impactPath.test
-```
+- [ ] Seed CommerceLab-style prerequisites via `scripts/flag_atlas_commercelab_demo.py`
+- [ ] Open Features → Dependency explorer (Development and Staging)
+- [ ] Open hub flag → Dependencies → Dependency impact → explore disable simulation
+- [ ] `npm run test:unit` for impact/explorer helpers; API integration tests under `api/tests/.../dependencies/`
 
-## Limitations
+## Limitations (documented)
 
-- Structural analysis only; does not simulate evaluation or identity overrides.
-- Product rules currently restrict prerequisite chains to one level when creating deps via API.
-- Code references are usage evidence, not configuration dependencies.
-
-## Follow-up
-
-- Graph visualisation (optional library).
-- Environment comparison views.
-- Behavioural impact using the Flagsmith evaluation engine.
+- Impact is structural reachability only; segment targeting and runtime evaluation are unchanged.
+- No nested prerequisite chains beyond what Flagsmith allows at create time.
