@@ -1,7 +1,7 @@
 import { FC, useEffect, useMemo, useState } from 'react'
 import ModalDefault from 'components/modals/base/ModalDefault'
 import useFormNotSavedModal from 'components/hooks/useFormNotSavedModal'
-import { openConfirm } from 'components/base/Modal'
+import { openConfirm } from 'components/modals/base/Modal'
 import { useGetEnvironmentDependencyGraphQuery } from 'common/services/useFeatureDependency'
 import { useHasPermission } from 'common/providers/Permission'
 import { EnvironmentPermission } from 'common/types/permissions.types'
