@@ -147,7 +147,7 @@ export function prerequisitesSatisfied(
   let satisfied = 0
   for (const id of prereqIds) {
     const st = states.get(id)
-    if (st?.effective_status === 'enabled') {
+    if (st?.configured_enabled === true) {
       satisfied += 1
     }
   }
@@ -172,16 +172,105 @@ export function configuredLabel(configured: boolean | null | undefined): string 
   return 'Unknown'
 }
 
+export type ExplorerTablePrerequisite = {
+  id: number
+  name: string
+  satisfied: boolean
+  effective: EffectiveDependencyStatus
+}
+
+export type ExplorerTableDependent = {
+  id: number
+  name: string
+  effective: EffectiveDependencyStatus
+}
+
+export type ExplorerTableRole = 'dependent' | 'prerequisite' | 'both'
+
 export type ExplorerTableRow = {
   id: number
   name: string
   prerequisiteNames: string[]
-  prerequisites: { id: number; name: string }[]
+  prerequisites: ExplorerTablePrerequisite[]
+  dependents: ExplorerTableDependent[]
   satisfied: number
   totalPrereqs: number
   configured: boolean | null
   effective: EffectiveDependencyStatus
   dependentCount: number
+  graphDependentCount: number
+  role: ExplorerTableRole
+}
+
+export function explorerTableRole(
+  totalPrereqs: number,
+  graphDependentCount: number,
+): ExplorerTableRole {
+  if (totalPrereqs > 0 && graphDependentCount > 0) return 'both'
+  if (graphDependentCount > 0) return 'prerequisite'
+  return 'dependent'
+}
+
+export function explorerTableRoleLabel(role: ExplorerTableRole): string {
+  switch (role) {
+    case 'both':
+      return 'Dependent · Prerequisite'
+    case 'prerequisite':
+      return 'Prerequisite'
+    case 'dependent':
+    default:
+      return 'Dependent'
+  }
+}
+
+const EFFECTIVE_SORT: Record<EffectiveDependencyStatus, number> = {
+  blocked: 1,
+  disabled: 2,
+  enabled: 0,
+  unknown: 3,
+}
+
+export type ExplorerTableSortKey =
+  | 'name'
+  | 'role'
+  | 'prerequisites'
+  | 'dependents'
+  | 'effective'
+  | 'configured'
+
+export function sortExplorerTableRows(
+  rows: ExplorerTableRow[],
+  key: ExplorerTableSortKey,
+  direction: 'asc' | 'desc',
+): ExplorerTableRow[] {
+  const sign = direction === 'asc' ? 1 : -1
+  return [...rows].sort((a, b) => {
+    let cmp = 0
+    switch (key) {
+      case 'name':
+        cmp = a.name.localeCompare(b.name)
+        break
+      case 'role':
+        cmp = a.role.localeCompare(b.role)
+        break
+      case 'prerequisites':
+        cmp = a.totalPrereqs - b.totalPrereqs
+        break
+      case 'dependents':
+        cmp = a.graphDependentCount - b.graphDependentCount
+        break
+      case 'effective':
+        cmp = EFFECTIVE_SORT[a.effective] - EFFECTIVE_SORT[b.effective]
+        break
+      case 'configured':
+        cmp =
+          Number(a.configured ?? -1) - Number(b.configured ?? -1)
+        break
+      default:
+        cmp = 0
+    }
+    return cmp * sign || a.name.localeCompare(b.name)
+  })
 }
 
 export function buildExplorerTableRows(
@@ -197,12 +286,28 @@ export function buildExplorerTableRows(
   for (const id of ids) {
     const state = states.get(id)
     const prereqEdges = edges.filter((e) => e.feature.id === id)
-    const prerequisites = [
+    const prerequisites: ExplorerTablePrerequisite[] = [
       ...new Map(
         prereqEdges.map((e) => [e.prerequisite.id, e.prerequisite.name]),
       ).entries(),
-    ].map(([prerequisiteId, name]) => ({ id: prerequisiteId, name }))
+    ].map(([prerequisiteId, name]) => {
+      const state = states.get(prerequisiteId)
+      return {
+        effective: state?.effective_status ?? 'unknown',
+        id: prerequisiteId,
+        name,
+        satisfied: state?.configured_enabled === true,
+      }
+    })
+    const dependentEdges = edges.filter((e) => e.prerequisite.id === id)
+    const dependents: ExplorerTableDependent[] = dependentEdges.map((edge) => ({
+      effective:
+        states.get(edge.feature.id)?.effective_status ?? 'unknown',
+      id: edge.feature.id,
+      name: edge.feature.name,
+    }))
     const sat = prerequisitesSatisfied(id, edges, states)
+    const graphDependentCount = dependents.length
     const nameFromEdges =
       prereqEdges[0]?.feature.name ??
       edges.find((e) => e.prerequisite.id === id)?.prerequisite.name
@@ -211,11 +316,14 @@ export function buildExplorerTableRows(
       name: state?.name ?? nameFromEdges ?? String(id),
       prerequisiteNames: prerequisites.map((p) => p.name),
       prerequisites,
+      dependents,
+      graphDependentCount,
+      role: explorerTableRole(sat.total, graphDependentCount),
       satisfied: sat.satisfied,
       totalPrereqs: sat.total,
       configured: state?.configured_enabled ?? null,
       effective: state?.effective_status ?? 'unknown',
-      dependentCount: state?.dependent_count ?? 0,
+      dependentCount: state?.dependent_count ?? graphDependentCount,
     })
   }
   rows.sort((a, b) => a.name.localeCompare(b.name))

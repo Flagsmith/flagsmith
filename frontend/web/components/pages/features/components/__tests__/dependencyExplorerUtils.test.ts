@@ -1,9 +1,13 @@
 import {
   buildExplorerTableRows,
+  explorerTableRoleLabel,
   filterDependencyEdgesAdvanced,
   featureStateMap,
+  sortExplorerTableRows,
   statusLabel,
 } from '../dependencyExplorerUtils'
+import type { LayoutEdge } from '../environmentDependencyLayout'
+import type { FeatureEnvironmentDependencyState } from 'common/types/responses'
 import { EnvironmentDependencyGraph } from 'common/types/responses'
 
 const graph: EnvironmentDependencyGraph = {
@@ -100,6 +104,75 @@ describe('dependencyExplorerUtils', () => {
     )
     expect(express.totalPrereqs).toBe(2)
     expect(express.effective).toBe('blocked')
+  })
+
+  it('labels table roles from graph shape', () => {
+    const states = featureStateMap(graph.features)
+    const rows = buildExplorerTableRows(graph.edges, states)
+    const payment = rows.find((r) => r.name === 'payment_v2')
+    const express = rows.find((r) => r.name === 'express_checkout')
+    expect(payment?.role).toBe('prerequisite')
+    expect(explorerTableRoleLabel(payment!.role)).toBe('Prerequisite')
+    expect(express?.role).toBe('dependent')
+    expect(express?.prerequisites[0]?.satisfied).toBe(true)
+    expect(express?.effective).toBe('blocked')
+    expect(payment?.graphDependentCount).toBe(1)
+    expect(payment?.dependents[0]?.name).toBe('express_checkout')
+  })
+
+  it('sorts table rows by dependent count', () => {
+    const states = featureStateMap(graph.features)
+    const rows = buildExplorerTableRows(graph.edges, states)
+    const sorted = sortExplorerTableRows(rows, 'dependents', 'desc')
+    expect(sorted[0]!.graphDependentCount).toBeGreaterThanOrEqual(
+      sorted[sorted.length - 1]!.graphDependentCount,
+    )
+  })
+
+  it('builds rows for a large synthetic dependency graph', () => {
+    const hubId = 1
+    const edges: LayoutEdge[] = []
+    const features: FeatureEnvironmentDependencyState[] = [
+      {
+        configured_enabled: true,
+        dependent_count: 79,
+        effective_status: 'enabled',
+        id: hubId,
+        name: 'hub_prereq',
+        prerequisite_count: 0,
+      },
+    ]
+    for (let i = 2; i <= 80; i += 1) {
+      const name = `dependent_${i}`
+      edges.push({
+        feature: { id: i, name },
+        prerequisite: { id: hubId, name: 'hub_prereq' },
+        segment: {
+          condition_json_path: '$[0]',
+          id: i,
+          is_system: true,
+          name: 'sys',
+          rules: [],
+        },
+      })
+      features.push({
+        configured_enabled: true,
+        dependent_count: 0,
+        effective_status: 'enabled',
+        id: i,
+        name,
+        prerequisite_count: 1,
+      })
+    }
+    const states = featureStateMap(features)
+    const rows = buildExplorerTableRows(edges, states)
+    expect(rows).toHaveLength(80)
+    const hub = rows.find((row) => row.id === hubId)
+    expect(hub?.graphDependentCount).toBe(79)
+    expect(hub?.role).toBe('prerequisite')
+    const leaf = rows.find((row) => row.id === 42)
+    expect(leaf?.totalPrereqs).toBe(1)
+    expect(leaf?.prerequisites[0]?.satisfied).toBe(true)
   })
 
   it('filters blocked features only', () => {

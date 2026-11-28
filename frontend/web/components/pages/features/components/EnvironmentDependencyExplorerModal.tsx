@@ -108,6 +108,10 @@ const EnvironmentDependencyExplorerModal: FC<
   // Neither changes any flag or relationship, and neither is saved.
   const [extraIds, setExtraIds] = useState<number[]>([])
   const [positions, setPositions] = useState<Record<string, Point>>({})
+  const [focusFeatureRequest, setFocusFeatureRequest] = useState<{
+    featureId: number
+    nonce: number
+  } | null>(null)
 
   const { data, isError, isLoading, refetch } =
     useGetEnvironmentDependencyGraphQuery(
@@ -262,6 +266,13 @@ const EnvironmentDependencyExplorerModal: FC<
   const selectFeature = (featureId: number) => {
     setSelectedFeatureId(featureId)
     setSelectedEdge(null)
+  }
+  const viewFeatureInGraph = (featureId: number) => {
+    if (!connectedIds.has(featureId)) addToCanvas(featureId)
+    setView('graph')
+    setDetailsOpen(true)
+    selectFeature(featureId)
+    setFocusFeatureRequest({ featureId, nonce: Date.now() })
   }
   const selectEdge = (key: EdgeKey) => {
     setSelectedEdge(key)
@@ -750,6 +761,7 @@ const EnvironmentDependencyExplorerModal: FC<
                           setCanvasMenu(client)
                         }}
                         evaluationNote='Environment-level evaluation'
+                        focusFeatureRequest={focusFeatureRequest}
                       />
                     ) : (
                       <div
@@ -809,11 +821,22 @@ const EnvironmentDependencyExplorerModal: FC<
               ) : (
                 <DependencyExplorerTable
                   rows={tableRows}
-                  onSelectFeature={selectFeature}
+                  totalEnvironmentFeatures={draft.states.length}
+                  relationshipCount={draftRelationships.length}
+                  onSelectFeature={viewFeatureInGraph}
+                  onViewInGraph={viewFeatureInGraph}
+                  onOpenFeature={onOpenFeatureEditor}
+                  onExploreImpact={viewFeatureInGraph}
                   edgeStatus={draft.isEditing ? draft.edgeStatus : undefined}
                   onRemoveEdge={draft.isEditing ? draft.removeEdge : undefined}
                   onRestoreEdge={
                     draft.isEditing ? draft.restoreEdge : undefined
+                  }
+                  isEditing={draft.isEditing}
+                  draftFeatures={draft.states}
+                  canConnect={draft.canConnect}
+                  onAddPrerequisite={(featureId, prerequisiteId) =>
+                    draft.addEdge(featureId, prerequisiteId)
                   }
                 />
               )}

@@ -72,6 +72,7 @@ type EnvironmentDependencyGraphSvgProps = {
   onDropFeature?: (featureId: number, at: Point) => void
   onCanvasContextMenu?: (client: { x: number; y: number }) => void
   evaluationNote?: string
+  focusFeatureRequest?: { featureId: number; nonce: number } | null
 }
 
 type Gesture =
@@ -157,6 +158,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   edges,
   evaluationNote,
   extraFeatureIds = NO_EXTRAS,
+  focusFeatureRequest = null,
   features,
   onCanvasContextMenu,
   onDropFeature,
@@ -193,9 +195,27 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     () => linkEndOffsets(layout.links, byKey),
     [layout.links, byKey],
   )
-  const viewport = useGraphViewport(svgRef, layout.width, layout.height)
+  const graphViewport = useGraphViewport(svgRef, layout.width, layout.height)
   const lastFitSize = useRef({ h: 0, w: 0 })
-  const { fit } = viewport
+  const {
+    centerOn,
+    fit,
+    panBy,
+    setViewport,
+    toWorld,
+    viewport: viewTransform,
+    zoomIn,
+    zoomOut,
+    zoomPercent,
+  } = graphViewport
+  useEffect(() => {
+    if (!focusFeatureRequest) return
+    const node = nodes.find((entry) => entry.id === focusFeatureRequest.featureId)
+    if (!node) return
+    const { height: nodeH } = graphNodeDimensions
+    centerOn(node.x + W / 2, node.y + nodeH / 2, Math.max(viewTransform.k, 0.9))
+  }, [focusFeatureRequest, nodes, centerOn, viewTransform.k])
+
   useEffect(() => {
     const svg = svgRef.current
     if (!svg || !nodes.length) return
@@ -263,7 +283,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   const startNodeDrag = (event: PointerEvent<SVGGElement>, node: GraphNode) => {
     if (event.button !== 0) return
     event.stopPropagation()
-    const world = viewport.toWorld(event.clientX, event.clientY)
+    const world = toWorld(event.clientX, event.clientY)
     gesture.current = {
       grab: { x: world.x - node.x, y: world.y - node.y },
       kind: 'node',
@@ -314,11 +334,11 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     const current = gesture.current
     if (!current) return
     if (current.kind === 'pan') {
-      viewport.panBy(event.clientX - current.last.x, event.clientY - current.last.y)
+      panBy(event.clientX - current.last.x, event.clientY - current.last.y)
       current.last = { x: event.clientX, y: event.clientY }
       return
     }
-    const world = viewport.toWorld(event.clientX, event.clientY)
+    const world = toWorld(event.clientX, event.clientY)
     if (current.kind === 'node') {
       const distance = Math.hypot(
         event.clientX - current.start.x,
@@ -390,7 +410,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     const featureId = Number(event.dataTransfer.getData(FEATURE_DRAG_TYPE))
     if (!onDropFeature || !featureId) return
     event.preventDefault()
-    const world = viewport.toWorld(event.clientX, event.clientY)
+    const world = toWorld(event.clientX, event.clientY)
     onDropFeature(featureId, { x: world.x - W / 2, y: world.y - H / 2 })
   }
 
@@ -412,7 +432,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   const refusalText =
     hoveredRefusal && !hoveredRefusal.ok ? hoveredRefusal.message : null
 
-  const { k, x, y } = viewport.viewport
+  const { k, x, y } = viewTransform
   const svgBox = svgRef.current?.getBoundingClientRect()
   const viewW = svgBox?.width ?? 1
   const viewH = svgBox?.height ?? 1
@@ -688,7 +708,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 const rect = event.currentTarget.getBoundingClientRect()
                 const mx = (event.clientX - rect.left - 4) / miniScale
                 const my = (event.clientY - rect.top - 4) / miniScale
-                viewport.setViewport({
+                setViewport({
                   k,
                   x: viewW / 2 - mx * k,
                   y: viewH / 2 - my * k,
@@ -699,7 +719,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 const rect = event.currentTarget.getBoundingClientRect()
                 const mx = (event.clientX - rect.left - 4) / miniScale
                 const my = (event.clientY - rect.top - 4) / miniScale
-                viewport.setViewport({
+                setViewport({
                   k,
                   x: viewW / 2 - mx * k,
                   y: viewH / 2 - my * k,
@@ -775,10 +795,10 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
         </div>
       )}
         <GraphCanvasControls
-          zoomPercent={viewport.zoomPercent}
-          onZoomIn={viewport.zoomIn}
-          onZoomOut={viewport.zoomOut}
-          onFit={viewport.fit}
+          zoomPercent={zoomPercent}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          onFit={fit}
           onResetLayout={onResetLayout}
           canResetLayout={Object.keys(positions).length > 0}
         />

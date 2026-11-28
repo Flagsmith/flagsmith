@@ -56,6 +56,20 @@ export const useGraphViewport = (
     })
   }, [svgRef])
 
+  const centerOn = useCallback(
+    (worldX: number, worldY: number, zoom?: number) => {
+      const rect = svgRef.current?.getBoundingClientRect()
+      if (!rect?.width) return
+      const k = clamp(zoom ?? current.current.k)
+      setViewport({
+        k,
+        x: rect.width / 2 - worldX * k,
+        y: rect.height / 2 - worldY * k,
+      })
+    },
+    [svgRef],
+  )
+
   const fit = useCallback(() => {
     const rect = svgRef.current?.getBoundingClientRect()
     if (!rect?.width || !contentWidth || !contentHeight) return
@@ -90,6 +104,7 @@ export const useGraphViewport = (
   }, [svgRef, zoomAt, toLocal])
 
   return {
+    centerOn,
     fit,
     panBy: (dx: number, dy: number) =>
       setViewport((v) => ({ ...v, x: v.x + dx, y: v.y + dy })),
