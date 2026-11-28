@@ -60,6 +60,20 @@ def test_collect_transitive_dependent_paths__linear_chain__returns_paths() -> No
     assert len(express_path["path"]) == 2
 
 
+def test_collect_transitive_dependent_paths__cycle_guard__skips_revisiting_dependent() -> None:
+    edges = {
+        "checkout": [_edge(1, "checkout", 10, "payments")],
+        "express": [_edge(2, "express", 1, "checkout")],
+    }
+    reverse_index = _build_reverse_dependency_index(edges)
+    paths = _collect_transitive_dependent_paths(
+        feature_id=10,
+        reverse_index=reverse_index,
+    )
+    assert {p["dependent"]["name"] for p in paths} == {"checkout", "express"}
+    assert len(paths) == 2
+
+
 def test_collect_transitive_dependent_paths__no_dependents__returns_empty() -> None:
     # Given
     edges: dict[str, list[DependencyEdge]] = {"orphan": []}
