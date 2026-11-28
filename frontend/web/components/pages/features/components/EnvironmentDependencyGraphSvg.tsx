@@ -407,6 +407,33 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     (MINIMAP_W - 8) / Math.max(layout.width, 1),
     (MINIMAP_H - 8) / Math.max(layout.height, 1),
   )
+  const miniPad = 4
+  const viewportBox = {
+    height: Math.min(
+      MINIMAP_H - miniPad * 2,
+      Math.max(10, worldH * miniScale),
+    ),
+    width: Math.min(
+      MINIMAP_W - miniPad * 2,
+      Math.max(10, worldW * miniScale),
+    ),
+    x: Math.min(
+      MINIMAP_W - miniPad - 10,
+      Math.max(miniPad, miniPad + worldLeft * miniScale),
+    ),
+    y: Math.min(
+      MINIMAP_H - miniPad - 10,
+      Math.max(miniPad, miniPad + worldTop * miniScale),
+    ),
+  }
+  viewportBox.width = Math.min(
+    viewportBox.width,
+    MINIMAP_W - miniPad - viewportBox.x,
+  )
+  viewportBox.height = Math.min(
+    viewportBox.height,
+    MINIMAP_H - miniPad - viewportBox.y,
+  )
 
   // The selected edge's prerequisite end, draggable while editing.
   const reconnectHandle = (() => {
@@ -472,9 +499,9 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
             <circle
               cx='1.5'
               cy='1.5'
-              r='1.15'
-              fill='var(--color-border-default)'
-              opacity='0.55'
+              r='1.35'
+              fill='var(--color-text-secondary)'
+              opacity='0.72'
             />
           </pattern>
           <Arrowhead id='dependency-arrowhead' fill={EDGE} />
@@ -632,6 +659,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
           </button>
           {minimapOpen && (
             <svg
+              className='dependency-explorer-minimap-svg'
               width={MINIMAP_W}
               height={MINIMAP_H}
               viewBox={`0 0 ${MINIMAP_W} ${MINIMAP_H}`}
@@ -667,52 +695,64 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 minimapDrag.current = false
               }}
             >
-              <rect
-                width={MINIMAP_W}
-                height={MINIMAP_H}
-                fill='var(--color-surface-default)'
-              />
-              <g transform={`translate(4 4) scale(${miniScale})`}>
-                {layout.links.map((link) => {
-                  const from = byKey.get(link.fromKey)
-                  const to = byKey.get(link.toKey)
-                  if (!from || !to) return null
-                  return (
-                    <line
-                      key={`${link.fromKey}-${link.toKey}`}
-                      x1={from.x + W}
-                      y1={from.y + H / 2}
-                      x2={to.x}
-                      y2={to.y + H / 2}
-                      stroke='var(--color-text-secondary)'
-                      strokeWidth={8}
-                    />
-                  )
-                })}
-                {nodes.map((node) => (
+              <defs>
+                <clipPath id='dependency-minimap-clip'>
                   <rect
-                    key={node.key}
-                    x={node.x}
-                    y={node.y}
-                    width={W}
-                    height={H}
-                    rx={6}
-                    fill='var(--color-text-default)'
-                    opacity={0.55}
+                    x={miniPad}
+                    y={miniPad}
+                    width={MINIMAP_W - miniPad * 2}
+                    height={MINIMAP_H - miniPad * 2}
+                    rx={3}
                   />
-                ))}
+                </clipPath>
+              </defs>
+              <g clipPath='url(#dependency-minimap-clip)'>
+                <g
+                  transform={`translate(${miniPad} ${miniPad}) scale(${miniScale})`}
+                >
+                  {layout.links.map((link) => {
+                    const from = byKey.get(link.fromKey)
+                    const to = byKey.get(link.toKey)
+                    if (!from || !to) return null
+                    return (
+                      <line
+                        key={`${link.fromKey}-${link.toKey}`}
+                        x1={from.x + W}
+                        y1={from.y + H / 2}
+                        x2={to.x}
+                        y2={to.y + H / 2}
+                        stroke='var(--color-text-secondary)'
+                        strokeWidth={8}
+                      />
+                    )
+                  })}
+                  {nodes.map((node) => (
+                    <rect
+                      key={node.key}
+                      x={node.x}
+                      y={node.y}
+                      width={W}
+                      height={H}
+                      rx={6}
+                      fill='var(--color-text-default)'
+                      opacity={0.55}
+                    />
+                  ))}
+                </g>
+                <rect
+                  className='dependency-explorer-minimap-viewport'
+                  x={viewportBox.x}
+                  y={viewportBox.y}
+                  width={viewportBox.width}
+                  height={viewportBox.height}
+                  rx={2}
+                  fill='var(--color-bg-action, #6837fc)'
+                  fillOpacity={0.16}
+                  stroke='var(--color-bg-action, #6837fc)'
+                  strokeWidth={2}
+                  pointerEvents='none'
+                />
               </g>
-              <rect
-                x={4 + worldLeft * miniScale}
-                y={4 + worldTop * miniScale}
-                width={Math.max(8, worldW * miniScale)}
-                height={Math.max(8, worldH * miniScale)}
-                fill='var(--color-surface-action-subtle, rgba(99, 91, 255, 0.12))'
-                fillOpacity={0.35}
-                stroke='var(--color-text-default)'
-                strokeWidth={1.75}
-                pointerEvents='none'
-              />
             </svg>
           )}
         </div>

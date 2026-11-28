@@ -2,6 +2,7 @@ import { ChangeEvent, FC, useMemo, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import Input from 'components/base/forms/Input'
 import Icon from 'components/icons/Icon'
+import { LeftPanelIcon } from './ExplorerIcons'
 import { FeatureEnvironmentDependencyState } from 'common/types/responses'
 import { statusLabel } from './dependencyExplorerUtils'
 import { FEATURE_DRAG_TYPE, statusColour } from './graphTheme'
@@ -57,7 +58,7 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
             aria-label='Collapse feature list'
             title='Collapse feature list'
           >
-            <Icon name='chevron-left' width={14} height={14} />
+            <LeftPanelIcon width={16} height={16} />
           </Button>
         )}
       </div>

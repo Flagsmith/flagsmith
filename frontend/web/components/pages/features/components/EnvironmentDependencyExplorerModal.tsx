@@ -15,7 +15,12 @@ import Input from 'components/base/forms/Input'
 import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
 import IconButton from 'components/base/IconButton'
-import Icon from 'components/icons/Icon'
+import {
+  LeftPanelIcon,
+  MaximizeIcon,
+  RestoreIcon,
+  RightPanelIcon,
+} from './ExplorerIcons'
 import { getDependenciesMode } from 'components/modals/create-feature/tabs/FeatureDependenciesTab/dependenciesMode'
 import { dependencyExplorerEmptyMessage } from './environmentDependencyGraph'
 import EnvironmentDependencyGraphSvg, {
@@ -533,11 +538,11 @@ const EnvironmentDependencyExplorerModal: FC<
             onClick={() => setIsExpanded((value) => !value)}
             aria-pressed={isExpanded}
           >
-            <Icon
-              name={isExpanded ? 'height' : 'expand'}
-              width={20}
-              height={20}
-            />
+            {isExpanded ? (
+              <RestoreIcon width={18} height={18} />
+            ) : (
+              <MaximizeIcon width={18} height={18} />
+            )}
           </IconButton>
         </>
       }
@@ -731,7 +736,7 @@ const EnvironmentDependencyExplorerModal: FC<
                       onClick={() => setPaletteOpen(true)}
                       aria-label='Show feature list'
                     >
-                      <Icon name='chevron-right' width={14} height={14} />
+                      <LeftPanelIcon width={16} height={16} />
                     </Button>
                   )}
                   <div className='dependency-explorer-workspace-canvas'>
@@ -791,7 +796,7 @@ const EnvironmentDependencyExplorerModal: FC<
                           aria-label='Collapse details'
                           title='Collapse details'
                         >
-                          <Icon name='chevron-right' width={14} height={14} />
+                          <RightPanelIcon width={16} height={16} />
                         </Button>
                       </div>
                       {details}
@@ -805,7 +810,7 @@ const EnvironmentDependencyExplorerModal: FC<
                       onClick={() => setDetailsOpen(true)}
                       aria-label='Show details'
                     >
-                      <Icon name='chevron-left' width={14} height={14} />
+                      <RightPanelIcon width={16} height={16} />
                     </Button>
                   )}
                 </div>

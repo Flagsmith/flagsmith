@@ -343,6 +343,7 @@ $side-width: 800px;
     position: relative;
     flex: 1;
     min-height: 280px;
+    overflow: hidden;
   }
 
   .dependency-explorer-canvas {
@@ -354,8 +355,8 @@ $side-width: 800px;
 
   .dependency-explorer-minimap {
     position: absolute;
-    right: 8px;
-    bottom: 8px;
+    right: 10px;
+    bottom: 12px;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -363,13 +364,14 @@ $side-width: 800px;
     z-index: 2;
   }
 
-  .dependency-explorer-minimap svg {
+  .dependency-explorer-minimap-svg {
     display: block;
-    border: 1px solid var(--color-text-secondary);
+    overflow: hidden;
+    border: 1px solid var(--color-border-default);
     border-radius: 6px;
     cursor: grab;
-    overflow: hidden;
-    background: var(--color-surface-default);
+    background: var(--color-surface-subtle, var(--color-surface-default));
+    box-sizing: content-box;
   }
 
   .dependency-explorer-minimap-toggle {
