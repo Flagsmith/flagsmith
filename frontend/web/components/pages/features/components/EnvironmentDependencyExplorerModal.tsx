@@ -10,6 +10,7 @@ import Table, {
   TableRow,
 } from 'components/base/Table'
 import ErrorMessage from 'components/ErrorMessage'
+import Button from 'components/base/forms/Button'
 
 type EnvironmentDependencyExplorerModalProps = {
   environmentId: string
@@ -78,15 +79,14 @@ const EnvironmentDependencyExplorerModal: FC<
               </TableHeader>
               <TableBody>
                 {rows.map((edge) => (
-                  <TableRow key={`${edge.feature.id}-${edge.segment.id}`}>
-                    <TableCell>
-                      <button
-                        type='button'
-                        className='btn btn-text p-0'
+                  <TableRow key={`${edge.feature.id}-${edge.prerequisite.id}-${edge.segment.id}`}>
+                    <TableCell className='font-weight-medium text-truncate'>
+                      <Button
+                        theme='text'
                         onClick={() => onSelectFeature(edge.feature.id)}
                       >
                         {edge.feature.name}
-                      </button>
+                      </Button>
                     </TableCell>
                     <TableCell>{edge.prerequisite.name}</TableCell>
                     <TableCell className='text-muted text-truncate'>
