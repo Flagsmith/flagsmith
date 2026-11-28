@@ -54,48 +54,41 @@ const SelectedEdgePanel: FC<SelectedEdgePanelProps> = ({
   const prerequisite = states.get(prerequisiteId)
   const satisfied = prerequisite?.configured_enabled === true
   return (
-    <div className='border rounded p-3 mt-3' aria-live='polite'>
-      <div className='d-flex flex-wrap justify-content-between align-items-start gap-2'>
-        <div>
-          <h5 className='mb-1'>Relationship</h5>
-          <p className='mb-2'>
-            <Button theme='text' onClick={() => onSelectFeature(featureId)}>
-              {nameOf(featureId)}
-            </Button>{' '}
-            requires{' '}
-            <Button
-              theme='text'
-              onClick={() => onSelectFeature(prerequisiteId)}
-            >
-              {nameOf(prerequisiteId)}
+    <div className='dependency-explorer-details-card' aria-live='polite'>
+      <h5 className='mb-1'>Relationship</h5>
+      <p className='mb-2'>
+        <Button theme='text' onClick={() => onSelectFeature(featureId)}>
+          {nameOf(featureId)}
+        </Button>{' '}
+        requires{' '}
+        <Button theme='text' onClick={() => onSelectFeature(prerequisiteId)}>
+          {nameOf(prerequisiteId)}
+        </Button>
+      </p>
+      <p className='text-muted small mb-3'>
+        Status: {statusCopy[status]}
+        {' · '}
+        Prerequisite is {configuredLabel(prerequisite?.configured_enabled)}
+        {' – '}
+        {satisfied ? 'satisfied' : 'not satisfied'}
+        {' · '}
+        Dependent is{' '}
+        {statusLabel(states.get(featureId)?.effective_status ?? 'unknown')}
+      </p>
+      <div className='dependency-explorer-details-actions'>
+        <Button theme='outline' size='small' onClick={onClear}>
+          Clear selection
+        </Button>
+        {isEditing &&
+          (status === 'removed' ? (
+            <Button theme='outline' size='small' onClick={onRestore}>
+              Keep relationship
             </Button>
-          </p>
-          <p className='text-muted small mb-0'>
-            Status: {statusCopy[status]}
-            {' · '}
-            Prerequisite is {configuredLabel(prerequisite?.configured_enabled)}
-            {' – '}
-            {satisfied ? 'satisfied' : 'not satisfied'}
-            {' · '}
-            Dependent is{' '}
-            {statusLabel(states.get(featureId)?.effective_status ?? 'unknown')}
-          </p>
-        </div>
-        <div className='d-flex gap-2'>
-          <Button theme='outline' size='small' onClick={onClear}>
-            Clear selection
-          </Button>
-          {isEditing &&
-            (status === 'removed' ? (
-              <Button theme='outline' size='small' onClick={onRestore}>
-                Keep relationship
-              </Button>
-            ) : (
-              <Button theme='danger' size='small' onClick={onRemove}>
-                Remove relationship
-              </Button>
-            ))}
-        </div>
+          ) : (
+            <Button theme='danger' size='small' onClick={onRemove}>
+              Remove relationship
+            </Button>
+          ))}
       </div>
       {isEditing && status !== 'removed' && (
         <>

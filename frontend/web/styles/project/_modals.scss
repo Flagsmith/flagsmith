@@ -267,7 +267,7 @@ $side-width: 800px;
   }
 
   .dependency-explorer-workspace--three {
-    grid-template-columns: 220px minmax(0, 1fr) 280px;
+    grid-template-columns: 220px minmax(0, 1fr) minmax(240px, 300px);
 
     @include media-breakpoint-down(lg) {
       grid-template-columns: 200px minmax(0, 1fr);
@@ -284,7 +284,7 @@ $side-width: 800px;
   }
 
   .dependency-explorer-workspace--no-palette {
-    grid-template-columns: 36px minmax(0, 1fr) 280px;
+    grid-template-columns: 36px minmax(0, 1fr) minmax(240px, 300px);
   }
 
   .dependency-explorer-workspace--no-details {
@@ -298,11 +298,29 @@ $side-width: 800px;
   .dependency-explorer-workspace-palette,
   .dependency-explorer-workspace-details {
     min-height: 0;
-    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
     border: 1px solid var(--color-border-default);
     border-radius: 10px;
     padding: 10px;
     background: var(--color-surface-default);
+    min-width: 0;
+  }
+
+  .dependency-explorer-details-card {
+    min-width: 0;
+  }
+
+  .dependency-explorer-details-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+      white-space: normal;
+    }
   }
 
   .dependency-explorer-workspace-canvas {

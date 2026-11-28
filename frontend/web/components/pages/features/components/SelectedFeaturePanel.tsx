@@ -58,37 +58,33 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
   )
 
   return (
-    <div className='border rounded p-3 mt-3'>
-      <div className='d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2'>
-        <div>
-          <h5 className='mb-1'>{feature.name}</h5>
-          <span className={`badge ${statusBadgeClass(feature.effective_status)}`}>
-            {statusLabel(feature.effective_status)}
-          </span>
-          <p className='text-muted small mb-0 mt-2'>
-            Configured: {configuredLabel(feature.configured_enabled)}
-            {' · '}
-            {countNoun(feature.prerequisite_count, 'prerequisite', 'prerequisites')}
-            {' · '}
-            {countNoun(
-              feature.dependent_count,
-              'direct dependent',
-              'direct dependents',
-            )}
-          </p>
-        </div>
-        <div className='d-flex gap-2'>
-          <Button theme='outline' size='small' onClick={onClear}>
-            Clear selection
-          </Button>
-          <Button
-            theme='primary'
-            size='small'
-            onClick={() => onOpenFeature(feature.id)}
-          >
-            Open feature
-          </Button>
-        </div>
+    <div className='dependency-explorer-details-card'>
+      <h5 className='mb-1'>{feature.name}</h5>
+      <span className={`badge ${statusBadgeClass(feature.effective_status)}`}>
+        {statusLabel(feature.effective_status)}
+      </span>
+      <p className='text-muted small mb-3 mt-2'>
+        Configured: {configuredLabel(feature.configured_enabled)}
+        {' · '}
+        {countNoun(feature.prerequisite_count, 'prerequisite', 'prerequisites')}
+        {' · '}
+        {countNoun(
+          feature.dependent_count,
+          'direct dependent',
+          'direct dependents',
+        )}
+      </p>
+      <div className='dependency-explorer-details-actions mb-2'>
+        <Button theme='outline' size='small' onClick={onClear}>
+          Clear selection
+        </Button>
+        <Button
+          theme='primary'
+          size='small'
+          onClick={() => onOpenFeature(feature.id)}
+        >
+          Open feature
+        </Button>
       </div>
 
       {feature.effective_status === 'blocked' && !!unsatisfied.length && (
