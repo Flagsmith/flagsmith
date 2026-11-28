@@ -29,6 +29,8 @@ from features.dependencies.exceptions import (
     PrerequisiteHasPrerequisiteError,
     PrerequisiteIsSelfError,
 )
+from projects.code_references.models import ScannedCodeReferences
+
 from features.dependencies.mappers import (
     map_reference_to_dependency_edge,
     map_reference_to_referencing_segment,
@@ -37,10 +39,14 @@ from features.dependencies.mappers import (
 from features.dependencies.models import SegmentFlagReference
 from features.dependencies.types import (
     DependencyEdge,
+    DependencyImpactAnalysis,
+    DependencyImpactPath,
     DependencyList,
     DependencyPath,
+    EnvironmentDependencyGraph,
     FeatureName,
     ReferencingEnvironment,
+    ReferencingSegment,
 )
 from features.models import Feature, FeatureSegment
 from features.versioning.models import VersionChangeSet
@@ -448,6 +454,128 @@ def list_flag_dependents(
             for edge in feature_edges
             if edge["prerequisite"]["id"] == feature.id
         ]
+    }
+
+
+def _build_reverse_dependency_index(
+    edges: dict[FeatureName, list[DependencyEdge]],
+) -> dict[int, list[DependencyEdge]]:
+    reverse_index: dict[int, list[DependencyEdge]] = defaultdict(list)
+    for feature_edges in edges.values():
+        for edge in feature_edges:
+            reverse_index[edge["prerequisite"]["id"]].append(edge)
+    return reverse_index
+
+
+def _collect_transitive_dependent_paths(
+    *,
+    feature_id: int,
+    reverse_index: dict[int, list[DependencyEdge]],
+) -> list[DependencyImpactPath]:
+    """Walk reverse prerequisite links and return dependent paths with evidence."""
+    from collections import deque
+
+    results: list[DependencyImpactPath] = []
+    seen_dependent_ids: set[int] = set()
+    queue: deque[tuple[int, DependencyPath]] = deque()
+
+    for edge in reverse_index.get(feature_id, []):
+        dependent_id = edge["feature"]["id"]
+        path: DependencyPath = [edge]
+        if dependent_id not in seen_dependent_ids:
+            seen_dependent_ids.add(dependent_id)
+            results.append({"dependent": edge["feature"], "path": path})
+        queue.append((dependent_id, path))
+
+    while queue:
+        prerequisite_feature_id, path_to_prerequisite = queue.popleft()
+        for edge in reverse_index.get(prerequisite_feature_id, []):
+            dependent_id = edge["feature"]["id"]
+            extended: DependencyPath = [edge, *path_to_prerequisite]
+            if dependent_id == feature_id:
+                continue
+            feature_ids_on_suffix = {e["feature"]["id"] for e in path_to_prerequisite}
+            if dependent_id in feature_ids_on_suffix:
+                continue
+            if dependent_id not in seen_dependent_ids:
+                seen_dependent_ids.add(dependent_id)
+                results.append({"dependent": edge["feature"], "path": extended})
+            queue.append((dependent_id, extended))
+
+    return results
+
+
+def list_referencing_segments_for_feature_in_environment(
+    *,
+    feature: Feature,
+    environment: Environment,
+) -> list[ReferencingSegment]:
+    """Segments in the environment whose rules reference the feature flag."""
+    references = (
+        SegmentFlagReference.objects.filter(
+            prerequisite_feature=feature,
+            segment__feature_segments__environment=environment,
+        )
+        .select_related("segment", "prerequisite_feature")
+        .order_by("segment_id")
+        .distinct("segment_id")
+    )
+    return [map_reference_to_referencing_segment(reference) for reference in references]
+
+
+def list_environment_dependency_graph(
+    *,
+    environment: Environment,
+    change_request: ChangeRequest | None = None,
+) -> EnvironmentDependencyGraph:
+    """List every live prerequisite edge in the environment."""
+    edges = _get_live_dependency_edges(environment, change_request)
+    return {
+        "edges": [edge for feature_edges in edges.values() for edge in feature_edges],
+        "limitations": [
+            "structural_impact_only",
+            "no_live_configuration_changed",
+        ],
+    }
+
+
+def _count_code_references(feature: Feature) -> int:
+    return ScannedCodeReferences.objects.filter(feature=feature).count()
+
+
+def analyze_flag_dependency_impact(
+    *,
+    environment: Environment,
+    feature: Feature,
+    change_request: ChangeRequest | None = None,
+) -> DependencyImpactAnalysis:
+    """Return a read-only structural view of downstream flag dependencies."""
+    edges = _get_live_dependency_edges(environment, change_request)
+    direct_dependencies = list(edges.get(feature.name, []))
+    direct_dependents = list_flag_dependents(
+        environment=environment, feature=feature, change_request=change_request
+    )["results"]
+    reverse_index = _build_reverse_dependency_index(edges)
+    transitive_dependents = _collect_transitive_dependent_paths(
+        feature_id=feature.id,
+        reverse_index=reverse_index,
+    )
+    return {
+        "feature": {"id": feature.id, "name": feature.name},
+        "direct_dependencies": direct_dependencies,
+        "direct_dependents": direct_dependents,
+        "transitive_dependents": transitive_dependents,
+        "referencing_segments": list_referencing_segments_for_feature_in_environment(
+            feature=feature,
+            environment=environment,
+        ),
+        "code_reference_count": _count_code_references(feature),
+        "limitations": [
+            "structural_impact_only",
+            "no_live_configuration_changed",
+            "identity_overrides_not_evaluated",
+            "code_references_are_usage_evidence_not_dependencies",
+        ],
     }
 
 

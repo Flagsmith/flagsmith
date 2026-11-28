@@ -21,12 +21,19 @@ from features.dependencies.permissions import (
 )
 from features.dependencies.serializers import ChangeRequestReferenceSerializer
 from features.dependencies.services import (
+    analyze_flag_dependency_impact,
     create_flag_dependency,
     delete_flag_dependency,
+    list_environment_dependency_graph,
     list_flag_dependencies,
     list_flag_dependents,
 )
-from features.dependencies.types import DependencyEdge, DependencyList
+from features.dependencies.types import (
+    DependencyEdge,
+    DependencyImpactAnalysis,
+    DependencyList,
+    EnvironmentDependencyGraph,
+)
 from features.future.permissions import check_read_permissions
 from features.services import get_feature
 from features.workflows.core.models import ChangeRequest
@@ -187,6 +194,60 @@ class FeatureDependentsAPIView(APIView):
         feature = get_feature(environment, feature_id)
         return Response(
             list_flag_dependents(
+                environment=environment,
+                feature=feature,
+                change_request=_get_change_request(request, environment_api_key),
+            )
+        )
+
+
+class EnvironmentFeatureDependencyGraphAPIView(APIView):
+    """List all feature prerequisite edges in an environment."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        responses={200: EnvironmentDependencyGraph, 404: APIErrorDetail},
+        description="List every live feature prerequisite edge in the environment.",
+    )
+    def get(
+        self,
+        request: AuthenticatedRequest,
+        environment_api_key: str,
+    ) -> Response:
+        environment = get_environment(environment_api_key)
+        check_read_permissions(request.user, environment)
+        return Response(
+            list_environment_dependency_graph(
+                environment=environment,
+                change_request=_get_change_request(request, environment_api_key),
+            )
+        )
+
+
+class FeatureDependencyImpactAPIView(APIView):
+    """Read-only structural dependency impact for a feature in an environment."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        responses={200: DependencyImpactAnalysis, 404: APIErrorDetail},
+        description=(
+            "Analyse which other flags are structurally linked through "
+            "prerequisites when considering changing this feature."
+        ),
+    )
+    def get(
+        self,
+        request: AuthenticatedRequest,
+        environment_api_key: str,
+        feature_id: int,
+    ) -> Response:
+        environment = get_environment(environment_api_key)
+        check_read_permissions(request.user, environment)
+        feature = get_feature(environment, feature_id)
+        return Response(
+            analyze_flag_dependency_impact(
                 environment=environment,
                 feature=feature,
                 change_request=_get_change_request(request, environment_api_key),
