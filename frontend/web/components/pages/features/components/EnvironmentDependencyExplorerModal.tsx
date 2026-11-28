@@ -11,9 +11,19 @@ import Table, {
 } from 'components/base/Table'
 import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
+import Tooltip from 'components/Tooltip'
+import {
+  dependencyExplorerEmptyMessage,
+  filterDependencyEdges,
+} from './environmentDependencyGraph'
+import { segmentExplorerCopy } from './environmentDependencyLayout'
+import EnvironmentDependencyGraphSvg from './EnvironmentDependencyGraphSvg'
+
+type ExplorerView = 'graph' | 'table'
 
 type EnvironmentDependencyExplorerModalProps = {
   environmentId: string
+  environmentName: string
   isOpen: boolean
   toggle: () => void
   onSelectFeature: (featureId: number) => void
@@ -21,25 +31,26 @@ type EnvironmentDependencyExplorerModalProps = {
 
 const EnvironmentDependencyExplorerModal: FC<
   EnvironmentDependencyExplorerModalProps
-> = ({ environmentId, isOpen, onSelectFeature, toggle }) => {
+> = ({
+  environmentId,
+  environmentName,
+  isOpen,
+  onSelectFeature,
+  toggle,
+}) => {
   const [filter, setFilter] = useState('')
+  const [view, setView] = useState<ExplorerView>('graph')
   const { data, isError, isLoading } = useGetEnvironmentDependencyGraphQuery(
     { environmentId },
     { skip: !isOpen },
   )
 
-  const rows = useMemo(() => {
-    const edges = data?.edges ?? []
-    const q = filter.trim().toLowerCase()
-    if (!q) {
-      return edges
-    }
-    return edges.filter(
-      (edge) =>
-        edge.feature.name.toLowerCase().includes(q) ||
-        edge.prerequisite.name.toLowerCase().includes(q),
-    )
-  }, [data?.edges, filter])
+  const edgeCount = data?.edges?.length ?? 0
+  const rows = useMemo(
+    () => filterDependencyEdges(data?.edges ?? [], filter),
+    [data?.edges, filter],
+  )
+  const emptyMessage = dependencyExplorerEmptyMessage(edgeCount, rows.length)
 
   return (
     <ModalDefault
@@ -49,10 +60,13 @@ const EnvironmentDependencyExplorerModal: FC<
       onDismiss={toggle}
       className='modal-lg side-modal'
     >
+      <div className='d-flex flex-wrap align-items-center gap-2 mb-3'>
+        <span className='text-muted'>Environment</span>
+        <span className='badge badge-secondary'>{environmentName}</span>
+      </div>
       <p className='text-muted'>
-        Read-only map of feature prerequisites in this environment. Arrows follow
-        &ldquo;depends on&rdquo; direction: the feature is off while its prerequisite
-        is off.
+        Read-only map of feature prerequisites. Dependent flags point to the
+        prerequisites they require in this environment only.
       </p>
       <Input
         value={filter}
@@ -61,47 +75,94 @@ const EnvironmentDependencyExplorerModal: FC<
         }
         placeholder='Filter by flag name'
         className='mb-3'
+        aria-label='Filter dependencies by flag name'
       />
-      {isLoading && <div className='text-muted'>Loading…</div>}
+      <div className='btn-group mb-3' role='group' aria-label='Explorer view'>
+        <Button
+          type='button'
+          theme={view === 'graph' ? 'primary' : 'outline'}
+          size='small'
+          onClick={() => setView('graph')}
+        >
+          Graph view
+        </Button>
+        <Button
+          type='button'
+          theme={view === 'table' ? 'primary' : 'outline'}
+          size='small'
+          onClick={() => setView('table')}
+        >
+          Table view
+        </Button>
+      </div>
+      {isLoading && (
+        <div className='text-muted py-4' aria-live='polite'>
+          Loading dependency graph…
+        </div>
+      )}
       {isError && (
         <ErrorMessage error='Could not load the dependency graph for this environment.' />
       )}
       {!isLoading && !isError && (
         <>
-          {rows.length ? (
+          {!rows.length ? (
+            <div className='text-muted py-3'>{emptyMessage}</div>
+          ) : view === 'graph' ? (
+            <EnvironmentDependencyGraphSvg
+              edges={rows}
+              onSelectFeature={onSelectFeature}
+            />
+          ) : (
             <Table variant='ghost' layout='fixed' highlightRowOnHover>
               <TableHeader>
                 <TableRow>
-                  <TableColumnHeader>Feature</TableColumnHeader>
-                  <TableColumnHeader>Depends on</TableColumnHeader>
-                  <TableColumnHeader>Segment</TableColumnHeader>
+                  <TableColumnHeader>Dependent flag</TableColumnHeader>
+                  <TableColumnHeader>Prerequisite</TableColumnHeader>
+                  <TableColumnHeader>Segment (rule holder)</TableColumnHeader>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((edge) => (
-                  <TableRow key={`${edge.feature.id}-${edge.prerequisite.id}-${edge.segment.id}`}>
-                    <TableCell className='font-weight-medium text-truncate'>
-                      <Button
-                        theme='text'
-                        onClick={() => onSelectFeature(edge.feature.id)}
-                      >
-                        {edge.feature.name}
-                      </Button>
-                    </TableCell>
-                    <TableCell>{edge.prerequisite.name}</TableCell>
-                    <TableCell className='text-muted text-truncate'>
-                      {edge.segment.name}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {rows.map((edge) => {
+                  const segment = segmentExplorerCopy(edge.segment)
+                  return (
+                    <TableRow
+                      key={`${edge.feature.id}-${edge.prerequisite.id}-${edge.segment.id}`}
+                    >
+                      <TableCell className='font-weight-medium'>
+                        <Button
+                          theme='text'
+                          onClick={() => onSelectFeature(edge.feature.id)}
+                        >
+                          {edge.feature.name}
+                        </Button>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          theme='text'
+                          onClick={() => onSelectFeature(edge.prerequisite.id)}
+                        >
+                          {edge.prerequisite.name}
+                        </Button>
+                      </TableCell>
+                      <TableCell>
+                        <Tooltip title={segment.description} place='top'>
+                          <span
+                            className='d-inline-block text-truncate'
+                            style={{ maxWidth: '100%' }}
+                            title={segment.name}
+                          >
+                            {segment.name}
+                          </span>
+                        </Tooltip>
+                        <div className='text-muted small text-truncate'>
+                          {segment.description}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
               </TableBody>
             </Table>
-          ) : (
-            <div className='text-muted py-3'>
-              {data?.edges?.length
-                ? 'No edges match your filter.'
-                : 'No feature prerequisites are configured in this environment.'}
-            </div>
           )}
         </>
       )}

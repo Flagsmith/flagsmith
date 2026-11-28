@@ -430,6 +430,7 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
             </Button>
             <EnvironmentDependencyExplorerModal
               environmentId={environmentId}
+              environmentName={currentEnvironment?.name ?? 'Unknown'}
               isOpen={dependencyExplorerOpen}
               toggle={() => setDependencyExplorerOpen(false)}
               onSelectFeature={openFeatureFromExplorer}
