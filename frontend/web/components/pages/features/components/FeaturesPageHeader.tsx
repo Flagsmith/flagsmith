@@ -35,7 +35,7 @@ export const FeaturesPageHeader: FC<FeaturesPageHeaderProps> = ({
       <PageTitle
         title={title}
         cta={
-          <div className='d-flex flex-wrap gap-2 align-items-center'>
+          <div className='d-flex flex-column flex-md-row flex-md-nowrap gap-2 align-items-stretch align-items-md-center justify-content-md-end'>
             {extraActions}
             <Permission
               level='project'
@@ -49,7 +49,6 @@ export const FeaturesPageHeader: FC<FeaturesPageHeaderProps> = ({
                   disabled={
                     !perm || readOnly || featureLimitAlert.percentage >= 100
                   }
-                  className='w-100'
                   data-test='show-create-feature-btn'
                   id='show-create-feature-btn'
                   onClick={onCreateFeature}

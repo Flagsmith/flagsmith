@@ -530,10 +530,17 @@ def list_referencing_segments_for_feature_in_environment(
 def _environment_configured_enabled_map(
     environment: Environment,
 ) -> dict[FeatureName, bool]:
-    """Latest live environment-level enabled values (identity overrides excluded)."""
+    """Environment-default enabled values (no identity or segment overrides).
+
+    Prerequisite edges are stored as system segment overrides whose FeatureState
+    is typically disabled. Those must not replace the environment-level toggle
+    shown on the Features page.
+    """
     enabled: dict[FeatureName, bool] = {}
     for state in get_environment_flags_list(environment):
         if state.identity_id is not None:
+            continue
+        if state.feature_segment_id is not None:
             continue
         if state.feature_id and state.feature:
             enabled[state.feature.name] = bool(state.enabled)
@@ -596,24 +603,25 @@ def _build_environment_dependency_insights(
             "id", "name"
         )
     }
-    name_by_id = {name: fid for fid, name in id_by_name.items()}
+    name_by_id = {fid: name for fid, name in id_by_name.items()}
 
     feature_states: list[FeatureEnvironmentDependencyState] = []
     blocked_count = 0
     for feature_id, feature_name in id_by_name.items():
-        configured = enabled_map.get(feature_name)
-        if configured is None:
-            configured_enabled = False
+        if feature_name not in enabled_map:
+            configured_enabled: bool | None = None
+            status: EffectiveDependencyStatus = "unknown"
         else:
-            configured_enabled = bool(configured)
+            configured_enabled = enabled_map[feature_name]
+            prereq_names = prereq_names_by_dependent.get(feature_id, [])
+            status = _effective_dependency_status(
+                feature_id=feature_id,
+                feature_name=feature_name,
+                configured_enabled=configured_enabled,
+                prerequisite_names=prereq_names,
+                enabled_map=enabled_map,
+            )
         prereq_names = prereq_names_by_dependent.get(feature_id, [])
-        status = _effective_dependency_status(
-            feature_id=feature_id,
-            feature_name=feature_name,
-            configured_enabled=configured_enabled,
-            prerequisite_names=prereq_names,
-            enabled_map=enabled_map,
-        )
         if status == "blocked":
             blocked_count += 1
         feature_states.append(
@@ -638,7 +646,7 @@ def _build_environment_dependency_insights(
             hub_feature_name = name_by_id.get(prereq_id)
 
     summary: EnvironmentDependencySummary = {
-        "total_features": len(id_by_name),
+        "total_features": len(enabled_map),
         "connected_features": len(connected_ids),
         "relationship_count": len(flat_edges),
         "blocked_features": blocked_count,

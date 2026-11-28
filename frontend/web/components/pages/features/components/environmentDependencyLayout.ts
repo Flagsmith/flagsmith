@@ -22,25 +22,40 @@ export type DependencyGraphLayout = {
   height: number
   nodes: GraphNode[]
   links: GraphLink[]
+  leftLabelX: number
+  rightLabelX: number
 }
 
-const PADDING_X = 48
-const PADDING_Y = 48
-const NODE_WIDTH = 200
-const NODE_HEIGHT = 56
-const COLUMN_GAP = 300
-const ROW_GAP = 72
-const MIN_CANVAS_WIDTH = 920
+export const graphNodeDimensions = {
+  width: 220,
+  height: 58,
+}
+
+const PADDING_X = 24
+const HEADER_Y = 22
+const COLUMN_GAP = 168
+const ROW_GAP = 76
+const NODE_TOP = 44
 
 const columnX = (column: 'dependent' | 'prerequisite') =>
-  PADDING_X + (column === 'dependent' ? 0 : COLUMN_GAP)
+  PADDING_X +
+  (column === 'dependent' ? 0 : graphNodeDimensions.width + COLUMN_GAP)
 
 export function buildDependencyGraphLayout(
   edges: DependencyEdge[],
   stateById?: Map<number, FeatureEnvironmentDependencyState>,
 ): DependencyGraphLayout {
+  const emptyWidth =
+    PADDING_X * 2 + graphNodeDimensions.width * 2 + COLUMN_GAP
   if (!edges.length) {
-    return { width: MIN_CANVAS_WIDTH, height: 160, nodes: [], links: [] }
+    return {
+      width: emptyWidth,
+      height: 120,
+      nodes: [],
+      links: [],
+      leftLabelX: columnX('dependent'),
+      rightLabelX: columnX('prerequisite'),
+    }
   }
 
   const dependentIds = [...new Set(edges.map((e) => e.feature.id))]
@@ -67,7 +82,7 @@ export function buildDependencyGraphLayout(
       column,
       name: nameById.get(id) ?? String(id),
       x: columnX(column),
-      y: PADDING_Y + index * ROW_GAP,
+      y: NODE_TOP + index * ROW_GAP,
     }))
 
   const nodes = [
@@ -82,16 +97,19 @@ export function buildDependencyGraphLayout(
     toId: edge.prerequisite.id,
   }))
 
-  const leftCount = dependentIds.length
-  const rightCount = prerequisiteIds.length
-  const maxRows = Math.max(leftCount, rightCount, 1)
-  const height = PADDING_Y * 2 + (maxRows - 1) * ROW_GAP + NODE_HEIGHT + 24
-  const width = Math.max(
-    MIN_CANVAS_WIDTH,
-    PADDING_X * 2 + COLUMN_GAP + NODE_WIDTH + 80,
-  )
+  const maxRows = Math.max(dependentIds.length, prerequisiteIds.length, 1)
+  const height =
+    NODE_TOP + (maxRows - 1) * ROW_GAP + graphNodeDimensions.height + 16
+  const width = PADDING_X * 2 + graphNodeDimensions.width * 2 + COLUMN_GAP
 
-  return { width, height: Math.max(height, 200), nodes, links }
+  return {
+    width,
+    height,
+    nodes,
+    links,
+    leftLabelX: columnX('dependent'),
+    rightLabelX: columnX('prerequisite'),
+  }
 }
 
 export function segmentExplorerCopy(segment: DependencyEdgeSegment): {
@@ -112,7 +130,4 @@ export function segmentExplorerCopy(segment: DependencyEdgeSegment): {
   }
 }
 
-export const graphNodeDimensions = {
-  width: NODE_WIDTH,
-  height: NODE_HEIGHT,
-}
+export { HEADER_Y }

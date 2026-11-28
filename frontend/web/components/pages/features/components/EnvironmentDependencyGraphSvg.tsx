@@ -1,12 +1,13 @@
 import { FC, useMemo } from 'react'
 import { DependencyEdge } from 'common/types/responses'
 import {
+  HEADER_Y,
   buildDependencyGraphLayout,
   graphNodeDimensions,
 } from './environmentDependencyLayout'
 import {
+  countNoun,
   featureStateMap,
-  statusBadgeClass,
   statusLabel,
   type EffectiveDependencyStatus,
 } from './dependencyExplorerUtils'
@@ -20,9 +21,9 @@ type EnvironmentDependencyGraphSvgProps = {
 }
 
 const statusStroke: Record<EffectiveDependencyStatus, string> = {
-  enabled: '#28a745',
-  disabled: '#6c757d',
-  blocked: '#fd7e14',
+  enabled: 'var(--bs-success, #28a745)',
+  disabled: 'var(--bs-secondary, #6c757d)',
+  blocked: 'var(--bs-warning, #fd7e14)',
   unknown: '#adb5bd',
 }
 
@@ -55,45 +56,54 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
 
   return (
     <div
-      className='dependency-explorer-graph border rounded-lg bg-white mb-3 overflow-auto p-3'
+      className='dependency-explorer-graph border rounded mb-3 overflow-auto'
       role='region'
       aria-label='Dependency graph'
     >
-      <div className='d-flex justify-content-between align-items-center mb-3 px-1'>
-        <span className='text-muted small text-uppercase fw-semibold'>
-          Dependent features
-        </span>
-        <span className='text-muted small text-uppercase fw-semibold'>
-          Prerequisites
-        </span>
-      </div>
       <svg
-        width='100%'
+        width={layout.width}
         height={layout.height}
         viewBox={`0 0 ${layout.width} ${layout.height}`}
-        className='d-block'
-        style={{ minWidth: layout.width }}
+        className='d-block mx-auto'
       >
+        <text
+          x={layout.leftLabelX}
+          y={HEADER_Y}
+          fill='currentColor'
+          className='text-muted'
+          style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}
+        >
+          DEPENDENT FEATURES
+        </text>
+        <text
+          x={layout.rightLabelX}
+          y={HEADER_Y}
+          fill='currentColor'
+          className='text-muted'
+          style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}
+        >
+          PREREQUISITES
+        </text>
         <defs>
           <marker
             id='dependency-arrowhead'
-            markerWidth='10'
-            markerHeight='10'
-            refX='9'
-            refY='5'
+            markerWidth='8'
+            markerHeight='8'
+            refX='7'
+            refY='4'
             orient='auto'
           >
-            <polygon points='0 0, 10 5, 0 10' fill='#6c757d' />
+            <polygon points='0 0, 8 4, 0 8' fill='#6c757d' />
           </marker>
           <marker
             id='dependency-arrowhead-active'
-            markerWidth='10'
-            markerHeight='10'
-            refX='9'
-            refY='5'
+            markerWidth='8'
+            markerHeight='8'
+            refX='7'
+            refY='4'
             orient='auto'
           >
-            <polygon points='0 0, 10 5, 0 10' fill='#6610f2' />
+            <polygon points='0 0, 8 4, 0 8' fill='#6610f2' />
           </marker>
         </defs>
         {layout.links.map((link) => {
@@ -105,7 +115,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
           const highlighted = isLinkHighlighted(link.fromId, link.toId)
           const x1 = from.x + graphNodeDimensions.width
           const y1 = from.y + graphNodeDimensions.height / 2
-          const x2 = to.x - 12
+          const x2 = to.x - 8
           const y2 = to.y + graphNodeDimensions.height / 2
           const cx = (x1 + x2) / 2
           return (
@@ -115,7 +125,9 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
               fill='none'
               stroke={highlighted ? '#6610f2' : '#ced4da'}
               strokeWidth={highlighted ? 2 : 1.25}
-              opacity={highlighted ? 1 : 0.35}
+              opacity={
+                selectedFeatureId === null ? 1 : highlighted ? 1 : 0.28
+              }
               markerEnd={
                 highlighted
                   ? 'url(#dependency-arrowhead-active)'
@@ -129,6 +141,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
           const status: EffectiveDependencyStatus =
             state?.effective_status ?? 'unknown'
           const selected = selectedFeatureId === node.id
+          const dependents = state?.dependent_count ?? 0
           return (
             <g
               key={node.key}
@@ -144,6 +157,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 }
               }}
             >
+              <title>{node.name}</title>
               <rect
                 x={node.x}
                 y={node.y}
@@ -162,31 +176,30 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
               />
               <text
                 x={node.x + 26}
-                y={node.y + 22}
-                className='small fw-semibold'
+                y={node.y + 24}
                 fill='#212529'
-                style={{ fontSize: 12 }}
+                style={{ fontSize: 13, fontWeight: 600 }}
               >
-                {node.name.length > 22
-                  ? `${node.name.slice(0, 20)}…`
+                {node.name.length > 24
+                  ? `${node.name.slice(0, 22)}…`
                   : node.name}
               </text>
               <text
                 x={node.x + 26}
-                y={node.y + 40}
+                y={node.y + 42}
                 fill='#6c757d'
                 style={{ fontSize: 11 }}
               >
                 {statusLabel(status)}
-                {state?.dependent_count
-                  ? ` · ${state.dependent_count} dependents`
+                {dependents
+                  ? ` · ${countNoun(dependents, 'dependent', 'dependents')}`
                   : ''}
               </text>
             </g>
           )
         })}
       </svg>
-      <div className='d-flex flex-wrap gap-3 px-1 pt-2 border-top mt-2'>
+      <div className='d-flex flex-wrap gap-3 px-3 py-2 border-top'>
         {(['enabled', 'disabled', 'blocked', 'unknown'] as const).map((s) => (
           <span key={s} className='d-flex align-items-center gap-1 small'>
             <span
@@ -196,6 +209,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 height: 8,
                 backgroundColor: statusStroke[s],
               }}
+              aria-hidden
             />
             {statusLabel(s)}
           </span>

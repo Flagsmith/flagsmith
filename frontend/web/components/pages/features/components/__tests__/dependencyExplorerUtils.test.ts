@@ -1,4 +1,5 @@
 import {
+  buildExplorerTableRows,
   filterDependencyEdgesAdvanced,
   featureStateMap,
   statusLabel,
@@ -88,6 +89,17 @@ describe('dependencyExplorerUtils', () => {
     const prereqIds = new Set(filtered.map((e) => e.prerequisite.id))
     expect(prereqIds.has(10)).toBe(true)
     expect(prereqIds.has(11)).toBe(true)
+  })
+
+  it('groups table rows by feature with combined prerequisites', () => {
+    const states = featureStateMap(graph.features)
+    const rows = buildExplorerTableRows(graph.edges, states)
+    const express = rows.find((r: { name: string }) => r.name === 'express_checkout')
+    expect(express.prerequisiteNames).toEqual(
+      expect.arrayContaining(['payment_v2', 'new_checkout']),
+    )
+    expect(express.totalPrereqs).toBe(2)
+    expect(express.effective).toBe('blocked')
   })
 
   it('filters blocked features only', () => {

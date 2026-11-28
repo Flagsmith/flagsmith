@@ -62,8 +62,20 @@ $side-width: 800px;
 }
 
 @include media-breakpoint-up(md) {
-  .dependency-explorer-modal .modal-body {
-    padding: 1.25rem 1.5rem 1.5rem;
+  .side-modal.dependency-explorer-modal {
+    .modal-dialog {
+      width: 1000px !important;
+      max-width: min(1000px, calc(100vw - 48px));
+    }
+
+    .modal-header {
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: $modal-body-padding-y $modal-body-padding-x;
+      overflow-x: hidden;
+    }
   }
 
   .side-modal {

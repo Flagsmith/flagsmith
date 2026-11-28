@@ -422,7 +422,6 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
               extraActions={
                 <Button
                   theme='outline'
-                  size='small'
                   data-test='dependency-explorer-btn'
                   onClick={() => setDependencyExplorerOpen(true)}
                 >

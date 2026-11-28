@@ -148,3 +148,69 @@ export function prerequisitesSatisfied(
   }
   return { satisfied, total: prereqIds.length }
 }
+
+export function countNoun(
+  count: number,
+  singular: string,
+  plural: string,
+): string {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
+export function configuredLabel(configured: boolean | null | undefined): string {
+  if (configured === true) {
+    return 'On'
+  }
+  if (configured === false) {
+    return 'Off'
+  }
+  return 'Unknown'
+}
+
+export type ExplorerTableRow = {
+  id: number
+  name: string
+  prerequisiteNames: string[]
+  satisfied: number
+  totalPrereqs: number
+  configured: boolean | null
+  effective: EffectiveDependencyStatus
+  dependentCount: number
+}
+
+export function buildExplorerTableRows(
+  edges: DependencyEdge[],
+  states: Map<number, FeatureEnvironmentDependencyState>,
+): ExplorerTableRow[] {
+  const ids = new Set<number>()
+  for (const edge of edges) {
+    ids.add(edge.feature.id)
+    ids.add(edge.prerequisite.id)
+  }
+  const rows: ExplorerTableRow[] = []
+  for (const id of ids) {
+    const state = states.get(id)
+    const prereqEdges = edges.filter((e) => e.feature.id === id)
+    const uniquePrereqs = [
+      ...new Map(
+        prereqEdges.map((e) => [e.prerequisite.id, e.prerequisite.name]),
+      ).values(),
+    ]
+    const sat = prerequisitesSatisfied(id, edges, states)
+    const nameFromEdges =
+      prereqEdges[0]?.feature.name ??
+      edges.find((e) => e.prerequisite.id === id)?.prerequisite.name
+    rows.push({
+      id,
+      name: state?.name ?? nameFromEdges ?? String(id),
+      prerequisiteNames: uniquePrereqs,
+      satisfied: sat.satisfied,
+      totalPrereqs: sat.total,
+      configured: state?.configured_enabled ?? null,
+      effective: state?.effective_status ?? 'unknown',
+      dependentCount: state?.dependent_count ?? 0,
+    })
+  }
+  rows.sort((a, b) => a.name.localeCompare(b.name))
+  return rows
+}

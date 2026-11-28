@@ -213,7 +213,7 @@ export type EffectiveDependencyStatus =
 export type FeatureEnvironmentDependencyState = {
   id: number
   name: string
-  configured_enabled: boolean
+  configured_enabled: boolean | null
   effective_status: EffectiveDependencyStatus
   prerequisite_count: number
   dependent_count: number

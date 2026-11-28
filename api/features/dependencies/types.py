@@ -76,7 +76,7 @@ class FeatureEnvironmentDependencyState(TypedDict):
 
     id: int
     name: FeatureName
-    configured_enabled: bool
+    configured_enabled: bool | None
     effective_status: EffectiveDependencyStatus
     prerequisite_count: int
     dependent_count: int
