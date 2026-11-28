@@ -1,8 +1,11 @@
-import {
-  DependencyEdge,
-  EnvironmentDependencyGraph,
-  FeatureEnvironmentDependencyState,
-} from 'common/types/responses'
+import { FeatureEnvironmentDependencyState } from 'common/types/responses'
+import type { LayoutEdge } from './environmentDependencyLayout'
+
+// The parts of a graph the filters read, live or drafted.
+export type ExplorerGraph = {
+  edges: LayoutEdge[]
+  features?: FeatureEnvironmentDependencyState[]
+}
 
 export type DependencyExplorerFilter =
   | 'all'
@@ -56,7 +59,7 @@ export function statusBadgeClass(status: EffectiveDependencyStatus): string {
 export function matchesExplorerFilter(
   featureId: number,
   filter: DependencyExplorerFilter,
-  graph: EnvironmentDependencyGraph,
+  graph: ExplorerGraph,
   states: Map<number, FeatureEnvironmentDependencyState>,
 ): boolean {
   const state = states.get(featureId)
@@ -89,13 +92,13 @@ export function matchesExplorerFilter(
   }
 }
 
-export function filterDependencyEdgesAdvanced(
-  edges: DependencyEdge[],
+export function filterDependencyEdgesAdvanced<E extends LayoutEdge>(
+  edges: E[],
   filter: DependencyExplorerFilter,
-  graph: EnvironmentDependencyGraph,
+  graph: ExplorerGraph,
   search: string,
   states: Map<number, FeatureEnvironmentDependencyState>,
-): DependencyEdge[] {
+): E[] {
   const q = search.trim().toLowerCase()
   let next = edges
   if (q) {
@@ -130,7 +133,7 @@ export function filterDependencyEdgesAdvanced(
 
 export function prerequisitesSatisfied(
   featureId: number,
-  edges: DependencyEdge[],
+  edges: LayoutEdge[],
   states: Map<number, FeatureEnvironmentDependencyState>,
 ): { satisfied: number; total: number } {
   const prereqIds = edges
@@ -171,6 +174,7 @@ export type ExplorerTableRow = {
   id: number
   name: string
   prerequisiteNames: string[]
+  prerequisites: { id: number; name: string }[]
   satisfied: number
   totalPrereqs: number
   configured: boolean | null
@@ -179,7 +183,7 @@ export type ExplorerTableRow = {
 }
 
 export function buildExplorerTableRows(
-  edges: DependencyEdge[],
+  edges: LayoutEdge[],
   states: Map<number, FeatureEnvironmentDependencyState>,
 ): ExplorerTableRow[] {
   const ids = new Set<number>()
@@ -191,11 +195,11 @@ export function buildExplorerTableRows(
   for (const id of ids) {
     const state = states.get(id)
     const prereqEdges = edges.filter((e) => e.feature.id === id)
-    const uniquePrereqs = [
+    const prerequisites = [
       ...new Map(
         prereqEdges.map((e) => [e.prerequisite.id, e.prerequisite.name]),
-      ).values(),
-    ]
+      ).entries(),
+    ].map(([prerequisiteId, name]) => ({ id: prerequisiteId, name }))
     const sat = prerequisitesSatisfied(id, edges, states)
     const nameFromEdges =
       prereqEdges[0]?.feature.name ??
@@ -203,7 +207,8 @@ export function buildExplorerTableRows(
     rows.push({
       id,
       name: state?.name ?? nameFromEdges ?? String(id),
-      prerequisiteNames: uniquePrereqs,
+      prerequisiteNames: prerequisites.map((p) => p.name),
+      prerequisites,
       satisfied: sat.satisfied,
       totalPrereqs: sat.total,
       configured: state?.configured_enabled ?? null,

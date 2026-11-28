@@ -1544,3 +1544,143 @@ def test_publish_change_request__dependency_deletion_going_live__produces_audit_
         feature__name="checkout",
         prerequisite_feature__name="payments",
     )
+
+
+# Batches of dependency changes
+
+
+def test_apply_dependency_changes__bare_but_change_requests_enabled__responds_409(
+    admin_client: APIClient,
+    capture_audit_logs: CaptureAuditLogsFixture,
+    environment: int,
+    environment_api_key: str,
+    get_feature: GetFeatureFixture,
+    project: int,
+) -> None:
+    # Given
+    feature = Feature.objects.create(name="checkout", project_id=project)
+    prerequisite = Feature.objects.create(name="payments", project_id=project)
+    _enable_change_requests(environment)
+
+    # When
+    with capture_audit_logs() as audit_logs:
+        response = admin_client.post(
+            f"/api/v1/environments/{environment_api_key}/feature-dependency-graph/changes/",
+            {
+                "add": [
+                    {
+                        "feature_id": feature.id,
+                        "prerequisite_feature_id": prerequisite.id,
+                    }
+                ]
+            },
+            format="json",
+        )
+
+    # Then
+    assert response.status_code == 409
+    assert response.json() == {
+        "code": "change_requests_enabled",
+        "message": "Cannot make this change where change requests are enabled.",
+        "operation": {
+            "index": 0,
+            "action": "add",
+            "feature_id": feature.id,
+            "prerequisite_feature_id": prerequisite.id,
+        },
+    }
+    assert get_feature(environment_api_key, feature.id)["segment_overrides"] == []
+    assert list(audit_logs) == []
+
+
+def test_apply_dependency_changes__point_to_open_change_request__responds_200_staging(
+    add_feature_prerequisite: AddFeaturePrerequisiteFixture,
+    admin_client: APIClient,
+    capture_audit_logs: CaptureAuditLogsFixture,
+    create_change_request: CreateChangeRequestFixture,
+    environment: int,
+    environment_api_key: str,
+    log: StructuredLogCapture,
+    project: int,
+) -> None:
+    # Given
+    feature = Feature.objects.create(name="checkout", project_id=project)
+    prerequisite = Feature.objects.create(name="payments", project_id=project)
+    other_prerequisite = Feature.objects.create(name="inventory", project_id=project)
+    live_dependency = add_feature_prerequisite(
+        environment_api_key, feature.id, prerequisite.id
+    )
+    _enable_change_requests(environment)
+    change_request = create_change_request(feature.id, title="Pending")
+
+    # When
+    with capture_audit_logs() as audit_logs:
+        response = admin_client.post(
+            f"/api/v1/environments/{environment_api_key}/feature-dependency-graph/changes/?change_request={change_request.id}",
+            {
+                "remove": [
+                    {
+                        "feature_id": feature.id,
+                        "prerequisite_feature_id": prerequisite.id,
+                    }
+                ],
+                "add": [
+                    {
+                        "feature_id": feature.id,
+                        "prerequisite_feature_id": other_prerequisite.id,
+                    }
+                ],
+            },
+            format="json",
+        )
+
+    # Then
+    assert response.status_code == 200
+    assert [
+        (edge["feature"]["name"], edge["prerequisite"]["name"])
+        for edge in response.json()["edges"]
+    ] == [("checkout", "inventory")]
+    assert admin_client.get(
+        f"/api/v1/environments/{environment_api_key}/features/{feature.id}/dependencies/",
+    ).json() == {"results": [live_dependency]}
+    assert list(audit_logs) == []
+    assert log.has(
+        "dependencies.batch_applied",
+        additions__count=1,
+        removals__count=1,
+        change_request__id=change_request.id,
+    )
+
+
+def test_apply_dependency_changes__point_to_approved_change_request__responds_400(
+    admin_client: APIClient,
+    create_change_request: CreateChangeRequestFixture,
+    environment: int,
+    environment_api_key: str,
+    project: int,
+    staff_user: FFAdminUser,
+) -> None:
+    # Given
+    feature = Feature.objects.create(name="checkout", project_id=project)
+    prerequisite = Feature.objects.create(name="payments", project_id=project)
+    _enable_change_requests(environment)
+    change_request = create_change_request(feature.id, title="Approved")
+    _approve_change_request(change_request, staff_user)
+
+    # When
+    response = admin_client.post(
+        f"/api/v1/environments/{environment_api_key}/feature-dependency-graph/changes/?change_request={change_request.id}",
+        {
+            "add": [
+                {"feature_id": feature.id, "prerequisite_feature_id": prerequisite.id}
+            ]
+        },
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == 400
+    assert response.json() == {
+        "code": "change_request_approved",
+        "message": "Cannot change an approved change request.",
+    }

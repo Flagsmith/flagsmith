@@ -19,9 +19,13 @@ from features.dependencies.permissions import (
     check_change_request_permissions,
     check_manage_permissions,
 )
-from features.dependencies.serializers import ChangeRequestReferenceSerializer
+from features.dependencies.serializers import (
+    ChangeRequestReferenceSerializer,
+    DependencyChangesSerializer,
+)
 from features.dependencies.services import (
     analyze_flag_dependency_impact,
+    apply_flag_dependency_changes,
     create_flag_dependency,
     delete_flag_dependency,
     list_environment_dependency_graph,
@@ -35,6 +39,7 @@ from features.dependencies.types import (
     EnvironmentDependencyGraph,
 )
 from features.future.permissions import check_read_permissions
+from features.models import Feature
 from features.services import get_feature
 from features.workflows.core.models import ChangeRequest
 
@@ -221,6 +226,72 @@ class EnvironmentFeatureDependencyGraphAPIView(APIView):
             list_environment_dependency_graph(
                 environment=environment,
                 change_request=_get_change_request(request, environment_api_key),
+            )
+        )
+
+
+class EnvironmentFeatureDependencyChangesAPIView(APIView):
+    """Apply several feature prerequisite changes in an environment at once."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=DependencyChangesSerializer,
+        responses={
+            200: EnvironmentDependencyGraph,
+            400: PolymorphicProxySerializer(
+                component_name="DependencyChangesRefusedDetail",
+                serializers=[APIErrorDetail, DependencyConflictDetail],  # type: ignore[list-item]
+                resource_type_field_name=None,
+            ),
+            403: APIErrorDetail,
+            404: APIErrorDetail,
+        },
+        description=(
+            "Remove, then add, feature prerequisites in the environment, all or"
+            " none. A refusal names the change that caused it under `operation`."
+        ),
+    )
+    def post(
+        self,
+        request: AuthenticatedRequest,
+        environment_api_key: str,
+    ) -> Response:
+        environment = get_environment(environment_api_key)
+        if change_request := _get_change_request(request, environment_api_key):
+            check_change_request_permissions(request.user, environment)
+            _ensure_change_request_is_open(change_request)
+        else:
+            check_manage_permissions(request.user, environment)
+        serializer = DependencyChangesSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        changes = serializer.validated_data
+        feature_ids = {
+            feature_id
+            for change in [*changes["remove"], *changes["add"]]
+            for feature_id in (change["feature_id"], change["prerequisite_feature_id"])
+        }
+        features = {
+            feature_id: get_feature(environment, feature_id)
+            for feature_id in sorted(feature_ids)
+        }
+
+        def to_pairs(key: str) -> list[tuple[Feature, Feature]]:
+            return [
+                (
+                    features[change["feature_id"]],
+                    features[change["prerequisite_feature_id"]],
+                )
+                for change in changes[key]
+            ]
+
+        return Response(
+            apply_flag_dependency_changes(
+                environment=environment,
+                removals=to_pairs("remove"),
+                additions=to_pairs("add"),
+                author=request.user,
+                change_request=change_request,
             )
         )
 

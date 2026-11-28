@@ -203,6 +203,12 @@ export type CompleteExperimentBody = {
 
 export type UsageGroupBy = 'project' | 'environment'
 
+// `feature_id` depends on `prerequisite_feature_id`.
+export type DependencyChangeItem = {
+  feature_id: number
+  prerequisite_feature_id: number
+}
+
 export type Req = {
   getFeatureCodeReferences: {
     projectId: number
@@ -929,6 +935,13 @@ export type Req = {
   }
   getEnvironmentDependencyGraph: {
     environmentId: string
+    changeRequestId?: number
+  }
+  // Removals run before additions, all or none.
+  applyEnvironmentDependencyChanges: {
+    environmentId: string
+    remove: DependencyChangeItem[]
+    add: DependencyChangeItem[]
     changeRequestId?: number
   }
   createFeatureDependency: {

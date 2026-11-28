@@ -150,6 +150,23 @@ export const featureDependencyService = service
           ),
         }),
       }),
+      applyEnvironmentDependencyChanges: builder.mutation<
+        Res['environmentDependencyChanges'],
+        Req['applyEnvironmentDependencyChanges']
+      >({
+        invalidatesTags: (res, err, query) =>
+          query.changeRequestId
+            ? [{ id: 'PENDING', type: 'FeatureDependency' }]
+            : invalidateEnvironment(query),
+        query: (query: Req['applyEnvironmentDependencyChanges']) => ({
+          body: { add: query.add, remove: query.remove },
+          method: 'POST',
+          url: withChangeRequest(
+            `environments/${query.environmentId}/feature-dependency-graph/changes/`,
+            query.changeRequestId,
+          ),
+        }),
+      }),
       // END OF ENDPOINTS
     }),
   })
@@ -219,6 +236,8 @@ export const {
   useGetFeatureDependentsQuery,
   useGetFeatureDependencyImpactQuery,
   useGetEnvironmentDependencyGraphQuery,
+  useLazyGetEnvironmentDependencyGraphQuery,
+  useApplyEnvironmentDependencyChangesMutation,
   // END OF EXPORTS
 } = featureDependencyService
 

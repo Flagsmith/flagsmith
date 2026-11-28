@@ -2,11 +2,9 @@ from typing import Literal
 
 from typing_extensions import TypedDict
 
-EffectiveDependencyStatus = Literal[
-    "enabled", "disabled", "blocked", "unknown"
-]
-
 from segments.types import SegmentRule
+
+EffectiveDependencyStatus = Literal["enabled", "disabled", "blocked", "unknown"]
 
 FeatureName = str
 
@@ -93,6 +91,18 @@ class EnvironmentDependencySummary(TypedDict):
     hub_feature_id: int | None
     hub_feature_name: FeatureName | None
     hub_dependent_count: int
+
+
+DependencyChangeAction = Literal["add", "remove"]
+
+
+class DependencyChangeOperation(TypedDict):
+    """One dependency change within a batch, as identified to API clients."""
+
+    index: int
+    action: DependencyChangeAction
+    feature_id: int
+    prerequisite_feature_id: int
 
 
 class EnvironmentDependencyGraph(TypedDict):

@@ -1,31 +1,34 @@
-import { FC, useMemo, useState } from 'react'
+import { FC, useEffect, useMemo, useState } from 'react'
 import ModalDefault from 'components/modals/base/ModalDefault'
-import {
-  useGetEnvironmentDependencyGraphQuery,
-  useGetFeatureDependencyImpactQuery,
-} from 'common/services/useFeatureDependency'
+import useFormNotSavedModal from 'components/hooks/useFormNotSavedModal'
+import { openConfirm } from 'components/base/Modal'
+import { useGetEnvironmentDependencyGraphQuery } from 'common/services/useFeatureDependency'
+import { useHasPermission } from 'common/providers/Permission'
+import { EnvironmentPermission } from 'common/types/permissions.types'
 import Input from 'components/base/forms/Input'
-import Table, {
-  TableBody,
-  TableCell,
-  TableColumnHeader,
-  TableHeader,
-  TableRow,
-} from 'components/base/Table'
 import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
-import Banner from 'components/base/Banner'
+import { getDependenciesMode } from 'components/modals/create-feature/tabs/FeatureDependenciesTab/dependenciesMode'
 import { dependencyExplorerEmptyMessage } from './environmentDependencyGraph'
-import EnvironmentDependencyGraphSvg from './EnvironmentDependencyGraphSvg'
+import EnvironmentDependencyGraphSvg, {
+  GraphConnect,
+} from './EnvironmentDependencyGraphSvg'
+import FeaturePalette from './FeaturePalette'
+import { nodeKey } from './environmentDependencyLayout'
+import { Point } from './useGraphViewport'
+import DependencyExplorerTable from './DependencyExplorerTable'
+import DependencyEditBar from './DependencyEditBar'
+import DependencyChangesReview from './DependencyChangesReview'
+import SelectedEdgePanel from './SelectedEdgePanel'
+import SelectedFeaturePanel from './SelectedFeaturePanel'
+import { EdgeKey, edgeKey, reconnectedKey } from './dependencyDraft'
+import { FEATURE_DRAG_TYPE } from './graphTheme'
+import { useDependencyDraft } from './useDependencyDraft'
 import {
   DependencyExplorerFilter,
   buildExplorerTableRows,
-  configuredLabel,
-  countNoun,
   featureStateMap,
   filterDependencyEdgesAdvanced,
-  statusBadgeClass,
-  statusLabel,
 } from './dependencyExplorerUtils'
 
 type ExplorerView = 'graph' | 'table'
@@ -33,6 +36,8 @@ type ExplorerView = 'graph' | 'table'
 type EnvironmentDependencyExplorerModalProps = {
   environmentId: string
   environmentName: string
+  requiresChangeRequests: boolean
+  isVersioned: boolean
   isOpen: boolean
   toggle: () => void
   onSelectFeature: (featureId: number) => void
@@ -40,13 +45,18 @@ type EnvironmentDependencyExplorerModalProps = {
 }
 
 const FILTER_OPTIONS: { value: DependencyExplorerFilter; label: string }[] = [
-  { value: 'all', label: 'All connected' },
-  { value: 'blocked', label: 'Blocked' },
-  { value: 'enabled', label: 'Enabled' },
-  { value: 'disabled', label: 'Disabled' },
-  { value: 'prerequisites', label: 'Prerequisites' },
-  { value: 'dependents', label: 'Dependents' },
+  { label: 'All connected', value: 'all' },
+  { label: 'Blocked', value: 'blocked' },
+  { label: 'Enabled', value: 'enabled' },
+  { label: 'Disabled', value: 'disabled' },
+  { label: 'Prerequisites', value: 'prerequisites' },
+  { label: 'Dependents', value: 'dependents' },
 ]
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable ||
+    ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName))
 
 const EnvironmentDependencyExplorerModal: FC<
   EnvironmentDependencyExplorerModalProps
@@ -54,7 +64,9 @@ const EnvironmentDependencyExplorerModal: FC<
   environmentId,
   environmentName,
   isOpen,
+  isVersioned,
   onOpenFeatureEditor,
+  requiresChangeRequests,
   toggle,
 }) => {
   const [filterText, setFilterText] = useState('')
@@ -64,341 +76,569 @@ const EnvironmentDependencyExplorerModal: FC<
   const [selectedFeatureId, setSelectedFeatureId] = useState<number | null>(
     null,
   )
-  const [exploreDisable, setExploreDisable] = useState(false)
+  const [selectedEdge, setSelectedEdge] = useState<EdgeKey | null>(null)
+  const [isReviewing, setIsReviewing] = useState(false)
+  const [isExpanded, setIsExpanded] = useState(false)
+  // Canvas-only state: features shown without relationships, and moved nodes.
+  // Neither changes any flag or relationship, and neither is saved.
+  const [extraIds, setExtraIds] = useState<number[]>([])
+  const [positions, setPositions] = useState<Record<string, Point>>({})
 
   const { data, isError, isLoading } = useGetEnvironmentDependencyGraphQuery(
     { environmentId },
     { skip: !isOpen },
   )
+  const draft = useDependencyDraft(environmentId, data)
 
-  const states = useMemo(() => featureStateMap(data?.features), [data?.features])
-  const graph = data ?? {
-    edges: [],
-    limitations: [],
-    features: [],
-    summary: undefined,
-  }
+  // Route changes (such as switching environment) and closing the tab ask
+  // before losing a draft with changes.
+  const [DirtyFormModal, setIsDirty] = useFormNotSavedModal({
+    onDiscard: draft.discard,
+    warningMessage:
+      'Your pending dependency changes have not been applied. Leave and discard them?',
+  })
+  useEffect(() => {
+    setIsDirty(draft.count > 0)
+  }, [draft.count, setIsDirty])
 
+  const mode = getDependenciesMode(requiresChangeRequests, isVersioned)
+  const { permission: canManage } = useHasPermission({
+    id: environmentId,
+    level: 'environment',
+    permission: EnvironmentPermission.MANAGE_SEGMENT_OVERRIDES,
+  })
+  const canEdit = mode === 'direct' && !!canManage
+
+  const states = useMemo(() => featureStateMap(draft.states), [draft.states])
+  const explorerGraph = useMemo(
+    () => ({ edges: draft.edges, features: draft.states }),
+    [draft.edges, draft.states],
+  )
   const filteredEdges = useMemo(
     () =>
       filterDependencyEdgesAdvanced(
-        graph.edges,
+        draft.edges,
         stateFilter,
-        graph,
+        explorerGraph,
         filterText,
         states,
       ),
-    [graph, stateFilter, filterText, states],
+    [draft.edges, stateFilter, explorerGraph, filterText, states],
   )
-
   const tableRows = useMemo(
     () => buildExplorerTableRows(filteredEdges, states),
     [filteredEdges, states],
   )
 
-  const emptyMessage = dependencyExplorerEmptyMessage(
-    graph.edges.length,
-    filteredEdges.length,
-  )
-
   const selectedState =
     selectedFeatureId !== null ? states.get(selectedFeatureId) : undefined
 
-  const { data: impactData } = useGetFeatureDependencyImpactQuery(
-    { environmentId, featureId: selectedFeatureId ?? 0 },
-    {
-      skip:
-        !isOpen ||
-        selectedFeatureId === null ||
-        !selectedState?.dependent_count,
-    },
+  const connectedIds = useMemo(
+    () =>
+      new Set(
+        draft.edges.flatMap((edge) => [edge.feature.id, edge.prerequisite.id]),
+      ),
+    [draft.edges],
   )
-
-  const summary = graph.summary
-
-  const handleNodeSelect = (featureId: number) => {
-    setSelectedFeatureId(featureId)
-    setExploreDisable(false)
+  const onCanvasIds = useMemo(() => new Set(extraIds), [extraIds])
+  const addToCanvas = (featureId: number, at?: Point) => {
+    setExtraIds((ids) => (ids.includes(featureId) ? ids : [...ids, featureId]))
+    if (at) {
+      setPositions((current) => ({
+        ...current,
+        [nodeKey('unconnected', featureId)]: at,
+      }))
+    }
   }
+  const removeFromCanvas = (featureId: number) => {
+    setExtraIds((ids) => ids.filter((id) => id !== featureId))
+    if (selectedFeatureId === featureId) setSelectedFeatureId(null)
+  }
+  const connect: GraphConnect | undefined = draft.isEditing
+    ? {
+        canConnect: draft.canConnect,
+        onConnect: (featureId, prerequisiteId) => {
+          draft.addEdge(featureId, prerequisiteId)
+          setSelectedEdge(edgeKey(featureId, prerequisiteId))
+          setSelectedFeatureId(null)
+        },
+        canReconnect: draft.canReconnect,
+        onReconnect: (key, prerequisiteId) => reconnect(key, prerequisiteId),
+        onRefused: (message) => toast(message, 'danger'),
+      }
+    : undefined
 
+  // While editing: Delete or Backspace removes the selected relationship,
+  // Ctrl/Cmd+Z undoes, and Ctrl/Cmd+Shift+Z or Ctrl+Y redoes. Never while
+  // typing, so text fields keep their own shortcuts.
+  useEffect(() => {
+    if (!isOpen || !draft.isEditing || isReviewing) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isTyping(event.target)) return
+      const key = event.key.toLowerCase()
+      const withModifier = event.ctrlKey || event.metaKey
+      if (withModifier && key === 'z') {
+        event.preventDefault()
+        if (event.shiftKey) draft.redo()
+        else draft.undo()
+        return
+      }
+      if (withModifier && key === 'y') {
+        event.preventDefault()
+        draft.redo()
+        return
+      }
+      if ((key === 'delete' || key === 'backspace') && selectedEdge) {
+        event.preventDefault()
+        draft.removeEdge(selectedEdge)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, draft, selectedEdge, isReviewing])
+
+  const selectFeature = (featureId: number) => {
+    setSelectedFeatureId(featureId)
+    setSelectedEdge(null)
+  }
+  const selectEdge = (key: EdgeKey) => {
+    setSelectedEdge(key)
+    setSelectedFeatureId(null)
+  }
   const clearSelection = () => {
     setSelectedFeatureId(null)
-    setExploreDisable(false)
+    setSelectedEdge(null)
+  }
+  function reconnect(key: EdgeKey, prerequisiteId: number) {
+    const check = draft.reconnect(key, prerequisiteId)
+    if (check.ok) selectEdge(reconnectedKey(key, prerequisiteId))
+    else toast(check.message, 'danger')
   }
 
+  const leaveEditing = () => {
+    draft.discard()
+    setIsReviewing(false)
+  }
+  const confirmDiscard = (onDiscarded: () => void) => {
+    if (!draft.count) {
+      leaveEditing()
+      onDiscarded()
+      return
+    }
+    openConfirm({
+      body: 'Your pending dependency changes have not been applied and will be lost.',
+      destructive: true,
+      noText: 'Keep editing',
+      onYes: () => {
+        leaveEditing()
+        onDiscarded()
+      },
+      title: 'Discard dependency changes?',
+      yesText: 'Discard',
+    })
+  }
+  const close = () => confirmDiscard(toggle)
+
+  const apply = async () => {
+    if (await draft.apply()) {
+      setIsReviewing(false)
+      clearSelection()
+      toast('Dependency changes applied')
+    }
+  }
+
+  const summary = data?.summary
+  const draftRelationships = draft.edges.filter(
+    (edge) =>
+      draft.edgeStatus(edgeKey(edge.feature.id, edge.prerequisite.id)) !==
+      'removed',
+  )
+  const cards = summary
+    ? [
+        {
+          help: 'Features with an environment-level state in this environment.',
+          label: 'Features',
+          value: summary.total_features,
+        },
+        {
+          help: 'Features that require, or are required by, another feature.',
+          label: 'Connected',
+          value: draft.isEditing
+            ? new Set(
+                draftRelationships.flatMap((edge) => [
+                  edge.feature.id,
+                  edge.prerequisite.id,
+                ]),
+              ).size
+            : summary.connected_features,
+        },
+        {
+          help: 'Prerequisite relationships between features.',
+          label: 'Relationships',
+          value: draft.isEditing
+            ? draftRelationships.length
+            : summary.relationship_count,
+        },
+        {
+          help: 'Features turned on that cannot serve as enabled, because a prerequisite is off.',
+          label: 'Blocked',
+          value: draft.isEditing
+            ? draft.states.filter((s) => s.effective_status === 'blocked')
+                .length
+            : summary.blocked_features,
+        },
+      ]
+    : []
+
   const resolvedEnvName =
-    graph.environment?.name || environmentName || 'Unknown environment'
+    data?.environment?.name || environmentName || 'Unknown environment'
+  const emptyMessage = dependencyExplorerEmptyMessage(
+    draft.edges.length,
+    filteredEdges.length,
+  )
+  const showGraph = !!filteredEdges.length || !!extraIds.length
+  // An undo can take away the selected relationship.
+  const shownEdge =
+    selectedEdge &&
+    draft.edges.some(
+      (edge) => edgeKey(edge.feature.id, edge.prerequisite.id) === selectedEdge,
+    )
+      ? selectedEdge
+      : null
+  const inThreePanes = isExpanded && view === 'graph'
+
+  const details = (
+    <>
+      {shownEdge && (
+        <SelectedEdgePanel
+          edge={shownEdge}
+          status={draft.edgeStatus(shownEdge)}
+          states={states}
+          nameOf={draft.nameOf}
+          isEditing={draft.isEditing}
+          onRemove={() => draft.removeEdge(shownEdge)}
+          onRestore={() => draft.restoreEdge(shownEdge)}
+          onClear={clearSelection}
+          onSelectFeature={selectFeature}
+          canReconnect={(prerequisiteId) =>
+            draft.canReconnect(shownEdge, prerequisiteId)
+          }
+          onReconnect={(prerequisiteId) => reconnect(shownEdge, prerequisiteId)}
+        />
+      )}
+      {selectedState && (
+        <SelectedFeaturePanel
+          key={selectedState.id}
+          environmentId={environmentId}
+          feature={selectedState}
+          edges={draft.edges}
+          states={states}
+          draft={draft}
+          onClear={clearSelection}
+          onOpenFeature={onOpenFeatureEditor}
+          onSelectFeature={selectFeature}
+        />
+      )}
+      {inThreePanes && !shownEdge && !selectedState && (
+        <p className='text-muted small border rounded p-3 mt-3 mb-0'>
+          Select a feature or a relationship to see its details.
+        </p>
+      )}
+    </>
+  )
 
   return (
     <ModalDefault
       title='Dependency explorer'
       isOpen={isOpen}
-      toggle={toggle}
-      onDismiss={toggle}
-      className='side-modal dependency-explorer-modal'
+      toggle={close}
+      onDismiss={close}
+      className={`side-modal dependency-explorer-modal ${
+        isExpanded ? 'dependency-explorer-modal--expanded' : ''
+      }`}
     >
-      <p className='text-muted mb-3'>
-        Understand how feature flags depend on each other. Inspecting
-        dependencies does not change any flag values.
-      </p>
-      <div className='d-flex flex-wrap align-items-center gap-2 mb-3'>
+      <DirtyFormModal />
+      <div className='d-flex flex-wrap align-items-center gap-2 mb-2'>
         <span className='text-muted small'>Environment</span>
         <span className='chip'>{resolvedEnvName}</span>
-        <span className='chip'>Read-only</span>
+        <span
+          className={`chip ${draft.isEditing ? 'dependency-explorer-editing-chip' : ''}`}
+          aria-live='polite'
+        >
+          {draft.isEditing ? 'Editing draft – not saved' : 'Viewing live configuration'}
+        </span>
+        <div className='ms-auto d-flex gap-2'>
+          <Button
+            theme='text'
+            size='small'
+            onClick={() => setIsExpanded((value) => !value)}
+            aria-pressed={isExpanded}
+          >
+            {isExpanded ? 'Exit full screen' : 'Full screen'}
+          </Button>
+          {!draft.isEditing && canEdit && (
+            <Button
+              theme='outline'
+              size='small'
+              onClick={draft.start}
+              disabled={isLoading || isError}
+              data-test='edit-dependencies-btn'
+            >
+              Edit dependencies
+            </Button>
+          )}
+        </div>
       </div>
+      <p className='text-muted small mb-3'>
+        {draft.isEditing
+          ? 'Changes stay in this draft until you review and apply them.'
+          : 'Understand how feature flags depend on each other. Inspecting dependencies does not change any flag values.'}
+        {!canEdit && mode === 'changeRequest' && (
+          <>
+            {' '}
+            This environment requires change requests; stage dependency
+            changes from a feature's Dependencies tab.
+          </>
+        )}
+        {!canEdit && mode === 'readOnly' && (
+          <> Dependency changes need feature versioning in this environment.</>
+        )}
+        {!canEdit && mode === 'direct' && canManage === false && (
+          <> Editing dependencies needs the Manage segment overrides permission.</>
+        )}
+      </p>
 
-      {summary && (
+      {!!cards.length && (
         <div className='row g-2 mb-3'>
-          {[
-            { label: 'Features', value: summary.total_features },
-            { label: 'Connected', value: summary.connected_features },
-            { label: 'Relationships', value: summary.relationship_count },
-            { label: 'Blocked', value: summary.blocked_features },
-          ].map((card) => (
+          {cards.map((card) => (
             <div key={card.label} className='col-6 col-md-3'>
-              <div className='border rounded p-3 h-100'>
-                <div className='text-muted small'>{card.label}</div>
+              <div className='border rounded p-3 h-100' title={card.help}>
+                <div className='text-muted small'>
+                  {card.label}
+                  {draft.isEditing && card.label !== 'Features' && ' (draft)'}
+                </div>
                 <div className='h4 mb-0'>{card.value}</div>
               </div>
             </div>
           ))}
         </div>
       )}
-      {summary?.hub_feature_name ? (
-        <p className='text-muted small mb-3'>
-          <strong>{summary.hub_feature_name}</strong> has the most direct
-          dependents ({summary.hub_dependent_count}).
-        </p>
-      ) : null}
 
-      <div className='dependency-explorer-toolbar d-flex flex-wrap align-items-center gap-2 mb-3'>
-        <div className='flex-grow-1' style={{ minWidth: 180 }}>
-          <Input
-            value={filterText}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setFilterText(e.target.value)
-            }
-            placeholder='Search features…'
-            aria-label='Search features in dependency explorer'
-          />
-        </div>
-        <select
-          className='form-select'
-          style={{ width: 180, height: 44 }}
-          value={stateFilter}
-          onChange={(e) =>
-            setStateFilter(e.target.value as DependencyExplorerFilter)
-          }
-          aria-label='Filter by feature state'
-        >
-          {FILTER_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-        {(filterText || stateFilter !== 'all') && (
-          <Button
-            theme='text'
-            size='small'
-            onClick={() => {
-              setFilterText('')
-              setStateFilter('all')
-            }}
-          >
-            Reset
-          </Button>
-        )}
-        <div
-          className='btn-group'
-          role='group'
-          aria-label='Explorer view'
-        >
-          <Button
-            type='button'
-            theme={view === 'graph' ? 'primary' : 'outline'}
-            size='small'
-            onClick={() => setView('graph')}
-          >
-            Graph
-          </Button>
-          <Button
-            type='button'
-            theme={view === 'table' ? 'primary' : 'outline'}
-            size='small'
-            onClick={() => setView('table')}
-          >
-            Table
-          </Button>
-        </div>
-      </div>
-
-      {isLoading && (
-        <div className='text-muted py-5 text-center' aria-live='polite'>
-          Loading dependency graph…
-        </div>
-      )}
-      {isError && (
-        <ErrorMessage error='Could not load the dependency graph for this environment.' />
-      )}
-      {!isLoading && !isError && (
+      {isReviewing ? (
+        <DependencyChangesReview
+          draft={draft}
+          environmentName={resolvedEnvName}
+          onBack={() => setIsReviewing(false)}
+          onApply={apply}
+        />
+      ) : (
         <>
-          {!filteredEdges.length ? (
-            <div className='text-muted py-4 text-center'>{emptyMessage}</div>
-          ) : view === 'graph' ? (
-            <EnvironmentDependencyGraphSvg
-              edges={filteredEdges}
-              features={graph.features}
-              selectedFeatureId={selectedFeatureId}
-              onSelectFeature={handleNodeSelect}
-            />
-          ) : (
-            <Table variant='ghost' layout='fixed' highlightRowOnHover>
-              <TableHeader>
-                <TableRow>
-                  <TableColumnHeader>Feature</TableColumnHeader>
-                  <TableColumnHeader>Prerequisites</TableColumnHeader>
-                  <TableColumnHeader>Configured</TableColumnHeader>
-                  <TableColumnHeader>Effective</TableColumnHeader>
-                  <TableColumnHeader>Dependents</TableColumnHeader>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {tableRows.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell>
-                      <Button
-                        theme='text'
-                        onClick={() => handleNodeSelect(row.id)}
-                      >
-                        {row.name}
-                      </Button>
-                    </TableCell>
-                    <TableCell>
-                      {row.prerequisiteNames.length
-                        ? row.prerequisiteNames.join(', ')
-                        : '—'}
-                      <div className='text-muted small'>
-                        {row.totalPrereqs
-                          ? `${row.satisfied}/${row.totalPrereqs} satisfied`
-                          : ''}
-                      </div>
-                    </TableCell>
-                    <TableCell>{configuredLabel(row.configured)}</TableCell>
-                    <TableCell>
-                      <span
-                        className={`badge ${statusBadgeClass(row.effective)}`}
-                      >
-                        {statusLabel(row.effective)}
-                      </span>
-                    </TableCell>
-                    <TableCell>{row.dependentCount}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+          <div className='dependency-explorer-toolbar d-flex flex-wrap align-items-center gap-2 mb-3'>
+            <div className='flex-grow-1' style={{ minWidth: 180 }}>
+              <Input
+                value={filterText}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setFilterText(e.target.value)
+                }
+                placeholder='Search features…'
+                aria-label='Search features in dependency explorer'
+              />
+            </div>
+            <select
+              className='form-select'
+              style={{ height: 44, width: 180 }}
+              value={stateFilter}
+              onChange={(e) =>
+                setStateFilter(e.target.value as DependencyExplorerFilter)
+              }
+              aria-label='Filter by feature state'
+            >
+              {FILTER_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            {(filterText || stateFilter !== 'all') && (
+              <Button
+                theme='text'
+                size='small'
+                onClick={() => {
+                  setFilterText('')
+                  setStateFilter('all')
+                }}
+              >
+                Reset
+              </Button>
+            )}
+            <div className='btn-group' role='group' aria-label='Explorer view'>
+              <Button
+                type='button'
+                theme={view === 'graph' ? 'primary' : 'outline'}
+                size='small'
+                onClick={() => setView('graph')}
+              >
+                Graph
+              </Button>
+              <Button
+                type='button'
+                theme={view === 'table' ? 'primary' : 'outline'}
+                size='small'
+                onClick={() => setView('table')}
+              >
+                Table
+              </Button>
+            </div>
+          </div>
 
-          {selectedState && (
-            <div className='border rounded p-3 mt-3'>
-              <div className='d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2'>
-                <div>
-                  <h5 className='mb-1'>{selectedState.name}</h5>
-                  <span
-                    className={`badge ${statusBadgeClass(
-                      selectedState.effective_status,
-                    )}`}
-                  >
-                    {statusLabel(selectedState.effective_status)}
-                  </span>
-                  <p className='text-muted small mb-0 mt-2'>
-                    Configured: {configuredLabel(selectedState.configured_enabled)}
-                    {' · '}
-                    {countNoun(
-                      selectedState.prerequisite_count,
-                      'prerequisite',
-                      'prerequisites',
-                    )}
-                    {' · '}
-                    {countNoun(
-                      selectedState.dependent_count,
-                      'direct dependent',
-                      'direct dependents',
-                    )}
-                  </p>
-                  {selectedState.effective_status === 'blocked' && (
-                    <p className='small text-warning mb-0 mt-2'>
-                      This flag is enabled but at least one prerequisite is off
-                      in this environment.
-                    </p>
-                  )}
-                </div>
-                <div className='d-flex gap-2'>
-                  <Button
-                    theme='outline'
-                    size='small'
-                    onClick={clearSelection}
-                  >
-                    Clear selection
-                  </Button>
-                  <Button
-                    theme='primary'
-                    size='small'
-                    onClick={() => onOpenFeatureEditor(selectedState.id)}
-                  >
-                    Open feature
-                  </Button>
-                </div>
-              </div>
-
-              {selectedState.dependent_count > 0 && (
-                <Button
-                  theme={exploreDisable ? 'primary' : 'outline'}
-                  size='small'
-                  className='mb-3'
-                  onClick={() => setExploreDisable((v) => !v)}
-                >
-                  {exploreDisable
-                    ? 'Showing structural impact'
-                    : 'Explore impact of disabling'}
-                </Button>
-              )}
-              {exploreDisable && impactData && (
-                <Banner type='warning' className='mb-3'>
-                  Structural reachability only — no live values change.
-                </Banner>
-              )}
-              {exploreDisable &&
-                impactData?.direct_dependents?.map((edge) => (
-                  <div
-                    key={edge.feature.id}
-                    className='d-flex justify-content-between py-1 border-bottom'
-                  >
-                    <Button
-                      theme='text'
-                      size='small'
-                      onClick={() => handleNodeSelect(edge.feature.id)}
-                    >
-                      {edge.feature.name}
-                    </Button>
-                    <span className='text-muted small'>
-                      {statusLabel(
-                        states.get(edge.feature.id)?.effective_status ??
-                          'unknown',
-                      )}
-                    </span>
-                  </div>
-                ))}
+          {draft.isEditing && (
+            <div className='d-flex flex-wrap align-items-center gap-2 mb-3'>
+              <label
+                htmlFor='dependency-explorer-feature-picker'
+                className='small fw-semibold mb-0'
+              >
+                Add a relationship for
+              </label>
+              <select
+                id='dependency-explorer-feature-picker'
+                className='form-select'
+                style={{ maxWidth: 320 }}
+                value={selectedFeatureId ?? ''}
+                onChange={(e) =>
+                  e.target.value
+                    ? selectFeature(Number(e.target.value))
+                    : clearSelection()
+                }
+              >
+                <option value=''>Choose any feature…</option>
+                {[...draft.states]
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((feature) => (
+                    <option key={feature.id} value={feature.id}>
+                      {feature.name}
+                    </option>
+                  ))}
+              </select>
             </div>
           )}
 
-          {graph.limitations?.includes('identity_overrides_not_evaluated') && (
-            <p className='text-muted small mt-3 mb-0'>
-              Identity and segment overrides are not evaluated in this view —
-              states reflect environment-level configuration only.
-            </p>
+          {isLoading && (
+            <div className='text-muted py-5 text-center' aria-live='polite'>
+              Loading dependency graph…
+            </div>
+          )}
+          {isError && (
+            <ErrorMessage error='Could not load the dependency graph for this environment.' />
+          )}
+          {!isLoading && !isError && (
+            <>
+              {view === 'graph' ? (
+                <div
+                  className={`dependency-explorer-workspace ${
+                    inThreePanes ? 'dependency-explorer-workspace--three' : ''
+                  }`}
+                >
+                  <FeaturePalette
+                    features={draft.states}
+                    connectedIds={connectedIds}
+                    onCanvasIds={onCanvasIds}
+                    onAdd={(featureId) => addToCanvas(featureId)}
+                    onRemove={removeFromCanvas}
+                    onSelect={(featureId) => {
+                      if (!connectedIds.has(featureId)) addToCanvas(featureId)
+                      selectFeature(featureId)
+                    }}
+                  />
+                  <div className='dependency-explorer-workspace-canvas'>
+                    {showGraph ? (
+                      <EnvironmentDependencyGraphSvg
+                        edges={filteredEdges}
+                        features={draft.states}
+                        selectedFeatureId={selectedFeatureId}
+                        onSelectFeature={selectFeature}
+                        selectedEdgeKey={shownEdge}
+                        onSelectEdge={selectEdge}
+                        edgeStatus={
+                          draft.isEditing ? draft.edgeStatus : undefined
+                        }
+                        extraFeatureIds={extraIds}
+                        positions={positions}
+                        onMoveNode={(key, at) =>
+                          setPositions((current) => ({ ...current, [key]: at }))
+                        }
+                        onResetLayout={() => setPositions({})}
+                        connect={connect}
+                        onDropFeature={addToCanvas}
+                        maxCanvasHeight={
+                          isExpanded
+                            ? Math.max(window.innerHeight - 380, 360)
+                            : undefined
+                        }
+                      />
+                    ) : (
+                      <div
+                        className='text-muted py-4 text-center border rounded'
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          const featureId = Number(
+                            e.dataTransfer.getData(FEATURE_DRAG_TYPE),
+                          )
+                          if (featureId) addToCanvas(featureId)
+                        }}
+                      >
+                        {emptyMessage} Add features from the list to see them
+                        here.
+                      </div>
+                    )}
+                  </div>
+                  {inThreePanes && (
+                    <div className='dependency-explorer-workspace-details'>
+                      {details}
+                    </div>
+                  )}
+                </div>
+              ) : !filteredEdges.length ? (
+                <div className='text-muted py-4 text-center'>
+                  {emptyMessage}
+                </div>
+              ) : (
+                <DependencyExplorerTable
+                  rows={tableRows}
+                  onSelectFeature={selectFeature}
+                  edgeStatus={draft.isEditing ? draft.edgeStatus : undefined}
+                  onRemoveEdge={draft.isEditing ? draft.removeEdge : undefined}
+                  onRestoreEdge={
+                    draft.isEditing ? draft.restoreEdge : undefined
+                  }
+                />
+              )}
+
+              {!inThreePanes && details}
+
+              {data?.limitations?.includes(
+                'identity_overrides_not_evaluated',
+              ) && (
+                <p className='text-muted small mt-3 mb-0'>
+                  Identity and segment overrides are not evaluated in this
+                  view – states reflect environment-level configuration only.
+                </p>
+              )}
+            </>
           )}
         </>
+      )}
+
+      {draft.isEditing && !isReviewing && (
+        <DependencyEditBar
+          count={draft.count}
+          isBusy={draft.isApplying}
+          canUndo={draft.canUndo}
+          canRedo={draft.canRedo}
+          onUndo={draft.undo}
+          onRedo={draft.redo}
+          onDiscard={() => confirmDiscard(clearSelection)}
+          onReview={() => setIsReviewing(true)}
+        />
       )}
     </ModalDefault>
   )

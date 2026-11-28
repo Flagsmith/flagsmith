@@ -262,6 +262,22 @@ export type DependencyConflictDetail = {
   path: DependencyEdge[]
 }
 
+export type DependencyChangeAction = 'add' | 'remove'
+
+// Names the change in a batch that the API refused.
+export type DependencyChangeOperation = {
+  index: number
+  action: DependencyChangeAction
+  feature_id: number
+  prerequisite_feature_id: number
+}
+
+export type DependencyChangesErrorDetail = {
+  code: string
+  message: string
+  operation?: DependencyChangeOperation
+}
+
 export type SegmentMembership = {
   environment: number
   count: number
@@ -1766,6 +1782,7 @@ export type Res = {
   featureDependents: { results: DependencyEdge[] }
   featureDependencyImpact: FeatureDependencyImpact
   environmentDependencyGraph: EnvironmentDependencyGraph
+  environmentDependencyChanges: EnvironmentDependencyGraph
   featureDependency: DependencyEdge
   featureVersions: PagedResponse<FeatureVersion>
   users: User[]

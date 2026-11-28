@@ -434,6 +434,10 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
             <EnvironmentDependencyExplorerModal
               environmentId={environmentId}
               environmentName={currentEnvironment?.name ?? 'Unknown'}
+              requiresChangeRequests={Utils.changeRequestsEnabled(
+                minimumChangeRequestApprovals,
+              )}
+              isVersioned={!!currentEnvironment?.use_v2_feature_versioning}
               isOpen={dependencyExplorerOpen}
               toggle={() => setDependencyExplorerOpen(false)}
               onSelectFeature={openFeatureFromExplorer}

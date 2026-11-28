@@ -1,6 +1,7 @@
 import { DependencyEdge } from 'common/types/responses'
 import {
   buildDependencyGraphLayout,
+  nodeKey,
   segmentExplorerCopy,
 } from '../environmentDependencyLayout'
 
@@ -74,5 +75,48 @@ describe('environmentDependencyLayout', () => {
     expect(segmentExplorerCopy(starEdges[0].segment).name).toBe(
       starEdges[0].segment.name,
     )
+  })
+})
+
+const edges = [
+  {
+    feature: { id: 1, name: 'express_checkout' },
+    prerequisite: { id: 2, name: 'payment_v2' },
+  },
+]
+
+describe('buildDependencyGraphLayout', () => {
+  it('places features without relationships in a band below the columns', () => {
+    const layout = buildDependencyGraphLayout(edges, undefined, [3, 4])
+
+    const loose = layout.nodes.filter((node) => node.column === 'unconnected')
+    expect(loose.map((node) => node.key)).toEqual([
+      nodeKey('unconnected', 3),
+      nodeKey('unconnected', 4),
+    ])
+    const lowestColumnNode = Math.max(
+      ...layout.nodes
+        .filter((node) => node.column !== 'unconnected')
+        .map((node) => node.y),
+    )
+    expect(layout.unconnectedLabelY).toBeGreaterThan(lowestColumnNode)
+    expect(loose.every((node) => node.y > (layout.unconnectedLabelY ?? 0))).toBe(
+      true,
+    )
+  })
+
+  it('ignores extra features that already have relationships', () => {
+    const layout = buildDependencyGraphLayout(edges, undefined, [1, 2])
+
+    expect(layout.nodes.map((node) => node.key)).toEqual(['L-1', 'R-2'])
+    expect(layout.unconnectedLabelY).toBeNull()
+  })
+
+  it('lays out extra features alone, without relationships', () => {
+    const layout = buildDependencyGraphLayout([], undefined, [7])
+
+    expect(layout.nodes).toHaveLength(1)
+    expect(layout.links).toEqual([])
+    expect(layout.height).toBeGreaterThan(layout.nodes[0].y)
   })
 })

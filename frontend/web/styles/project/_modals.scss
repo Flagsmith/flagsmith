@@ -61,11 +61,92 @@ $side-width: 800px;
   }
 }
 
+.dependency-explorer-modal {
+  .dependency-explorer-editing-chip {
+    background: var(--color-surface-action-subtle);
+    border-color: var(--color-border-action);
+    color: var(--color-text-action);
+  }
+
+  .dependency-explorer-edit-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--color-surface-default);
+    border-color: var(--color-border-action) !important;
+  }
+
+  .dependency-explorer-workspace {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+
+    @include media-breakpoint-down(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Full screen: palette | canvas | details.
+  .dependency-explorer-workspace--three {
+    grid-template-columns: 220px minmax(0, 1fr) 320px;
+
+    .dependency-explorer-workspace-details > :first-child {
+      margin-top: 0 !important;
+    }
+
+    @include media-breakpoint-down(lg) {
+      grid-template-columns: 200px minmax(0, 1fr);
+
+      .dependency-explorer-workspace-details {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @include media-breakpoint-down(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .dependency-explorer-palette-list {
+    max-height: 440px;
+    overflow-y: auto;
+
+    li[draggable='true'] {
+      cursor: grab;
+    }
+  }
+
+  .dependency-explorer-handle {
+    transition: r 0.1s ease-in-out;
+
+    &:hover {
+      r: 9;
+    }
+  }
+
+  .dependency-explorer-node,
+  .dependency-explorer-edge {
+    outline: none;
+
+    &:focus-visible rect,
+    &:focus-visible path:last-of-type {
+      stroke: var(--color-border-action);
+      stroke-width: 3;
+    }
+  }
+}
+
 @include media-breakpoint-up(md) {
   .side-modal.dependency-explorer-modal {
     .modal-dialog {
       width: 1000px !important;
       max-width: min(1000px, calc(100vw - 48px));
+    }
+
+    &.dependency-explorer-modal--expanded .modal-dialog {
+      width: 100vw !important;
+      max-width: 100vw;
     }
 
     .modal-header {

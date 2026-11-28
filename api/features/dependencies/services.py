@@ -7,6 +7,7 @@ from django.db import transaction
 from django.db.models import QuerySet
 from django.utils import timezone
 from flag_engine.segments import constants
+from rest_framework.exceptions import APIException
 
 from api_keys.user import APIKeyUser
 from audit.constants import (
@@ -29,8 +30,6 @@ from features.dependencies.exceptions import (
     PrerequisiteHasPrerequisiteError,
     PrerequisiteIsSelfError,
 )
-from projects.code_references.models import ScannedCodeReferences
-
 from features.dependencies.mappers import (
     map_reference_to_dependency_edge,
     map_reference_to_referencing_segment,
@@ -38,6 +37,8 @@ from features.dependencies.mappers import (
 )
 from features.dependencies.models import SegmentFlagReference
 from features.dependencies.types import (
+    DependencyChangeAction,
+    DependencyChangeOperation,
     DependencyEdge,
     DependencyImpactAnalysis,
     DependencyImpactPath,
@@ -55,6 +56,7 @@ from features.models import Feature, FeatureSegment
 from features.versioning.models import VersionChangeSet
 from features.versioning.versioning_service import get_environment_flags_list
 from features.workflows.core.models import ChangeRequest
+from projects.code_references.models import ScannedCodeReferences
 from projects.models import Project
 from segments.models import Segment, SegmentManagedBy
 from segments.services import get_live_overrides, write_segment_rules
@@ -943,6 +945,78 @@ def delete_flag_dependency(
             change_request=change_request,
             overwrite_system_segment_overrides=True,
         )
+
+
+def apply_flag_dependency_changes(
+    *,
+    environment: Environment,
+    removals: list[tuple[Feature, Feature]],
+    additions: list[tuple[Feature, Feature]],
+    author: FFAdminUser | APIKeyUser,
+    change_request: ChangeRequest | None = None,
+) -> EnvironmentDependencyGraph:
+    """Apply several dependency changes in the environment, all or none.
+
+    Each `(feature, prerequisite_feature)` pair goes through the same service
+    as a single change, so validation, versioning, change requests and audit
+    logs behave identically. Removals run first, so a batch can free a feature
+    from its prerequisites before making it a prerequisite itself. Each change
+    is validated against the ones before it, and the first refusal rolls the
+    whole batch back, naming the change that caused it.
+    """
+    log = logger.bind(
+        organisation__id=environment.project.organisation_id,
+        project__id=environment.project_id,
+        environment__key=environment.api_key,
+    )
+    operations: list[tuple[DependencyChangeAction, Feature, Feature]] = [
+        *(("remove", feature, prerequisite) for feature, prerequisite in removals),
+        *(("add", feature, prerequisite) for feature, prerequisite in additions),
+    ]
+    with transaction.atomic():
+        for index, (action, feature, prerequisite_feature) in enumerate(operations):
+            try:
+                if action == "remove":
+                    delete_flag_dependency(
+                        environment=environment,
+                        feature=feature,
+                        prerequisite_feature=prerequisite_feature,
+                        author=author,
+                        change_request=change_request,
+                    )
+                else:
+                    create_flag_dependency(
+                        environment=environment,
+                        feature=feature,
+                        prerequisite_feature=prerequisite_feature,
+                        author=author,
+                        change_request=change_request,
+                    )
+            except APIException as exception:
+                log.info(
+                    "dependencies.batch_apply_failed",
+                    operations__count=len(operations),
+                    failed_operation__index=index,
+                )
+                if isinstance(exception.detail, dict):
+                    operation: DependencyChangeOperation = {
+                        "index": index,
+                        "action": action,
+                        "feature_id": feature.id,
+                        "prerequisite_feature_id": prerequisite_feature.id,
+                    }
+                    # DRF types error detail values as strings only.
+                    exception.detail["operation"] = operation  # type: ignore[assignment]
+                raise
+    log.info(
+        "dependencies.batch_applied",
+        additions__count=len(additions),
+        removals__count=len(removals),
+        change_request__id=change_request.id if change_request else None,
+    )
+    return list_environment_dependency_graph(
+        environment=environment, change_request=change_request
+    )
 
 
 def _get_or_create_dependency_segment(

@@ -1,10 +1,12 @@
 import { DependencyEdge, DependencyEdgeSegment } from 'common/types/responses'
 import { FeatureEnvironmentDependencyState } from 'common/types/responses'
 
+export type GraphColumn = 'dependent' | 'prerequisite' | 'unconnected'
+
 export type GraphNode = {
   key: string
   id: number
-  column: 'dependent' | 'prerequisite'
+  column: GraphColumn
   name: string
   x: number
   y: number
@@ -24,7 +26,13 @@ export type DependencyGraphLayout = {
   links: GraphLink[]
   leftLabelX: number
   rightLabelX: number
+  // Where the band of features on the canvas without relationships starts.
+  unconnectedLabelY: number | null
 }
+
+// Only the two ends matter to the layout, so draft edges, which have no
+// segment yet, can be laid out alongside live ones.
+export type LayoutEdge = Pick<DependencyEdge, 'feature' | 'prerequisite'>
 
 export const graphNodeDimensions = {
   width: 220,
@@ -41,20 +49,33 @@ const columnX = (column: 'dependent' | 'prerequisite') =>
   PADDING_X +
   (column === 'dependent' ? 0 : graphNodeDimensions.width + COLUMN_GAP)
 
+const UNCONNECTED_GAP = 40
+
+export const nodeKey = (column: GraphColumn, id: number) =>
+  `${{ dependent: 'L', prerequisite: 'R', unconnected: 'U' }[column]}-${id}`
+
+// `extraIds` are features added to the canvas without relationships; they sit
+// in a band below both columns until they gain one.
 export function buildDependencyGraphLayout(
-  edges: DependencyEdge[],
+  edges: LayoutEdge[],
   stateById?: Map<number, FeatureEnvironmentDependencyState>,
+  extraIds: number[] = [],
 ): DependencyGraphLayout {
   const emptyWidth =
     PADDING_X * 2 + graphNodeDimensions.width * 2 + COLUMN_GAP
-  if (!edges.length) {
+  const connected = new Set(
+    edges.flatMap((e) => [e.feature.id, e.prerequisite.id]),
+  )
+  const looseIds = [...new Set(extraIds)].filter((id) => !connected.has(id))
+  if (!edges.length && !looseIds.length) {
     return {
-      width: emptyWidth,
       height: 120,
-      nodes: [],
-      links: [],
       leftLabelX: columnX('dependent'),
+      links: [],
+      nodes: [],
       rightLabelX: columnX('prerequisite'),
+      unconnectedLabelY: null,
+      width: emptyWidth,
     }
   }
 
@@ -77,7 +98,7 @@ export function buildDependencyGraphLayout(
     column: 'dependent' | 'prerequisite',
   ): GraphNode[] =>
     sortByName(ids).map((id, index) => ({
-      key: `${column === 'dependent' ? 'L' : 'R'}-${id}`,
+      key: nodeKey(column, id),
       id,
       column,
       name: nameById.get(id) ?? String(id),
@@ -85,21 +106,38 @@ export function buildDependencyGraphLayout(
       y: NODE_TOP + index * ROW_GAP,
     }))
 
+  const columnRows = edges.length
+    ? Math.max(dependentIds.length, prerequisiteIds.length)
+    : 0
+  const unconnectedLabelY = looseIds.length
+    ? NODE_TOP +
+      columnRows * ROW_GAP +
+      (columnRows ? UNCONNECTED_GAP - ROW_GAP + graphNodeDimensions.height : 0)
+    : null
+  const looseNodes: GraphNode[] = sortByName(looseIds).map((id, index) => ({
+    column: 'unconnected',
+    id,
+    key: nodeKey('unconnected', id),
+    name: nameById.get(id) ?? String(id),
+    x: columnX(index % 2 ? 'prerequisite' : 'dependent'),
+    y: (unconnectedLabelY ?? 0) + 18 + Math.floor(index / 2) * ROW_GAP,
+  }))
+
   const nodes = [
     ...placeColumn(dependentIds, 'dependent'),
     ...placeColumn(prerequisiteIds, 'prerequisite'),
+    ...looseNodes,
   ]
 
   const links: GraphLink[] = edges.map((edge) => ({
-    fromKey: `L-${edge.feature.id}`,
-    toKey: `R-${edge.prerequisite.id}`,
+    fromKey: nodeKey('dependent', edge.feature.id),
+    toKey: nodeKey('prerequisite', edge.prerequisite.id),
     fromId: edge.feature.id,
     toId: edge.prerequisite.id,
   }))
 
-  const maxRows = Math.max(dependentIds.length, prerequisiteIds.length, 1)
-  const height =
-    NODE_TOP + (maxRows - 1) * ROW_GAP + graphNodeDimensions.height + 16
+  const lowest = Math.max(...nodes.map((node) => node.y))
+  const height = lowest + graphNodeDimensions.height + 16
   const width = PADDING_X * 2 + graphNodeDimensions.width * 2 + COLUMN_GAP
 
   return {
@@ -109,6 +147,7 @@ export function buildDependencyGraphLayout(
     links,
     leftLabelX: columnX('dependent'),
     rightLabelX: columnX('prerequisite'),
+    unconnectedLabelY,
   }
 }
 
