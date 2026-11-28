@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useMemo } from 'react'
+import React, { FC, useCallback, useEffect, useMemo, useState } from 'react'
 import cloneDeep from 'lodash/cloneDeep'
 import { useHistory } from 'react-router-dom'
 import CreateFlagModal from 'components/modals/create-feature'
@@ -19,7 +19,10 @@ import {
   FeaturesPageHeader,
   FeaturesTableFilters,
   FeaturesSDKIntegration,
+  EnvironmentDependencyExplorerModal,
 } from './components'
+import Button from 'components/base/forms/Button'
+import { openModal } from 'components/modals/base/Modal'
 import { useDeepLinkedFeature } from './hooks/useDeepLinkedFeature'
 import { useFeatureFilters } from './hooks/useFeatureFilters'
 import { useRemoveFeatureWithToast } from './hooks/useRemoveFeatureWithToast'
@@ -195,6 +198,8 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
     saveToStorage: true,
   })
 
+  const [dependencyExplorerOpen, setDependencyExplorerOpen] = useState(false)
+
   const openNewFlagModal = () => {
     openModal(
       'New Feature',
@@ -206,6 +211,27 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
       'side-modal create-feature-modal',
     )
   }
+
+  const openFeatureFromExplorer = useCallback(
+    (featureId: number) => {
+      const projectFlag = projectFlags.find((flag) => flag.id === featureId)
+      if (!projectFlag) {
+        return
+      }
+      setDependencyExplorerOpen(false)
+      openModal(
+        projectFlag.name,
+        <CreateFlagModal
+          environmentId={environmentId}
+          history={history}
+          projectFlag={projectFlag}
+          projectId={projectId}
+        />,
+        'side-modal create-feature-modal',
+      )
+    },
+    [environmentId, history, projectFlags, projectId],
+  )
 
   const renderHeader = useCallback(
     () => (
@@ -392,6 +418,21 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
               readOnly={readOnly}
               projectId={projectId}
               title={pageTitle}
+            />
+
+            <Button
+              theme='outline'
+              size='small'
+              className='mb-3'
+              onClick={() => setDependencyExplorerOpen(true)}
+            >
+              Dependency explorer
+            </Button>
+            <EnvironmentDependencyExplorerModal
+              environmentId={environmentId}
+              isOpen={dependencyExplorerOpen}
+              toggle={() => setDependencyExplorerOpen(false)}
+              onSelectFeature={openFeatureFromExplorer}
             />
 
             <FormGroup className='mb-4'>{renderFeaturesList()}</FormGroup>
