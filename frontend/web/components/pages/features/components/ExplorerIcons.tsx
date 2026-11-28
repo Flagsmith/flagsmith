@@ -13,14 +13,19 @@ const svg = {
 
 export const MaximizeIcon: FC<IconProps> = ({ height = 18, width = 18 }) => (
   <svg {...svg} width={width} height={height} aria-hidden>
-    <rect x='5' y='5' width='14' height='14' rx='1.5' />
+    <polyline points='15 3 21 3 21 9' />
+    <polyline points='9 21 3 21 3 15' />
+    <line x1='21' y1='3' x2='14' y2='10' />
+    <line x1='3' y1='21' x2='10' y2='14' />
   </svg>
 )
 
 export const RestoreIcon: FC<IconProps> = ({ height = 18, width = 18 }) => (
   <svg {...svg} width={width} height={height} aria-hidden>
-    <rect x='7' y='4' width='12' height='12' rx='1' />
-    <rect x='4' y='8' width='12' height='12' rx='1' />
+    <polyline points='4 9 9 9 9 4' />
+    <polyline points='15 20 15 15 20 15' />
+    <line x1='21' y1='3' x2='15' y2='9' />
+    <line x1='3' y1='21' x2='9' y2='15' />
   </svg>
 )
 

@@ -499,9 +499,9 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
             <circle
               cx='1.5'
               cy='1.5'
-              r='1.35'
-              fill='var(--color-text-secondary)'
-              opacity='0.72'
+              r='1.15'
+              fill='var(--color-border-default)'
+              opacity='0.55'
             />
           </pattern>
           <Arrowhead id='dependency-arrowhead' fill={EDGE} />
