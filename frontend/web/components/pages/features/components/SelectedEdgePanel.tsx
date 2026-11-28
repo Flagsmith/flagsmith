@@ -1,13 +1,8 @@
-import { FC, useState } from 'react'
+import { FC } from 'react'
 import Button from 'components/base/forms/Button'
 import { FeatureEnvironmentDependencyState } from 'common/types/responses'
 import { configuredLabel, statusLabel } from './dependencyExplorerUtils'
-import {
-  ConnectCheck,
-  EdgeChangeStatus,
-  EdgeKey,
-  parseEdgeKey,
-} from './dependencyDraft'
+import { EdgeChangeStatus, EdgeKey, parseEdgeKey } from './dependencyDraft'
 
 type SelectedEdgePanelProps = {
   edge: EdgeKey
@@ -19,38 +14,26 @@ type SelectedEdgePanelProps = {
   onRestore: () => void
   onClear: () => void
   onSelectFeature: (featureId: number) => void
-  canReconnect: (prerequisiteId: number) => ConnectCheck
-  onReconnect: (prerequisiteId: number) => void
 }
 
 const statusCopy: Record<EdgeChangeStatus, string> = {
-  added: 'Pending addition – not live yet',
+  added: 'Draft – review to save',
   live: 'Live',
-  removed: 'Pending removal – still live',
+  removed: 'Marked for removal – still live until you review',
 }
 
 const SelectedEdgePanel: FC<SelectedEdgePanelProps> = ({
-  canReconnect,
   edge,
   isEditing,
   nameOf,
   onClear,
-  onReconnect,
   onRemove,
   onRestore,
   onSelectFeature,
   states,
   status,
 }) => {
-  const [newPrerequisiteId, setNewPrerequisiteId] = useState('')
   const { featureId, prerequisiteId } = parseEdgeKey(edge)
-  const candidates = [...states.values()]
-    .filter((f) => f.id !== featureId && f.id !== prerequisiteId)
-    .map((feature) => ({ check: canReconnect(feature.id), feature }))
-    .sort((a, b) => a.feature.name.localeCompare(b.feature.name))
-  const chosen = candidates.find(
-    (candidate) => String(candidate.feature.id) === newPrerequisiteId,
-  )
   const prerequisite = states.get(prerequisiteId)
   const satisfied = prerequisite?.configured_enabled === true
   return (
@@ -66,7 +49,7 @@ const SelectedEdgePanel: FC<SelectedEdgePanelProps> = ({
         </Button>
       </p>
       <p className='text-muted small mb-3'>
-        Status: {statusCopy[status]}
+        {statusCopy[status]}
         {' · '}
         Prerequisite is {configuredLabel(prerequisite?.configured_enabled)}
         {' – '}
@@ -76,9 +59,6 @@ const SelectedEdgePanel: FC<SelectedEdgePanelProps> = ({
         {statusLabel(states.get(featureId)?.effective_status ?? 'unknown')}
       </p>
       <div className='dependency-explorer-details-actions'>
-        <Button theme='outline' size='small' onClick={onClear}>
-          Clear selection
-        </Button>
         {isEditing &&
           (status === 'removed' ? (
             <Button theme='outline' size='small' onClick={onRestore}>
@@ -86,57 +66,18 @@ const SelectedEdgePanel: FC<SelectedEdgePanelProps> = ({
             </Button>
           ) : (
             <Button theme='danger' size='small' onClick={onRemove}>
-              Remove relationship
+              Remove from draft
             </Button>
           ))}
+        <Button theme='outline' size='small' onClick={onClear}>
+          Done
+        </Button>
       </div>
-      {isEditing && status !== 'removed' && (
-        <>
-          <div className='d-flex flex-wrap align-items-center gap-2 mt-3'>
-            <label
-              htmlFor={`reconnect-${edge}`}
-              className='small fw-semibold mb-0'
-            >
-              Change the prerequisite to
-            </label>
-            <select
-              id={`reconnect-${edge}`}
-              className='form-select'
-              style={{ maxWidth: 280 }}
-              value={newPrerequisiteId}
-              onChange={(e) => setNewPrerequisiteId(e.target.value)}
-            >
-              <option value=''>Choose a feature…</option>
-              {candidates.map(({ check, feature }) => (
-                <option
-                  key={feature.id}
-                  value={feature.id}
-                  disabled={!check.ok}
-                  title={check.ok ? undefined : check.message}
-                >
-                  {feature.name}
-                  {check.ok ? '' : ' – not allowed'}
-                </option>
-              ))}
-            </select>
-            <Button
-              theme='outline'
-              size='small'
-              disabled={!chosen?.check.ok}
-              onClick={() => {
-                if (!chosen) return
-                onReconnect(chosen.feature.id)
-                setNewPrerequisiteId('')
-              }}
-            >
-              Change
-            </Button>
-          </div>
-          <p className='text-muted small mb-0 mt-2'>
-            Changing or removing a relationship never deletes either feature.
-            A change is applied as a removal then an addition, together.
-          </p>
-        </>
+      {isEditing && status === 'added' && (
+        <p className='text-muted small mb-0 mt-3'>
+          Use Review changes when you are ready to save. Drag the handle on the
+          graph to point this at a different prerequisite.
+        </p>
       )}
     </div>
   )

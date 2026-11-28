@@ -478,10 +478,6 @@ const EnvironmentDependencyExplorerModal: FC<
           onRestore={() => draft.restoreEdge(shownEdge)}
           onClear={clearSelection}
           onSelectFeature={selectFeature}
-          canReconnect={(prerequisiteId) =>
-            draft.canReconnect(shownEdge, prerequisiteId)
-          }
-          onReconnect={(prerequisiteId) => reconnect(shownEdge, prerequisiteId)}
         />
       )}
       {selectedState && (
@@ -661,37 +657,6 @@ const EnvironmentDependencyExplorerModal: FC<
               </Button>
             </div>
           </div>
-
-          {draft.isEditing && (
-            <div className='dependency-explorer-edit-tools'>
-              <label
-                htmlFor='dependency-explorer-feature-picker'
-                className='small fw-semibold mb-0'
-              >
-                Add a relationship for
-              </label>
-              <select
-                id='dependency-explorer-feature-picker'
-                className='form-select'
-                style={{ maxWidth: 320 }}
-                value={selectedFeatureId ?? ''}
-                onChange={(e) =>
-                  e.target.value
-                    ? selectFeature(Number(e.target.value))
-                    : clearSelection()
-                }
-              >
-                <option value=''>Choose any feature…</option>
-                {[...draft.states]
-                  .sort((a, b) => a.name.localeCompare(b.name))
-                  .map((feature) => (
-                    <option key={feature.id} value={feature.id}>
-                      {feature.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
-          )}
 
           {isLoading && (
             <div className='text-muted py-5 text-center' aria-live='polite'>
