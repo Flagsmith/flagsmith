@@ -1172,15 +1172,19 @@ class FeatureStateValue(
 
     objects = FeatureStateValueManager()  # type: ignore[misc]
 
-    _DIRECT_DATABASE_RESTORE_HISTORY_REASON = "value restored after direct database write"
+    _DIRECT_DATABASE_RESTORE_HISTORY_REASON = (
+        "value restored after direct database write"
+    )
     _VALUE_FIELDS = ("type", "boolean_value", "integer_value", "string_value")
 
     def save(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         restored_after_direct_database_write = False
         if self.pk:
-            persisted_value = self._base_manager.filter(pk=self.pk).values(
-                *self._VALUE_FIELDS
-            ).first()
+            persisted_value = (
+                self._base_manager.filter(pk=self.pk)
+                .values(*self._VALUE_FIELDS)
+                .first()
+            )
             latest_history = self.history.first()
             if (
                 persisted_value
