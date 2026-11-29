@@ -9,7 +9,6 @@ const base = require('../rspack.config')
 module.exports = {
   ...base,
   devServer: {
-    allowedHosts: process.env.ALLOW_TUNNEL_HOSTS ? 'all' : 'auto',
     historyApiFallback: true,
     hot: true,
     liveReload: false,

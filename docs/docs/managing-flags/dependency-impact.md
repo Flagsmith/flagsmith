@@ -1,46 +1,130 @@
 ---
-title: Dependency impact analysis
+title: Dependency impact and explorer
 sidebar_label: Dependency impact
 sidebar_position: 21
 ---
 
 ## Overview
 
-Flagsmith records feature prerequisites per environment. **Dependency impact** endpoints provide
-**structural analysis**: which other flags may need investigation before changing a prerequisite.
+Flagsmith records **feature prerequisites** per environment: a dependent flag is only
+effectively enabled when its prerequisites are satisfied at evaluation time. This extends that
+model with **read-only structural analysis**, an **environment dependency explorer**, and
+optional **visual editing** of prerequisite edges.
 
-The **Dependency explorer** adds graph and table views, optional **visual editing** of
-relationships (draft → review → apply), **focus mode** for one feature’s neighborhood, and
-**simulation mode** for a read-only, client-side preview of environment-level on/off changes.
+Nothing here replaces the evaluation engine or identity/segment overrides. It helps teams
+see topology, plan prerequisite changes, and preview **environment-level** blocking before
+applying configuration.
+
+## Prerequisite rules (unchanged)
+
+Flagsmith’s existing rules still apply:
+
+- Prerequisites are **per environment**, stored as segment rules with `$.flags` conditions.
+- When creating edges via the API, **nested chains are not allowed**: a flag that is already
+  a dependent cannot be used as another flag’s prerequisite (one prerequisite “level” in
+  practice).
+- Invalid edges (cycles, duplicates, illegal nesting) are **rejected** by the server; the
+  explorer does not invent relationships that were never persisted.
+
+## Dependency impact analysis
+
+Per-flag **impact analysis** answers: “If I change this flag, which other flags are
+structurally linked?”
+
+- **Direct dependencies** and **direct dependents** from live configuration.
+- **Transitive dependents** with path evidence (configuration reachability, not simulated
+  runtime).
+- **Referencing segments** and **code reference counts** as supporting context (not separate
+  configuration dependencies).
+
+Open a feature → **Dependencies** tab → **Dependency impact**. Use **Explore if this flag
+were disabled** to highlight downstream dependents in the panel (preview only).
+
+## Environment dependency explorer
+
+From **Features**, open **Dependency explorer** for the selected environment.
+
+### Views
+
+| View | Purpose |
+|------|---------|
+| **Graph** | Pan/zoom canvas, minimap, node selection, relationship focus |
+| **Table** | Sort and filter relationships for review and export-style analysis |
+
+### Workspace modes
+
+| Mode | Behaviour |
+|------|-----------|
+| **Explore** | View topology; add flags from the palette to the canvas without creating relationships |
+| **Edit dependencies** | Draft add/remove/reconnect edges; review batched changes; **Apply** writes to the environment (or change request when versioning/workflows apply) |
+| **Simulate** | Read-only what-if on **configured** on/off states in the browser |
+
+Switching modes does not apply draft edits until you explicitly apply them.
+
+### Visual relationship editing
+
+In **Edit dependencies**:
+
+1. Draft changes on the graph (connect handles, remove edges, reconnect prerequisite ends).
+2. **Review changes** shows the pending batch.
+3. **Apply** calls the transactional changes API (all removals, then all additions).
+4. **Discard** drops the draft; flags created from the explorer remain in the project.
+
+Permissions match other dependency management: manage overrides (direct) or change-request
+permissions when workflow is enabled.
+
+### Relationship Focus mode
+
+Select a feature and choose **Focus on relationships** to show only its **direct** prerequisite
+and dependent edges. Exit focus to return to the full graph layout.
+
+### Simulation mode (read-only)
+
+**Simulate** lets you toggle hypothetical **environment configured** states for flags. The UI
+recomputes effective status and blocking using the same structural rules as the graph.
+
+**Limitations:**
+
+- Does **not** call the live evaluation API.
+- Does **not** model identity overrides, segment overrides, or multivariate rules.
+- Does **not** persist; leaving simulation or refreshing restores live data.
+
+Use simulation to reason about blocking before editing prerequisites in **Edit** mode.
+
+### Selection
+
+Click a node or edge for details in the sidebar. Click **empty canvas** to clear selection.
 
 ## What changes live configuration
 
-| Surface | Changes production? |
-|--------|------------------------|
-| Impact APIs (`GET …/dependency-impact/`, `GET …/feature-dependency-graph/`) | No |
-| Impact panel “Explore if disabled” | No (highlight only) |
-| Explorer **Simulation** mode | No (browser-only hypothetical states) |
-| Explorer **Edit dependencies** → Apply | Yes (prerequisite edges via changes API) |
+| Surface | Persists changes? |
+|--------|---------------------|
+| `GET …/dependency-impact/` | No |
+| `GET …/feature-dependency-graph/` | No |
+| Impact panel highlight | No |
+| Explorer **Simulation** | No |
+| Explorer **Edit** → **Apply** | Yes (prerequisite edges) |
+| Per-flag `POST/DELETE …/dependencies/{prerequisite_id}/` | Yes (existing API) |
 
 ## API
 
-- `GET /api/v1/environments/{environment_api_key}/features/{feature_id}/dependency-impact/`
-- `GET /api/v1/environments/{environment_api_key}/feature-dependency-graph/`
-- `POST /api/v1/environments/{environment_api_key}/feature-dependency-graph/changes/` — apply
-  batched relationship adds/removes (permissions and change requests apply as elsewhere).
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `…/features/{feature_id}/dependency-impact/` | Structural impact for one feature |
+| `GET` | `…/feature-dependency-graph/` | Full graph, feature states, summary |
+| `POST` | `…/feature-dependency-graph/changes/` | Batch remove then add edges |
+| `GET/POST/DELETE` | `…/features/{feature_id}/dependencies/…` | Existing per-edge management |
 
-Responses describe configuration relationships (segments with `$.flags` conditions), not
-guaranteed runtime evaluation.
+Optional query parameter `change_request` applies when environment workflow and v2 feature
+versioning are enabled (same pattern as other dependency endpoints).
 
-## Simulation mode
+## Permissions and change requests
 
-Simulation adjusts **configured enabled** flags in the browser and recomputes effective status
-using the same structural rules as the explorer graph. It does **not** evaluate identity overrides,
-segment overrides, or multivariate rules.
+- **Read** endpoints require environment read access.
+- **Apply** and single-edge writes require manage permissions, or change-request edit
+  permissions when applying inside an open change request.
+- Committed or approved change requests reject further dependency mutations until reopened
+  per workflow rules.
 
-## Dashboard
-
-1. Open a feature → **Dependencies** tab for per-flag impact.
-2. **Features** → **Dependency explorer** for the environment-wide graph or table.
-3. Use **Focus on relationships** on a selected feature to narrow the graph.
-4. Use **Simulate** to preview blocking before changing prerequisites in **Edit** mode.
+Validation and refusal responses match existing dependency APIs (`DependencyConflictDetail`
+for illegal edges, transactional batch failure with operation index).

@@ -4052,6 +4052,120 @@ paths:
         - Master API Key: []
       tags:
         - Environments
+  '/api/v1/environments/{environment_api_key}/feature-dependency-graph/':
+    get:
+      operationId: api_v1_environments_feature_dependency_graph_retrieve
+      description: List every live feature prerequisite edge in the environment.
+      parameters:
+      - name: environment_api_key
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentDependencyGraph'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIErrorDetail'
+      security:
+      - tokenAuth: []
+      - Master API Key: []
+      tags:
+      - Environments
+  '/api/v1/environments/{environment_api_key}/feature-dependency-graph/changes/':
+    post:
+      operationId: api_v1_environments_feature_dependency_graph_changes_create
+      description: Remove, then add, feature prerequisites in the environment, all or none. A refusal names the change that
+        caused it under `operation`.
+      parameters:
+      - name: environment_api_key
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DependencyChanges'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DependencyChanges'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DependencyChanges'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentDependencyGraph'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DependencyChangesRefusedDetail'
+        '403':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIErrorDetail'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIErrorDetail'
+      security:
+      - tokenAuth: []
+      - Master API Key: []
+      tags:
+      - Environments
+  '/api/v1/environments/{environment_api_key}/features/{feature_id}/dependency-impact/':
+    get:
+      operationId: api_v1_environments_features_dependency_impact_retrieve
+      description: Analyse which other flags are structurally linked through prerequisites when considering changing this
+        feature.
+      parameters:
+      - name: environment_api_key
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: feature_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DependencyImpactAnalysis'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIErrorDetail'
+      security:
+      - tokenAuth: []
+      - Master API Key: []
+      tags:
+      - Features
   '/api/v1/environments/{environment_api_key}/features/{feature_id}/dependencies/':
     get:
       operationId: api_v1_environments_features_dependencies_retrieve
@@ -21041,6 +21155,428 @@ components:
         - id
         - name
       title: _Feature
+      DependencyChange:
+    type: object
+    properties:
+      feature_id:
+        type: integer
+      prerequisite_feature_id:
+        type: integer
+    required:
+    - feature_id
+    - prerequisite_feature_id
+      DependencyChanges:
+    type: object
+    properties:
+      remove:
+        type: array
+        items:
+          $ref: '#/components/schemas/DependencyChange'
+      add:
+        type: array
+        items:
+          $ref: '#/components/schemas/DependencyChange'
+      DependencyChangesRefusedDetail:
+    oneOf:
+    - $ref: '#/components/schemas/APIErrorDetail'
+    - $ref: '#/components/schemas/DependencyConflictDetail'
+      DependencyImpactAnalysis:
+    description: Read-only structural impact of changing a feature flag in an environment.
+    properties:
+      feature:
+        $ref: '#/components/schemas/DependencyImpactAnalysis_Feature'
+      direct_dependencies:
+        items:
+          $ref: '#/components/schemas/DependencyImpactAnalysisDependencyEdge'
+        title: Direct Dependencies
+        type: array
+      direct_dependents:
+        items:
+          $ref: '#/components/schemas/DependencyImpactAnalysisDependencyEdge'
+        title: Direct Dependents
+        type: array
+      transitive_dependents:
+        items:
+          $ref: '#/components/schemas/DependencyImpactAnalysisDependencyImpactPath'
+        title: Transitive Dependents
+        type: array
+      referencing_segments:
+        items:
+          $ref: '#/components/schemas/DependencyImpactAnalysisReferencingSegment'
+        title: Referencing Segments
+        type: array
+      code_reference_count:
+        title: Code Reference Count
+        type: integer
+      limitations:
+        items:
+          type: string
+        title: Limitations
+        type: array
+    required:
+    - feature
+    - direct_dependencies
+    - direct_dependents
+    - transitive_dependents
+    - referencing_segments
+    - code_reference_count
+    - limitations
+    title: DependencyImpactAnalysis
+    type: object
+      DependencyImpactAnalysisDependencyEdge:
+    description: One feature's dependency on another.
+    properties:
+      feature:
+        $ref: '#/components/schemas/DependencyImpactAnalysis_Feature'
+      prerequisite:
+        $ref: '#/components/schemas/DependencyImpactAnalysis_Feature'
+      segment:
+        $ref: '#/components/schemas/DependencyImpactAnalysisReferencingSegment'
+    required:
+    - feature
+    - prerequisite
+    - segment
+    title: DependencyEdge
+    type: object
+      DependencyImpactAnalysisDependencyImpactPath:
+    description: A feature that transitively depends on the selected flag, with evidence.
+    properties:
+      dependent:
+        $ref: '#/components/schemas/DependencyImpactAnalysis_Feature'
+      path:
+        items:
+          $ref: '#/components/schemas/DependencyImpactAnalysisDependencyEdge'
+        title: Path
+        type: array
+    required:
+    - dependent
+    - path
+    title: DependencyImpactPath
+    type: object
+      DependencyImpactAnalysisReferencingSegment:
+    description: The segment whose rules hold the `$.flags` condition making up a dependency.
+    properties:
+      id:
+        title: Id
+        type: integer
+      name:
+        title: Name
+        type: string
+      rules:
+        items:
+          $ref: '#/components/schemas/DependencyImpactAnalysisSegmentRule'
+        title: Rules
+        type: array
+      condition_json_path:
+        title: Condition Json Path
+        type: string
+      is_system:
+        title: Is System
+        type: boolean
+    required:
+    - id
+    - name
+    - rules
+    - condition_json_path
+    - is_system
+    title: ReferencingSegment
+    type: object
+      DependencyImpactAnalysisSegmentCondition:
+    properties:
+      property:
+        anyOf:
+        - type: string
+        - type: 'null'
+        title: Property
+      operator:
+        allOf:
+        - $ref: '#/components/schemas/Operator2a7Enum'
+        title: Operator
+      value:
+        anyOf:
+        - type: string
+        - type: 'null'
+        title: Value
+      description:
+        anyOf:
+        - type: string
+        - type: 'null'
+        title: Description
+    required:
+    - property
+    - operator
+    - value
+    - description
+    title: SegmentCondition
+    type: object
+      DependencyImpactAnalysisSegmentRule:
+    properties:
+      type:
+        allOf:
+        - $ref: '#/components/schemas/TypeC8eEnum'
+        title: Type
+      conditions:
+        items:
+          $ref: '#/components/schemas/DependencyImpactAnalysisSegmentCondition'
+        title: Conditions
+        type: array
+      rules:
+        items:
+          $ref: '#/components/schemas/DependencyImpactAnalysisSegmentRule'
+        title: Rules
+        type: array
+    required:
+    - type
+    - conditions
+    title: SegmentRule
+    type: object
+      DependencyImpactAnalysis_Feature:
+    description: Either a feature or a prerequisite feature in a dependency graph.
+    properties:
+      id:
+        title: Id
+        type: integer
+      name:
+        title: Name
+        type: string
+    required:
+    - id
+    - name
+    title: _Feature
+    type: object
+      EffectiveStatusEnum:
+    enum:
+    - enabled
+    - disabled
+    - blocked
+    - unknown
+    type: string
+      EnvironmentDependencyGraph:
+    description: All prerequisite edges materialised for an environment.
+    properties:
+      edges:
+        items:
+          $ref: '#/components/schemas/EnvironmentDependencyGraphDependencyEdge'
+        title: Edges
+        type: array
+      limitations:
+        items:
+          type: string
+        title: Limitations
+        type: array
+      environment:
+        $ref: '#/components/schemas/EnvironmentDependencyGraphReferencingEnvironment'
+      summary:
+        $ref: '#/components/schemas/EnvironmentDependencyGraphEnvironmentDependencySummary'
+      features:
+        items:
+          $ref: '#/components/schemas/EnvironmentDependencyGraphFeatureEnvironmentDependencyState'
+        title: Features
+        type: array
+    required:
+    - edges
+    - limitations
+    - environment
+    - summary
+    - features
+    title: EnvironmentDependencyGraph
+    type: object
+      EnvironmentDependencyGraphDependencyEdge:
+    description: One feature's dependency on another.
+    properties:
+      feature:
+        $ref: '#/components/schemas/EnvironmentDependencyGraph_Feature'
+      prerequisite:
+        $ref: '#/components/schemas/EnvironmentDependencyGraph_Feature'
+      segment:
+        $ref: '#/components/schemas/EnvironmentDependencyGraphReferencingSegment'
+    required:
+    - feature
+    - prerequisite
+    - segment
+    title: DependencyEdge
+    type: object
+      EnvironmentDependencyGraphEnvironmentDependencySummary:
+    description: Aggregates derived from live edges and environment flag states.
+    properties:
+      total_features:
+        title: Total Features
+        type: integer
+      connected_features:
+        title: Connected Features
+        type: integer
+      relationship_count:
+        title: Relationship Count
+        type: integer
+      blocked_features:
+        title: Blocked Features
+        type: integer
+      prerequisite_features:
+        title: Prerequisite Features
+        type: integer
+      hub_feature_id:
+        anyOf:
+        - type: integer
+        - type: 'null'
+        title: Hub Feature Id
+      hub_feature_name:
+        anyOf:
+        - type: string
+        - type: 'null'
+        title: Hub Feature Name
+      hub_dependent_count:
+        title: Hub Dependent Count
+        type: integer
+    required:
+    - total_features
+    - connected_features
+    - relationship_count
+    - blocked_features
+    - prerequisite_features
+    - hub_feature_id
+    - hub_feature_name
+    - hub_dependent_count
+    title: EnvironmentDependencySummary
+    type: object
+      EnvironmentDependencyGraphFeatureEnvironmentDependencyState:
+    description: Environment-level configured vs effective status for explorer UI.
+    properties:
+      id:
+        title: Id
+        type: integer
+      name:
+        title: Name
+        type: string
+      configured_enabled:
+        anyOf:
+        - type: boolean
+        - type: 'null'
+        title: Configured Enabled
+      effective_status:
+        allOf:
+        - $ref: '#/components/schemas/EffectiveStatusEnum'
+        title: Effective Status
+      prerequisite_count:
+        title: Prerequisite Count
+        type: integer
+      dependent_count:
+        title: Dependent Count
+        type: integer
+    required:
+    - id
+    - name
+    - configured_enabled
+    - effective_status
+    - prerequisite_count
+    - dependent_count
+    title: FeatureEnvironmentDependencyState
+    type: object
+      EnvironmentDependencyGraphReferencingEnvironment:
+    description: The environment whose live overrides make up a dependency graph.
+    properties:
+      key:
+        title: Key
+        type: string
+      name:
+        title: Name
+        type: string
+    required:
+    - key
+    - name
+    title: ReferencingEnvironment
+    type: object
+      EnvironmentDependencyGraphReferencingSegment:
+    description: The segment whose rules hold the `$.flags` condition making up a dependency.
+    properties:
+      id:
+        title: Id
+        type: integer
+      name:
+        title: Name
+        type: string
+      rules:
+        items:
+          $ref: '#/components/schemas/EnvironmentDependencyGraphSegmentRule'
+        title: Rules
+        type: array
+      condition_json_path:
+        title: Condition Json Path
+        type: string
+      is_system:
+        title: Is System
+        type: boolean
+    required:
+    - id
+    - name
+    - rules
+    - condition_json_path
+    - is_system
+    title: ReferencingSegment
+    type: object
+      EnvironmentDependencyGraphSegmentCondition:
+    properties:
+      property:
+        anyOf:
+        - type: string
+        - type: 'null'
+        title: Property
+      operator:
+        allOf:
+        - $ref: '#/components/schemas/Operator2a7Enum'
+        title: Operator
+      value:
+        anyOf:
+        - type: string
+        - type: 'null'
+        title: Value
+      description:
+        anyOf:
+        - type: string
+        - type: 'null'
+        title: Description
+    required:
+    - property
+    - operator
+    - value
+    - description
+    title: SegmentCondition
+    type: object
+      EnvironmentDependencyGraphSegmentRule:
+    properties:
+      type:
+        allOf:
+        - $ref: '#/components/schemas/TypeC8eEnum'
+        title: Type
+      conditions:
+        items:
+          $ref: '#/components/schemas/EnvironmentDependencyGraphSegmentCondition'
+        title: Conditions
+        type: array
+      rules:
+        items:
+          $ref: '#/components/schemas/EnvironmentDependencyGraphSegmentRule'
+        title: Rules
+        type: array
+    required:
+    - type
+    - conditions
+    title: SegmentRule
+    type: object
+      EnvironmentDependencyGraph_Feature:
+    description: Either a feature or a prerequisite feature in a dependency graph.
+    properties:
+      id:
+        title: Id
+        type: integer
+      name:
+        title: Name
+        type: string
+    required:
+    - id
+    - name
+    title: _Feature
+    type: object
+
     DependencyRefusedDetail:
       oneOf:
         - $ref: '#/components/schemas/APIErrorDetail'
@@ -21297,6 +21833,13 @@ components:
         - IN_PROGRESS
         - COMPLETE
         - INCOMPLETE
+    EffectiveStatusEnum:
+      enum:
+        - enabled
+        - disabled
+        - blocked
+        - unknown
+      type: string
     EnvironmentAPIKey:
       type: object
       properties:
