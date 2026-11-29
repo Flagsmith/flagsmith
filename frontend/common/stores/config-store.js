@@ -58,5 +58,16 @@ flagsmith
     controller.onError()
   })
 
+// The SDK only sends tracked events every 10 seconds, so send any that are
+// still buffered when the page is hidden or unloaded.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    flagsmith.flushEvents()
+  }
+})
+window.addEventListener('pagehide', () => {
+  flagsmith.flushEvents()
+})
+
 controller.store = store
 export default controller.store
