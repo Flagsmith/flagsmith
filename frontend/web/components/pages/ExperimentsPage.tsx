@@ -7,6 +7,7 @@ import { useGetWarehouseConnectionsQuery } from 'common/services/useWarehouseCon
 import { ExperimentStatus } from 'common/types/responses'
 import useDebouncedSearch from 'common/useDebouncedSearch'
 import Button from 'components/base/forms/Button'
+import EmptyState from 'components/EmptyState'
 import PageTitle from 'components/PageTitle'
 import Paging from 'components/Paging'
 import CreateExperimentWizard from 'components/experiments/CreateExperimentWizard'
@@ -40,7 +41,11 @@ const ExperimentsPage: FC = () => {
   const { enabled: hasExperiments, isLoading: isLoadingFeature } =
     useExperimentationEnabled()
 
-  const { data: experimentsData, isLoading } = useGetExperimentsQuery(
+  const {
+    data: experimentsData,
+    error: experimentsError,
+    isLoading,
+  } = useGetExperimentsQuery(
     {
       environmentId: environmentId ?? '',
       page,
@@ -51,12 +56,18 @@ const ExperimentsPage: FC = () => {
     { skip: !environmentId || !hasExperiments },
   )
 
-  const { data: warehouseConnections, isLoading: isLoadingWarehouse } =
-    useGetWarehouseConnectionsQuery(
-      { environmentId: environmentId ?? '', exclude_event_stats: true },
-      { skip: !environmentId || !hasExperiments },
-    )
+  const {
+    data: warehouseConnections,
+    error: warehouseError,
+    isLoading: isLoadingWarehouse,
+  } = useGetWarehouseConnectionsQuery(
+    { environmentId: environmentId ?? '', exclude_event_stats: true },
+    { skip: !environmentId || !hasExperiments },
+  )
 
+  const isForbidden = [experimentsError, warehouseError].some(
+    (error) => error && 'status' in error && error.status === 403,
+  )
   const hasWarehouse = (warehouseConnections?.length ?? 0) > 0
   const experiments = experimentsData?.results
     ?.slice()
@@ -88,6 +99,18 @@ const ExperimentsPage: FC = () => {
       `/project/${projectId}/environment/${environmentId}/features`,
     )
     return null
+  }
+
+  if (isForbidden) {
+    return (
+      <div className='app-container container'>
+        <PageTitle title='Experiments' />
+        <EmptyState
+          icon='lock'
+          title='You do not have permission to view this page'
+        />
+      </div>
+    )
   }
 
   if (isCreating) {
