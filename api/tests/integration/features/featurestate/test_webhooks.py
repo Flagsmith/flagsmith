@@ -363,11 +363,13 @@ def test_restore_feature_state_value_after_direct_database_write__partial_save_e
     audit_log_count = AuditLog.objects.count()
 
     # When
-    feature_state_value.save(update_fields=["type"])
+    feature_state_value.save(update_fields=(field for field in ("type",)))
 
     # Then
     assert AuditLog.objects.count() == audit_log_count
     assert feature_state_value.history.first().history_change_reason is None
+    feature_state_value.refresh_from_db()
+    assert feature_state_value.string_value == "changed outside Flagsmith"
 
 
 @pytest.mark.parametrize(

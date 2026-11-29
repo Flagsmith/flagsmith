@@ -1179,6 +1179,10 @@ class FeatureStateValue(
 
     def save(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         restored_after_direct_database_write = False
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None:
+            update_fields = set(update_fields)
+            kwargs["update_fields"] = update_fields
         if self.pk:
             persisted_value = (
                 self._base_manager.filter(pk=self.pk)
@@ -1186,7 +1190,6 @@ class FeatureStateValue(
                 .first()
             )
             latest_history = self.history.first()
-            update_fields = kwargs.get("update_fields")
             persisted_fields = (
                 set(self._VALUE_FIELDS) if update_fields is None else set(update_fields)
             )
