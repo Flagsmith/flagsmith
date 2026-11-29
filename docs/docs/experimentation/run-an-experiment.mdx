@@ -598,6 +598,11 @@ The SDKs skip events silently rather than throw. If the **Exposures** panel stay
 
 To see why an event was skipped, turn on your SDK's debug logging.
 
+Because these failures are silent, a code change can stop an experiment counting users without any test failing. You
+can catch this before merge by running your end-to-end tests in CI against a throwaway self-hosted Flagsmith, then
+comparing the experiment's exposures and results with what the tests did.
+[Headcount](https://github.com/ayushagarwalhere/headcount) is one example of this, packaged as a GitHub Action.
+
 ## While it runs
 
 - The flag is locked while the experiment is running.
