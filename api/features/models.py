@@ -1186,13 +1186,22 @@ class FeatureStateValue(
                 .first()
             )
             latest_history = self.history.first()
+            update_fields = kwargs.get("update_fields")
+            persisted_fields = (
+                set(self._VALUE_FIELDS)
+                if update_fields is None
+                else set(update_fields)
+            )
+            differing_fields = {
+                field
+                for field in self._VALUE_FIELDS
+                if persisted_value and persisted_value[field] != getattr(self, field)
+            }
             if (
                 persisted_value
                 and latest_history
-                and any(
-                    persisted_value[field] != getattr(self, field)
-                    for field in self._VALUE_FIELDS
-                )
+                and differing_fields
+                and differing_fields <= persisted_fields
                 and all(
                     getattr(latest_history, field) == getattr(self, field)
                     for field in self._VALUE_FIELDS

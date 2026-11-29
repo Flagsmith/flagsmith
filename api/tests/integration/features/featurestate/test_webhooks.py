@@ -344,6 +344,32 @@ def test_update_feature_state_value__unchanged__does_not_create_audit_log_or_web
     assert not list(_extract_webhook_payloads("FLAG_UPDATED"))
 
 
+def test_restore_feature_state_value_after_direct_database_write__partial_save_excluding_value__does_not_create_audit_log(
+    admin_user: FFAdminUser,
+    environment: int,
+    feature: int,
+) -> None:
+    # Given
+    feature_state = FeatureState.objects.get(
+        environment_id=environment, feature_id=feature
+    )
+    feature_state_value = feature_state.feature_state_value
+    original_value = feature_state_value.string_value
+    assert original_value is not None
+    FeatureStateValue.objects.filter(pk=feature_state_value.pk).update(
+        string_value="changed outside Flagsmith"
+    )
+    feature_state_value._history_user = admin_user
+    audit_log_count = AuditLog.objects.count()
+
+    # When
+    feature_state_value.save(update_fields=["type"])
+
+    # Then
+    assert AuditLog.objects.count() == audit_log_count
+    assert feature_state_value.history.first().history_change_reason is None
+
+
 @pytest.mark.parametrize(
     "webhook",
     [lazy_fixture("environment_webhook"), lazy_fixture("organisation_webhook")],
