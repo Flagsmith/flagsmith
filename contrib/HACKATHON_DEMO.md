@@ -1,5 +1,8 @@
 # Flag Atlas — hackathon demo (5–7 minutes)
 
+**Recorded demo:** https://www.youtube.com/watch?v=2WFFb54DCnQ  
+If the recording predates focus/simulation/canvas-deselect, prefer the live script below.
+
 Prerequisites: self-hosted Flagsmith (`flagsmith-atlas:local` or fork build), org admin API token,
 project with **Development** (CommerceLab seed optional).
 

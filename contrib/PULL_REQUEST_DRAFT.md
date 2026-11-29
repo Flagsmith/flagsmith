@@ -1,6 +1,8 @@
 # Draft PR — feat: Flag Atlas (dependency explorer)
 
-Branch: `feat/relationship-focus-0ec6` · tip: `ba71628c9`
+Branch: `feat/relationship-focus-0ec6` · tip: `e2e3c10c5` (or latest on branch)
+
+**Demo video:** https://www.youtube.com/watch?v=2WFFb54DCnQ
 
 ## Problem
 
