@@ -168,11 +168,11 @@ def send_audit_log_event_to_new_relic(sender, instance, **kwargs):  # type: igno
 @track_only_feature_related_events
 def send_audit_log_event_to_dynatrace(sender, instance, **kwargs):  # type: ignore[no-untyped-def]
     dynatrace_config = _get_integration_config(instance, "dynatrace_config")
-    if not dynatrace_config:
+    if not dynatrace_config or not dynatrace_config.base_url:
         return
 
     dynatrace = DynatraceWrapper(
-        base_url=dynatrace_config.base_url,  # type: ignore[arg-type]
+        base_url=dynatrace_config.base_url,
         api_key=dynatrace_config.api_key,
         entity_selector=dynatrace_config.entity_selector,
     )

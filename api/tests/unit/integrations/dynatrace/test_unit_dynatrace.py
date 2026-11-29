@@ -14,8 +14,19 @@ from projects.models import Project
 from segments.models import Segment
 
 
-@pytest.mark.parametrize("base_url", ["http://test.com", "http://test.com/"])
-def test_dynatrace_wrapper__valid_config__initializes_correctly(base_url: str) -> None:
+@pytest.mark.parametrize(
+    "base_url, expected_base_url",
+    [
+        ("http://test.com", "http://test.com/"),
+        ("http://test.com/", "http://test.com/"),
+        ("http://test.com/e/id", "http://test.com/e/id/"),
+        ("http://test.com/e/id/", "http://test.com/e/id/"),
+        ("http://test.com/e/id//", "http://test.com/e/id//"),
+    ],
+)
+def test_dynatrace_wrapper__valid_config__initializes_correctly(
+    base_url: str, expected_base_url: str
+) -> None:
     # Given
     api_key = "123key"
     entity_selector = "type(APPLICATION),entityName(docs)"
@@ -26,7 +37,7 @@ def test_dynatrace_wrapper__valid_config__initializes_correctly(base_url: str) -
     )
 
     # Then
-    expected_url = f"http://test.com/{EVENTS_API_URI}?api-token={api_key}"
+    expected_url = f"{expected_base_url}{EVENTS_API_URI}?api-token={api_key}"
     assert dynatrace.url == expected_url
 
 
