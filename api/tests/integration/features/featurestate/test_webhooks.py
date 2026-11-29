@@ -283,7 +283,7 @@ def test_update_feature_live__legacy_versioning__webhook_payload_has_correct_pre
 
 
 @responses.activate
-def test_restore_feature_state_value_after_direct_database_write__creates_audit_log_and_webhook(
+def test_restore_feature_state_value__after_direct_database_write__creates_audit_log_and_webhook(
     admin_client: APIClient,
     environment: int,
     feature: int,
