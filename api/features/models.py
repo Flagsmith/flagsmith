@@ -1188,9 +1188,7 @@ class FeatureStateValue(
             latest_history = self.history.first()
             update_fields = kwargs.get("update_fields")
             persisted_fields = (
-                set(self._VALUE_FIELDS)
-                if update_fields is None
-                else set(update_fields)
+                set(self._VALUE_FIELDS) if update_fields is None else set(update_fields)
             )
             differing_fields = {
                 field
