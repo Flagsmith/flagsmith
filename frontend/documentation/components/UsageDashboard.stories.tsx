@@ -108,7 +108,7 @@ const subscriptionOf = (values: Partial<Subscription>): Subscription =>
     payment_method: null,
     plan: 'scale-up',
     ...values,
-  }) as Subscription
+  } as Subscription)
 
 type HarnessProps = {
   subscription: Subscription
