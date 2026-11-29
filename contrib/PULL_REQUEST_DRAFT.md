@@ -1,43 +1,57 @@
-# Draft PR — feat: Add feature flag dependency explorer
+# Draft PR — feat: Flag Atlas (dependency explorer)
+
+Branch: `feat/relationship-focus-0ec6` · tip: `ba71628c9`
 
 ## Problem
 
 As feature flag configurations grow, understanding prerequisites and downstream effects before
 changing a flag is difficult. Flagsmith stores prerequisites per environment, but developers
-needed transitive paths and an environment-level view.
+needed transitive visibility, environment-wide topology, and a safe way to edit relationships
+without leaving the dashboard.
 
 ## Proposed solution
 
-Native, read-only dependency impact analysis:
+**Flag Atlas** — native dependency analysis and exploration in self-hosted Flagsmith:
 
 - Per-flag `dependency-impact` API with direct and transitive dependents, segment references,
   and code reference counts (evidence only).
 - Environment-wide `feature-dependency-graph` API.
+- **Transactional apply** via `POST …/feature-dependency-graph/changes/` (draft → review → apply in UI).
 - **Dependencies** tab impact panel and **Features → Dependency explorer** modal.
+- **Graph** view: pan/zoom, minimap, drag-to-connect in Edit mode, palette, create flags from explorer.
+- **Table** view for analysis and filtering.
+- **Focus mode** on the graph: direct relationships for one feature.
+- **Simulation mode** (read-only): client-side **environment-level** preview of configured
+  on/off changes and effective status/blocking — not identity or segment override evaluation.
 
 ## Testing
 
 ```bash
 cd api
 make docker-ready
-make test opts='tests/unit/features/dependencies/test_impact_analysis.py \
-  tests/integration/features/dependencies/test_dependency_impact.py \
-  tests/integration/features/dependencies/test_dependency_impact_validation.py \
-  tests/integration/features/dependencies/test_dependency_graph.py -n0'
+make test opts='tests/unit/features/dependencies/ \
+  tests/integration/features/dependencies/ -n0'
 cd ../frontend && npm run test:unit -- \
-  --testPathPatterns='impactPath.test|impactPanelState.test|environmentDependencyGraph.test'
+  --testPathPatterns='dependency|environmentDependency|impactPath|impactPanelState'
+```
+
+Production bundle (matches Docker image):
+
+```bash
+cd frontend && ENV=selfhosted npm run bundledjango
 ```
 
 Demo walkthrough: `contrib/HACKATHON_DEMO.md`
 
 ## Limitations
 
-- Structural analysis only; does not simulate evaluation or identity overrides.
-- Product rules currently restrict prerequisite chains to one level when creating deps via API.
+- **Impact APIs** remain structural analysis; they do not call the live evaluation engine.
+- **Simulation** only adjusts **environment configured** states in the browser; identity overrides
+  and segment rules are not simulated.
+- Product rules still restrict prerequisite chains to one level when creating deps via the core API.
 - Code references are usage evidence, not configuration dependencies.
 
-## Follow-up
+## Upstream / hackathon note
 
-- Graph visualisation (optional library).
-- Environment comparison views.
-- Behavioural impact using the Flagsmith evaluation engine.
+Track 3 (WeMakeDevs) targets **build on open-source Flagsmith** — self-hosted, developer tooling,
+integrations. An upstream PR is helpful but **not** a stated requirement of the track criteria.

@@ -257,11 +257,16 @@ export const analyzeSimulationImpact = (
     }
   }
 
+  const modifiedCount = Object.entries(overrides).filter(([id, value]) => {
+    const live = liveFeatures.find((f) => f.id === Number(id))?.configured_enabled
+    return value !== live
+  }).length
+
   return {
     affectedFeatureIds,
     directChanges,
     features,
-    modifiedCount: Object.keys(overrides).length,
+    modifiedCount,
     newlyBlocked,
     newlyUnblocked,
     overrides,

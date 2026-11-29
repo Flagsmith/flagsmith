@@ -37,9 +37,7 @@ describe('dependencyExplorerFocus', () => {
   })
 
   it('honours edge visibility predicates', () => {
-    const hidden = (edge: LayoutEdge) =>
-      edge.feature.id !== 2 && edge.prerequisite.id !== 9
-    expect(directRelationshipEdges(9, edges, hidden)).toHaveLength(1)
+    const isEdgeVisible = (edge: LayoutEdge) => edge.feature.id !== 2
+    expect(directRelationshipEdges(9, edges, isEdgeVisible)).toHaveLength(1)
   })
 })
-)
