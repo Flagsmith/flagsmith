@@ -33,6 +33,7 @@ import {
   hasUnmatchedIdentityOverride,
 } from 'common/utils/multivariate'
 import { saveFeatureWithValidation } from 'components/saveFeatureWithValidation'
+import { getSaveFeedback } from './saveFeedback'
 import FeatureHistory from 'components/FeatureHistory'
 import { getChangeRequests } from 'common/services/useChangeRequest'
 import FeatureHealthTabContent from 'components/feature-health/FeatureHealthTabContent'
@@ -46,7 +47,10 @@ import SegmentOverridesTab, {
   SegmentOverrideValue,
 } from './tabs/SegmentOverridesTab'
 import UsageTab from './tabs/UsageTab'
-import FeatureDependenciesTab from './tabs/FeatureDependenciesTab'
+import FeatureDependenciesTab, {
+  DependenciesTabLabel,
+  usePrerequisiteStatus,
+} from './tabs/FeatureDependenciesTab'
 import { useStagedPrerequisites } from './tabs/FeatureDependenciesTab/hooks/useStagedPrerequisites'
 import FeatureLimitAlert from './components/FeatureLimitAlert'
 import FeatureUpdateSummary from './components/FeatureUpdateSummary'
@@ -330,26 +334,6 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     return value
   }
 
-  const parseError = (error: any) => {
-    let featureError =
-      error?.metadata
-        ?.flatMap((m: any) => m.non_field_errors ?? [])
-        .join('\n') ||
-      error?.message ||
-      error?.name?.[0] ||
-      error
-    let featureWarning = ''
-    if (
-      featureError?.includes?.('no changes') &&
-      props.projectFlag?.multivariate_options?.length
-    ) {
-      featureWarning =
-        'Your feature contains no changes to its value, enabled state or environment weights. If you have adjusted any variation values this will have been saved for all environments.'
-      featureError = ''
-    }
-    return { featureError, featureWarning }
-  }
-
   const save = (func: (...args: any[]) => void, isSaving: boolean) => {
     const hasMultivariate =
       props.environmentFlag?.multivariate_feature_state_values?.length
@@ -461,6 +445,16 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     setSkipSaveProjectFeature(!createFeaturePermission)
   }, [createFeaturePermission])
 
+  // Shown on the Value tab and the Dependencies tab's label, as
+  // prerequisites that are off serve the flag off. Dependencies don't apply
+  // to identity overrides, nor show for change requests.
+  const prerequisites = usePrerequisiteStatus({
+    environmentId,
+    featureId: projectFlag.id,
+    projectId,
+    skip: !isEdit || !!identity || !!existingChangeRequest,
+  })
+
   if (!environment || !project) {
     return (
       <div className='text-center'>
@@ -478,13 +472,30 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     controlValue < 0
   const isVersionedChangeRequest = existingChangeRequest && isVersioned
   const hideIdentityOverridesTab = Utils.getShouldHideIdentityOverridesTab()
-  // Where change requests are enforced, the tab also needs its own flag, so the
-  // change request flow can roll out separately.
-  const isDependenciesTabEnabled =
-    Utils.getFlagsmithHasFeature('flag_dependencies') &&
-    !existingChangeRequest &&
-    (!is4Eyes ||
-      Utils.getFlagsmithHasFeature('flag_dependencies_change_requests'))
+  const isDependenciesTabEnabled = !existingChangeRequest
+  const onTabChange = () => {
+    setTabKey((k) => k + 1)
+    // A save error belongs to the tab it occurred on — the
+    // other tabs cannot render its shape meaningfully.
+    if (FeatureListStore.error) {
+      FeatureListStore.error = null
+      FeatureListStore.trigger('change')
+    }
+  }
+
+  // Shows the Dependencies tab, as `Tabs` does when it's clicked.
+  const showDependencies =
+    isDependenciesTabEnabled && props.history
+      ? () => {
+          const searchParams = new URLSearchParams(window.location.search)
+          searchParams.set('tab', 'dependencies')
+          props.history?.replace({
+            pathname: window.location.pathname,
+            search: searchParams.toString(),
+          })
+          onTabChange()
+        }
+      : undefined
 
   let regexValid = true
   try {
@@ -574,6 +585,10 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
           saveVariationValues,
         }: any,
       ) => {
+        const saveFeedback = getSaveFeedback(
+          error,
+          !!props.projectFlag?.multivariate_options?.length,
+        )
         // Not props.projectFlag: that carries the project default weights, so
         // comparing against it reports a weight edit that is not one.
         const variationChanges = diffVariations({
@@ -804,15 +819,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                 <Tabs
                   urlParam='tab'
                   history={props.history}
-                  onChange={() => {
-                    setTabKey((k) => k + 1)
-                    // A save error belongs to the tab it occurred on — the
-                    // other tabs cannot render its shape meaningfully.
-                    if (FeatureListStore.error) {
-                      FeatureListStore.error = null
-                      FeatureListStore.trigger('change')
-                    }
-                  }}
+                  onChange={onTabChange}
                   overflowX
                 >
                   <TabItem
@@ -822,6 +829,8 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                   >
                     <FeatureValueTab
                       error={error}
+                      prerequisites={prerequisites}
+                      onViewDependencies={showDependencies}
                       projectId={projectId}
                       noPermissions={!!noPermissions}
                       freeze={freeze}
@@ -879,13 +888,17 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                           noPermissions={!!noPermissions}
                           disableCreate={disableCreate}
                           highlightSegmentId={highlightSegmentId}
+                          onViewDependencies={showDependencies}
                         />
                       </TabItem>
                     )}
                   {isDependenciesTabEnabled && (
                     <TabItem
                       data-test='feature_dependencies'
-                      tabLabel='Dependencies'
+                      tabLabelString='Dependencies'
+                      tabLabel={
+                        <DependenciesTabLabel prerequisites={prerequisites} />
+                      }
                       isDirty={dependenciesChanged}
                     >
                       <FeatureDependenciesTab
@@ -1088,8 +1101,8 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                   }}
                   onRemoveMultivariateOption={removeMultivariateOption}
                   onHasMetadataRequiredChange={setHasMetadataRequired}
-                  featureError={parseError(error).featureError}
-                  featureWarning={parseError(error).featureWarning}
+                  featureError={saveFeedback.error}
+                  featureWarning={saveFeedback.warning}
                 />
                 <FeatureUpdateSummary
                   projectId={projectId}

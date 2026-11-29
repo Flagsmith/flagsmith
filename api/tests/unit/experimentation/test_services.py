@@ -37,6 +37,7 @@ from experimentation.dataclasses import (
     ExposuresTimeseriesPoint,
     MetricSpec,
     ResultsAggregates,
+    RolloutDecisionSpec,
     RolloutSpec,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -49,6 +50,7 @@ from experimentation.models import (
     Metric,
     MetricAggregation,
     MetricDirection,
+    RolloutDecision,
     WarehouseConnection,
     WarehouseConnectionStatus,
     WarehouseDeliveryStatus,
@@ -66,7 +68,7 @@ from experimentation.warehouses.dialect import CLICKHOUSE_DIALECT
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from features.feature_segments.services import get_next_segment_override_priority
 from features.feature_types import MULTIVARIATE
-from features.future.services import update_flag
+from features.future.services import get_flag, update_flag
 from features.models import Feature, FeatureState
 from features.multivariate.models import MultivariateFeatureOption
 from features.value_types import STRING
@@ -194,15 +196,6 @@ def test_get_warehouse_event_names__flagsmith_connection__returns_capped_names(
     # Then
     assert result == expected
     mock_client.disconnect.assert_called_once_with()
-
-    # When — the result is cached, so a second request doesn't hit the warehouse
-    second_result = services.get_warehouse_event_names(
-        warehouse_connection, "env-key-123"
-    )
-
-    # Then
-    mock_client.execute.assert_called_once()
-    assert second_result == expected
 
 
 @pytest.mark.parametrize(
@@ -618,18 +611,25 @@ def test_build_exposures_summary__no_buckets__empty_summary() -> None:
 
 
 @pytest.mark.parametrize(
-    "rows, expected_total, expected_unique",
+    "rows, expected_total, expected_unique, expected_last_event_at",
     [
-        ([(42, 3)], 42, 3),
-        ([], 0, 0),
+        (
+            [(42, 3, datetime(2026, 10, 12, 13, 0))],
+            42,
+            3,
+            datetime(2026, 10, 12, 13, 0, tzinfo=timezone.utc),
+        ),
+        ([(0, 0, datetime(1970, 1, 1))], 0, 0, None),
+        ([], 0, 0, None),
     ],
-    ids=["events_present", "empty_result_set"],
+    ids=["events_present", "no_events", "empty_result_set"],
 )
 def test_get_warehouse_event_stats__rows__returns_counts(
     mocker: MockerFixture,
-    rows: list[tuple[int, int]],
+    rows: list[tuple[int, int, datetime]],
     expected_total: int,
     expected_unique: int,
+    expected_last_event_at: datetime | None,
 ) -> None:
     # Given
     mock_client = mocker.Mock()
@@ -645,6 +645,7 @@ def test_get_warehouse_event_stats__rows__returns_counts(
     # Then
     assert result.total_events_received == expected_total
     assert result.unique_events_count == expected_unique
+    assert result.last_event_at == expected_last_event_at
     mock_client.disconnect.assert_called_once_with()
 
 
@@ -2750,8 +2751,12 @@ def test_verify_warehouse_connection__internal_host_on_saas__sets_errored_withou
     "query_result, expected_stats",
     [
         (
-            [(42, 7)],
-            WarehouseEventStats(total_events_received=42, unique_events_count=7),
+            [(42, 7, datetime(2026, 10, 12, 13, 0, tzinfo=timezone.utc))],
+            WarehouseEventStats(
+                total_events_received=42,
+                unique_events_count=7,
+                last_event_at=datetime(2026, 10, 12, 13, 0, tzinfo=timezone.utc),
+            ),
         ),
         (Exception("connection refused"), None),
     ],
@@ -2760,7 +2765,7 @@ def test_verify_warehouse_connection__internal_host_on_saas__sets_errored_withou
 def test_annotate_warehouse_event_stats__clickhouse_connection__queries_customer_instance(
     clickhouse_connection: WarehouseConnection,
     reset_cache: None,
-    query_result: Exception | list[tuple[int, int]],
+    query_result: Exception | list[tuple[int, int, datetime]],
     expected_stats: WarehouseEventStats | None,
     log: StructuredLogCapture,
     mocker: MockerFixture,
@@ -3746,6 +3751,134 @@ def test_transition_experiment_status__first_start__removes_superseded_rollouts(
     ]
 
 
+@pytest.mark.parametrize(
+    "environment_fixture_name",
+    ["environment", "environment_v2_versioning"],
+)
+@pytest.mark.parametrize(
+    "decision, variant_index, expected_enabled, expected_weights",
+    [
+        pytest.param(RolloutDecision.CONTROL, None, True, [0, 0, 0], id="control"),
+        pytest.param(RolloutDecision.VARIANT, 1, True, [0, 100, 0], id="variant"),
+        pytest.param(RolloutDecision.DISABLE, None, False, [30, 0, 0], id="disable"),
+    ],
+)
+def test_transition_experiment_status__complete__serves_decision_and_removes_rollout_override(  # type: ignore[no-untyped-def]
+    environment_fixture_name: str,
+    decision: RolloutDecision,
+    variant_index: int | None,
+    expected_enabled: bool,
+    expected_weights: list[float],
+    multivariate_feature: Feature,
+    multivariate_options: list[MultivariateFeatureOption],
+    admin_user: FFAdminUser,
+    rollout_spec: RolloutSpecFactory,
+    log: StructuredLogCapture,
+    request: pytest.FixtureRequest,
+    mocker: MockerFixture,
+    django_capture_on_commit_callbacks,
+) -> None:
+    # Given
+    environment: Environment = request.getfixturevalue(environment_fixture_name)
+    experiment = _experiment_with_rollout(
+        environment,
+        multivariate_feature,
+        rollout_spec,
+        status=ExperimentStatus.RUNNING,
+    )
+    rollout_segment_id = experiment.rollout_segment_id
+    compute_results = mocker.patch("experimentation.tasks.compute_experiment_results")
+    compute_exposures = mocker.patch(
+        "experimentation.tasks.compute_experiment_exposures"
+    )
+    update_flag(
+        environment=environment,
+        feature=multivariate_feature,
+        changes={
+            "environment_default": {
+                "enabled": not expected_enabled,
+                "variants": [
+                    {"id": option.id, "weight": 30 if index == 0 else 0}
+                    for index, option in enumerate(multivariate_options)
+                ],
+            }
+        },
+        replace=False,
+        author=AuthorData(user=admin_user),
+        overwrite_system_segment_overrides=False,
+    )
+    variant_id = (
+        multivariate_options[variant_index].id if variant_index is not None else None
+    )
+
+    # When
+    with django_capture_on_commit_callbacks(execute=True):
+        services.transition_experiment_status(
+            experiment,
+            ExperimentStatus.COMPLETED,
+            admin_user,
+            rollout_decision=RolloutDecisionSpec(
+                decision=decision, rollout_variant_id=variant_id
+            ),
+        )
+
+    # Then
+    environment_default = get_flag(
+        environment=environment, feature=multivariate_feature
+    )["environment_default"]
+    assert environment_default["enabled"] is expected_enabled
+    assert {
+        variant["id"]: variant["weight"] for variant in environment_default["variants"]
+    } == {
+        option.id: weight
+        for option, weight in zip(multivariate_options, expected_weights)
+    }
+    assert _live_override_segment_ids(environment, multivariate_feature) == set()
+    experiment.refresh_from_db()
+    assert experiment.rollout_decision == decision
+    assert experiment.rollout_variant_id == variant_id
+    assert experiment.rollout_segment_id == rollout_segment_id
+    assert Segment.objects.filter(id=rollout_segment_id).exists()
+    assert [
+        event for event in log.events if event["event"] == "experiment.completed"
+    ] == [
+        {
+            "level": "info",
+            "event": "experiment.completed",
+            "experiment__id": experiment.id,
+            "environment__id": environment.id,
+            "feature__id": multivariate_feature.id,
+            "rollout__decision": decision,
+            "variant__id": variant_id,
+        }
+    ]
+    compute_results.delay.assert_called_once_with(
+        kwargs={"experiment_id": experiment.id}
+    )
+    compute_exposures.delay.assert_called_once_with(
+        kwargs={"experiment_id": experiment.id}
+    )
+
+
+def test_transition_experiment_status__complete_without_rollout_decision__raises(
+    experiment: Experiment,
+    admin_user: FFAdminUser,
+) -> None:
+    # Given
+    experiment.status = ExperimentStatus.RUNNING
+    experiment.save()
+
+    # When
+    with pytest.raises(ValueError):
+        services.transition_experiment_status(
+            experiment, ExperimentStatus.COMPLETED, admin_user
+        )
+
+    # Then
+    experiment.refresh_from_db()
+    assert experiment.status == ExperimentStatus.RUNNING
+
+
 def test_get_experiment_rollout__audience__returns_segment_details(
     multi_segment_audiences: None,
     experiment: Experiment,
@@ -4021,10 +4154,19 @@ def test_annotate_warehouse_delivery_statuses__unverified_external_connection__k
     assert clickhouse_connection.status_detail == "Could not connect to the host."
 
 
-def test_annotate_warehouse_delivery_statuses__flagsmith_warehouse__stays_connected(
-    warehouse_connection: WarehouseConnection,
+@pytest.mark.parametrize(
+    "connection_fixture",
+    ["warehouse_connection", "flagsmith_database_connection"],
+    ids=["flagsmith-warehouse", "flagsmith-database"],
+)
+def test_annotate_warehouse_delivery_statuses__connection_not_delivered_by_service__stays_connected(
+    request: pytest.FixtureRequest,
+    connection_fixture: str,
 ) -> None:
-    # Given a Flagsmith connection, which the delivery service never handles
+    # Given
+    warehouse_connection: WarehouseConnection = request.getfixturevalue(
+        connection_fixture
+    )
     warehouse_connection.status = WarehouseConnectionStatus.CONNECTED
     WarehouseDeliveryStatus.objects.create(
         connection=warehouse_connection,

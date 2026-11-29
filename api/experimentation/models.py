@@ -13,6 +13,7 @@ from django_lifecycle import (  # type: ignore[import-untyped]
 
 from core.models import SoftDeleteExportableModel
 from environments.models import Environment
+from experimentation.constants import WAREHOUSE_CONNECTION_NAME_MAX_LENGTH
 from experimentation.dataclasses import (
     ExposuresSummary,
     ResultsSummary,
@@ -31,6 +32,7 @@ class WarehouseType(models.TextChoices):
     SNOWFLAKE = "snowflake", "Snowflake"
     CLICKHOUSE = "clickhouse", "ClickHouse"
     DATABRICKS = "databricks", "Databricks"
+    POSTGRES = "postgres", "PostgreSQL"
 
 
 class WarehouseConnectionStatus(models.TextChoices):
@@ -56,7 +58,7 @@ class WarehouseConnection(LifecycleModelMixin, SoftDeleteExportableModel):  # ty
         default=WarehouseConnectionStatus.CREATED,
     )
     status_detail = models.CharField(max_length=255, null=True, blank=True)
-    name = models.CharField(max_length=255)
+    name = models.CharField(max_length=WAREHOUSE_CONNECTION_NAME_MAX_LENGTH)
     config: models.JSONField[dict[str, object] | None, dict[str, object] | None] = (
         models.JSONField(null=True, blank=True)
     )
@@ -102,11 +104,46 @@ class WarehouseDeliveryStatus(models.Model):
     updated_at = models.DateTimeField()
 
 
+class SDKExperimentationEvent(models.Model):
+    """Columns match experimentation/postgres/events.sql, so the same queries read both."""
+
+    id = models.BigAutoField(primary_key=True)
+    environment_key = models.TextField()
+    event = models.TextField()
+    feature_name = models.TextField(null=True)
+    timestamp = models.DateTimeField()
+    collected_at = models.DateTimeField(null=True)
+    identifier = models.TextField()
+    value = models.TextField(null=True)
+    traits = models.TextField(null=True)
+    metadata = models.TextField(null=True)
+    sdk_language = models.TextField(null=True)
+    sdk_version = models.TextField(null=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["environment_key", "event", "feature_name", "timestamp"],
+                name="sdk_exp_event_feature_idx",
+            ),
+            models.Index(
+                fields=["environment_key", "event", "identifier", "timestamp"],
+                name="sdk_exp_event_identifier_idx",
+            ),
+        ]
+
+
 class ExperimentStatus(models.TextChoices):
     CREATED = "created", "Created"
     RUNNING = "running", "Running"
     PAUSED = "paused", "Paused"
     COMPLETED = "completed", "Completed"
+
+
+class RolloutDecision(models.TextChoices):
+    CONTROL = "control", "Control"
+    VARIANT = "variant", "Variant"
+    DISABLE = "disable", "Disable"
 
 
 class AudienceMatch(models.TextChoices):
@@ -144,6 +181,19 @@ class Experiment(LifecycleModelMixin, SoftDeleteExportableModel):  # type: ignor
     updated_at = models.DateTimeField(auto_now=True)
     started_at = models.DateTimeField(null=True, blank=True)
     ended_at = models.DateTimeField(null=True, blank=True)
+    rollout_decision = models.CharField(
+        max_length=50,
+        choices=RolloutDecision.choices,
+        null=True,
+        blank=True,
+    )
+    rollout_variant = models.ForeignKey(
+        "multivariate.MultivariateFeatureOption",
+        on_delete=models.SET_NULL,
+        related_name="+",
+        null=True,
+        blank=True,
+    )
     rollout_segment = models.OneToOneField(
         "segments.Segment",
         on_delete=models.SET_NULL,

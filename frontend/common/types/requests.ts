@@ -27,6 +27,7 @@ import {
   ChangeRequest,
   ExpectedDirection,
   ExperimentAudienceMatch,
+  ExperimentRolloutDecision,
   ExperimentStatus,
   MetricAggregation,
   MetricDirection,
@@ -38,6 +39,8 @@ import {
   TrustRelationshipClaimRule,
 } from './responses'
 import { UtmsType } from './utms'
+
+export type ChangeRequestAction = 'approve' | 'commit'
 
 export type UpdateProjectBody = {
   name: string
@@ -63,6 +66,18 @@ export type UpdateFeatureStateBody = {
   feature_state_value?: FeatureStateValue
   multivariate_feature_state_values?: MultivariateOption[] | null
 }
+
+// The API refuses organisation level together with a project or environments.
+export type OrganisationAuditLogScopeQuery =
+  | { is_organisation_level: true; project?: never; environments?: never }
+  | {
+      is_organisation_level?: false
+      project?: number
+      environments?: number[]
+    }
+export type OrganisationAuditLogQuery = {
+  search?: string
+} & OrganisationAuditLogScopeQuery
 
 export type PagedRequest<T> = T & {
   page?: number
@@ -180,6 +195,11 @@ export type ExperimentRolloutBody = {
   audience?: ExperimentAudienceBody
 }
 
+export type CompleteExperimentBody = {
+  rollout_decision: ExperimentRolloutDecision
+  rollout_variant?: number
+}
+
 export type UsageGroupBy = 'project' | 'environment'
 
 export type Req = {
@@ -256,6 +276,10 @@ export type Req = {
     project: number
     environments?: number
   }>
+  getOrganisationAuditLogs: PagedRequest<
+    { organisationId: number } & OrganisationAuditLogQuery
+  >
+  getOrganisationAuditLogItem: { organisationId: number; id: number }
   getOrganisations: {}
   getOrganisation: { id: number }
   updateOrganisation: { id: number; body: UpdateOrganisationBody }
@@ -700,7 +724,18 @@ export type Req = {
     live_from_after?: string
     committed?: boolean
   }>
+  getScheduledChangeRequests: PagedRequest<{
+    environmentId: string
+  }>
   updateChangeRequest: ChangeRequest
+  getChangeRequest: { id: string }
+  getEnvironmentFeatureState: { environmentId: string; feature: number }
+  actionChangeRequest: { id: string; actionType: ChangeRequestAction }
+  updateChangeRequestAssignees: {
+    id: string
+    approvals: ChangeRequest['approvals']
+    group_assignments: ChangeRequest['group_assignments']
+  }
   getGroupSummaries: {
     orgId: number
   }
@@ -1015,6 +1050,8 @@ export type Req = {
   }
   getBuildVersion: {}
   createOnboardingSupportOptIn: {}
+  // The backend reads the user from the session; the id keys the cache per user.
+  getHubspotChatToken: { userId: number }
   getEnvironmentMetrics: { id: number }
   getEnvironmentOnboardingStatus: { environmentKey: string }
   getUserEnvironmentPermissions: {
@@ -1208,6 +1245,11 @@ export type Req = {
     }
   }
   experimentAction: { environmentId: string; experimentId: number }
+  completeExperiment: {
+    environmentId: string
+    experimentId: number
+    body: CompleteExperimentBody
+  }
   updateExperiment: {
     environmentId: string
     experimentId: number

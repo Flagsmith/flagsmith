@@ -260,12 +260,23 @@ paths:
             items:
               type: integer
               minimum: 0
+        - name: is_organisation_level
+          in: query
+          description: Filter on events unrelated to projects or environments.
+          schema:
+            type:
+              - boolean
+              - 'null'
         - name: is_system_event
           in: query
           schema:
             type:
               - boolean
               - 'null'
+        - name: organisation
+          in: query
+          schema:
+            type: integer
         - name: page
           in: query
           description: A page number within the paginated result set.
@@ -287,7 +298,7 @@ paths:
           schema:
             type: string
             maxLength: 256
-            minLength: 1
+            minLength: 3
       responses:
         '200':
           description: ''
@@ -1250,6 +1261,26 @@ paths:
         - Master API Key: []
       tags:
         - Authentication
+  /api/v1/auth/users/me/hubspot-chat-token/:
+    get:
+      operationId: api_v1_auth_users_me_hubspot_chat_token_retrieve
+      description: Return a token that identifies the user to the HubSpot chat widget.
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HubspotChatTokenResponse'
+        '404':
+          description: No response body
+        '502':
+          description: No response body
+      security:
+        - tokenAuth: []
+        - Master API Key: []
+      tags:
+        - Authentication
   /api/v1/auth/users/me/onboarding/:
     patch:
       operationId: api_v1_auth_users_me_onboarding_partial_update
@@ -1363,6 +1394,7 @@ paths:
   /api/v1/auth/users/reset_password/:
     post:
       operationId: api_v1_auth_users_reset_password_create
+      description: Request a password reset email
       requestBody:
         required: true
         content:
@@ -1391,6 +1423,7 @@ paths:
   /api/v1/auth/users/reset_password_confirm/:
     post:
       operationId: api_v1_auth_users_reset_password_confirm_create
+      description: Update the user password from a password reset URL
       requestBody:
         required: true
         content:
@@ -1446,6 +1479,7 @@ paths:
   /api/v1/auth/users/set_password/:
     post:
       operationId: api_v1_auth_users_set_password_create
+      description: Update the user password
       requestBody:
         required: true
         content:
@@ -3690,7 +3724,7 @@ paths:
   '/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/complete/':
     post:
       operationId: api_v1_environments_experiments_complete_create
-      description: Manage experiments for an environment.
+      description: 'Completes an experiment and decides what its feature serves afterwards: control, one variant, or the flag disabled. The rollout override is removed.'
       parameters:
         - name: environment_api_key
           in: path
@@ -3708,13 +3742,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ExperimentList'
+              $ref: '#/components/schemas/ExperimentRolloutDecision'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ExperimentList'
+              $ref: '#/components/schemas/ExperimentRolloutDecision'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ExperimentList'
+              $ref: '#/components/schemas/ExperimentRolloutDecision'
       responses:
         '200':
           description: ''
@@ -8443,6 +8477,45 @@ paths:
         - Master API Key: []
       tags:
         - Environments
+  /api/v1/events/:
+    post:
+      operationId: api_v1_events_create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SDKExperimentationEventBatch'
+      responses:
+        '202':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SDKEventBatchResult'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SDKEventBatchResult'
+        '404':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+        '413':
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+      security:
+        - Environment API Key: []
+      tags:
+        - Other
   '/api/v1/feature-health/{path}':
     post:
       operationId: api_v1_feature_health_create
@@ -9702,17 +9775,28 @@ paths:
             items:
               type: integer
               minimum: 0
+        - name: is_organisation_level
+          in: query
+          description: Filter on events unrelated to projects or environments.
+          schema:
+            type:
+              - boolean
+              - 'null'
         - name: is_system_event
           in: query
           schema:
             type:
               - boolean
               - 'null'
+        - name: organisation
+          in: query
+          schema:
+            type: integer
         - name: organisation_pk
           in: path
           required: true
           schema:
-            type: string
+            type: integer
         - name: page
           in: query
           description: A page number within the paginated result set.
@@ -9734,7 +9818,7 @@ paths:
           schema:
             type: string
             maxLength: 256
-            minLength: 1
+            minLength: 3
       responses:
         '200':
           description: ''
@@ -9761,7 +9845,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
       responses:
         '200':
           description: ''
@@ -14853,12 +14937,23 @@ paths:
             items:
               type: integer
               minimum: 0
+        - name: is_organisation_level
+          in: query
+          description: Filter on events unrelated to projects or environments.
+          schema:
+            type:
+              - boolean
+              - 'null'
         - name: is_system_event
           in: query
           schema:
             type:
               - boolean
               - 'null'
+        - name: organisation
+          in: query
+          schema:
+            type: integer
         - name: page
           in: query
           description: A page number within the paginated result set.
@@ -14887,7 +14982,7 @@ paths:
           schema:
             type: string
             maxLength: 256
-            minLength: 1
+            minLength: 3
       responses:
         '200':
           description: ''
@@ -19156,10 +19251,18 @@ components:
           type: string
         author:
           $ref: '#/components/schemas/UserList'
+        organisation:
+          oneOf:
+            - $ref: '#/components/schemas/OrganisationSerializerBasic'
+            - type: 'null'
         environment:
-          $ref: '#/components/schemas/EnvironmentSerializerLight'
+          oneOf:
+            - $ref: '#/components/schemas/EnvironmentSerializerLight'
+            - type: 'null'
         project:
-          $ref: '#/components/schemas/ProjectList'
+          oneOf:
+            - $ref: '#/components/schemas/ProjectList'
+            - type: 'null'
         related_object_id:
           type:
             - integer
@@ -19183,6 +19286,7 @@ components:
         - created_date
         - environment
         - log
+        - organisation
         - project
     AuditLogRetrieve:
       type: object
@@ -19198,10 +19302,18 @@ components:
           type: string
         author:
           $ref: '#/components/schemas/UserList'
+        organisation:
+          oneOf:
+            - $ref: '#/components/schemas/OrganisationSerializerBasic'
+            - type: 'null'
         environment:
-          $ref: '#/components/schemas/EnvironmentSerializerLight'
+          oneOf:
+            - $ref: '#/components/schemas/EnvironmentSerializerLight'
+            - type: 'null'
         project:
-          $ref: '#/components/schemas/ProjectList'
+          oneOf:
+            - $ref: '#/components/schemas/ProjectList'
+            - type: 'null'
         related_object_id:
           type:
             - integer
@@ -19249,6 +19361,7 @@ components:
         - created_date
         - environment
         - log
+        - organisation
         - project
     BaseEdgeIdentityFeatureState:
       type: object
@@ -20467,12 +20580,6 @@ components:
       required:
         - feature_state_value
     CustomTokenCreate:
-      description: |-
-        Tells a user with correct credentials that their account is not yet
-        activated, instead of the generic invalid credentials error.
-
-        The password is verified first, so an address cannot be probed for its
-        activation state by anyone who does not already know the password.
       type: object
       properties:
         password:
@@ -21721,6 +21828,16 @@ components:
             - 'null'
           format: date-time
           readOnly: true
+        rollout_decision:
+          oneOf:
+            - $ref: '#/components/schemas/RolloutDecisionEnum'
+            - $ref: '#/components/schemas/NullEnum'
+          readOnly: true
+        rollout_variant:
+          type:
+            - integer
+            - 'null'
+          readOnly: true
       required:
         - feature
         - hypothesis
@@ -21788,6 +21905,16 @@ components:
             - string
             - 'null'
           format: date-time
+          readOnly: true
+        rollout_decision:
+          oneOf:
+            - $ref: '#/components/schemas/RolloutDecisionEnum'
+            - $ref: '#/components/schemas/NullEnum'
+          readOnly: true
+        rollout_variant:
+          type:
+            - integer
+            - 'null'
           readOnly: true
       required:
         - hypothesis
@@ -21863,6 +21990,16 @@ components:
             - string
             - 'null'
           format: date-time
+          readOnly: true
+        rollout_decision:
+          oneOf:
+            - $ref: '#/components/schemas/RolloutDecisionEnum'
+            - $ref: '#/components/schemas/NullEnum'
+          readOnly: true
+        rollout_variant:
+          type:
+            - integer
+            - 'null'
           readOnly: true
       required:
         - hypothesis
@@ -21943,6 +22080,15 @@ components:
         - feature_state_value
         - multivariate_feature_state_values
         - rollout_percentage
+    ExperimentRolloutDecision:
+      type: object
+      properties:
+        rollout_decision:
+          $ref: '#/components/schemas/RolloutDecisionEnum'
+        rollout_variant:
+          type: integer
+      required:
+        - rollout_decision
     ExperimentStatistics:
       description: Serializer for statistical analysis results.
       type: object
@@ -22983,6 +23129,17 @@ components:
           maxLength: 200
       required:
         - api_key
+    HubspotChatTokenResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        email:
+          type: string
+          format: email
+      required:
+        - email
+        - token
     IdentifierOnlyIdentity:
       type: object
       properties:
@@ -25618,6 +25775,16 @@ components:
             - 'null'
           format: date-time
           readOnly: true
+        rollout_decision:
+          oneOf:
+            - $ref: '#/components/schemas/RolloutDecisionEnum'
+            - $ref: '#/components/schemas/NullEnum'
+          readOnly: true
+        rollout_variant:
+          type:
+            - integer
+            - 'null'
+          readOnly: true
     PatchedExperimentMetric:
       type: object
       properties:
@@ -27068,6 +27235,12 @@ components:
             - integer
             - 'null'
           readOnly: true
+        last_event_received_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          readOnly: true
     PatchedWebhook:
       type: object
       properties:
@@ -28070,6 +28243,16 @@ components:
       required:
         - permissions
         - project
+    RolloutDecisionEnum:
+      description: |-
+        * `control` - Control
+        * `variant` - Variant
+        * `disable` - Disable
+      type: string
+      enum:
+        - control
+        - variant
+        - disable
     RudderstackConfiguration:
       type: object
       properties:
@@ -28148,6 +28331,77 @@ components:
         - identity
         - trait_key
         - trait_value
+    SDKEventBatchResult:
+      type: object
+      properties:
+        accepted:
+          type: integer
+          title: Accepted
+        rejected:
+          type: array
+          items:
+            $ref: '#/components/schemas/SDKEventBatchResultRejectedSDKEvent'
+          title: Rejected
+      required:
+        - accepted
+        - rejected
+      title: SDKEventBatchResult
+    SDKEventBatchResultRejectedSDKEvent:
+      type: object
+      properties:
+        index:
+          type: integer
+          title: Index
+        error:
+          type: string
+          title: Error
+      required:
+        - index
+        - error
+      title: RejectedSDKEvent
+    SDKExperimentationEvent:
+      type: object
+      properties:
+        event:
+          type: string
+          maxLength: 256
+        feature_name:
+          type:
+            - string
+            - 'null'
+          maxLength: 2000
+        identifier:
+          type:
+            - string
+            - 'null'
+          maxLength: 2000
+        timestamp:
+          type: integer
+        value:
+          oneOf:
+            - {}
+            - type: 'null'
+        traits:
+          type:
+            - object
+            - 'null'
+          additionalProperties: {}
+        metadata:
+          oneOf:
+            - {}
+            - type: 'null'
+      required:
+        - event
+        - timestamp
+    SDKExperimentationEventBatch:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/SDKExperimentationEvent'
+      required:
+        - events
     SamlAttributeMapping:
       type: object
       properties:
@@ -30339,6 +30593,12 @@ components:
             - integer
             - 'null'
           readOnly: true
+        last_event_received_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          readOnly: true
       required:
         - warehouse_type
     WarehouseConnectionStatusEnum:
@@ -30397,12 +30657,14 @@ components:
         * `snowflake` - Snowflake
         * `clickhouse` - ClickHouse
         * `databricks` - Databricks
+        * `postgres` - PostgreSQL
       type: string
       enum:
         - flagsmith
         - snowflake
         - clickhouse
         - databricks
+        - postgres
     Webhook:
       type: object
       properties:

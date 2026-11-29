@@ -1,4 +1,5 @@
 import React from 'react'
+import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import Utils from 'common/utils/utils'
 import {
@@ -83,9 +84,9 @@ const RuleConditionRow: React.FC<RuleConditionRowProps> = ({
           <Flex className='or-divider__line' />
         </Row>
       )}
-      <div className='d-flex flex-row align-items-center gap-1 flex-nowrap'>
-        <div className='d-flex flex-1 flex-row rule align-items-center justify-content-between gap-1 col-8 col-md-10'>
-          <div className='col-10 col-sm-4 col-md-4'>
+      <div className='d-flex flex-row align-items-center gap-1 flex-wrap flex-sm-nowrap'>
+        <div className='d-flex flex-grow-1 flex-column flex-sm-row rule align-items-stretch align-items-sm-center justify-content-between gap-1 col-12 col-sm-8 col-md-10 mx-0'>
+          <div className='col-12 col-sm-4 col-md-4'>
             <RuleConditionPropertySelect
               dataTest={`${dataTest}-property-${ruleIndex}`}
               ruleIndex={ruleIndex}
@@ -106,7 +107,7 @@ const RuleConditionRow: React.FC<RuleConditionRowProps> = ({
                 setRuleProperty(ruleIndex, 'operator', value)
               }}
               options={operators}
-              className='col-10 col-sm-3 col-md-3'
+              className='col-12 col-sm-3 col-md-3'
             />
           )}
           <RuleConditionValueInput
@@ -127,12 +128,12 @@ const RuleConditionRow: React.FC<RuleConditionRowProps> = ({
               })
             }}
             isValid={Utils.validateRule(rule) && !ruleErrors?.value}
-            className='col-10 col-sm-4 col-md-4'
+            className='col-12 col-sm-4 col-md-4'
           />
         </div>
         <div
           className={classNames(
-            'd-flex flex-sm-column flex-md-row',
+            'd-flex flex-sm-column flex-md-row ms-auto ms-sm-0',
             isLastRule && !readOnly ? 'gap-2' : '',
           )}
         >
@@ -148,15 +149,16 @@ const RuleConditionRow: React.FC<RuleConditionRowProps> = ({
           ) : (
             <div style={{ width: 64 }} />
           )}
-          <button
+          <IconButton
+            variant='secondary'
+            size='large'
+            aria-label={`Remove condition ${ruleIndex + 1}`}
             data-test={`${dataTest}-remove`}
-            type='button'
             id='remove-feature'
             onClick={() => removeRule(ruleIndex)}
-            className='btn btn-with-icon'
           >
-            <Icon name='trash-2' width={20} fill={'#656D7B'} />
-          </button>
+            <Icon width={20} name='trash-2' />
+          </IconButton>
         </div>
       </div>
       {showDescription && (

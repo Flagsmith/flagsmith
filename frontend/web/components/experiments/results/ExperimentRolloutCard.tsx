@@ -8,7 +8,7 @@ import Utils from 'common/utils/utils'
 import { Experiment } from 'common/types/responses'
 import { useUpdateExperimentRolloutMutation } from 'common/services/useExperiment'
 import AudienceSegmentList from 'components/experiments/AudienceSegmentList'
-import { experimentErrorMessage } from 'components/experiments/errors'
+import { getApiErrorMessage } from 'common/utils/apiErrorMessage'
 import {
   VariationSplitEntry,
   buildRolloutBody,
@@ -16,7 +16,8 @@ import {
   joinSegmentNames,
 } from 'components/experiments/rollout'
 import isValidPercentage from 'common/utils/isValidPercentage'
-import { getVariantIdentities } from './derive'
+import { getCompletedRollout, getVariantIdentities } from './derive'
+import VariantName from './VariantName'
 
 type ExperimentRolloutCardProps = {
   experiment: Experiment
@@ -102,10 +103,7 @@ const ExperimentRolloutCard: FC<ExperimentRolloutCardProps> = ({
           }).unwrap()
           setIsEditing(false)
         } catch (error) {
-          toast(
-            experimentErrorMessage(error, 'Failed to update rollout'),
-            'danger',
-          )
+          toast(getApiErrorMessage(error, 'Failed to update rollout'), 'danger')
         }
       },
       title: 'Update rollout configuration',
@@ -121,16 +119,32 @@ const ExperimentRolloutCard: FC<ExperimentRolloutCardProps> = ({
       !isValidPercentage(draftRollout) ||
       draftSplit.some((s) => !isValidPercentage(s.percentage_allocation)))
 
-  if (experiment.status === 'completed' && !rollout) {
+  const completedRollout = getCompletedRollout(experiment)
+
+  if (experiment.status === 'completed' && (completedRollout || !rollout)) {
     return (
       <ContentCard
         compact
         className='experiment-config-rollout'
         title='Rollout configuration'
       >
-        <span className='text-muted'>
-          This rollout was replaced by a newer experiment on this feature.
-        </span>
+        {completedRollout ? (
+          <span>
+            {completedRollout.variant && (
+              <>
+                <VariantName
+                  colour={completedRollout.variant.colour}
+                  name={completedRollout.variant.name}
+                />{' '}
+              </>
+            )}
+            {completedRollout.message}
+          </span>
+        ) : (
+          <span className='text-muted'>
+            This rollout was replaced by a newer experiment on this feature.
+          </span>
+        )}
       </ContentCard>
     )
   }
