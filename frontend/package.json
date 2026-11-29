@@ -48,7 +48,6 @@
   },
   "dependencies": {
     "@amplitude/analytics-browser": "^2.11.3",
-    "@amplitude/engagement-browser": "^0.0.5",
     "@amplitude/plugin-session-replay-browser": "^1.6.24",
     "@babel/core": "7.29.6",
     "@babel/plugin-proposal-class-properties": "^7.12.1",
@@ -64,6 +63,7 @@
     "@dnd-kit/helpers": "^0.3.2",
     "@dnd-kit/react": "^0.3.2",
     "@flagsmith/flagsmith": "12.1.0",
+    "@floating-ui/react": "^0.27.20",
     "@ionic/react": "^7.5.3",
     "@react-oauth/google": "^0.2.8",
     "@reduxjs/toolkit": "^2.12.0",

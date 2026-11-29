@@ -75,6 +75,8 @@ USE_X_FORWARDED_HOST = env.bool("USE_X_FORWARDED_HOST", default=False)
 
 CSRF_TRUSTED_ORIGINS: list[str] = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 
+SSRF_ALLOWED_HOSTS: list[str] = env.list("SSRF_ALLOWED_HOSTS", default=[])
+
 INTERNAL_IPS = ["127.0.0.1"]
 
 # Application definition
@@ -412,7 +414,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "simple_history.middleware.HistoryRequestMiddleware",
-    "telemetry.middleware.MCPUsageLoggerMiddleware",  # Must come last!
+    "telemetry.middleware.ClientUsageLoggerMiddleware",  # Must come last!
 ]
 
 ADD_NEVER_CACHE_HEADERS = env.bool("ADD_NEVER_CACHE_HEADERS", True)
@@ -659,6 +661,8 @@ E2E_NON_ADMIN_USER_WITH_A_ROLE = (
     f"e2e_non_admin_user_with_a_role@{E2E_TEST_EMAIL_DOMAIN}"
 )
 E2E_SEPARATE_TEST_USER = f"e2e_separate_test_user@{E2E_TEST_EMAIL_DOMAIN}"
+# New user for the onboarding E2E test that reloads before the organisation exists
+E2E_ONBOARDING_RELOAD_USER = f"e2e_onboarding_reload_user@{E2E_TEST_EMAIL_DOMAIN}"
 # User on a Free-plan organisation, used by the Billing tab E2E tests
 # that need to exercise the "no active subscription" payment flow.
 E2E_BILLING_USER = f"e2e_billing_user@{E2E_TEST_EMAIL_DOMAIN}"
