@@ -2,8 +2,15 @@ import { CSSProperties, FC, useState } from 'react'
 import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
-import { useGetFeatureDependencyImpactQuery } from 'common/services/useFeatureDependency'
+import Switch from 'components/Switch'
 import { FeatureEnvironmentDependencyState } from 'common/types/responses'
+import {
+  dependentImpactsForPrerequisite,
+  simulationCategoryLabel,
+  type ConfiguredOverrides,
+  type SimulationImpactAnalysis,
+} from './dependencySimulation'
+import { edgeKeysOf } from './dependencyDraft'
 import {
   configuredLabel,
   isPrerequisiteFeaturePanel,
@@ -21,11 +28,18 @@ type SelectedFeaturePanelProps = {
   feature: FeatureEnvironmentDependencyState
   edges: LayoutEdge[]
   states: Map<number, FeatureEnvironmentDependencyState>
+  liveStates?: Map<number, FeatureEnvironmentDependencyState>
   draft: DependencyDraft
+  simulationMode?: boolean
+  simulationOverrides?: ConfiguredOverrides
   onClear: () => void
   onOpenFeature: (featureId: number) => void
   onSelectFeature: (featureId: number) => void
   onEnterRelationshipFocus?: () => void
+  onEnterSimulationForFeature?: (featureId: number) => void
+  onToggleSimulatedConfigured?: (featureId: number, enabled: boolean) => void
+  onResetSimulatedFeature?: (featureId: number) => void
+  simulationImpact?: SimulationImpactAnalysis
   relationshipFocusActive?: boolean
 }
 
@@ -79,37 +93,60 @@ const dependentMeta = (feature: FeatureEnvironmentDependencyState | undefined) =
 }
 
 const PrerequisiteFeatureDetails: FC<{
-  environmentId: string
   feature: FeatureEnvironmentDependencyState
   activeDependents: LayoutEdge[]
   totalPrereqs: number
   isEditing: boolean
   statusOf: (key: EdgeKey) => EdgeChangeStatus
   states: Map<number, FeatureEnvironmentDependencyState>
+  liveStates?: Map<number, FeatureEnvironmentDependencyState>
+  simulationMode?: boolean
+  simulationOverrides?: ConfiguredOverrides
+  simulationImpact?: SimulationImpactAnalysis
+  edges: LayoutEdge[]
   onOpenFeature: (featureId: number) => void
   onSelectFeature: (featureId: number) => void
   onEnterRelationshipFocus?: () => void
+  onEnterSimulationForFeature?: (featureId: number) => void
+  onToggleSimulatedConfigured?: (featureId: number, enabled: boolean) => void
+  onResetSimulatedFeature?: (featureId: number) => void
   relationshipFocusActive?: boolean
 }> = ({
   activeDependents,
-  environmentId,
+  edges,
   feature,
   isEditing,
+  liveStates,
   onEnterRelationshipFocus,
+  onEnterSimulationForFeature,
   onOpenFeature,
+  onResetSimulatedFeature,
   onSelectFeature,
+  onToggleSimulatedConfigured,
   relationshipFocusActive = false,
+  simulationImpact,
+  simulationMode,
+  simulationOverrides,
   states,
   statusOf,
   totalPrereqs,
 }) => {
-  const [simulate, setSimulate] = useState(false)
-  const { data: impact } = useGetFeatureDependencyImpactQuery(
-    { environmentId, featureId: feature.id },
-    { skip: !simulate },
-  )
   const enabledDependents = activeDependents.filter(
-    (edge) => states.get(edge.feature.id)?.effective_status === 'enabled',
+    (edge) =>
+      (liveStates ?? states).get(edge.feature.id)?.effective_status === 'enabled',
+  ).length
+  const liveFeature = liveStates?.get(feature.id) ?? feature
+  const modified = simulationMode && feature.id in (simulationOverrides ?? {})
+  const dependentImpacts =
+    simulationImpact && simulationMode
+      ? dependentImpactsForPrerequisite(
+          feature.id,
+          edgeKeysOf(edges),
+          simulationImpact,
+        )
+      : []
+  const newlyBlocked = dependentImpacts.filter(
+    (item) => item.category === 'newly_blocked',
   ).length
 
   return (
@@ -144,7 +181,50 @@ const PrerequisiteFeatureDetails: FC<{
           <dt>Prerequisites</dt>
           <dd>{totalPrereqs}</dd>
         </div>
+        {simulationMode && simulationImpact && (
+          <>
+            <div>
+              <dt>Newly blocked</dt>
+              <dd>{newlyBlocked}</dd>
+            </div>
+          </>
+        )}
       </dl>
+
+      {simulationMode && liveStates && onToggleSimulatedConfigured && (
+        <dl className='dependency-explorer-feature-details-states'>
+          <div>
+            <dt>Live configured</dt>
+            <dd>{configuredLabel(liveFeature.configured_enabled)}</dd>
+          </div>
+          <div>
+            <dt>Simulated configured</dt>
+            <dd className='d-flex align-items-center gap-2'>
+              <Switch
+                checked={feature.configured_enabled === true}
+                disabled={liveFeature.configured_enabled === null}
+                onChange={() =>
+                  onToggleSimulatedConfigured(
+                    feature.id,
+                    feature.configured_enabled !== true,
+                  )
+                }
+                aria-label={`Simulate ${feature.name}`}
+              />
+              {configuredLabel(feature.configured_enabled)}
+              {modified && onResetSimulatedFeature && (
+                <button
+                  type='button'
+                  className='dependency-explorer-sim-reset-one'
+                  onClick={() => onResetSimulatedFeature(feature.id)}
+                >
+                  Reset
+                </button>
+              )}
+            </dd>
+          </div>
+        </dl>
+      )}
 
       <section className='dependency-explorer-feature-details-section'>
         <h6 className='dependency-explorer-feature-details-heading'>Required by</h6>
@@ -199,7 +279,7 @@ const PrerequisiteFeatureDetails: FC<{
         </ul>
       </section>
 
-      {!isEditing && enabledDependents > 0 && (
+      {!isEditing && !simulationMode && enabledDependents > 0 && (
         <div className='dependency-explorer-feature-details-impact'>
           <Icon name='warning' width={18} height={18} fill='var(--color-icon-warning)' />
           <div>
@@ -215,52 +295,44 @@ const PrerequisiteFeatureDetails: FC<{
         </div>
       )}
 
-      {!isEditing && (
-        <>
-          <Button
-            theme={simulate ? 'primary' : 'primary'}
-            className='dependency-explorer-feature-details-simulate'
-            onClick={() => setSimulate((value) => !value)}
-          >
-            {simulate ? 'Hide simulation' : 'Simulate disabling'}
-          </Button>
-          {simulate && impact && (
-            <>
-              <Banner type='warning' className='my-0'>
-                Structural reachability only – no live values change.
-              </Banner>
-              <ul className='list-unstyled mb-0 dependency-explorer-feature-details-dependents'>
-                {impact.direct_dependents.map((edge) => (
-                  <li key={edge.feature.id}>
-                    <button
-                      type='button'
-                      className='dependency-explorer-feature-details-dependent'
-                      onClick={() => onSelectFeature(edge.feature.id)}
-                    >
-                      <span className='dependency-explorer-feature-details-dependent-text'>
-                        <span className='dependency-explorer-feature-details-dependent-name'>
-                          {edge.feature.name}
-                        </span>
-                        <span className='dependency-explorer-feature-details-dependent-meta'>
-                          Would become{' '}
-                          {statusLabel(
-                            states.get(edge.feature.id)?.effective_status ??
-                              'unknown',
-                          ).toLowerCase()}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </>
+      {!isEditing && !simulationMode && onEnterSimulationForFeature &&
+        liveFeature.configured_enabled === true && (
+        <Button
+          theme='outline'
+          className='dependency-explorer-feature-details-simulate'
+          onClick={() => onEnterSimulationForFeature(feature.id)}
+        >
+          Explore impact of disabling
+        </Button>
+      )}
+
+      {simulationMode && !!dependentImpacts.length && (
+        <section className='dependency-explorer-feature-details-section'>
+          <h6 className='dependency-explorer-feature-details-heading'>
+            Dependent transitions
+          </h6>
+          <ul className='list-unstyled mb-0'>
+            {dependentImpacts.map((item) => (
+              <li key={item.id}>
+                <button
+                  type='button'
+                  className='dependency-explorer-feature-details-dependent'
+                  onClick={() => onSelectFeature(item.id)}
+                >
+                  <span>
+                    {item.name} · {simulationCategoryLabel(item.category)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <div className='dependency-explorer-feature-details-actions'>
         {(activeDependents.length > 0 || totalPrereqs > 0) &&
-          onEnterRelationshipFocus && (
+          onEnterRelationshipFocus &&
+          !simulationMode && (
             <Button
               theme='primary'
               className='w-100 d-flex align-items-center justify-content-center gap-2'
@@ -286,12 +358,18 @@ const PrerequisiteFeatureDetails: FC<{
 const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
   draft,
   edges,
-  environmentId,
   feature,
+  liveStates,
   onEnterRelationshipFocus,
+  onEnterSimulationForFeature,
   onOpenFeature,
+  onResetSimulatedFeature,
   onSelectFeature,
+  onToggleSimulatedConfigured,
   relationshipFocusActive = false,
+  simulationImpact,
+  simulationMode,
+  simulationOverrides,
   states,
 }) => {
   const { isEditing } = draft
@@ -321,14 +399,21 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
   if (prerequisitePanel) {
     return (
       <PrerequisiteFeatureDetails
-        environmentId={environmentId}
         feature={feature}
+        edges={edges}
         activeDependents={activeDependents}
         totalPrereqs={totalPrereqs}
         isEditing={isEditing}
         statusOf={statusOf}
         states={states}
+        liveStates={liveStates}
+        simulationMode={simulationMode}
+        simulationOverrides={simulationOverrides}
+        simulationImpact={simulationImpact}
         onEnterRelationshipFocus={onEnterRelationshipFocus}
+        onEnterSimulationForFeature={onEnterSimulationForFeature}
+        onResetSimulatedFeature={onResetSimulatedFeature}
+        onToggleSimulatedConfigured={onToggleSimulatedConfigured}
         onOpenFeature={onOpenFeature}
         onSelectFeature={onSelectFeature}
         relationshipFocusActive={relationshipFocusActive}
@@ -360,14 +445,63 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
       </div>
 
       <dl className='dependency-explorer-feature-details-states'>
-        <div>
-          <dt>Configured state</dt>
-          <dd>{configuredLabel(feature.configured_enabled)}</dd>
-        </div>
-        <div>
-          <dt>Effective state</dt>
-          <dd>{effectiveStateLabel(feature)}</dd>
-        </div>
+        {simulationMode && liveStates ? (
+          <>
+            <div>
+              <dt>Live effective</dt>
+              <dd>
+                {statusLabel(
+                  liveStates.get(feature.id)?.effective_status ?? 'unknown',
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>Simulated effective</dt>
+              <dd>{effectiveStateLabel(feature)}</dd>
+            </div>
+            <div>
+              <dt>Simulated configured</dt>
+              <dd className='d-flex align-items-center gap-2'>
+                {onToggleSimulatedConfigured && (
+                  <Switch
+                    checked={feature.configured_enabled === true}
+                    disabled={liveStates.get(feature.id)?.configured_enabled === null}
+                    onChange={() =>
+                      onToggleSimulatedConfigured(
+                        feature.id,
+                        feature.configured_enabled !== true,
+                      )
+                    }
+                    aria-label={`Simulate ${feature.name}`}
+                  />
+                )}
+                {configuredLabel(feature.configured_enabled)}
+                {simulationMode &&
+                  feature.id in (simulationOverrides ?? {}) &&
+                  onResetSimulatedFeature && (
+                    <button
+                      type='button'
+                      className='dependency-explorer-sim-reset-one'
+                      onClick={() => onResetSimulatedFeature(feature.id)}
+                    >
+                      Reset
+                    </button>
+                  )}
+              </dd>
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <dt>Configured state</dt>
+              <dd>{configuredLabel(feature.configured_enabled)}</dd>
+            </div>
+            <div>
+              <dt>Effective state</dt>
+              <dd>{effectiveStateLabel(feature)}</dd>
+            </div>
+          </>
+        )}
       </dl>
 
       {!!totalPrereqs && (
@@ -394,6 +528,7 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
               const change = statusOf(key)
               if (change === 'removed') return null
               const prerequisite = states.get(edge.prerequisite.id)
+              const livePrerequisite = liveStates?.get(edge.prerequisite.id)
               const satisfied = prerequisite?.configured_enabled === true
               return (
                 <li key={key}>
@@ -427,6 +562,18 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
                           prerequisite?.effective_status ?? 'unknown',
                         )}{' '}
                         · {satisfied ? 'Satisfied' : 'Not satisfied'}
+                        {simulationMode &&
+                          livePrerequisite?.configured_enabled !==
+                            prerequisite?.configured_enabled && (
+                            <span className='text-muted'>
+                              {' '}
+                              (live{' '}
+                              {livePrerequisite?.configured_enabled
+                                ? 'ON'
+                                : 'OFF'}
+                              )
+                            </span>
+                          )}
                       </span>
                     </span>
                     <Icon
@@ -478,7 +625,7 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
       )}
 
       <div className='dependency-explorer-feature-details-actions'>
-        {relationshipCount > 0 && onEnterRelationshipFocus && (
+        {relationshipCount > 0 && onEnterRelationshipFocus && !simulationMode && (
           <Button
             theme='primary'
             className='w-100 d-flex align-items-center justify-content-center gap-2'
@@ -489,6 +636,18 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
             Focus relationships
           </Button>
         )}
+        {!isEditing &&
+          !simulationMode &&
+          onEnterSimulationForFeature &&
+          liveStates?.get(feature.id)?.configured_enabled === true && (
+            <Button
+              theme='outline'
+              className='dependency-explorer-feature-details-simulate'
+              onClick={() => onEnterSimulationForFeature(feature.id)}
+            >
+              Explore impact of disabling
+            </Button>
+          )}
         <Button
           theme='outline'
           className='dependency-explorer-feature-details-open'

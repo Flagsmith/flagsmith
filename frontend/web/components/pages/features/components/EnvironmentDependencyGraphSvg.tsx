@@ -25,6 +25,7 @@ import {
 import {
   ADDED_EDGE,
   EDGE,
+  EDGE_UNSATISFIED,
   FEATURE_DRAG_TYPE,
   MUTED_EDGE,
   REMOVED_EDGE,
@@ -84,6 +85,9 @@ type EnvironmentDependencyGraphSvgProps = {
   /** Recenters and scales the visible layout (for example after entering focus). */
   fitContentRequest?: number
   onRegisterViewport?: (api: DependencyGraphViewportApi | null) => void
+  simulationMode?: boolean
+  simulationModifiedIds?: Set<number>
+  simulationNodeCaptions?: Map<number, string>
 }
 
 type Gesture =
@@ -183,6 +187,9 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   relationshipFocusMode = false,
   selectedEdgeKey = null,
   selectedFeatureId,
+  simulationMode = false,
+  simulationModifiedIds,
+  simulationNodeCaptions,
 }) => {
   const svgRef = useRef<SVGSVGElement>(null)
   const gesture = useRef<Gesture | null>(null)
@@ -642,6 +649,10 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 : ''
             }`
             const hovered = hoveredEdge === key
+            const prerequisiteOn =
+              states.get(link.toId)?.configured_enabled === true
+            const unsatisfiedLive =
+              simulationMode && status === 'live' && !prerequisiteOn
             return (
               <g
                 key={key}
@@ -677,10 +688,16 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                   stroke={
                     faded
                       ? MUTED_EDGE
-                      : edgeStroke(status, active || hovered)
+                      : unsatisfiedLive
+                        ? EDGE_UNSATISFIED
+                        : edgeStroke(status, active || hovered)
                   }
-                  strokeWidth={active || hovered ? 3.5 : 2.5}
-                  strokeDasharray={edgeDash(status)}
+                  strokeWidth={
+                    active || hovered || unsatisfiedLive ? 3.5 : 2.5
+                  }
+                  strokeDasharray={
+                    unsatisfiedLive ? '4 3' : edgeDash(status)
+                  }
                   opacity={faded ? 0.35 : 1}
                   markerEnd={edgeMarker(status, active)}
                 />
@@ -699,6 +716,8 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
                 state={state}
                 selected={selectedFeatureId === node.id}
                 target={targetState(node)}
+                simulationModified={simulationModifiedIds?.has(node.id)}
+                simulationCaption={simulationNodeCaptions?.get(node.id)}
                 onPointerDown={(e) => startNodeDrag(e, node)}
                 onActivate={() => onSelectFeature(node.id)}
                 onHandlePointerDown={

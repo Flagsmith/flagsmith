@@ -54,8 +54,18 @@ import {
   buildExplorerTableRows,
   featureStateMap,
   filterDependencyEdgesAdvanced,
+  configuredLabel,
   isPrerequisiteFeaturePanel,
+  statusLabel,
 } from './dependencyExplorerUtils'
+import SimulationDependencyTable from './SimulationDependencyTable'
+import ExplorerModeSwitch, {
+  ExplorerWorkspaceMode,
+} from './ExplorerModeSwitch'
+import SimulationPalette from './SimulationPalette'
+import SimulationSummaryPanel from './SimulationSummaryPanel'
+import { useDependencySimulation } from './useDependencySimulation'
+import { edgesForAffectedSubgraph } from './dependencySimulation'
 
 type ExplorerView = 'graph' | 'table'
 
@@ -139,6 +149,11 @@ const EnvironmentDependencyExplorerModal: FC<
       { skip: !isOpen },
     )
   const draft = useDependencyDraft(environmentId, data)
+  const liveGraphFeatures = useMemo(() => data?.features ?? [], [data?.features])
+  const liveGraphEdges = useMemo(() => data?.edges ?? [], [data?.edges])
+  const simulation = useDependencySimulation(liveGraphFeatures, liveGraphEdges)
+  const [workspaceMode, setWorkspaceMode] =
+    useState<ExplorerWorkspaceMode>('explore')
   const draftRef = useRef(draft)
   draftRef.current = draft
   const pendingCreate = useRef<PendingExplorerCreate | null>(null)
@@ -178,7 +193,13 @@ const EnvironmentDependencyExplorerModal: FC<
   const canEdit = mode === 'direct' && !!canManage
   const canCreate = !!canCreateFeature
 
-  const states = useMemo(() => featureStateMap(draft.states), [draft.states])
+  const displayFeatures =
+    workspaceMode === 'simulate' ? simulation.simulatedStates : draft.states
+  const states = useMemo(() => featureStateMap(displayFeatures), [displayFeatures])
+  const liveStates = useMemo(
+    () => featureStateMap(liveGraphFeatures),
+    [liveGraphFeatures],
+  )
   const explorerGraph = useMemo(
     () => ({ edges: draft.edges, features: draft.states }),
     [draft.edges, draft.states],
@@ -212,14 +233,79 @@ const EnvironmentDependencyExplorerModal: FC<
         'removed',
     )
   }, [relationshipFocusId, draft.edges, draft.count])
+  const simulateGraphEdges = useMemo(() => {
+    if (workspaceMode !== 'simulate') return liveGraphEdges
+    if (simulation.affectedView && simulation.isActive) {
+      return edgesForAffectedSubgraph(
+        liveGraphEdges,
+        simulation.impact.affectedFeatureIds,
+      )
+    }
+    return liveGraphEdges
+  }, [
+    workspaceMode,
+    liveGraphEdges,
+    simulation.affectedView,
+    simulation.isActive,
+    simulation.impact.affectedFeatureIds,
+  ])
   const graphEdges =
-    relationshipFocusId !== null ? relationshipFocusEdges : filteredEdges
+    workspaceMode === 'simulate'
+      ? simulateGraphEdges
+      : relationshipFocusId !== null
+        ? relationshipFocusEdges
+        : filteredEdges
   const graphExtraIds =
-    relationshipFocusId !== null ? NO_GRAPH_EXTRAS : extraIds
+    workspaceMode === 'simulate' || relationshipFocusId !== null
+      ? NO_GRAPH_EXTRAS
+      : extraIds
   const tableRows = useMemo(
     () => buildExplorerTableRows(filteredEdges, states),
     [filteredEdges, states],
   )
+  const simulationModifiedIds = useMemo(
+    () => new Set(Object.keys(simulation.overrides).map(Number)),
+    [simulation.overrides],
+  )
+  const simulationNodeCaptions = useMemo(() => {
+    if (workspaceMode !== 'simulate') return new Map<number, string>()
+    const map = new Map<number, string>()
+    for (const item of simulation.impact.features) {
+      if (item.category === 'newly_blocked') {
+        map.set(
+          item.id,
+          `Newly blocked · ${statusLabel(item.liveEffective)} → ${statusLabel(item.simulatedEffective)}`,
+        )
+      } else if (item.category === 'newly_unblocked') {
+        map.set(
+          item.id,
+          `Newly unblocked · ${statusLabel(item.liveEffective)} → ${statusLabel(item.simulatedEffective)}`,
+        )
+      } else if (item.liveEffective !== item.simulatedEffective) {
+        map.set(
+          item.id,
+          `${statusLabel(item.liveEffective)} → ${statusLabel(item.simulatedEffective)}`,
+        )
+      }
+    }
+    for (const id of simulationModifiedIds) {
+      if (map.has(id)) continue
+      const live = liveStates.get(id)
+      const sim = states.get(id)
+      if (!live || !sim) continue
+      map.set(
+        id,
+        `${configuredLabel(live.configured_enabled)} → ${configuredLabel(sim.configured_enabled)} · ${statusLabel(sim.effective_status)}`,
+      )
+    }
+    return map
+  }, [
+    liveStates,
+    simulation.impact.features,
+    simulationModifiedIds,
+    states,
+    workspaceMode,
+  ])
 
   const selectedState =
     selectedFeatureId !== null ? states.get(selectedFeatureId) : undefined
@@ -232,12 +318,17 @@ const EnvironmentDependencyExplorerModal: FC<
       : 'Feature details'
   }, [selectedState, draft.edges, draft.isEditing, draft.edgeStatus])
 
+  const relationshipSource =
+    workspaceMode === 'simulate' ? liveGraphEdges : draft.edges
   const connectedIds = useMemo(
     () =>
       new Set(
-        draft.edges.flatMap((edge) => [edge.feature.id, edge.prerequisite.id]),
+        relationshipSource.flatMap((edge) => [
+          edge.feature.id,
+          edge.prerequisite.id,
+        ]),
       ),
-    [draft.edges],
+    [relationshipSource],
   )
   const onCanvasIds = useMemo(() => new Set(extraIds), [extraIds])
   const addToCanvas = (featureId: number, at?: Point) => {
@@ -253,7 +344,8 @@ const EnvironmentDependencyExplorerModal: FC<
     setExtraIds((ids) => ids.filter((id) => id !== featureId))
     if (selectedFeatureId === featureId) setSelectedFeatureId(null)
   }
-  const connect: GraphConnect | undefined = draft.isEditing
+  const connect: GraphConnect | undefined =
+    workspaceMode === 'edit' && draft.isEditing
     ? {
         canConnect: draft.canConnect,
         onConnect: (featureId, prerequisiteId) => {
@@ -280,7 +372,8 @@ const EnvironmentDependencyExplorerModal: FC<
   // Ctrl/Cmd+Z undoes, and Ctrl/Cmd+Shift+Z or Ctrl+Y redoes. Never while
   // typing, so text fields keep their own shortcuts.
   useEffect(() => {
-    if (!isOpen || !draft.isEditing || isReviewing) return
+    if (!isOpen || workspaceMode !== 'edit' || !draft.isEditing || isReviewing)
+      return
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTyping(event.target)) return
       const key = event.key.toLowerCase()
@@ -345,6 +438,51 @@ const EnvironmentDependencyExplorerModal: FC<
       )
       relationshipFocusRestore.current = null
     }
+  }
+  const finishWorkspaceSwitch = (next: ExplorerWorkspaceMode) => {
+    if (workspaceMode === 'simulate' && next !== 'simulate') simulation.resetAll()
+    if (next === 'explore' || next === 'simulate') {
+      if (draft.isEditing) draft.discard()
+    }
+    if (next === 'edit' && canEdit && !draft.isEditing) draft.start()
+    if (next !== 'simulate') setRelationshipFocusId(null)
+    setWorkspaceMode(next)
+  }
+  const applyWorkspaceMode = (next: ExplorerWorkspaceMode) => {
+    if (next === workspaceMode) return
+    if (next === 'simulate' && draft.isEditing && draft.count > 0) {
+      openConfirm({
+        body: 'Your dependency draft has not been applied. Discard it and enter Simulation mode?',
+        onYes: () => finishWorkspaceSwitch('simulate'),
+        title: 'Discard dependency changes?',
+        yesText: 'Discard and simulate',
+      })
+      return
+    }
+    if (next === 'explore' && draft.isEditing && draft.count > 0) {
+      openConfirm({
+        body: 'Your dependency draft has not been applied. Discard it and return to Explore?',
+        onYes: () => finishWorkspaceSwitch('explore'),
+        title: 'Discard dependency changes?',
+        yesText: 'Discard',
+      })
+      return
+    }
+    finishWorkspaceSwitch(next)
+  }
+  const enterSimulationForFeature = (featureId: number) => {
+    finishWorkspaceSwitch('simulate')
+    simulation.startWithFeatureOff(featureId)
+    setView('graph')
+    setDetailsOpen(true)
+    setSelectedFeatureId(featureId)
+    setSelectedEdge(null)
+    setFitContentRequest((value) => value + 1)
+  }
+  const toggleSimulatedConfigured = (featureId: number, enabled: boolean) => {
+    const live = liveStates.get(featureId)?.configured_enabled ?? null
+    simulation.setSimulatedConfigured(featureId, enabled, live)
+    setFitContentRequest((value) => value + 1)
   }
   const viewFeatureInGraph = (featureId: number) => {
     if (!connectedIds.has(featureId)) addToCanvas(featureId)
@@ -499,42 +637,66 @@ const EnvironmentDependencyExplorerModal: FC<
       draft.edgeStatus(edgeKey(edge.feature.id, edge.prerequisite.id)) !==
       'removed',
   )
-  const cards = summary
-    ? [
-        {
-          help: 'Features with an environment-level state in this environment.',
-          label: 'Features',
-          value: summary.total_features,
-        },
-        {
-          help: 'Features that require, or are required by, another feature.',
-          label: 'Connected',
-          value: draft.isEditing
-            ? new Set(
-                draftRelationships.flatMap((edge) => [
-                  edge.feature.id,
-                  edge.prerequisite.id,
-                ]),
-              ).size
-            : summary.connected_features,
-        },
-        {
-          help: 'Prerequisite relationships between features.',
-          label: 'Relationships',
-          value: draft.isEditing
-            ? draftRelationships.length
-            : summary.relationship_count,
-        },
-        {
-          help: 'Features turned on that cannot serve as enabled, because a prerequisite is off.',
-          label: 'Blocked',
-          value: draft.isEditing
-            ? draft.states.filter((s) => s.effective_status === 'blocked')
-                .length
-            : summary.blocked_features,
-        },
-      ]
-    : []
+  const cards =
+    workspaceMode === 'simulate'
+      ? [
+          {
+            help: 'Flags with a hypothetical configured state different from live.',
+            label: 'Modified flags',
+            value: simulation.impact.modifiedCount,
+          },
+          {
+            help: 'Features that would become blocked in the simulation.',
+            label: 'Newly blocked',
+            value: simulation.impact.newlyBlocked.length,
+          },
+          {
+            help: 'Features that would become effectively enabled.',
+            label: 'Newly unblocked',
+            value: simulation.impact.newlyUnblocked.length,
+          },
+          {
+            help: 'Features whose effective status differs from live.',
+            label: 'Effective changes',
+            value: simulation.impact.totalEffectiveChanges,
+          },
+        ]
+      : summary
+        ? [
+            {
+              help: 'Features with an environment-level state in this environment.',
+              label: 'Features',
+              value: summary.total_features,
+            },
+            {
+              help: 'Features that require, or are required by, another feature.',
+              label: 'Connected',
+              value: draft.isEditing
+                ? new Set(
+                    draftRelationships.flatMap((edge) => [
+                      edge.feature.id,
+                      edge.prerequisite.id,
+                    ]),
+                  ).size
+                : summary.connected_features,
+            },
+            {
+              help: 'Prerequisite relationships between features.',
+              label: 'Relationships',
+              value: draft.isEditing
+                ? draftRelationships.length
+                : summary.relationship_count,
+            },
+            {
+              help: 'Features turned on that cannot serve as enabled, because a prerequisite is off.',
+              label: 'Blocked',
+              value: draft.isEditing
+                ? draft.states.filter((s) => s.effective_status === 'blocked')
+                    .length
+                : summary.blocked_features,
+            },
+          ]
+        : []
 
   const resolvedEnvName =
     data?.environment?.name || environmentName || 'Unknown environment'
@@ -544,19 +706,29 @@ const EnvironmentDependencyExplorerModal: FC<
       <div className='dependency-explorer-title-meta'>
         {resolvedEnvName}
         {' · '}
-        {draft.isEditing ? 'Editing draft' : 'Read-only'}
+        {workspaceMode === 'simulate'
+          ? 'Simulation'
+          : workspaceMode === 'edit'
+            ? 'Editing draft'
+            : 'Explore'}
       </div>
     </div>
   )
   useEffect(() => {
     if (isOpen) setModalTitle(explorerTitle)
-  }, [isOpen, resolvedEnvName, draft.isEditing])
+  }, [isOpen, resolvedEnvName, workspaceMode])
   useEffect(() => {
     if (!isOpen) {
       setRelationshipFocusId(null)
       relationshipFocusRestore.current = null
+      simulation.resetAll()
+      setWorkspaceMode('explore')
     }
-  }, [isOpen])
+  }, [isOpen, simulation])
+  useEffect(() => {
+    simulation.resetAll()
+    setWorkspaceMode('explore')
+  }, [environmentId, simulation])
   const emptyMessage = dependencyExplorerEmptyMessage(
     draft.edges.length,
     filteredEdges.length,
@@ -610,19 +782,39 @@ const EnvironmentDependencyExplorerModal: FC<
           key={selectedState.id}
           environmentId={environmentId}
           feature={selectedState}
-          edges={draft.edges}
+          edges={
+            workspaceMode === 'simulate' ? liveGraphEdges : draft.edges
+          }
           states={states}
+          liveStates={liveStates}
           draft={draft}
+          simulationMode={workspaceMode === 'simulate'}
+          simulationOverrides={simulation.overrides}
           onClear={clearSelection}
           onOpenFeature={onOpenFeatureEditor}
           onSelectFeature={selectFeature}
           onEnterRelationshipFocus={() =>
             enterRelationshipFocus(selectedState.id)
           }
+          onEnterSimulationForFeature={enterSimulationForFeature}
+          onToggleSimulatedConfigured={toggleSimulatedConfigured}
+          onResetSimulatedFeature={simulation.resetFeature}
+          simulationImpact={simulation.impact}
           relationshipFocusActive={relationshipFocusId !== null}
         />
       )}
-      {inThreePanes && !shownEdge && !selectedState && (
+      {inThreePanes && !shownEdge && !selectedState && workspaceMode === 'simulate' && (
+        <SimulationSummaryPanel
+          impact={simulation.impact}
+          onFocusAffected={() => {
+            simulation.setAffectedView(true)
+            setFitContentRequest((value) => value + 1)
+          }}
+          onReset={() => simulation.resetAll()}
+          onSelectFeature={selectFeature}
+        />
+      )}
+      {inThreePanes && !shownEdge && !selectedState && workspaceMode !== 'simulate' && (
         <DependencyHealthPanel
           features={draft.states}
           edges={draft.edges}
@@ -640,21 +832,14 @@ const EnvironmentDependencyExplorerModal: FC<
       onDismiss={close}
       className={`side-modal dependency-explorer-modal ${
         isExpanded ? 'dependency-explorer-modal--expanded' : ''
-      }`}
+      } ${workspaceMode === 'simulate' ? 'dependency-explorer-modal--simulate' : ''}`}
       headerExtra={
         <>
-          {!draft.isEditing && canEdit && (
-            <Button
-              theme='primary'
-              size='small'
-              className='me-2'
-              onClick={draft.start}
-              disabled={isLoading || isError}
-              data-test='edit-dependencies-btn'
-            >
-              Edit dependencies
-            </Button>
-          )}
+          <ExplorerModeSwitch
+            mode={workspaceMode}
+            canEdit={canEdit && !isLoading && !isError}
+            onChange={applyWorkspaceMode}
+          />
           <IconButton
             aria-label={isExpanded ? 'Exit full screen' : 'Full screen'}
             title={isExpanded ? 'Exit full screen' : 'Full screen'}
@@ -698,6 +883,37 @@ const EnvironmentDependencyExplorerModal: FC<
               </span>
             </div>
           ))}
+        </div>
+      )}
+      {workspaceMode === 'simulate' && (
+        <div className='dependency-explorer-simulation-bar' role='status'>
+          <span className='dependency-explorer-simulation-bar-text'>
+            Simulation only — live feature flags and dependencies are unchanged.
+          </span>
+          <div className='dependency-explorer-simulation-bar-actions'>
+            {simulation.isActive && (
+              <Button
+                theme='outline'
+                size='small'
+                onClick={() => {
+                  simulation.setAffectedView(!simulation.affectedView)
+                  setFitContentRequest((value) => value + 1)
+                }}
+              >
+                {simulation.affectedView
+                  ? 'All connected'
+                  : 'Affected features only'}
+              </Button>
+            )}
+            <Button
+              theme='text'
+              size='small'
+              onClick={() => simulation.resetAll()}
+              disabled={!simulation.isActive}
+            >
+              Reset simulation
+            </Button>
+          </div>
         </div>
       )}
       {(!canEdit && mode !== 'direct') ||
@@ -867,21 +1083,35 @@ const EnvironmentDependencyExplorerModal: FC<
                 >
                   {paletteOpen ? (
                     <div className='dependency-explorer-workspace-palette'>
-                      <FeaturePalette
-                        features={draft.states}
-                        search={filterText}
-                        connectedIds={connectedIds}
-                        onCanvasIds={onCanvasIds}
-                        canCreate={canCreate}
-                        onCreateFeature={() => requestCreateFeature()}
-                        onCollapse={() => setPaletteOpen(false)}
-                        onAdd={(featureId) => addToCanvas(featureId)}
-                        onRemove={removeFromCanvas}
-                        onSelect={(featureId) => {
-                          if (!connectedIds.has(featureId)) addToCanvas(featureId)
-                          selectFeature(featureId)
-                        }}
-                      />
+                      {workspaceMode === 'simulate' ? (
+                        <SimulationPalette
+                          liveFeatures={liveGraphFeatures}
+                          simulatedFeatures={simulation.simulatedStates}
+                          connectedIds={connectedIds}
+                          overrides={simulation.overrides}
+                          search={filterText}
+                          onCollapse={() => setPaletteOpen(false)}
+                          onSelect={selectFeature}
+                          onResetFeature={simulation.resetFeature}
+                          onToggleConfigured={toggleSimulatedConfigured}
+                        />
+                      ) : (
+                        <FeaturePalette
+                          features={draft.states}
+                          search={filterText}
+                          connectedIds={connectedIds}
+                          onCanvasIds={onCanvasIds}
+                          canCreate={canCreate && workspaceMode === 'explore'}
+                          onCreateFeature={() => requestCreateFeature()}
+                          onCollapse={() => setPaletteOpen(false)}
+                          onAdd={(featureId) => addToCanvas(featureId)}
+                          onRemove={removeFromCanvas}
+                          onSelect={(featureId) => {
+                            if (!connectedIds.has(featureId)) addToCanvas(featureId)
+                            selectFeature(featureId)
+                          }}
+                        />
+                      )}
                     </div>
                   ) : (
                     <Button
@@ -898,13 +1128,15 @@ const EnvironmentDependencyExplorerModal: FC<
                     {showGraph ? (
                       <EnvironmentDependencyGraphSvg
                         edges={graphEdges}
-                        features={draft.states}
+                        features={displayFeatures}
                         selectedFeatureId={selectedFeatureId}
                         onSelectFeature={selectFeature}
                         selectedEdgeKey={shownEdge}
                         onSelectEdge={selectEdge}
                         edgeStatus={
-                          draft.isEditing ? draft.edgeStatus : undefined
+                          workspaceMode === 'edit' && draft.isEditing
+                            ? draft.edgeStatus
+                            : undefined
                         }
                         extraFeatureIds={graphExtraIds}
                         positions={positions}
@@ -913,18 +1145,30 @@ const EnvironmentDependencyExplorerModal: FC<
                         }
                         onResetLayout={() => setPositions({})}
                         connect={connect}
-                        onDropFeature={addToCanvas}
+                        onDropFeature={
+                          workspaceMode === 'explore' ? addToCanvas : undefined
+                        }
                         onCanvasContextMenu={(client) => {
                           setConnectPick(null)
                           setCanvasMenu(client)
                         }}
-                        evaluationNote='Environment-level evaluation'
+                        evaluationNote={
+                          workspaceMode === 'simulate'
+                            ? 'Simulated environment-level evaluation'
+                            : 'Environment-level evaluation'
+                        }
                         focusFeatureRequest={focusFeatureRequest}
-                        relationshipFocusMode={relationshipFocusId !== null}
+                        relationshipFocusMode={
+                          relationshipFocusId !== null ||
+                          (workspaceMode === 'simulate' && simulation.affectedView)
+                        }
                         fitContentRequest={fitContentRequest}
                         onRegisterViewport={(api) => {
                           graphViewportApi.current = api
                         }}
+                        simulationMode={workspaceMode === 'simulate'}
+                        simulationModifiedIds={simulationModifiedIds}
+                        simulationNodeCaptions={simulationNodeCaptions}
                       />
                     ) : (
                       <div
@@ -977,6 +1221,14 @@ const EnvironmentDependencyExplorerModal: FC<
                     </Button>
                   )}
                 </div>
+              ) : workspaceMode === 'simulate' ? (
+                <SimulationDependencyTable
+                  liveFeatures={liveGraphFeatures}
+                  edges={liveGraphEdges}
+                  impact={simulation.impact}
+                  onSelectFeature={selectFeature}
+                  onViewInGraph={viewFeatureInGraph}
+                />
               ) : !filteredEdges.length ? (
                 <div className='text-muted py-4 text-center'>
                   {emptyMessage}
@@ -989,7 +1241,7 @@ const EnvironmentDependencyExplorerModal: FC<
                   onSelectFeature={viewFeatureInGraph}
                   onViewInGraph={viewFeatureInGraph}
                   onOpenFeature={onOpenFeatureEditor}
-                  onExploreImpact={viewFeatureInGraph}
+                  onExploreImpact={enterSimulationForFeature}
                   edgeStatus={draft.isEditing ? draft.edgeStatus : undefined}
                   onRemoveEdge={draft.isEditing ? draft.removeEdge : undefined}
                   onRestoreEdge={
@@ -1063,7 +1315,7 @@ const EnvironmentDependencyExplorerModal: FC<
         </div>
       )}
 
-      {draft.isEditing && !isReviewing && (
+      {workspaceMode === 'edit' && draft.isEditing && !isReviewing && (
         <DependencyEditBar
           count={draft.count}
           isBusy={draft.isApplying}

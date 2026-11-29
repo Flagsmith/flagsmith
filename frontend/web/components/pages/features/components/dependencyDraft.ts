@@ -95,7 +95,8 @@ export const edgeChangeStatus = (
   return 'live'
 }
 
-const draftEdges = (draft: Set<EdgeKey>) => [...draft].map(parseEdgeKey)
+export const draftEdges = (draft: Set<EdgeKey>): DraftEdge[] =>
+  [...draft].map(parseEdgeKey)
 
 // Mirrors the API's one-layer rule, so a refusal can be explained before the
 // user applies. The API stays the authority and validates again.

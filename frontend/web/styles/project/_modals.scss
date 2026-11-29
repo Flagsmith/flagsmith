@@ -62,6 +62,10 @@ $side-width: 800px;
 }
 
 .dependency-explorer-modal {
+  &--simulate .dependency-explorer-stats {
+    border-color: var(--color-border-action);
+  }
+
   .modal-content {
     display: flex;
     flex-direction: column;
@@ -293,6 +297,101 @@ $side-width: 800px;
 
   .dependency-explorer-focus-bar-exit {
     flex-shrink: 0;
+  }
+
+  .dependency-explorer-mode-switch {
+    display: inline-flex;
+    gap: 4px;
+    margin-right: 8px;
+  }
+
+  .dependency-explorer-simulation-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border-action);
+    border-radius: 8px;
+    background: var(--color-surface-default);
+    font-size: 13px;
+  }
+
+  .dependency-explorer-simulation-bar-text {
+    color: var(--color-text-secondary);
+  }
+
+  .dependency-explorer-simulation-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .dependency-explorer-simulation-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dependency-explorer-palette--simulate {
+    .dependency-explorer-sim-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--color-border-default);
+    }
+
+    .dependency-explorer-sim-row-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      font-weight: 600;
+      color: var(--color-text-default);
+    }
+
+    .dependency-explorer-sim-row-meta {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+  }
+
+  .dependency-explorer-sim-reset-one {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-action);
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .dependency-explorer-table-meta--sim {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .dependency-explorer-table-filter {
+    max-width: 200px;
+    margin-left: auto;
+  }
+
+  .dependency-explorer-table-state-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .dependency-explorer-feature-details-actions {

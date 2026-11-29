@@ -14,6 +14,8 @@ export const EDGE = 'var(--color-icon-secondary)'
 export const ADDED_EDGE = 'var(--color-icon-action)'
 export const REMOVED_EDGE = 'var(--color-icon-danger)'
 export const VALID_TARGET = 'var(--color-icon-success)'
+export const SIMULATION_MODIFIED = 'var(--color-icon-action)'
+export const EDGE_UNSATISFIED = 'var(--color-icon-warning)'
 
 export const edgeStroke = (status: EdgeChangeStatus, active: boolean) => {
   if (status === 'added') return ADDED_EDGE

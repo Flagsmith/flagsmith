@@ -6,7 +6,12 @@ import {
   statusLabel,
   type EffectiveDependencyStatus,
 } from './dependencyExplorerUtils'
-import { SELECTED, VALID_TARGET, statusColour } from './graphTheme'
+import {
+  SELECTED,
+  SIMULATION_MODIFIED,
+  VALID_TARGET,
+  statusColour,
+} from './graphTheme'
 
 // While a connection is dragged, whether this node could be its prerequisite.
 export type TargetState = 'valid' | 'invalid' | 'hovered-valid' | 'hovered-invalid'
@@ -20,6 +25,8 @@ type GraphNodeViewProps = {
   onHandlePointerDown?: (event: PointerEvent<SVGCircleElement>) => void
   onPointerDown: (event: PointerEvent<SVGGElement>) => void
   onActivate: () => void
+  simulationModified?: boolean
+  simulationCaption?: string | null
 }
 
 const { height: H, width: W } = graphNodeDimensions
@@ -30,6 +37,8 @@ const GraphNodeView: FC<GraphNodeViewProps> = ({
   onHandlePointerDown,
   onPointerDown,
   selected,
+  simulationCaption,
+  simulationModified,
   state,
   target,
 }) => {
@@ -44,8 +53,10 @@ const GraphNodeView: FC<GraphNodeViewProps> = ({
       ? VALID_TARGET
       : 'var(--color-icon-danger)'
     : selected
-    ? SELECTED
-    : statusColour[status]
+      ? SELECTED
+      : simulationModified
+        ? SIMULATION_MODIFIED
+        : statusColour[status]
   return (
     <g
       tabIndex={0}
@@ -72,13 +83,19 @@ const GraphNodeView: FC<GraphNodeViewProps> = ({
         rx={10}
         fill='var(--color-surface-default)'
         stroke={stroke}
-        strokeWidth={selected || target?.startsWith('hovered') ? 3 : 1.5}
+        strokeWidth={
+          selected || target?.startsWith('hovered') || simulationModified
+            ? 3
+            : 1.5
+        }
         strokeDasharray={
           isTarget && !target?.startsWith('hovered')
             ? '5 3'
-            : status === 'unknown'
-            ? '4 3'
-            : undefined
+            : simulationModified
+              ? '6 3'
+              : status === 'unknown'
+                ? '4 3'
+                : undefined
         }
       />
       <circle
@@ -102,7 +119,7 @@ const GraphNodeView: FC<GraphNodeViewProps> = ({
         fill='var(--color-text-secondary)'
         style={{ fontSize: 11, pointerEvents: 'none' }}
       >
-        {statusLabel(status)} · {counts}
+        {simulationCaption ?? `${statusLabel(status)} · ${counts}`}
       </text>
       {onHandlePointerDown && (
         <circle
