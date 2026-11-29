@@ -85,13 +85,15 @@ type EnvironmentDependencyGraphSvgProps = {
   /** Recenters and scales the visible layout (for example after entering focus). */
   fitContentRequest?: number
   onRegisterViewport?: (api: DependencyGraphViewportApi | null) => void
+  /** Clears the selected node/edge when the user clicks empty canvas (not drag-pan). */
+  onClearSelection?: () => void
   simulationMode?: boolean
   simulationModifiedIds?: Set<number>
   simulationNodeCaptions?: Map<number, string>
 }
 
 type Gesture =
-  | { kind: 'pan'; last: Point }
+  | { kind: 'pan'; last: Point; start: Point }
   | { kind: 'node'; node: GraphNode; grab: Point; start: Point; moved: boolean }
   | {
       kind: 'connect'
@@ -178,6 +180,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   features,
   onRegisterViewport,
   onCanvasContextMenu,
+  onClearSelection,
   onDropFeature,
   onMoveNode,
   onResetLayout,
@@ -318,7 +321,8 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
 
   const startPan = (event: PointerEvent<SVGRectElement>) => {
     if (event.button !== 0) return
-    gesture.current = { kind: 'pan', last: { x: event.clientX, y: event.clientY } }
+    const at = { x: event.clientX, y: event.clientY }
+    gesture.current = { kind: 'pan', last: at, start: at }
     setIsPanning(true)
     capture(event)
   }
@@ -411,6 +415,13 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     const current = gesture.current
     gesture.current = null
     setIsPanning(false)
+    if (current?.kind === 'pan') {
+      const dragged = Math.hypot(
+        current.last.x - current.start.x,
+        current.last.y - current.start.y,
+      )
+      if (dragged < DRAG_THRESHOLD) onClearSelection?.()
+    }
     if (current?.kind === 'node' && !current.moved) {
       onSelectFeature(current.node.id)
     }

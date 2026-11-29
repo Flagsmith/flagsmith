@@ -1167,6 +1167,7 @@ const EnvironmentDependencyExplorerModal: FC<
                         onRegisterViewport={(api) => {
                           graphViewportApi.current = api
                         }}
+                        onClearSelection={clearSelection}
                         simulationMode={workspaceMode === 'simulate'}
                         simulationModifiedIds={simulationModifiedIds}
                         simulationNodeCaptions={simulationNodeCaptions}
