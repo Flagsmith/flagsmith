@@ -86,14 +86,15 @@ def create_audit_log_from_historical_record(  # type: ignore[no-untyped-def]
     model_class = AuditLog.get_history_record_model_class(history_record_class_path)
     history_instance = model_class.objects.get(history_id=history_instance_id)  # type: ignore[attr-defined]
 
+    instance = history_instance.instance
     if (
         history_instance.history_type == "~"
         and history_instance.prev_record
         and not history_instance.diff_against(history_instance.prev_record).changes
+        and not instance.should_create_audit_log_for_unchanged_history(history_instance)
     ):
         return
 
-    instance = history_instance.instance
     if instance.get_skip_create_audit_log():
         return
 

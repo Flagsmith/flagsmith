@@ -11,8 +11,9 @@ from pytest_mock import MockerFixture
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from audit.models import AuditLog
 from audit.tasks import create_feature_state_went_live_audit_log
-from features.models import FeatureState
+from features.models import FeatureState, FeatureStateValue
 from features.workflows.core.models import ChangeRequest
 from users.models import FFAdminUser
 
@@ -279,6 +280,68 @@ def test_update_feature_live__legacy_versioning__webhook_payload_has_correct_pre
     assert payload["data"]["previous_state"]["feature_state_value"] == previous_value
     assert payload["data"]["new_state"]["enabled"] is True
     assert payload["data"]["new_state"]["feature_state_value"] == "new_value"
+
+
+@responses.activate
+def test_restore_feature_state_value_after_direct_database_write__creates_audit_log_and_webhook(
+    admin_client: APIClient,
+    environment: int,
+    feature: int,
+    environment_webhook: str,
+) -> None:
+    # Given
+    feature_state = FeatureState.objects.get(
+        environment_id=environment, feature_id=feature
+    )
+    feature_state_value = feature_state.feature_state_value
+    original_value = feature_state_value.string_value
+    assert original_value is not None
+    FeatureStateValue.objects.filter(pk=feature_state_value.pk).update(
+        string_value="changed outside Flagsmith"
+    )
+    responses.add(responses.POST, environment_webhook, status=200)
+    audit_log_count = AuditLog.objects.count()
+
+    # When
+    response = admin_client.patch(
+        f"/api/v1/environments/{feature_state.environment.api_key}/featurestates/{feature_state.id}/",
+        data={"feature_state_value": original_value},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert AuditLog.objects.count() == audit_log_count + 1
+    assert list(_extract_webhook_payloads("FLAG_UPDATED"))
+
+
+@responses.activate
+def test_update_feature_state_value__unchanged__does_not_create_audit_log_or_webhook(
+    admin_client: APIClient,
+    environment: int,
+    feature: int,
+    environment_webhook: str,
+) -> None:
+    # Given
+    feature_state = FeatureState.objects.get(
+        environment_id=environment, feature_id=feature
+    )
+    original_value = feature_state.feature_state_value.string_value
+    assert original_value is not None
+    responses.add(responses.POST, environment_webhook, status=200)
+    audit_log_count = AuditLog.objects.count()
+
+    # When
+    response = admin_client.patch(
+        f"/api/v1/environments/{feature_state.environment.api_key}/featurestates/{feature_state.id}/",
+        data={"feature_state_value": original_value},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert AuditLog.objects.count() == audit_log_count
+    assert not list(_extract_webhook_payloads("FLAG_UPDATED"))
 
 
 @pytest.mark.parametrize(

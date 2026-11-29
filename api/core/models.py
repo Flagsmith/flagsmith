@@ -154,6 +154,12 @@ class AbstractBaseAuditableModel(models.Model):
         """Override if audit log records should be written when model is updated"""
         return None
 
+    def should_create_audit_log_for_unchanged_history(
+        self, history_instance: typing.Any
+    ) -> bool:
+        """Override when an update is meaningful despite matching its prior history row."""
+        return False
+
     def get_delete_log_message(self, history_instance) -> typing.Optional[str]:  # type: ignore[no-untyped-def]
         """Override if audit log records should be written when model is deleted"""
         return None

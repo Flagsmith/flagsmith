@@ -1172,6 +1172,36 @@ class FeatureStateValue(
 
     objects = FeatureStateValueManager()  # type: ignore[misc]
 
+    _DIRECT_DATABASE_RESTORE_HISTORY_REASON = "value restored after direct database write"
+    _VALUE_FIELDS = ("type", "boolean_value", "integer_value", "string_value")
+
+    def save(self, *args: typing.Any, **kwargs: typing.Any) -> None:
+        restored_after_direct_database_write = False
+        if self.pk:
+            persisted_value = self._base_manager.filter(pk=self.pk).values(
+                *self._VALUE_FIELDS
+            ).first()
+            latest_history = self.history.first()
+            if (
+                persisted_value
+                and latest_history
+                and any(
+                    persisted_value[field] != getattr(self, field)
+                    for field in self._VALUE_FIELDS
+                )
+                and all(
+                    getattr(latest_history, field) == getattr(self, field)
+                    for field in self._VALUE_FIELDS
+                )
+            ):
+                self._change_reason = self._DIRECT_DATABASE_RESTORE_HISTORY_REASON
+                restored_after_direct_database_write = True
+        try:
+            super().save(*args, **kwargs)
+        finally:
+            if restored_after_direct_database_write:
+                del self._change_reason
+
     def clone(self, feature_state: FeatureState) -> "FeatureStateValue":
         clone = deepcopy(self)
         clone.id = None
@@ -1197,6 +1227,14 @@ class FeatureStateValue(
 
         except FeatureState.DoesNotExist:
             return True
+
+    def should_create_audit_log_for_unchanged_history(
+        self, history_instance: typing.Any
+    ) -> bool:
+        return (
+            history_instance.history_change_reason
+            == self._DIRECT_DATABASE_RESTORE_HISTORY_REASON
+        )
 
     def get_update_log_message(self, history_instance) -> typing.Optional[str]:  # type: ignore[no-untyped-def]
         fs = self.feature_state
