@@ -18,6 +18,8 @@ const ExplorerModeSwitch: FC<ExplorerModeSwitchProps> = ({
     className='dependency-explorer-mode-switch'
     role='group'
     aria-label='Explorer workspace mode'
+    onPointerDown={(e) => e.stopPropagation()}
+    onClick={(e) => e.stopPropagation()}
   >
     <Button
       type='button'

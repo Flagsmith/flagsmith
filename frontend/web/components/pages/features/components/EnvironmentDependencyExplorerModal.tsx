@@ -717,18 +717,19 @@ const EnvironmentDependencyExplorerModal: FC<
   useEffect(() => {
     if (isOpen) setModalTitle(explorerTitle)
   }, [isOpen, resolvedEnvName, workspaceMode])
+  const resetSimulationState = simulation.resetAll
   useEffect(() => {
     if (!isOpen) {
       setRelationshipFocusId(null)
       relationshipFocusRestore.current = null
-      simulation.resetAll()
+      resetSimulationState()
       setWorkspaceMode('explore')
     }
-  }, [isOpen, simulation])
+  }, [isOpen, resetSimulationState])
   useEffect(() => {
-    simulation.resetAll()
+    resetSimulationState()
     setWorkspaceMode('explore')
-  }, [environmentId, simulation])
+  }, [environmentId, resetSimulationState])
   const emptyMessage = dependencyExplorerEmptyMessage(
     draft.edges.length,
     filteredEdges.length,
