@@ -14,6 +14,7 @@ import { EdgeChangeStatus, EdgeKey, edgeKey } from './dependencyDraft'
 import AddPrerequisiteControl from './AddPrerequisiteControl'
 import { DependencyDraft } from './useDependencyDraft'
 import { statusColour } from './graphTheme'
+import { FocusRelationshipsIcon } from './ExplorerIcons'
 
 type SelectedFeaturePanelProps = {
   environmentId: string
@@ -24,6 +25,8 @@ type SelectedFeaturePanelProps = {
   onClear: () => void
   onOpenFeature: (featureId: number) => void
   onSelectFeature: (featureId: number) => void
+  onEnterRelationshipFocus?: () => void
+  relationshipFocusActive?: boolean
 }
 
 const changeBadge = (status: EdgeChangeStatus) =>
@@ -85,13 +88,17 @@ const PrerequisiteFeatureDetails: FC<{
   states: Map<number, FeatureEnvironmentDependencyState>
   onOpenFeature: (featureId: number) => void
   onSelectFeature: (featureId: number) => void
+  onEnterRelationshipFocus?: () => void
+  relationshipFocusActive?: boolean
 }> = ({
   activeDependents,
   environmentId,
   feature,
   isEditing,
+  onEnterRelationshipFocus,
   onOpenFeature,
   onSelectFeature,
+  relationshipFocusActive = false,
   states,
   statusOf,
   totalPrereqs,
@@ -251,13 +258,27 @@ const PrerequisiteFeatureDetails: FC<{
         </>
       )}
 
-      <Button
-        theme='outline'
-        className='dependency-explorer-feature-details-open'
-        onClick={() => onOpenFeature(feature.id)}
-      >
-        Open feature
-      </Button>
+      <div className='dependency-explorer-feature-details-actions'>
+        {(activeDependents.length > 0 || totalPrereqs > 0) &&
+          onEnterRelationshipFocus && (
+            <Button
+              theme='primary'
+              className='w-100 d-flex align-items-center justify-content-center gap-2'
+              onClick={onEnterRelationshipFocus}
+              disabled={relationshipFocusActive}
+            >
+              <FocusRelationshipsIcon width={16} height={16} />
+              Focus relationships
+            </Button>
+          )}
+        <Button
+          theme='outline'
+          className='dependency-explorer-feature-details-open'
+          onClick={() => onOpenFeature(feature.id)}
+        >
+          Open feature
+        </Button>
+      </div>
     </div>
   )
 }
@@ -267,8 +288,10 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
   edges,
   environmentId,
   feature,
+  onEnterRelationshipFocus,
   onOpenFeature,
   onSelectFeature,
+  relationshipFocusActive = false,
   states,
 }) => {
   const { isEditing } = draft
@@ -293,6 +316,8 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
     statusOf,
   )
 
+  const relationshipCount = activePrerequisites.length + activeDependents.length
+
   if (prerequisitePanel) {
     return (
       <PrerequisiteFeatureDetails
@@ -303,8 +328,10 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
         isEditing={isEditing}
         statusOf={statusOf}
         states={states}
+        onEnterRelationshipFocus={onEnterRelationshipFocus}
         onOpenFeature={onOpenFeature}
         onSelectFeature={onSelectFeature}
+        relationshipFocusActive={relationshipFocusActive}
       />
     )
   }
@@ -450,13 +477,26 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
         />
       )}
 
-      <Button
-        theme='outline'
-        className='dependency-explorer-feature-details-open'
-        onClick={() => onOpenFeature(feature.id)}
-      >
-        Open feature
-      </Button>
+      <div className='dependency-explorer-feature-details-actions'>
+        {relationshipCount > 0 && onEnterRelationshipFocus && (
+          <Button
+            theme='primary'
+            className='w-100 d-flex align-items-center justify-content-center gap-2'
+            onClick={onEnterRelationshipFocus}
+            disabled={relationshipFocusActive}
+          >
+            <FocusRelationshipsIcon width={16} height={16} />
+            Focus relationships
+          </Button>
+        )}
+        <Button
+          theme='outline'
+          className='dependency-explorer-feature-details-open'
+          onClick={() => onOpenFeature(feature.id)}
+        >
+          Open feature
+        </Button>
+      </div>
     </div>
   )
 }

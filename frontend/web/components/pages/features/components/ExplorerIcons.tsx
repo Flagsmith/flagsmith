@@ -42,3 +42,16 @@ export const RightPanelIcon: FC<IconProps> = ({ height = 16, width = 16 }) => (
     <path d='M14 5v14' />
   </svg>
 )
+
+export const FocusRelationshipsIcon: FC<IconProps> = ({
+  height = 16,
+  width = 16,
+}) => (
+  <svg {...svg} width={width} height={height} aria-hidden>
+    <path d='M4 8h3M17 8h3M8.5 8h7' />
+    <circle cx='8' cy='8' r='3.25' />
+    <circle cx='16' cy='8' r='3.25' />
+    <path d='M6.5 8h7' opacity='0' />
+    <rect x='3' y='3' width='18' height='18' rx='2' strokeDasharray='3 2' />
+  </svg>
+)

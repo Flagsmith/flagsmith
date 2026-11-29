@@ -36,7 +36,13 @@ import {
 } from './graphTheme'
 import GraphNodeView, { TargetState } from './GraphNodeView'
 import GraphCanvasControls from './GraphCanvasControls'
-import { Point, useGraphViewport } from './useGraphViewport'
+import { Point, Viewport, useGraphViewport } from './useGraphViewport'
+
+export type DependencyGraphViewportApi = {
+  captureViewport: () => Viewport
+  restoreViewport: (viewport: Viewport) => void
+  fit: () => void
+}
 
 export type GraphConnect = {
   canConnect: (featureId: number, prerequisiteId: number) => ConnectCheck
@@ -73,6 +79,11 @@ type EnvironmentDependencyGraphSvgProps = {
   onCanvasContextMenu?: (client: { x: number; y: number }) => void
   evaluationNote?: string
   focusFeatureRequest?: { featureId: number; nonce: number } | null
+  /** Hides unrelated nodes instead of fading them when a feature is selected. */
+  relationshipFocusMode?: boolean
+  /** Recenters and scales the visible layout (for example after entering focus). */
+  fitContentRequest?: number
+  onRegisterViewport?: (api: DependencyGraphViewportApi | null) => void
 }
 
 type Gesture =
@@ -158,8 +169,10 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   edges,
   evaluationNote,
   extraFeatureIds = NO_EXTRAS,
+  fitContentRequest = 0,
   focusFeatureRequest = null,
   features,
+  onRegisterViewport,
   onCanvasContextMenu,
   onDropFeature,
   onMoveNode,
@@ -167,6 +180,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   onSelectEdge,
   onSelectFeature,
   positions,
+  relationshipFocusMode = false,
   selectedEdgeKey = null,
   selectedFeatureId,
 }) => {
@@ -200,6 +214,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   const {
     centerOn,
     fit,
+    getViewport,
     panBy,
     setViewport,
     toWorld,
@@ -209,12 +224,33 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     zoomPercent,
   } = graphViewport
   useEffect(() => {
-    if (!focusFeatureRequest) return
+    onRegisterViewport?.({
+      captureViewport: getViewport,
+      fit,
+      restoreViewport: setViewport,
+    })
+    return () => onRegisterViewport?.(null)
+  }, [fit, getViewport, onRegisterViewport, setViewport])
+
+  useEffect(() => {
+    if (!focusFeatureRequest || relationshipFocusMode) return
     const node = nodes.find((entry) => entry.id === focusFeatureRequest.featureId)
     if (!node) return
     const { height: nodeH } = graphNodeDimensions
     centerOn(node.x + W / 2, node.y + nodeH / 2, Math.max(viewTransform.k, 0.9))
-  }, [focusFeatureRequest, nodes, centerOn, viewTransform.k])
+  }, [
+    focusFeatureRequest,
+    nodes,
+    centerOn,
+    viewTransform.k,
+    relationshipFocusMode,
+  ])
+
+  useEffect(() => {
+    if (!fitContentRequest) return
+    const id = window.requestAnimationFrame(() => fit())
+    return () => window.cancelAnimationFrame(id)
+  }, [fit, fitContentRequest])
 
   useEffect(() => {
     const svg = svgRef.current
@@ -231,7 +267,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     })
     observer.observe(svg)
     return () => observer.disconnect()
-  }, [fit, nodes.length])
+  }, [fit, nodes.length, relationshipFocusMode])
 
   const targetChecks = useMemo(() => {
     if (!preview || !connect) return null
@@ -596,7 +632,8 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
               to,
               endOffsets.get(`${link.fromKey}->${link.toKey}`) ?? 0,
             )
-            const faded = hasSelection && !active && status === 'live'
+            const faded =
+              !relationshipFocusMode && hasSelection && !active && status === 'live'
             const label = `${from.name} requires ${to.name}${
               status === 'added'
                 ? ', pending addition'

@@ -106,6 +106,7 @@ export const useGraphViewport = (
   return {
     centerOn,
     fit,
+    getViewport: () => current.current,
     panBy: (dx: number, dy: number) =>
       setViewport((v) => ({ ...v, x: v.x + dx, y: v.y + dy })),
     setViewport,

@@ -24,12 +24,18 @@ import {
 import { getDependenciesMode } from 'components/modals/create-feature/tabs/FeatureDependenciesTab/dependenciesMode'
 import { dependencyExplorerEmptyMessage } from './environmentDependencyGraph'
 import EnvironmentDependencyGraphSvg, {
+  DependencyGraphViewportApi,
   GraphConnect,
 } from './EnvironmentDependencyGraphSvg'
 import FeaturePalette from './FeaturePalette'
 import ConnectTargetPicker from './ConnectTargetPicker'
 import { nodeKey } from './environmentDependencyLayout'
-import { Point } from './useGraphViewport'
+import { Point, Viewport } from './useGraphViewport'
+import {
+  directRelationshipEdges,
+  relationshipFocusSummary,
+} from './dependencyExplorerFocus'
+import { FocusRelationshipsIcon } from './ExplorerIcons'
 import DependencyExplorerTable from './DependencyExplorerTable'
 import DependencyEditBar from './DependencyEditBar'
 import DependencyChangesReview from './DependencyChangesReview'
@@ -79,6 +85,8 @@ const isTyping = (target: EventTarget | null) =>
   (target.isContentEditable ||
     ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName))
 
+const NO_GRAPH_EXTRAS: number[] = []
+
 const EnvironmentDependencyExplorerModal: FC<
   EnvironmentDependencyExplorerModalProps
 > = ({
@@ -111,6 +119,18 @@ const EnvironmentDependencyExplorerModal: FC<
   const [focusFeatureRequest, setFocusFeatureRequest] = useState<{
     featureId: number
     nonce: number
+  } | null>(null)
+  const [relationshipFocusId, setRelationshipFocusId] = useState<number | null>(
+    null,
+  )
+  const [fitContentRequest, setFitContentRequest] = useState(0)
+  const graphViewportApi = useRef<DependencyGraphViewportApi | null>(null)
+  const relationshipFocusRestore = useRef<{
+    positions: Record<string, Point>
+    extraIds: number[]
+    filterText: string
+    stateFilter: DependencyExplorerFilter
+    viewport: Viewport
   } | null>(null)
 
   const { data, isError, isLoading, refetch } =
@@ -174,6 +194,28 @@ const EnvironmentDependencyExplorerModal: FC<
       ),
     [draft.edges, stateFilter, explorerGraph, filterText, states],
   )
+  const relationshipFocusEdges = useMemo(() => {
+    if (relationshipFocusId === null) return []
+    const isDraftEdgeVisible = (featureId: number, prerequisiteId: number) =>
+      draft.edgeStatus(edgeKey(featureId, prerequisiteId)) !== 'removed'
+    return directRelationshipEdges(relationshipFocusId, draft.edges, (edge) =>
+      isDraftEdgeVisible(edge.feature.id, edge.prerequisite.id),
+    )
+  }, [relationshipFocusId, draft.edges, draft.count])
+  const relationshipFocusStats = useMemo(() => {
+    if (relationshipFocusId === null) return null
+    return relationshipFocusSummary(
+      relationshipFocusId,
+      draft.edges,
+      (edge) =>
+        draft.edgeStatus(edgeKey(edge.feature.id, edge.prerequisite.id)) !==
+        'removed',
+    )
+  }, [relationshipFocusId, draft.edges, draft.count])
+  const graphEdges =
+    relationshipFocusId !== null ? relationshipFocusEdges : filteredEdges
+  const graphExtraIds =
+    relationshipFocusId !== null ? NO_GRAPH_EXTRAS : extraIds
   const tableRows = useMemo(
     () => buildExplorerTableRows(filteredEdges, states),
     [filteredEdges, states],
@@ -266,6 +308,43 @@ const EnvironmentDependencyExplorerModal: FC<
   const selectFeature = (featureId: number) => {
     setSelectedFeatureId(featureId)
     setSelectedEdge(null)
+    if (relationshipFocusId !== null) {
+      setRelationshipFocusId(featureId)
+      setPositions({})
+      setFitContentRequest((value) => value + 1)
+    }
+  }
+  const enterRelationshipFocus = (featureId: number) => {
+    if (relationshipFocusId === null && graphViewportApi.current) {
+      relationshipFocusRestore.current = {
+        extraIds: [...extraIds],
+        filterText,
+        positions: { ...positions },
+        stateFilter,
+        viewport: graphViewportApi.current.captureViewport(),
+      }
+    }
+    setView('graph')
+    setRelationshipFocusId(featureId)
+    setSelectedFeatureId(featureId)
+    setSelectedEdge(null)
+    setFocusFeatureRequest(null)
+    setPositions({})
+    setFitContentRequest((value) => value + 1)
+  }
+  const exitRelationshipFocus = () => {
+    const snapshot = relationshipFocusRestore.current
+    setRelationshipFocusId(null)
+    if (snapshot) {
+      setPositions(snapshot.positions)
+      setExtraIds(snapshot.extraIds)
+      setFilterText(snapshot.filterText)
+      setStateFilter(snapshot.stateFilter)
+      requestAnimationFrame(() =>
+        graphViewportApi.current?.restoreViewport(snapshot.viewport),
+      )
+      relationshipFocusRestore.current = null
+    }
   }
   const viewFeatureInGraph = (featureId: number) => {
     if (!connectedIds.has(featureId)) addToCanvas(featureId)
@@ -472,11 +551,26 @@ const EnvironmentDependencyExplorerModal: FC<
   useEffect(() => {
     if (isOpen) setModalTitle(explorerTitle)
   }, [isOpen, resolvedEnvName, draft.isEditing])
+  useEffect(() => {
+    if (!isOpen) {
+      setRelationshipFocusId(null)
+      relationshipFocusRestore.current = null
+    }
+  }, [isOpen])
   const emptyMessage = dependencyExplorerEmptyMessage(
     draft.edges.length,
     filteredEdges.length,
   )
-  const showGraph = !!filteredEdges.length || !!extraIds.length
+  const showGraph =
+    relationshipFocusId !== null ||
+    !!filteredEdges.length ||
+    !!extraIds.length
+  const focusCenterName =
+    relationshipFocusId !== null
+      ? draft.nameOf(relationshipFocusId) ??
+        states.get(relationshipFocusId)?.name ??
+        'Feature'
+      : ''
   // An undo can take away the selected relationship.
   const shownEdge =
     selectedEdge &&
@@ -522,6 +616,10 @@ const EnvironmentDependencyExplorerModal: FC<
           onClear={clearSelection}
           onOpenFeature={onOpenFeatureEditor}
           onSelectFeature={selectFeature}
+          onEnterRelationshipFocus={() =>
+            enterRelationshipFocus(selectedState.id)
+          }
+          relationshipFocusActive={relationshipFocusId !== null}
         />
       )}
       {inThreePanes && !shownEdge && !selectedState && (
@@ -633,8 +731,14 @@ const EnvironmentDependencyExplorerModal: FC<
                 onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   setFilterText(e.target.value)
                 }
-                placeholder='Search features…'
-                aria-label='Search features'
+                placeholder={
+                  view === 'table'
+                    ? 'Search dependencies…'
+                    : 'Search features…'
+                }
+                aria-label={
+                  view === 'table' ? 'Search dependencies' : 'Search features'
+                }
               />
             </div>
             <select
@@ -682,12 +786,66 @@ const EnvironmentDependencyExplorerModal: FC<
                 theme={view === 'table' ? 'primary' : 'outline'}
                 size='small'
                 className={view === 'table' ? '' : 'text-muted'}
-                onClick={() => setView('table')}
+                onClick={() => {
+                  if (relationshipFocusId !== null) exitRelationshipFocus()
+                  setView('table')
+                }}
               >
                 Table
               </Button>
             </div>
           </div>
+
+          {relationshipFocusId !== null && relationshipFocusStats && (
+            <div
+              className='dependency-explorer-focus-bar'
+              role='status'
+              aria-live='polite'
+            >
+              <div className='dependency-explorer-focus-bar-icon' aria-hidden>
+                <FocusRelationshipsIcon width={18} height={18} />
+              </div>
+              <div className='dependency-explorer-focus-bar-copy'>
+                <div className='dependency-explorer-focus-bar-title'>
+                  Focused dependency view
+                </div>
+                <div className='dependency-explorer-focus-bar-meta'>
+                  {focusCenterName}
+                  {' · '}
+                  {relationshipFocusStats.relationshipCount}{' '}
+                  {relationshipFocusStats.relationshipCount === 1
+                    ? 'relationship'
+                    : 'relationships'}
+                  {relationshipFocusStats.dependentCount > 0 && (
+                    <>
+                      {' · '}
+                      {relationshipFocusStats.dependentCount} direct{' '}
+                      {relationshipFocusStats.dependentCount === 1
+                        ? 'dependent'
+                        : 'dependents'}
+                    </>
+                  )}
+                  {relationshipFocusStats.prerequisiteCount > 0 && (
+                    <>
+                      {' · '}
+                      {relationshipFocusStats.prerequisiteCount}{' '}
+                      {relationshipFocusStats.prerequisiteCount === 1
+                        ? 'prerequisite'
+                        : 'prerequisites'}
+                    </>
+                  )}
+                </div>
+              </div>
+              <Button
+                theme='outline'
+                size='small'
+                className='dependency-explorer-focus-bar-exit'
+                onClick={exitRelationshipFocus}
+              >
+                Exit focus
+              </Button>
+            </div>
+          )}
 
           {isLoading && (
             <div className='text-muted py-5 text-center' aria-live='polite'>
@@ -739,7 +897,7 @@ const EnvironmentDependencyExplorerModal: FC<
                   <div className='dependency-explorer-workspace-canvas'>
                     {showGraph ? (
                       <EnvironmentDependencyGraphSvg
-                        edges={filteredEdges}
+                        edges={graphEdges}
                         features={draft.states}
                         selectedFeatureId={selectedFeatureId}
                         onSelectFeature={selectFeature}
@@ -748,7 +906,7 @@ const EnvironmentDependencyExplorerModal: FC<
                         edgeStatus={
                           draft.isEditing ? draft.edgeStatus : undefined
                         }
-                        extraFeatureIds={extraIds}
+                        extraFeatureIds={graphExtraIds}
                         positions={positions}
                         onMoveNode={(key, at) =>
                           setPositions((current) => ({ ...current, [key]: at }))
@@ -762,6 +920,11 @@ const EnvironmentDependencyExplorerModal: FC<
                         }}
                         evaluationNote='Environment-level evaluation'
                         focusFeatureRequest={focusFeatureRequest}
+                        relationshipFocusMode={relationshipFocusId !== null}
+                        fitContentRequest={fitContentRequest}
+                        onRegisterViewport={(api) => {
+                          graphViewportApi.current = api
+                        }}
                       />
                     ) : (
                       <div

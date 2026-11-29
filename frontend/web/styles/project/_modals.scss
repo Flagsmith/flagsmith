@@ -255,6 +255,53 @@ $side-width: 800px;
     min-height: 0;
   }
 
+  .dependency-explorer-focus-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-default);
+    border-radius: 10px;
+    background: var(--color-surface-default);
+  }
+
+  .dependency-explorer-focus-bar-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $primary;
+    flex-shrink: 0;
+  }
+
+  .dependency-explorer-focus-bar-copy {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .dependency-explorer-focus-bar-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-default);
+  }
+
+  .dependency-explorer-focus-bar-meta {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    line-height: 1.35;
+  }
+
+  .dependency-explorer-focus-bar-exit {
+    flex-shrink: 0;
+  }
+
+  .dependency-explorer-feature-details-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
   .dependency-explorer-workspace {
     display: grid;
     grid-template-columns: 220px minmax(0, 1fr);
