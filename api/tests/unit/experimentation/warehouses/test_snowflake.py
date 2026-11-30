@@ -38,6 +38,7 @@ from experimentation.warehouses.snowflake import (
     SnowflakeTimeout,
     SnowflakeWarehouse,
 )
+from tests.unit.experimentation.conftest import read_events_sql
 from tests.unit.experimentation.warehouses.test_snowflake_queries import (
     CONVERSIONS_HOUR_SQL,
     EVENT_NAMES_SQL,
@@ -864,7 +865,7 @@ def test_run__unusable_result__raises(
 
 def test_events_table_column_types__events_sql__stay_in_sync() -> None:
     # Given
-    events_sql = SNOWFLAKE_EVENTS_SQL_PATH.read_text()
+    events_sql = read_events_sql(SNOWFLAKE_EVENTS_SQL_PATH)
 
     # When
     column_types = re.findall(r"^ +([A-Z_]+) +([A-Z_]+)", events_sql, re.MULTILINE)

@@ -225,6 +225,18 @@ POSTGRES_EVENTS_SQL_PATH = (
 )
 
 
+def read_events_sql(path: Path) -> str:
+    """Read a warehouse's events.sql from the repository root.
+
+    Skips the test when the file isn't there, i.e. when the suite runs from an
+    installed `flagsmith-api` (as flagsmith-private's CI does) rather than from
+    a checkout of this repository.
+    """
+    if not path.exists():  # pragma: no cover
+        pytest.skip(f"{path} requires a checkout of the Flagsmith repository")
+    return path.read_text()
+
+
 @dataclass
 class PostgresWarehouseSchema:
     """An events table in its own schema, managed over a separate autocommit
@@ -252,7 +264,9 @@ def postgres_warehouse_schema(db: None) -> Iterator[PostgresWarehouseSchema]:
         admin.autocommit = True
         with admin.cursor() as cursor:
             cursor.execute(
-                POSTGRES_EVENTS_SQL_PATH.read_text().replace("flagsmith_exp", schema)
+                read_events_sql(POSTGRES_EVENTS_SQL_PATH).replace(
+                    "flagsmith_exp", schema
+                )
             )
             yield PostgresWarehouseSchema(
                 cursor=cursor,
