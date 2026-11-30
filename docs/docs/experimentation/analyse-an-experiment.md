@@ -55,9 +55,9 @@ growing one means users are slipping between variations.
 
 ## Pausing the experiment
 
-Pausing an experiment (**Pause Experiment**, or the `pause` API action) changes its status to **Paused**, but not what
-users are served: the flag keeps splitting new identities across the variations as configured. To stop serving a
-variation, end the experiment and choose what the flag serves next.
+Pausing an experiment (**Pause Experiment**, or the `pause` API action) changes its status to **Paused**. The flag
+keeps splitting new identities across the variations as configured, but exposure events are not collected anymore. To
+stop serving a variation, end the experiment and choose what the flag serves next.
 
 ## Ending the experiment
 
