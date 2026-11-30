@@ -21,11 +21,20 @@ export const useTabScroller = (
   useLayoutEffect(() => {
     const el = ref.current
     if (!enabled || !el) return
-    const update = () =>
-      setEdges({
+    const update = () => {
+      const next = {
         canScrollEnd: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
         canScrollStart: el.scrollLeft > 1,
-      })
+      }
+      // Keeps the same state while scrolling, so the tabs only re-render
+      // when an edge changes
+      setEdges((prev) =>
+        prev.canScrollEnd === next.canScrollEnd &&
+        prev.canScrollStart === next.canScrollStart
+          ? prev
+          : next,
+      )
+    }
     update()
     el.addEventListener('scroll', update, { passive: true })
     const observer =
