@@ -180,12 +180,11 @@ RUN --mount=type=secret,id=codeartifact_token \
   --mount=type=cache,target=/root/.cache/uv \
   UV_INDEX_FLAGSMITH_PYPI_PRODUCTION_USERNAME=aws \
   UV_INDEX_FLAGSMITH_PYPI_PRODUCTION_PASSWORD="$(cat /run/secrets/codeartifact_token)" \
-  make install-packages opts='--extra dev --extra private' && \
-  make integrate-private-tests && \
+  make install-packages opts='--extra dev --extra private --extra private-tests' && \
   git config --global --unset credential.helper && \
   rm -f ${HOME}/.git-credentials
 
-CMD ["make", "test"]
+CMD ["sh", "-c", "make test && make test-private"]
 
 # - Target (shippable) stages
 # * private-cloud-api [api-runtime-private, build-python-private]
