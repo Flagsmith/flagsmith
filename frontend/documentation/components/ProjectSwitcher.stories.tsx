@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from 'storybook'
 import { userEvent, within } from 'storybook/test'
 
-import SwitcherPopoverLayout from 'components/navigation/ProjectSwitcher/components/SwitcherPopoverLayout'
-import SwitcherSheetLayout from 'components/navigation/ProjectSwitcher/components/SwitcherSheetLayout'
+import SwitcherColumnsPanel from 'components/navigation/ProjectSwitcher/components/SwitcherContainer/SwitcherColumnsPanel'
+import SwitcherStepsPanel from 'components/navigation/ProjectSwitcher/components/SwitcherContainer/SwitcherStepsPanel'
 import EmptyState from 'components/EmptyState'
 import Button from 'components/base/forms/Button'
 
@@ -34,7 +34,7 @@ const noProjects = (
   />
 )
 
-const meta: Meta<typeof SwitcherPopoverLayout> = {
+const meta: Meta<typeof SwitcherColumnsPanel> = {
   args: {
     onCreateOrganisation: noop,
     onCreateProject: noop,
@@ -54,7 +54,7 @@ const meta: Meta<typeof SwitcherPopoverLayout> = {
       selectedId: 10,
     },
   },
-  component: SwitcherPopoverLayout,
+  component: SwitcherColumnsPanel,
   decorators: [
     // The popover's frame, or the sheet's on the phone stories
     (Story, { parameters }) =>
@@ -72,7 +72,7 @@ const meta: Meta<typeof SwitcherPopoverLayout> = {
     docs: {
       description: {
         component:
-          'The organisation and project switcher opened from the breadcrumb chevrons. A popover with two panes on desktop, a bottom sheet on phones. These stories render the layouts with fixed data; the switcher itself loads organisations and projects.',
+          'The organisation and project switcher opened from the breadcrumb chevrons. A popover with two panes on desktop, a bottom sheet on phones. These stories render the panels with fixed data; the switcher itself loads organisations and projects.',
       },
     },
     layout: 'centered',
@@ -81,7 +81,7 @@ const meta: Meta<typeof SwitcherPopoverLayout> = {
 }
 export default meta
 
-type Story = StoryObj<typeof SwitcherPopoverLayout>
+type Story = StoryObj<typeof SwitcherColumnsPanel>
 
 export const Default: Story = {}
 
@@ -146,7 +146,7 @@ export const NoCreatePermission: Story = {
 const phone: Story = {
   globals: { viewport: { isRotated: false, value: 'mobile1' } },
   parameters: { layout: 'fullscreen', sheet: true },
-  render: SwitcherSheetLayout,
+  render: SwitcherStepsPanel,
 }
 
 export const Sheet: Story = phone

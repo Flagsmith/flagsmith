@@ -7,7 +7,7 @@ import { colorIconAction } from 'common/theme/tokens'
 
 import './SwitcherItem.scss'
 
-export type SwitcherVariant = 'popover' | 'sheet'
+export type SwitcherVariant = 'compact' | 'touch'
 
 type SwitcherItemProps = {
   name: string
@@ -28,7 +28,7 @@ const SwitcherItem: FC<SwitcherItemProps> = ({
       'switcher-item d-flex align-items-center gap-2 w-100 px-3 py-2 rounded-md text-start',
       {
         'bg-surface-action-subtle': selected,
-        'switcher-item--sheet': variant === 'sheet',
+        'switcher-item--touch': variant === 'touch',
       },
     )}
     aria-current={selected || undefined}

@@ -5,7 +5,7 @@ import Popover from 'components/base/Popover'
 import BareButton from 'components/base/forms/BareButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
-import SwitcherPanel from './components/SwitcherPanel'
+import SwitcherContainer from './components/SwitcherContainer'
 import './ProjectSwitcher.scss'
 
 type ProjectSwitcherProps = {
@@ -54,7 +54,11 @@ const ProjectSwitcher: FC<ProjectSwitcherProps> = ({
       )}
     >
       {(close, asSheet) => (
-        <SwitcherPanel asSheet={asSheet} close={close} projectId={projectId} />
+        <SwitcherContainer
+          asSheet={asSheet}
+          close={close}
+          projectId={projectId}
+        />
       )}
     </Popover>
   </span>

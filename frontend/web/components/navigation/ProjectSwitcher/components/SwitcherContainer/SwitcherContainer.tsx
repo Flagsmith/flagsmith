@@ -2,26 +2,26 @@ import { FC } from 'react'
 import Button from 'components/base/forms/Button'
 import EmptyState from 'components/EmptyState'
 import useSwitcher from 'components/navigation/ProjectSwitcher/hooks/useSwitcher'
-import SwitcherPopoverLayout from './SwitcherPopoverLayout'
-import SwitcherSheetLayout from './SwitcherSheetLayout'
+import SwitcherColumnsPanel from './SwitcherColumnsPanel'
+import SwitcherStepsPanel from './SwitcherStepsPanel'
 
-type SwitcherPanelProps = {
+type SwitcherContainerProps = {
   asSheet: boolean
   close: () => void
   projectId?: number
 }
 
-const SwitcherPanel: FC<SwitcherPanelProps> = ({
+const SwitcherContainer: FC<SwitcherContainerProps> = ({
   asSheet,
   close,
   projectId,
 }) => {
   const switcher = useSwitcher(close)
   const { organisation, organisations, projects } = switcher
-  const Layout = asSheet ? SwitcherSheetLayout : SwitcherPopoverLayout
+  const Panel = asSheet ? SwitcherStepsPanel : SwitcherColumnsPanel
 
   return (
-    <Layout
+    <Panel
       organisation={organisation}
       onCreateOrganisation={switcher.createOrganisation}
       onCreateProject={switcher.createProject}
@@ -56,4 +56,4 @@ const SwitcherPanel: FC<SwitcherPanelProps> = ({
   )
 }
 
-export default SwitcherPanel
+export default SwitcherContainer

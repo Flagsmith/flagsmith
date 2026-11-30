@@ -62,7 +62,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
   onRetry,
   onSelect,
   selectedId,
-  variant = 'popover',
+  variant = 'compact',
 }) => {
   const [search, setSearch] = useState('')
   const matches = filterByName(items, search)
@@ -127,7 +127,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
   return (
     <div
       className={classNames('d-flex flex-column gap-1 h-100', {
-        'switcher-list--sheet': variant === 'sheet',
+        'switcher-list--touch': variant === 'touch',
       })}
       onKeyDown={moveFocus}
     >

@@ -4,10 +4,10 @@ import Button from 'components/base/forms/Button'
 import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
-import SwitcherList from './SwitcherList'
-import { SwitcherLayoutProps } from 'components/navigation/ProjectSwitcher/types'
+import SwitcherList from 'components/navigation/ProjectSwitcher/components/SwitcherList'
+import { SwitcherPanelProps } from 'components/navigation/ProjectSwitcher/types'
 
-const SheetCreateAction: FC<{ label: string; onClick?: () => void }> = ({
+const StepsCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   label,
   onClick,
 }) =>
@@ -18,7 +18,7 @@ const SheetCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   ) : null
 
 // Phones: projects first, with a step into the organisations
-const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
+const SwitcherStepsPanel: FC<SwitcherPanelProps> = ({
   onCreateOrganisation,
   onCreateProject,
   organisation,
@@ -31,26 +31,25 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
   if (step === 'organisations') {
     return (
       <div className='d-flex flex-column gap-1'>
-        <div className='d-flex'>
-          <IconButton
-            autoFocus
-            variant='ghost'
-            size='small'
-            aria-label='Back to projects'
-            onClick={() => setStep('projects')}
-          >
-            <Icon name='arrow-left' width={16} />
-          </IconButton>
-        </div>
+        <IconButton
+          autoFocus
+          variant='ghost'
+          size='small'
+          className='align-self-start'
+          aria-label='Back to projects'
+          onClick={() => setStep('projects')}
+        >
+          <Icon name='arrow-left' width={16} />
+        </IconButton>
         <SwitcherList
           {...organisations}
-          variant='sheet'
+          variant='touch'
           onSelect={(organisation) => {
             pickOrganisation(organisation)
             setStep('projects')
           }}
           footer={
-            <SheetCreateAction
+            <StepsCreateAction
               label='New organisation'
               onClick={onCreateOrganisation}
             />
@@ -82,11 +81,11 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
       <SwitcherList
         key={organisation?.id}
         {...projectList}
-        variant='sheet'
+        variant='touch'
         label='Projects'
         footer={
           !!projectList.items?.length && (
-            <SheetCreateAction label='New project' onClick={onCreateProject} />
+            <StepsCreateAction label='New project' onClick={onCreateProject} />
           )
         }
       />
@@ -94,4 +93,4 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
   )
 }
 
-export default SwitcherSheetLayout
+export default SwitcherStepsPanel

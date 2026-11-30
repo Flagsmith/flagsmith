@@ -3,11 +3,11 @@ import BareButton from 'components/base/forms/BareButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
 import SwitcherList from 'components/navigation/ProjectSwitcher/components/SwitcherList'
-import { SwitcherLayoutProps } from 'components/navigation/ProjectSwitcher/types'
+import { SwitcherPanelProps } from 'components/navigation/ProjectSwitcher/types'
 
-import './SwitcherPopoverLayout.scss'
+import './SwitcherColumnsPanel.scss'
 
-const PopoverCreateAction: FC<{ label: string; onClick?: () => void }> = ({
+const ColumnsCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   label,
   onClick,
 }) =>
@@ -24,7 +24,7 @@ const PopoverCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   ) : null
 
 // Desktop: organisations beside the projects of the one picked
-const SwitcherPopoverLayout: FC<SwitcherLayoutProps> = ({
+const SwitcherColumnsPanel: FC<SwitcherPanelProps> = ({
   onCreateOrganisation,
   onCreateProject,
   organisation,
@@ -32,18 +32,18 @@ const SwitcherPopoverLayout: FC<SwitcherLayoutProps> = ({
   projectList,
 }) => (
   <div className='d-flex'>
-    <div className='switcher-popover__organisations p-2 bg-surface-subtle border-end'>
+    <div className='switcher-columns-panel__organisations p-2 bg-surface-subtle border-end'>
       <SwitcherList
         {...organisationList}
         footer={
-          <PopoverCreateAction
+          <ColumnsCreateAction
             label='New organisation'
             onClick={onCreateOrganisation}
           />
         }
       />
     </div>
-    <div className='switcher-popover__projects p-2'>
+    <div className='switcher-columns-panel__projects p-2'>
       <SwitcherList
         key={organisation?.id}
         {...projectList}
@@ -51,7 +51,7 @@ const SwitcherPopoverLayout: FC<SwitcherLayoutProps> = ({
         autoFocus
         footer={
           !!projectList.items?.length && (
-            <PopoverCreateAction
+            <ColumnsCreateAction
               label='New project'
               onClick={onCreateProject}
             />
@@ -62,4 +62,4 @@ const SwitcherPopoverLayout: FC<SwitcherLayoutProps> = ({
   </div>
 )
 
-export default SwitcherPopoverLayout
+export default SwitcherColumnsPanel
