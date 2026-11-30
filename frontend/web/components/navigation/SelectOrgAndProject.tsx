@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
+import { BodyText } from 'components/base/typography'
 import ProjectSwitcher from './ProjectSwitcher'
 import LegacyOrgAndProjectLinks from './LegacyOrgAndProjectLinks'
 import { appLevelPaths } from './constants'
@@ -57,7 +58,11 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
               projectId={projectId}
               current={!hasProject}
             />
-            {hasProject && <span className='text-secondary'>/</span>}
+            {hasProject && (
+              <BodyText inline muted>
+                /
+              </BodyText>
+            )}
           </div>
           {hasProject && (
             <ProjectSwitcher
