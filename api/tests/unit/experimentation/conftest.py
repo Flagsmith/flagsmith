@@ -20,6 +20,7 @@ from psycopg2 import sql
 from psycopg2.extensions import cursor as PgCursor
 from pytest_mock import MockerFixture
 
+import experimentation.warehouses
 from core.dataclasses import AuthorData
 from environments.models import Environment
 from experimentation.constants import WAREHOUSES_FLAG
@@ -220,9 +221,8 @@ def snowflake_connection(
     return connection
 
 
-POSTGRES_EVENTS_SQL_PATH = (
-    Path(__file__).resolve().parents[4] / "experimentation" / "postgres" / "events.sql"
-)
+WAREHOUSE_SQL_DIR = Path(experimentation.warehouses.__file__).parent / "sql"
+POSTGRES_EVENTS_SQL_PATH = WAREHOUSE_SQL_DIR / "postgres" / "events.sql"
 
 
 @dataclass
