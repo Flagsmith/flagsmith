@@ -39,7 +39,11 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
           >
             <ProjectSwitcher
               label={organisation?.name ?? ''}
-              to={Utils.getOrganisationHomePage()}
+              to={
+                organisation
+                  ? Utils.getOrganisationHomePage(`${organisation.id}`)
+                  : '/organisations'
+              }
               linkId='organisation-link'
               projectId={projectId}
               current={!hasProject}
