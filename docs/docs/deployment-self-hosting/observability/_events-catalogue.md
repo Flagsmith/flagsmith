@@ -151,8 +151,8 @@ Attributes:
 ### `cli.request.made`
 
 Logged at `info` from:
- - `api/telemetry/middleware.py:72`
- - `api/telemetry/middleware.py:74`
+ - `api/telemetry/middleware.py:71`
+ - `api/telemetry/middleware.py:73`
 
 Attributes:
  - `amplitude.user_id`
@@ -179,7 +179,6 @@ Logged at `info` from:
 Attributes:
  - `code_references.count`
  - `feature.count`
- - `organisation.id`
 
 ### `cohorts.cohort.created`
 
@@ -305,7 +304,7 @@ Attributes:
 ### `experimentation.experiment.completed`
 
 Logged at `info` from:
- - `api/experimentation/services.py:645`
+ - `api/experimentation/services.py:648`
 
 Attributes:
  - `environment.id`
@@ -362,7 +361,7 @@ Attributes:
 ### `experimentation.rollout.applied`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1183`
+ - `api/experimentation/services.py:1186`
 
 Attributes:
  - `audience.match`
@@ -378,7 +377,7 @@ Attributes:
 ### `experimentation.rollout.superseded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:774`
+ - `api/experimentation/services.py:777`
 
 Attributes:
  - `environment.id`
@@ -754,8 +753,8 @@ Attributes:
 ### `mcp.tool.called`
 
 Logged at `info` from:
- - `api/telemetry/middleware.py:48`
- - `api/telemetry/middleware.py:50`
+ - `api/telemetry/middleware.py:47`
+ - `api/telemetry/middleware.py:49`
 
 Attributes:
  - `organisation.id`
@@ -1024,9 +1023,9 @@ Attributes:
 ### `usage_reporting.run.skipped`
 
 Logged at `debug` from:
- - `api/telemetry/services.py:21`
- - `api/telemetry/services.py:24`
- - `api/telemetry/services.py:27`
+ - `api/telemetry/services.py:25`
+ - `api/telemetry/services.py:28`
+ - `api/telemetry/services.py:31`
 
 Attributes:
  - `reason`
@@ -1034,7 +1033,7 @@ Attributes:
 ### `usage_reporting.snapshot.errored`
 
 Logged at `exception` from:
- - `api/telemetry/services.py:39`
+ - `api/telemetry/services.py:43`
 
 Attributes:
 
@@ -1057,7 +1056,7 @@ Attributes:
 ### `warehouse.connection.connected`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1359`
+ - `api/experimentation/services.py:1362`
 
 Attributes:
  - `environment.id`
@@ -1069,6 +1068,7 @@ Logged at `warning` from:
  - `api/experimentation/warehouses/clickhouse.py:298`
  - `api/experimentation/warehouses/flagsmith.py:182`
  - `api/experimentation/warehouses/postgres.py:444`
+ - `api/experimentation/warehouses/snowflake.py:552`
 
 Attributes:
  - `environment.id`
@@ -1080,6 +1080,7 @@ Attributes:
 Logged at `warning` from:
  - `api/experimentation/warehouses/clickhouse.py:337`
  - `api/experimentation/warehouses/postgres.py:483`
+ - `api/experimentation/warehouses/snowflake.py:590`
 
 Attributes:
  - `environment.id`
@@ -1088,7 +1089,7 @@ Attributes:
 ### `warehouse.connection.test_event_sent`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1302`
+ - `api/experimentation/services.py:1305`
 
 Attributes:
  - `environment.id`
@@ -1097,7 +1098,7 @@ Attributes:
 ### `warehouse.connection.verification_failed`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:1334`
+ - `api/experimentation/services.py:1337`
 
 Attributes:
  - `environment.id`
@@ -1107,7 +1108,7 @@ Attributes:
 ### `warehouse.connection.verification_succeeded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1344`
+ - `api/experimentation/services.py:1347`
 
 Attributes:
  - `environment.id`

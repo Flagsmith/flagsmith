@@ -105,7 +105,8 @@ class WarehouseDeliveryStatus(models.Model):
 
 
 class SDKExperimentationEvent(models.Model):
-    """Columns match experimentation/postgres/events.sql, so the same queries read both."""
+    """Columns match experimentation/warehouses/sql/postgres/events.sql, so the same
+    queries read both."""
 
     id = models.BigAutoField(primary_key=True)
     environment_key = models.TextField()
