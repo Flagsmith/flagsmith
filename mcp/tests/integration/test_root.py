@@ -1,5 +1,4 @@
 import httpx
-import pytest
 
 from flagsmith_mcp import constants
 
@@ -19,14 +18,11 @@ async def test_root__browser_accept__redirects_to_docs(
     assert response.headers["location"] == constants.MCP_DOCS_URL
 
 
-@pytest.mark.parametrize("method", ["GET", "POST"])
 async def test_root__non_browser_request__dispatched_to_mcp_handler(
     http_client: httpx.AsyncClient,
-    method: str,
 ) -> None:
     # When an MCP client hits the bare URL (no `/mcp` suffix, no credential)
-    response = await http_client.request(
-        method,
+    response = await http_client.post(
         "/",
         headers={"Accept": "application/json, text/event-stream"},
     )

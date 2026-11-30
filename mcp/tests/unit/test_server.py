@@ -9,7 +9,7 @@ from pyfakefs.fake_filesystem import FakeFilesystem
 from pytest_mock import MockerFixture
 
 from flagsmith_mcp import config, constants, server
-from flagsmith_mcp.middleware import RootRouterMiddleware
+from flagsmith_mcp.middleware import ClientInfoSessionMiddleware, RootRouterMiddleware
 
 
 @pytest.mark.parametrize(
@@ -182,7 +182,7 @@ def test_run__metrics_port_set__metrics_server_started_with_it(
     start_http_server_mock.assert_called_once_with(9464)
 
 
-def test_run__http_transport__banner_off_uvicorn_logs_propagated(
+def test_run__http_transport__stateless_banner_off_uvicorn_logs_propagated(
     mocker: MockerFixture,
 ) -> None:
     # Given
@@ -193,12 +193,15 @@ def test_run__http_transport__banner_off_uvicorn_logs_propagated(
     # When
     server.run()
 
-    # Then the server is served on the streamable HTTP path, with logs
-    # propagated and the root router installed
+    # Then the server is served statelessly on the streamable HTTP path, with
+    # logs propagated and the root router and client info sessions installed
     _, kwargs = create_server_mock.return_value.run.call_args
     assert kwargs["transport"] == "http"
     assert kwargs["show_banner"] is False
     assert kwargs["path"] == constants.STREAMABLE_HTTP_PATH
+    assert kwargs["stateless_http"] is True
     assert kwargs["uvicorn_config"] == {"log_config": None}
-    (root_router,) = kwargs["middleware"]
-    assert root_router.cls is RootRouterMiddleware
+    assert [middleware.cls for middleware in kwargs["middleware"]] == [
+        RootRouterMiddleware,
+        ClientInfoSessionMiddleware,
+    ]
