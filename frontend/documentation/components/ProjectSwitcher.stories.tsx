@@ -1,0 +1,161 @@
+import type { Meta, StoryObj } from 'storybook'
+import { userEvent, within } from 'storybook/test'
+
+import SwitcherPopoverLayout from 'components/navigation/ProjectSwitcher/SwitcherPopoverLayout'
+import SwitcherSheetLayout from 'components/navigation/ProjectSwitcher/SwitcherSheetLayout'
+import EmptyState from 'components/EmptyState'
+import Button from 'components/base/forms/Button'
+
+const noop = () => undefined
+
+const organisations = [
+  { id: 1, name: 'Acme' },
+  { id: 2, name: 'Acme Labs' },
+]
+
+const projects = [
+  { id: 10, name: 'Web app' },
+  { id: 11, name: 'Mobile app' },
+  { id: 12, name: 'Payments API' },
+  { id: 13, name: 'Marketing site' },
+  { id: 14, name: 'Internal tools' },
+]
+
+const noProjects = (
+  <EmptyState
+    icon='layers'
+    title='No projects yet'
+    description='Projects hold your environments and flags.'
+    action={
+      <Button theme='text' onClick={noop}>
+        Create a project
+      </Button>
+    }
+  />
+)
+
+const meta: Meta<typeof SwitcherPopoverLayout> = {
+  args: {
+    onCreateOrganisation: noop,
+    onCreateProject: noop,
+    organisation: organisations[0],
+    organisationList: {
+      itemName: 'organisations',
+      items: organisations,
+      label: 'Organisations',
+      onSelect: noop,
+      selectedId: 1,
+    },
+    projectList: {
+      empty: noProjects,
+      itemName: 'projects',
+      items: projects,
+      onSelect: noop,
+      selectedId: 10,
+    },
+  },
+  component: SwitcherPopoverLayout,
+  decorators: [
+    // The popover's frame, or the sheet's on the phone stories
+    (Story, { parameters }) =>
+      parameters.sheet ? (
+        <div className='bg-surface-default p-3'>
+          <Story />
+        </div>
+      ) : (
+        <div className='d-inline-flex bg-surface-default border rounded-lg shadow-lg overflow-hidden'>
+          <Story />
+        </div>
+      ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'The organisation and project switcher opened from the breadcrumb chevrons. A popover with two panes on desktop, a bottom sheet on phones. These stories render the layouts with fixed data; the switcher itself loads organisations and projects.',
+      },
+    },
+    layout: 'centered',
+  },
+  title: 'Components/Navigation/ProjectSwitcher',
+}
+export default meta
+
+type Story = StoryObj<typeof SwitcherPopoverLayout>
+
+export const Default: Story = {}
+
+export const Loading: Story = {
+  args: {
+    projectList: { ...meta.args?.projectList, isLoading: true, items: [] },
+  },
+}
+
+export const LoadError: Story = {
+  args: {
+    projectList: {
+      ...meta.args?.projectList,
+      isError: true,
+      items: undefined,
+      onRetry: noop,
+    },
+  },
+}
+
+export const NoProjects: Story = {
+  args: {
+    projectList: { ...meta.args?.projectList, items: [] },
+  },
+}
+
+export const NoSearchResults: Story = {
+  play: async ({ canvasElement }) => {
+    const search = within(canvasElement).getByLabelText('Search projects')
+    await userEvent.type(search, 'billing')
+  },
+}
+
+export const LongNames: Story = {
+  args: {
+    organisation: { id: 1, name: 'Acme Corporation International Holdings' },
+    organisationList: {
+      ...meta.args?.organisationList,
+      items: [
+        { id: 1, name: 'Acme Corporation International Holdings' },
+        { id: 2, name: 'Acme Labs' },
+      ],
+    },
+    projectList: {
+      ...meta.args?.projectList,
+      items: [
+        { id: 10, name: 'Customer facing web application, production' },
+        ...projects.slice(1),
+      ],
+    },
+  },
+}
+
+// Without permission the create actions are left out, not disabled
+export const NoCreatePermission: Story = {
+  args: {
+    onCreateOrganisation: undefined,
+    onCreateProject: undefined,
+  },
+}
+
+const phone: Story = {
+  globals: { viewport: { isRotated: false, value: 'mobile1' } },
+  parameters: { layout: 'fullscreen', sheet: true },
+  render: SwitcherSheetLayout,
+}
+
+export const Sheet: Story = phone
+
+export const SheetOrganisations: Story = {
+  ...phone,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: /Change/ }),
+    )
+  },
+}
