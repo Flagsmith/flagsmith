@@ -42,16 +42,20 @@ jest.mock('components/WarningMessage', () => ({
   default: () => null,
 }))
 
+jest.mock('react-tooltip/dist/react-tooltip.css', () => ({}))
+
 jest.mock('components/base/forms/Button', () => ({
   Button: ({
     children,
+    disabled,
     onClick,
   }: {
     children: React.ReactNode
+    disabled?: boolean
     onClick?: () => void
   }) => {
     capturedButtonOnClick = onClick
-    return React.createElement('button', { type: 'button' }, children)
+    return React.createElement('button', { disabled, type: 'button' }, children)
   },
 }))
 
@@ -105,10 +109,11 @@ describe('OrganisationLimit', () => {
     expect(html).toContain(
       'Please upgrade your plan to continue receiving service.',
     )
-    expect(html).toContain('Upgrade plan')
+    expect(html).toContain('<button type="button">Upgrade plan</button>')
+    expect(html).not.toContain('Contact your organisation admin to upgrade')
   })
 
-  it('keeps the banner for non-admins on the Free plan without the upgrade button', () => {
+  it('keeps the banner and disables the upgrade button for non-admins on the Free plan', () => {
     const html = renderToStaticMarkup(
       React.createElement(OrganisationLimit, {
         id: '1',
@@ -122,10 +127,15 @@ describe('OrganisationLimit', () => {
       'Ask an organisation admin to upgrade to continue receiving service.',
     )
     expect(html).not.toContain('Please upgrade your plan')
-    expect(html).not.toContain('Upgrade plan')
+    expect(html).toContain(
+      '<button disabled="" type="button">Upgrade plan</button>',
+    )
+    expect(html).toContain(
+      'data-tooltip-content="Contact your organisation admin to upgrade"',
+    )
   })
 
-  it('hides the upgrade button for non-admins on paid plans while keeping overage copy', () => {
+  it('disables the upgrade button for non-admins on paid plans while keeping overage copy', () => {
     const html = renderToStaticMarkup(
       React.createElement(OrganisationLimit, {
         id: '1',
@@ -136,7 +146,9 @@ describe('OrganisationLimit', () => {
 
     expect(html).toContain('Your organisation has exceeded its API usage quota')
     expect(html).toContain('Automated billing for the overages may apply.')
-    expect(html).not.toContain('Upgrade plan')
+    expect(html).toContain(
+      '<button disabled="" type="button">Upgrade plan</button>',
+    )
   })
 
   it('navigates to Constants.getUpgradeUrl("usage") when an admin clicks Upgrade plan', () => {

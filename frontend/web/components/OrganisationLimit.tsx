@@ -7,6 +7,7 @@ import { useGetOrganisationUsageQuery } from 'common/services/useOrganisationUsa
 import Icon from './icons/Icon'
 import { Button } from './base/forms/Button'
 import Constants from 'common/constants'
+import Tooltip from './Tooltip'
 
 type OrganisationLimitType = {
   id: string
@@ -68,16 +69,22 @@ const OrganisationLimit: FC<OrganisationLimitType> = ({
               <b>Automated billing for the overages may apply.</b>
             )}
           </div>
-          {isAdmin && (
-            <Button
-              className='btn ml-3'
-              onClick={() => {
-                document.location.replace(Constants.getUpgradeUrl('usage'))
-              }}
-            >
-              Upgrade plan
-            </Button>
-          )}
+          <Tooltip
+            plainText
+            title={
+              <Button
+                className='btn ml-3'
+                disabled={!isAdmin}
+                onClick={() => {
+                  document.location.replace(Constants.getUpgradeUrl('usage'))
+                }}
+              >
+                Upgrade plan
+              </Button>
+            }
+          >
+            {isAdmin ? null : 'Contact your organisation admin to upgrade'}
+          </Tooltip>
         </Row>
       </div>
     )
