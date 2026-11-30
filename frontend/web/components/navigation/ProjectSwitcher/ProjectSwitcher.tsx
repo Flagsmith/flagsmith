@@ -41,7 +41,7 @@ const ProjectSwitcher: FC<ProjectSwitcherProps> = ({
       </BodyText>
     </NavLink>
     <Popover
-      aria-label='Switch project'
+      aria-label='Switch organisation or project'
       renderTrigger={(props) => (
         <BareButton
           {...props}

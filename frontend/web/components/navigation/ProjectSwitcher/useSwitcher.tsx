@@ -11,6 +11,10 @@ import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import { OrganisationPermission } from 'common/types/permissions.types'
 import CreateOrganisationModal from 'components/modals/CreateOrganisation'
+import {
+  isProjectListLoading,
+  listedOrganisationId,
+} from './listedOrganisation'
 
 // Lists the projects of the current organisation, or of the one picked in the
 // switcher. The create actions are undefined without permission.
@@ -19,7 +23,7 @@ const useSwitcher = (close: () => void) => {
   const current = useSelectedOrganisation()
   const [pickedId, setPickedId] = useState<number>()
   const organisations = useGetOrganisationsQuery({})
-  const organisationId = pickedId ?? current?.id
+  const organisationId = listedOrganisationId(pickedId, current?.id)
   const organisation = organisations.data?.results.find(
     (v) => v.id === organisationId,
   )
@@ -65,10 +69,12 @@ const useSwitcher = (close: () => void) => {
     pickOrganisation: setPickedId,
     projects: {
       isError: projects.isError,
-      // currentData, as data still holds the previous organisation's projects
-      // while the next ones load. The query waits for an organisation id too.
-      isLoading:
-        !organisationId || (projects.isFetching && !projects.currentData),
+      isLoading: isProjectListLoading({
+        hasCurrentData: !!projects.currentData,
+        isFetching: projects.isFetching,
+        organisationId,
+      }),
+      // data still holds the previous organisation's projects while these load
       items: projects.currentData,
       onRetry: projects.refetch,
     },
