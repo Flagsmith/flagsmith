@@ -35,6 +35,12 @@ jest.mock(
 jest.mock('components/experiments/ExperimentsListControls', () => () => null)
 jest.mock('components/experiments/ExperimentsTable', () => () => null)
 jest.mock('components/experiments/MetricsTable/MetricsTable', () => () => null)
+jest.mock(
+  'components/icons/Icon',
+  () =>
+    ({ name }: { name: string }) =>
+      createElement('span', { 'data-icon': name }),
+)
 jest.mock('components/Paging', () => () => null)
 jest.mock('components/providers/RouteContext', () => ({
   useRouteContext: () => ({ environmentId: 'production', projectId: 1 }),
@@ -87,7 +93,7 @@ describe('Experiments page', () => {
 
     // Then
     expect(html).toContain(permissionMessage)
-    expect(html).toContain('empty-state__icon')
+    expect(html).toContain('data-icon="lock"')
     expect(html).not.toMatch(
       /Data warehouse not configured|No experiments yet|Configure Warehouse|Connect Warehouse|Create Experiment/,
     )
@@ -141,7 +147,7 @@ describe('Metrics page', () => {
 
     // Then
     expect(html).toContain(permissionMessage)
-    expect(html).toContain('empty-state__icon')
+    expect(html).toContain('data-icon="lock"')
     expect(html).not.toMatch(/No metrics yet|Create Metric/)
   })
 
@@ -154,6 +160,7 @@ describe('Metrics page', () => {
 
     // Then
     expect(html).toContain(permissionMessage)
+    expect(html).toContain('data-icon="lock"')
     expect(html).not.toMatch(/Metric not found|Edit Metric/)
   })
 
@@ -167,6 +174,7 @@ describe('Metrics page', () => {
 
     // Then
     expect(html).toContain(permissionMessage)
+    expect(html).toContain('data-icon="lock"')
     expect(html).not.toContain('Create Metric')
   })
 
