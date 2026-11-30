@@ -1,4 +1,4 @@
-import { FC, ReactNode, useEffect, useState } from 'react'
+import { FC, ReactNode, useEffect, useRef, useState } from 'react'
 import classNames from 'classnames'
 import {
   autoUpdate,
@@ -55,6 +55,9 @@ const Popover: FC<PopoverProps> = ({
   const [isOpen, setIsOpen] = useState(false)
   const close = () => setIsOpen(false)
   const asSheet = useBreakpoint('isPhone')
+  // Escape closes this on keydown, and a parent reactstrap modal on keyup, so
+  // the keyup of that press is swallowed
+  const closedByEscape = useRef(false)
   // Back or forward closes it; navigating from inside closes it already
   useEffect(() => {
     const closeOnPop = () => setIsOpen(false)
@@ -78,7 +81,10 @@ const Popover: FC<PopoverProps> = ({
         padding: WINDOW_PADDING,
       }),
     ],
-    onOpenChange: setIsOpen,
+    onOpenChange: (open, _event, reason) => {
+      closedByEscape.current = !open && reason === 'escape-key'
+      setIsOpen(open)
+    },
     open: isOpen,
     placement,
     // Position with top/left so the CSS entry animation owns `transform`.
@@ -97,11 +103,17 @@ const Popover: FC<PopoverProps> = ({
       {renderTrigger(
         {
           ref: refs.setReference,
-          // The trigger and panel can sit in a clickable row, and React
-          // bubbles portal events through it, so stop them here
+          // The trigger can sit in a clickable row, so stop what activates it
           ...getReferenceProps({
             onClick: (e) => e.stopPropagation(),
-            onKeyDown: (e) => e.stopPropagation(),
+            onKeyDown: (e) => {
+              if (e.key === 'Enter' || e.key === ' ') e.stopPropagation()
+            },
+            onKeyUp: (e) => {
+              if (e.key !== 'Escape' || !closedByEscape.current) return
+              closedByEscape.current = false
+              e.stopPropagation()
+            },
           }),
           // useRole is off for the sheet, so state the popup here
           ...(asSheet && {
@@ -132,7 +144,7 @@ const Popover: FC<PopoverProps> = ({
                 className={classNames('ds-popover', className)}
                 data-placement={context.placement}
                 aria-label={ariaLabel}
-                // Keys pass through, so Escape still closes it
+                // React bubbles portal clicks to a clickable row behind the trigger
                 {...getFloatingProps({ onClick: (e) => e.stopPropagation() })}
               >
                 {typeof children === 'function'
