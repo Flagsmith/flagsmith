@@ -67,20 +67,12 @@ class ClientInfoSessionMiddleware:
             return
 
         # Read before authentication, so buffer no more than an initialize needs
-        messages: list[Message] = []
-        body = b""
-        more_body = True
-        while more_body and len(body) <= INITIALIZE_MAX_BODY_SIZE:
-            messages.append(await receive())
-            body += messages[-1].get("body", b"")
-            more_body = messages[-1].get("more_body", False)
+        messages, body = await _buffer_body(receive)
 
         async def replay() -> Message:
             return messages.pop(0) if messages else await receive()
 
-        client_info = None
-        if not more_body and len(body) <= INITIALIZE_MAX_BODY_SIZE:
-            client_info = _get_initialize_client_info(body)
+        client_info = None if body is None else _get_initialize_client_info(body)
         if client_info is None:
             await self.app(scope, replay, send)
             return
@@ -107,6 +99,19 @@ def decode_session_id(session_id: str) -> mt.Implementation | None:
         )
     except ValueError:
         return None
+
+
+async def _buffer_body(receive: Receive) -> tuple[list[Message], bytes | None]:
+    """Buffer the request body, giving up past the size of an initialize."""
+    messages: list[Message] = []
+    size = 0
+    while True:
+        messages.append(message := await receive())
+        size += len(message.get("body", b""))
+        if size > INITIALIZE_MAX_BODY_SIZE:
+            return messages, None
+        if not message.get("more_body", False):
+            return messages, b"".join(m.get("body", b"") for m in messages)
 
 
 def _get_initialize_client_info(body: bytes) -> mt.Implementation | None:
