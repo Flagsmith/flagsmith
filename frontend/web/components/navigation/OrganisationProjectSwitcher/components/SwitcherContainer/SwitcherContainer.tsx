@@ -1,7 +1,7 @@
 import { FC } from 'react'
 import Button from 'components/base/forms/Button'
 import EmptyState from 'components/EmptyState'
-import useSwitcher from 'components/navigation/ProjectSwitcher/hooks/useSwitcher'
+import useSwitcher from 'components/navigation/OrganisationProjectSwitcher/hooks/useSwitcher'
 import SwitcherColumnsPanel from './SwitcherColumnsPanel'
 import SwitcherStepsPanel from './SwitcherStepsPanel'
 

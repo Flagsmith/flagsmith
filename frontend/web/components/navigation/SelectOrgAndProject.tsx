@@ -4,7 +4,7 @@ import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
 import { BodyText } from 'components/base/typography'
-import ProjectSwitcher from './ProjectSwitcher'
+import OrganisationProjectSwitcher from './OrganisationProjectSwitcher'
 import LegacyOrgAndProjectLinks from './LegacyOrgAndProjectLinks'
 import { appLevelPaths } from './constants'
 
@@ -47,7 +47,7 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
               hasProject ? 'd-none d-md-flex align-items-center gap-1' : ''
             }
           >
-            <ProjectSwitcher
+            <OrganisationProjectSwitcher
               label={organisation?.name ?? ''}
               to={
                 organisation
@@ -65,7 +65,7 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
             )}
           </div>
           {hasProject && (
-            <ProjectSwitcher
+            <OrganisationProjectSwitcher
               label={activeProject.name}
               to={`/project/${activeProject.id}`}
               linkId='project-link'

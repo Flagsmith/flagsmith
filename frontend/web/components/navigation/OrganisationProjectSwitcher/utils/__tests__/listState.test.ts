@@ -1,7 +1,7 @@
 import {
   filterByName,
   listState,
-} from 'components/navigation/ProjectSwitcher/utils/listState'
+} from 'components/navigation/OrganisationProjectSwitcher/utils/listState'
 
 const projects = [
   { id: 1, name: 'Billing' },

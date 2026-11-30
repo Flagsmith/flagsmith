@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from 'storybook'
 import { userEvent, within } from 'storybook/test'
 
-import SwitcherColumnsPanel from 'components/navigation/ProjectSwitcher/components/SwitcherContainer/SwitcherColumnsPanel'
-import SwitcherStepsPanel from 'components/navigation/ProjectSwitcher/components/SwitcherContainer/SwitcherStepsPanel'
+import SwitcherColumnsPanel from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherContainer/SwitcherColumnsPanel'
+import SwitcherStepsPanel from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherContainer/SwitcherStepsPanel'
 import EmptyState from 'components/EmptyState'
 import Button from 'components/base/forms/Button'
 
@@ -77,7 +77,7 @@ const meta: Meta<typeof SwitcherColumnsPanel> = {
     },
     layout: 'centered',
   },
-  title: 'Components/Navigation/ProjectSwitcher',
+  title: 'Components/Navigation/OrganisationProjectSwitcher',
 }
 export default meta
 

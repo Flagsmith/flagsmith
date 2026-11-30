@@ -8,11 +8,11 @@ import Button from 'components/base/forms/Button'
 import { nextFocusIndex } from 'common/utils/listFocus'
 import SwitcherItem, {
   SwitcherVariant,
-} from 'components/navigation/ProjectSwitcher/components/SwitcherItem'
+} from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherItem'
 import {
   filterByName,
   listState,
-} from 'components/navigation/ProjectSwitcher/utils/listState'
+} from 'components/navigation/OrganisationProjectSwitcher/utils/listState'
 
 import './SwitcherList.scss'
 

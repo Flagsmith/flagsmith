@@ -6,9 +6,9 @@ import BareButton from 'components/base/forms/BareButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
 import SwitcherContainer from './components/SwitcherContainer'
-import './ProjectSwitcher.scss'
+import './OrganisationProjectSwitcher.scss'
 
-type ProjectSwitcherProps = {
+type OrganisationProjectSwitcherProps = {
   // The organisation or project name, linking to its home page
   label: string
   to: string
@@ -18,7 +18,7 @@ type ProjectSwitcherProps = {
   current?: boolean
 }
 
-const ProjectSwitcher: FC<ProjectSwitcherProps> = ({
+const OrganisationProjectSwitcher: FC<OrganisationProjectSwitcherProps> = ({
   current,
   label,
   linkId,
@@ -34,7 +34,7 @@ const ProjectSwitcher: FC<ProjectSwitcherProps> = ({
       id={linkId}
       data-test={linkId}
       to={to}
-      className='project-switcher__link d-flex ps-2 py-1 rounded-md text-default'
+      className='organisation-project-switcher__link d-flex ps-2 py-1 rounded-md text-default'
     >
       <BodyText inline weight='semibold' className='text-truncate'>
         {label}
@@ -46,7 +46,7 @@ const ProjectSwitcher: FC<ProjectSwitcherProps> = ({
         <BareButton
           {...props}
           aria-label={`Switch from ${label}`}
-          className='project-switcher__toggle d-flex flex-column px-1 py-1 rounded-md icon-secondary'
+          className='organisation-project-switcher__toggle d-flex flex-column px-1 py-1 rounded-md icon-secondary'
         >
           <Icon name='chevron-up' width={10} />
           <Icon name='chevron-down' width={10} />
@@ -64,4 +64,4 @@ const ProjectSwitcher: FC<ProjectSwitcherProps> = ({
   </span>
 )
 
-export default ProjectSwitcher
+export default OrganisationProjectSwitcher

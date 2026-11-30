@@ -4,8 +4,8 @@ import Button from 'components/base/forms/Button'
 import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
-import SwitcherList from 'components/navigation/ProjectSwitcher/components/SwitcherList'
-import { SwitcherPanelProps } from 'components/navigation/ProjectSwitcher/types'
+import SwitcherList from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherList'
+import { SwitcherPanelProps } from 'components/navigation/OrganisationProjectSwitcher/types'
 
 const StepsCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   label,

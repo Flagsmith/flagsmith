@@ -1,21 +1,4 @@
-import {
-  isProjectListLoading,
-  listedOrganisationId,
-} from 'components/navigation/ProjectSwitcher/utils/listedOrganisation'
-
-describe('listedOrganisationId', () => {
-  it.each`
-    pickedId     | currentId    | expected
-    ${undefined} | ${1}         | ${1}
-    ${2}         | ${1}         | ${2}
-    ${undefined} | ${undefined} | ${undefined}
-  `(
-    'picked $pickedId, current $currentId: $expected',
-    ({ currentId, expected, pickedId }) => {
-      expect(listedOrganisationId(pickedId, currentId)).toBe(expected)
-    },
-  )
-})
+import { isProjectListLoading } from 'components/navigation/OrganisationProjectSwitcher/utils/projectListLoading'
 
 describe('isProjectListLoading', () => {
   it.each`

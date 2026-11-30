@@ -11,10 +11,8 @@ import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import { OrganisationPermission } from 'common/types/permissions.types'
 import CreateOrganisationModal from 'components/modals/CreateOrganisation'
-import {
-  isProjectListLoading,
-  listedOrganisationId,
-} from 'components/navigation/ProjectSwitcher/utils/listedOrganisation'
+import { listedOrganisationId } from 'components/navigation/OrganisationProjectSwitcher/utils/listedOrganisation'
+import { isProjectListLoading } from 'components/navigation/OrganisationProjectSwitcher/utils/projectListLoading'
 
 // Lists the projects of the current organisation, or of the one picked in the
 // switcher. The create actions are undefined without permission.
