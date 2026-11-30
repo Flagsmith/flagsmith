@@ -108,6 +108,7 @@ const ExperimentsPage: FC = () => {
         <EmptyState
           icon='lock'
           title='You do not have permission to view this page'
+          description='Only environment admins can see them.'
         />
       </div>
     )
