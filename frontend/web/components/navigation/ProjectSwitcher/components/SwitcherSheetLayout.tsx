@@ -5,7 +5,7 @@ import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
 import SwitcherList from './SwitcherList'
-import { SwitcherLayoutProps } from './switcherLayout'
+import { SwitcherLayoutProps } from 'components/navigation/ProjectSwitcher/types'
 
 const SheetCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   label,

@@ -6,8 +6,13 @@ import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
 import { nextFocusIndex } from 'common/utils/listFocus'
-import SwitcherItem, { SwitcherVariant } from './SwitcherItem'
-import { filterByName, listState } from './listState'
+import SwitcherItem, {
+  SwitcherVariant,
+} from 'components/navigation/ProjectSwitcher/components/SwitcherItem'
+import {
+  filterByName,
+  listState,
+} from 'components/navigation/ProjectSwitcher/utils/listState'
 
 import './SwitcherList.scss'
 

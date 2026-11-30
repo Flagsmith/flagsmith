@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from 'storybook'
 import { userEvent, within } from 'storybook/test'
 
-import SwitcherPopoverLayout from 'components/navigation/ProjectSwitcher/SwitcherPopoverLayout'
-import SwitcherSheetLayout from 'components/navigation/ProjectSwitcher/SwitcherSheetLayout'
+import SwitcherPopoverLayout from 'components/navigation/ProjectSwitcher/components/SwitcherPopoverLayout'
+import SwitcherSheetLayout from 'components/navigation/ProjectSwitcher/components/SwitcherSheetLayout'
 import EmptyState from 'components/EmptyState'
 import Button from 'components/base/forms/Button'
 

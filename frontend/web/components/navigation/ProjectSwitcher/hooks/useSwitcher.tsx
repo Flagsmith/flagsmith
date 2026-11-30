@@ -14,7 +14,7 @@ import CreateOrganisationModal from 'components/modals/CreateOrganisation'
 import {
   isProjectListLoading,
   listedOrganisationId,
-} from './listedOrganisation'
+} from 'components/navigation/ProjectSwitcher/utils/listedOrganisation'
 
 // Lists the projects of the current organisation, or of the one picked in the
 // switcher. The create actions are undefined without permission.

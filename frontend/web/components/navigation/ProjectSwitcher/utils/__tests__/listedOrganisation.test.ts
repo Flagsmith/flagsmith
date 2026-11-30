@@ -1,7 +1,7 @@
 import {
   isProjectListLoading,
   listedOrganisationId,
-} from 'components/navigation/ProjectSwitcher/listedOrganisation'
+} from 'components/navigation/ProjectSwitcher/utils/listedOrganisation'
 
 describe('listedOrganisationId', () => {
   it.each`

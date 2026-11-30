@@ -1,5 +1,5 @@
 import { Organisation } from 'common/types/responses'
-import { SwitcherListProps } from './SwitcherList'
+import { SwitcherListProps } from './components/SwitcherList'
 
 // What the panel gives both layouts; each layout adds what differs (the
 // projects label, focus, the create actions)

@@ -2,8 +2,8 @@ import { FC } from 'react'
 import BareButton from 'components/base/forms/BareButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
-import SwitcherList from './SwitcherList'
-import { SwitcherLayoutProps } from './switcherLayout'
+import SwitcherList from 'components/navigation/ProjectSwitcher/components/SwitcherList'
+import { SwitcherLayoutProps } from 'components/navigation/ProjectSwitcher/types'
 
 import './SwitcherPopoverLayout.scss'
 
