@@ -17,13 +17,15 @@
 # $ docker build -t flagsmith:dev .
 
 # Build a SaaS API image:
-# $ GH_TOKEN=$(gh auth token) docker build -t flagsmith-saas-api:dev --target saas-api \
+# $ CODEARTIFACT_TOKEN=$(aws codeartifact get-authorization-token --domain flagsmith-production \
+#     --domain-owner 084060095745 --region eu-west-2 --query authorizationToken --output text) \
+#   docker build -t flagsmith-saas-api:dev --target saas-api \
 #     --secret="id=sse_pgp_pkey,src=./sse_pgp_pkey.key"\
-#     --secret="id=github_private_cloud_token,env=GH_TOKEN" .
+#     --secret="id=codeartifact_token,env=CODEARTIFACT_TOKEN" .
 
-# Build a Private Cloud Unified image:
-# $ GH_TOKEN=$(gh auth token) docker build -t flagsmith-private-cloud:dev --target private-cloud-unified \
-#     --secret="id=github_private_cloud_token,env=GH_TOKEN" .
+# Build a Private Cloud Unified image (with CODEARTIFACT_TOKEN set as above):
+# $ docker build -t flagsmith-private-cloud:dev --target private-cloud-unified \
+#     --secret="id=codeartifact_token,env=CODEARTIFACT_TOKEN" .
 
 # Table of Contents
 # Stages are described as stage-name [dependencies]
@@ -107,13 +109,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # * build-python-private [build-python]
 FROM build-python AS build-python-private
 
-# Authenticate git with token and install private Python dependencies
+# Install private Python dependencies from CodeArtifact
 ARG EXTRAS="--extra private"
-RUN --mount=type=secret,id=github_private_cloud_token \
-  --mount=type=secret,id=codeartifact_token \
+RUN --mount=type=secret,id=codeartifact_token \
   --mount=type=cache,target=/root/.cache/uv \
-  echo "https://$(cat /run/secrets/github_private_cloud_token):@github.com" > ${HOME}/.git-credentials && \
-  git config --global credential.helper store && \
   UV_INDEX_FLAGSMITH_PYPI_PRODUCTION_USERNAME=aws \
   UV_INDEX_FLAGSMITH_PYPI_PRODUCTION_PASSWORD="$(cat /run/secrets/codeartifact_token)" \
   make install-packages opts="--no-install-project ${EXTRAS}"
@@ -180,9 +179,7 @@ RUN --mount=type=secret,id=codeartifact_token \
   --mount=type=cache,target=/root/.cache/uv \
   UV_INDEX_FLAGSMITH_PYPI_PRODUCTION_USERNAME=aws \
   UV_INDEX_FLAGSMITH_PYPI_PRODUCTION_PASSWORD="$(cat /run/secrets/codeartifact_token)" \
-  make install-packages opts='--extra dev --extra private --extra private-tests' && \
-  git config --global --unset credential.helper && \
-  rm -f ${HOME}/.git-credentials
+  make install-packages opts='--extra dev --extra private --extra private-tests'
 
 CMD ["sh", "-c", "make test && make test-private"]
 
