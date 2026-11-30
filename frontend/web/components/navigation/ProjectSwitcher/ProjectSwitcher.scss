@@ -1,9 +1,10 @@
 .project-switcher {
-  &__trigger {
+  &__link {
     max-width: 240px;
   }
 
-  &__trigger:hover,
+  &__link:hover,
+  &__toggle:hover,
   &__item:not([aria-current]):hover {
     background: var(--color-surface-hover);
   }

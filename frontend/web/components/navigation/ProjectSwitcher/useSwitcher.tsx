@@ -56,9 +56,22 @@ const useSwitcher = (close: () => void) => {
     createProject: canCreateProject ? createProject : undefined,
     openProject,
     organisation,
-    organisations,
+    organisations: {
+      isError: organisations.isError,
+      isLoading: organisations.isLoading,
+      items: organisations.data?.results,
+      onRetry: organisations.refetch,
+    },
     pickOrganisation: setPickedId,
-    projects,
+    projects: {
+      isError: projects.isError,
+      // currentData, as data still holds the previous organisation's projects
+      // while the next ones load. The query waits for an organisation id too.
+      isLoading:
+        !organisationId || (projects.isFetching && !projects.currentData),
+      items: projects.currentData,
+      onRetry: projects.refetch,
+    },
   }
 }
 

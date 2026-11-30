@@ -5,9 +5,9 @@ import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
 import SwitcherList from './SwitcherList'
-import { SwitcherLayoutProps } from './types'
+import { SwitcherLayoutProps } from './switcherLayout'
 
-const CreateAction: FC<{ label: string; onClick?: () => void }> = ({
+const SheetCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   label,
   onClick,
 }) =>
@@ -26,10 +26,11 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
   projectList,
 }) => {
   const [step, setStep] = useState<'projects' | 'organisations'>('projects')
+  const { onSelect: pickOrganisation, ...organisations } = organisationList
 
   if (step === 'organisations') {
     return (
-      <div className='project-switcher--sheet d-flex flex-column gap-1'>
+      <div className='project-switcher project-switcher--sheet d-flex flex-column gap-1'>
         <div className='d-flex'>
           <IconButton
             autoFocus
@@ -42,13 +43,13 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
           </IconButton>
         </div>
         <SwitcherList
-          {...organisationList}
+          {...organisations}
           onSelect={(organisation) => {
-            organisationList.onSelect(organisation)
+            pickOrganisation(organisation)
             setStep('projects')
           }}
           footer={
-            <CreateAction
+            <SheetCreateAction
               label='New organisation'
               onClick={onCreateOrganisation}
             />
@@ -59,7 +60,7 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
   }
 
   return (
-    <div className='project-switcher--sheet d-flex flex-column gap-1'>
+    <div className='project-switcher project-switcher--sheet d-flex flex-column gap-1'>
       <BareButton
         className='d-flex align-items-center gap-2 w-100 px-3 py-2 rounded-md bg-surface-subtle text-start'
         onClick={() => setStep('organisations')}
@@ -80,9 +81,10 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
       <SwitcherList
         key={organisation?.id}
         {...projectList}
+        label='Projects'
         footer={
           !!projectList.items?.length && (
-            <CreateAction label='New project' onClick={onCreateProject} />
+            <SheetCreateAction label='New project' onClick={onCreateProject} />
           )
         }
       />

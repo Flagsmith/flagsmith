@@ -1,4 +1,5 @@
 import { FC } from 'react'
+import { NavLink } from 'react-router-dom'
 import classNames from 'classnames'
 import Popover from 'components/base/Popover'
 import BareButton from 'components/base/forms/BareButton'
@@ -8,8 +9,11 @@ import SwitcherPanel from './SwitcherPanel'
 import './ProjectSwitcher.scss'
 
 type ProjectSwitcherProps = {
-  // The organisation or project name the trigger shows
+  // The organisation or project name, linking to its home page
   label: string
+  to: string
+  // Also the link's data-test, which the E2E tests use
+  linkId: string
   projectId?: number
   current?: boolean
 }
@@ -17,35 +21,43 @@ type ProjectSwitcherProps = {
 const ProjectSwitcher: FC<ProjectSwitcherProps> = ({
   current,
   label,
+  linkId,
   projectId,
+  to,
 }) => (
-  <Popover
-    aria-label='Switch project'
-    renderTrigger={(props, isOpen) => (
-      <BareButton
-        {...props}
-        className={classNames(
-          'project-switcher__trigger d-inline-flex align-items-center gap-1 ps-2 pe-1 py-1 rounded-md text-default',
-          { 'bg-surface-muted': current || isOpen },
-        )}
-      >
-        <BodyText inline weight='semibold' className='text-truncate'>
-          {label}
-        </BodyText>
-        <span
-          className='d-flex flex-column flex-shrink-0 icon-secondary'
-          aria-hidden
+  <span
+    className={classNames('d-inline-flex align-items-center rounded-md', {
+      'bg-surface-muted': current,
+    })}
+  >
+    <NavLink
+      id={linkId}
+      data-test={linkId}
+      to={to}
+      className='project-switcher__link d-flex ps-2 py-1 rounded-md text-default'
+    >
+      <BodyText inline weight='semibold' className='text-truncate'>
+        {label}
+      </BodyText>
+    </NavLink>
+    <Popover
+      aria-label='Switch project'
+      renderTrigger={(props) => (
+        <BareButton
+          {...props}
+          aria-label={`Switch from ${label}`}
+          className='project-switcher__toggle d-flex flex-column px-1 py-1 rounded-md icon-secondary'
         >
           <Icon name='chevron-up' width={10} />
           <Icon name='chevron-down' width={10} />
-        </span>
-      </BareButton>
-    )}
-  >
-    {(close, asSheet) => (
-      <SwitcherPanel asSheet={asSheet} close={close} projectId={projectId} />
-    )}
-  </Popover>
+        </BareButton>
+      )}
+    >
+      {(close, asSheet) => (
+        <SwitcherPanel asSheet={asSheet} close={close} projectId={projectId} />
+      )}
+    </Popover>
+  </span>
 )
 
 export default ProjectSwitcher

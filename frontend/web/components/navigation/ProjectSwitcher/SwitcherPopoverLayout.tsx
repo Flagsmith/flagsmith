@@ -3,9 +3,9 @@ import BareButton from 'components/base/forms/BareButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
 import SwitcherList from './SwitcherList'
-import { SwitcherLayoutProps } from './types'
+import { SwitcherLayoutProps } from './switcherLayout'
 
-const CreateAction: FC<{ label: string; onClick?: () => void }> = ({
+const PopoverCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   label,
   onClick,
 }) =>
@@ -29,12 +29,12 @@ const SwitcherPopoverLayout: FC<SwitcherLayoutProps> = ({
   organisationList,
   projectList,
 }) => (
-  <div className='d-flex'>
+  <div className='project-switcher d-flex'>
     <div className='project-switcher__organisations p-2 bg-surface-subtle border-end'>
       <SwitcherList
         {...organisationList}
         footer={
-          <CreateAction
+          <PopoverCreateAction
             label='New organisation'
             onClick={onCreateOrganisation}
           />
@@ -49,7 +49,10 @@ const SwitcherPopoverLayout: FC<SwitcherLayoutProps> = ({
         autoFocus
         footer={
           !!projectList.items?.length && (
-            <CreateAction label='New project' onClick={onCreateProject} />
+            <PopoverCreateAction
+              label='New project'
+              onClick={onCreateProject}
+            />
           )
         }
       />

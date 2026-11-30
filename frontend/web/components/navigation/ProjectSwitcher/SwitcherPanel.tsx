@@ -26,12 +26,9 @@ const SwitcherPanel: FC<SwitcherPanelProps> = ({
       onCreateOrganisation={switcher.createOrganisation}
       onCreateProject={switcher.createProject}
       organisationList={{
-        isError: organisations.isError,
-        isLoading: organisations.isLoading,
+        ...organisations,
         itemName: 'organisations',
-        items: organisations.data?.results,
         label: 'Organisations',
-        onRetry: organisations.refetch,
         onSelect: (item) => switcher.pickOrganisation(item.id),
         selectedId: organisation?.id,
       }}
@@ -50,12 +47,8 @@ const SwitcherPanel: FC<SwitcherPanelProps> = ({
             }
           />
         ),
-        isError: projects.isError,
-        isLoading: projects.isLoading,
+        ...projects,
         itemName: 'projects',
-        items: projects.data,
-        label: 'Projects',
-        onRetry: projects.refetch,
         onSelect: switcher.openProject,
         selectedId: projectId,
       }}

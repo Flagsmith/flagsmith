@@ -1,5 +1,6 @@
 import React, { FC } from 'react'
 import { Link } from 'react-router-dom'
+import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
 import ProjectSwitcher from './ProjectSwitcher'
@@ -38,6 +39,8 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
           >
             <ProjectSwitcher
               label={organisation?.name ?? ''}
+              to={Utils.getOrganisationHomePage()}
+              linkId='organisation-link'
               projectId={projectId}
               current={!hasProject}
             />
@@ -46,6 +49,8 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
           {hasProject && (
             <ProjectSwitcher
               label={activeProject.name}
+              to={`/project/${activeProject.id}`}
+              linkId='project-link'
               projectId={projectId}
               current
             />

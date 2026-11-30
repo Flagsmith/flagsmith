@@ -6,6 +6,7 @@ import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
 import { nextFocusIndex } from 'common/utils/listFocus'
 import SwitcherItem from './SwitcherItem'
+import { filterByName, listState } from './listState'
 
 export type SwitcherListItem = { id: number; name: string }
 
@@ -53,20 +54,30 @@ const SwitcherList: FC<SwitcherListProps> = ({
   selectedId,
 }) => {
   const [search, setSearch] = useState('')
-  const query = search.trim().toLowerCase()
-  const matches = (items ?? []).filter((item) =>
-    item.name.toLowerCase().includes(query),
-  )
+  const matches = filterByName(items, search)
+  const state = listState({
+    isError,
+    isLoading,
+    itemCount: items?.length ?? 0,
+    matchCount: matches.length,
+  })
 
   const renderContent = () => {
-    if (isLoading) {
-      return SKELETON_WIDTHS.map((width) => (
-        <div key={width} className='px-3 py-2'>
-          <Skeleton width={width} height={12} className='my-1' />
-        </div>
-      ))
+    if (state === 'loading') {
+      return (
+        <>
+          <span role='status' className='visually-hidden'>
+            Loading {itemName}
+          </span>
+          {SKELETON_WIDTHS.map((width) => (
+            <div key={width} className='px-3 py-2'>
+              <Skeleton width={width} height={12} className='my-1' />
+            </div>
+          ))}
+        </>
+      )
     }
-    if (isError) {
+    if (state === 'error') {
       return (
         <EmptyState
           status='error'
@@ -76,8 +87,8 @@ const SwitcherList: FC<SwitcherListProps> = ({
         />
       )
     }
-    if (!items?.length) return empty
-    if (!matches.length) {
+    if (state === 'empty') return empty
+    if (state === 'no-results') {
       return (
         <EmptyState
           icon='search'
@@ -117,7 +128,12 @@ const SwitcherList: FC<SwitcherListProps> = ({
       <BodyText size='xs' weight='semibold' muted className='pt-2 pb-1 px-3'>
         {label}
       </BodyText>
-      <div className='project-switcher__rows d-flex flex-column gap-1 overflow-y-auto'>
+      <div
+        className='project-switcher__rows d-flex flex-column gap-1 overflow-y-auto'
+        aria-busy={state === 'loading'}
+        aria-label={label}
+        role='group'
+      >
         {renderContent()}
       </div>
       {footer}
