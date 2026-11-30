@@ -53,6 +53,12 @@ The **Exposures** panel charts enrolment over time, per variation, with each var
 Identities that were served more than one variation are quarantined and shown as excluded. A small number is normal; a
 growing one means users are slipping between variations.
 
+## Pausing the experiment
+
+Pausing an experiment (**Pause Experiment**, or the `pause` API action) changes its status to **Paused**. The flag
+keeps splitting new identities across the variations as configured, but exposure events are not collected anymore. To
+stop serving a variation, end the experiment and choose what the flag serves next.
+
 ## Ending the experiment
 
 To end the experiment, click **End Experiment** and choose what the flag serves next: control, one of the variations, or
