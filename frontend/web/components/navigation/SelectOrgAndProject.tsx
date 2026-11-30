@@ -4,6 +4,7 @@ import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
 import ProjectSwitcher from './ProjectSwitcher'
+import LegacyOrgAndProjectLinks from './LegacyOrgAndProjectLinks'
 import { appLevelPaths } from './constants'
 
 type SelectOrgAndProjectType = {
@@ -18,6 +19,7 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
   const isAppLevelPage = appLevelPaths.includes(document.location.pathname)
   const organisation = useSelectedOrganisation()
   const hasProject = !!activeProject && !!projectId
+  const newSwitcher = Utils.getFlagsmithHasFeature('new_project_switcher')
 
   return (
     <Row className='gap-2'>
@@ -30,7 +32,14 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
           src='/static/images/nav-logo.png'
         />
       </Link>
-      {!isAppLevelPage && (
+      {!isAppLevelPage && !newSwitcher && (
+        <LegacyOrgAndProjectLinks
+          organisation={organisation}
+          activeProject={activeProject}
+          projectId={projectId}
+        />
+      )}
+      {!isAppLevelPage && newSwitcher && (
         <div className='d-flex gap-1 ml-1 align-items-center'>
           <div
             className={
