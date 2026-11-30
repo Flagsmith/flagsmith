@@ -1,6 +1,6 @@
-import { nextMenuIndex } from 'components/base/DropdownMenu/menuFocus'
+import { nextFocusIndex } from 'common/utils/listFocus'
 
-describe('nextMenuIndex', () => {
+describe('nextFocusIndex', () => {
   it.each`
     key            | index | count | expected
     ${'ArrowDown'} | ${0}  | ${3}  | ${1}
@@ -14,7 +14,7 @@ describe('nextMenuIndex', () => {
   `(
     '$key from $index of $count: $expected',
     ({ count, expected, index, key }) => {
-      expect(nextMenuIndex(key, index, count)).toBe(expected)
+      expect(nextFocusIndex(key, index, count)).toBe(expected)
     },
   )
 })

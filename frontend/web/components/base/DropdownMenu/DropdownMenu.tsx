@@ -5,7 +5,7 @@ import Icon from 'components/icons/Icon'
 import classNames from 'classnames'
 import { DropdownMenuCloseProvider } from './DropdownMenuContext'
 import DropdownMenuTrigger from './DropdownMenuTrigger'
-import { nextMenuIndex } from './menuFocus'
+import { nextFocusIndex } from 'common/utils/listFocus'
 import './DropdownMenu.scss'
 
 export type DropdownMenuProps = {
@@ -33,7 +33,7 @@ const setTabStop = (menu: HTMLElement | null) => {
 const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
   const rows = rowsOf(e.currentTarget)
   const index = rows.findIndex((row) => row === document.activeElement)
-  const next = nextMenuIndex(e.key, index, rows.length)
+  const next = nextFocusIndex(e.key, index, rows.length)
   if (next === null || !rows.length) return
   e.preventDefault()
   rows.forEach((row, i) => (row.tabIndex = i === next ? 0 : -1))
