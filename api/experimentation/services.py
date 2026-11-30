@@ -626,9 +626,11 @@ def transition_experiment_status(
 
         experiment.status = target_status
         if target_status == ExperimentStatus.RUNNING and not experiment.started_at:
-            Feature.objects.select_for_update().filter(
-                pk=experiment.feature_id
-            ).exists()
+            list(
+                Feature.objects.select_for_update()
+                .filter(pk=experiment.feature_id)
+                .values("pk")
+            )
             experiment.started_at = timezone.now()
             _remove_superseded_experiment_rollouts(
                 experiment, AuthorData.from_user(user)

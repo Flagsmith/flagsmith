@@ -309,7 +309,9 @@ class CreateFeatureSerializer(DeleteBeforeUpdateWritableNestedModelSerializer):
 
     def update(self, instance: Feature, validated_data: dict[str, Any]) -> Feature:
         with transaction.atomic():
-            Feature.objects.select_for_update().filter(pk=instance.pk).exists()
+            list(
+                Feature.objects.select_for_update().filter(pk=instance.pk).values("pk")
+            )
             if "multivariate_options" in validated_data and (
                 experiment := get_live_experiment(instance.id)
             ):
