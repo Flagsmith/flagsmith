@@ -1,0 +1,33 @@
+.org-project-switcher {
+  &__trigger {
+    max-width: 240px;
+  }
+
+  &__trigger:hover,
+  &__item:not([aria-current]):hover {
+    background: var(--color-surface-hover);
+  }
+
+  &__organisations {
+    width: 220px;
+  }
+
+  &__projects {
+    width: 320px;
+  }
+
+  // The rows scroll; the search and the create action stay in view
+  &__rows {
+    flex: 1;
+    max-height: 320px;
+  }
+
+  // Touch-sized rows on the phone sheet
+  &--sheet &__item {
+    min-height: 44px;
+  }
+
+  &--sheet &__rows {
+    max-height: none;
+  }
+}
