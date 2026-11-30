@@ -6,7 +6,7 @@ slug: /experimentation/connect-clickhouse
 description: Store and query experiment events in your own ClickHouse instance.
 ---
 
-import CodeBlock from '@theme/CodeBlock'; import eventsSql from '../../../../experimentation/clickhouse/events.sql?raw';
+import CodeBlock from '@theme/CodeBlock'; import eventsSql from '../../../../api/experimentation/warehouses/sql/clickhouse/events.sql?raw';
 
 :::info Beta
 

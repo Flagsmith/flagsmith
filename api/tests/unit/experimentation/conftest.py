@@ -20,6 +20,7 @@ from psycopg2 import sql
 from psycopg2.extensions import cursor as PgCursor
 from pytest_mock import MockerFixture
 
+import experimentation.warehouses
 from core.dataclasses import AuthorData
 from environments.models import Environment
 from experimentation.constants import WAREHOUSES_FLAG
@@ -220,21 +221,8 @@ def snowflake_connection(
     return connection
 
 
-POSTGRES_EVENTS_SQL_PATH = (
-    Path(__file__).resolve().parents[4] / "experimentation" / "postgres" / "events.sql"
-)
-
-
-def read_events_sql(path: Path) -> str:
-    """Read a warehouse's events.sql from the repository root.
-
-    Skips the test when the file isn't there, i.e. when the suite runs from an
-    installed `flagsmith-api` (as flagsmith-private's CI does) rather than from
-    a checkout of this repository.
-    """
-    if not path.exists():  # pragma: no cover
-        pytest.skip(f"{path} requires a checkout of the Flagsmith repository")
-    return path.read_text()
+WAREHOUSE_SQL_DIR = Path(experimentation.warehouses.__file__).parent / "sql"
+POSTGRES_EVENTS_SQL_PATH = WAREHOUSE_SQL_DIR / "postgres" / "events.sql"
 
 
 @dataclass
@@ -264,9 +252,7 @@ def postgres_warehouse_schema(db: None) -> Iterator[PostgresWarehouseSchema]:
         admin.autocommit = True
         with admin.cursor() as cursor:
             cursor.execute(
-                read_events_sql(POSTGRES_EVENTS_SQL_PATH).replace(
-                    "flagsmith_exp", schema
-                )
+                POSTGRES_EVENTS_SQL_PATH.read_text().replace("flagsmith_exp", schema)
             )
             yield PostgresWarehouseSchema(
                 cursor=cursor,

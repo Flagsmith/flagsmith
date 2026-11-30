@@ -4,7 +4,6 @@ import re
 import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -38,7 +37,7 @@ from experimentation.warehouses.snowflake import (
     SnowflakeTimeout,
     SnowflakeWarehouse,
 )
-from tests.unit.experimentation.conftest import read_events_sql
+from tests.unit.experimentation.conftest import WAREHOUSE_SQL_DIR
 from tests.unit.experimentation.warehouses.test_snowflake_queries import (
     CONVERSIONS_HOUR_SQL,
     EVENT_NAMES_SQL,
@@ -54,9 +53,7 @@ HOST = "https://acme-org-prod.snowflakecomputing.com"
 STATEMENTS_URL = f"{HOST}/api/v2/statements"
 STATEMENT_HANDLE_URL = f"{STATEMENTS_URL}/01-handle"
 
-SNOWFLAKE_EVENTS_SQL_PATH = (
-    Path(__file__).resolve().parents[5] / "experimentation" / "snowflake" / "events.sql"
-)
+SNOWFLAKE_EVENTS_SQL_PATH = WAREHOUSE_SQL_DIR / "snowflake" / "events.sql"
 SETUP_SQL_TYPE_SYNONYMS = {"STRING": "VARCHAR"}
 
 VALID_CONFIG = {"account_identifier": "ACME-PROD"}
@@ -865,7 +862,7 @@ def test_run__unusable_result__raises(
 
 def test_events_table_column_types__events_sql__stay_in_sync() -> None:
     # Given
-    events_sql = read_events_sql(SNOWFLAKE_EVENTS_SQL_PATH)
+    events_sql = SNOWFLAKE_EVENTS_SQL_PATH.read_text()
 
     # When
     column_types = re.findall(r"^ +([A-Z_]+) +([A-Z_]+)", events_sql, re.MULTILINE)

@@ -2,23 +2,22 @@
 Pytest hooks and fixtures for the Flagsmith API test suite.
 
 This module is the single source of truth for the api's test hooks and
-fixtures. It is a plugin rather than a conftest so that test suites outside
-``tests/`` can share it, e.g. flagsmith-private's, which runs from either
-repository via ``pytest --pyargs``. Load it with::
+fixtures. It is a plugin rather than a `conftest.py` module so that the hooks
+and fixtures declared here can be reused whenever flagsmith is installed
+as a developer dependency (i.e. for flagsmith-private).
+
+Install the plugin with the following entry in your `conftest.py`:
 
     pytest_plugins = ["tests.pytest_plugin"]
 
-``tests/conftest.py`` does exactly that for the api's own suite. Pytest
-registers a plugin once per name, so a run that collects both suites loads it
-once.
+`tests/conftest.py` does exactly that for the api's own suite.
 
-Pytest's ``pytest_plugins`` mechanism loads plugins after pytest-django's
-``pytest_load_initial_conftests`` hook (``tryfirst=True``) has configured
+Pytest's plugin mechanism loads plugins after pytest-django's
+`pytest_load_initial_conftests` hook has configured
 Django, so the module-level Django imports below are safe.
 
-Refs https://github.com/pytest-dev/pytest/issues/935 for why an entry-point
-(``pytest11``) plugin would NOT work here -- entry-point plugins are imported
-before pytest-django sets up Django.
+Read https://github.com/pytest-dev/pytest/issues/935 for why a `pytest11`
+entry-point plugin would NOT work here.
 """
 
 import os
