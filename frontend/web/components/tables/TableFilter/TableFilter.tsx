@@ -20,7 +20,7 @@ const TableFilter: FC<TableFilterType> = ({
   label,
   title,
 }) => {
-  // Popover opens as a sheet on the same breakpoint, where rows get larger
+  // Popover opens as a sheet on the same breakpoint, which scrolls itself
   const asSheet = useBreakpoint('isPhone')
   return (
     <Popover
