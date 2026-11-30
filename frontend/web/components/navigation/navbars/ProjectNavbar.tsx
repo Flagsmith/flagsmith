@@ -46,7 +46,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
         Environments
       </NavSubLink>
       <NavSubLink
-        icon={<SegmentsIcon />}
+        icon={<SegmentsIcon fill='currentColor' />}
         id={`segments-link`}
         to={`/project/${projectId}/segments`}
       >
@@ -70,7 +70,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
         {({ permission }) =>
           permission && (
             <NavSubLink
-              icon={<AuditLogIcon />}
+              icon={<AuditLogIcon fill='currentColor' />}
               id='audit-log-link'
               to={`/project/${projectId}/audit-log`}
               data-test='audit-log-link'

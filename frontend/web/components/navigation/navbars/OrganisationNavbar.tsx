@@ -29,7 +29,7 @@ const OrganisationNavbar: FC<OrganisationNavType> = ({}) => {
       </NavSubLink>
       <NavSubLink
         data-test='users-and-permissions'
-        icon={<UsersIcon />}
+        icon={<UsersIcon fill='currentColor' />}
         id='permissions-link'
         to={`/organisation/${AccountStore.getOrganisation().id}/permissions`}
       >
@@ -47,7 +47,7 @@ const OrganisationNavbar: FC<OrganisationNavType> = ({}) => {
       {AccountStore.isAdmin() &&
         Utils.getFlagsmithHasFeature('organisation_audit_log') && (
           <NavSubLink
-            icon={<AuditLogIcon />}
+            icon={<AuditLogIcon fill='currentColor' />}
             id='organisation-audit-log-link'
             to={`/organisation/${AccountStore.getOrganisation().id}/audit-log`}
           >
