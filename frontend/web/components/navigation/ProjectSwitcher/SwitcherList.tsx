@@ -1,23 +1,21 @@
-import { FC, KeyboardEvent, ReactNode } from 'react'
+import { FC, KeyboardEvent, ReactNode, useState } from 'react'
 import Input from 'components/base/forms/Input'
 import { BodyText } from 'components/base/typography'
 import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
-import { nextMenuIndex } from 'components/base/DropdownMenu/menuFocus'
+import { nextFocusIndex } from 'common/utils/listFocus'
 import SwitcherItem from './SwitcherItem'
 
 export type SwitcherListItem = { id: number; name: string }
 
-type SwitcherListProps = {
+export type SwitcherListProps = {
   label: string
-  // Plural noun for the copy, e.g. "projects"
-  noun: string
+  // Plural, for the copy, e.g. "projects"
+  itemName: string
   items: SwitcherListItem[] | undefined
   selectedId: number | undefined
   onSelect: (item: SwitcherListItem) => void
-  search: string
-  onSearchChange: (search: string) => void
   autoFocus?: boolean
   isLoading?: boolean
   isError?: boolean
@@ -35,7 +33,7 @@ const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
     e.currentTarget.querySelectorAll<HTMLElement>('[data-switcher-item]'),
   )
   const index = rows.findIndex((row) => row === e.target)
-  const next = nextMenuIndex(e.key, index, rows.length)
+  const next = nextFocusIndex(e.key, index, rows.length)
   if (next === null || !rows.length) return
   e.preventDefault()
   rows[next].focus()
@@ -47,15 +45,14 @@ const SwitcherList: FC<SwitcherListProps> = ({
   footer,
   isError,
   isLoading,
+  itemName,
   items,
   label,
-  noun,
   onRetry,
-  onSearchChange,
   onSelect,
-  search,
   selectedId,
 }) => {
+  const [search, setSearch] = useState('')
   const query = search.trim().toLowerCase()
   const matches = (items ?? []).filter((item) =>
     item.name.toLowerCase().includes(query),
@@ -73,7 +70,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
       return (
         <EmptyState
           status='error'
-          title={`Couldn’t load ${noun}`}
+          title={`Couldn’t load ${itemName}`}
           description='Check your connection and try again.'
           onRetry={onRetry}
         />
@@ -84,10 +81,10 @@ const SwitcherList: FC<SwitcherListProps> = ({
       return (
         <EmptyState
           icon='search'
-          title={`No ${noun} match “${search}”`}
+          title={`No ${itemName} match “${search}”`}
           description='Check the spelling or try another name.'
           action={
-            <Button theme='text' onClick={() => onSearchChange('')}>
+            <Button theme='text' onClick={() => setSearch('')}>
               Clear search
             </Button>
           }
@@ -111,16 +108,16 @@ const SwitcherList: FC<SwitcherListProps> = ({
         autoFocus={autoFocus}
         value={search}
         onChange={(e: { target: { value: string } }) =>
-          onSearchChange(e.target.value)
+          setSearch(e.target.value)
         }
         size='small'
-        placeholder={`Search ${noun}`}
-        aria-label={`Search ${noun}`}
+        placeholder={`Search ${itemName}`}
+        aria-label={`Search ${itemName}`}
       />
       <BodyText size='xs' weight='semibold' muted className='pt-2 pb-1 px-3'>
         {label}
       </BodyText>
-      <div className='org-project-switcher__rows d-flex flex-column gap-1 overflow-y-auto'>
+      <div className='project-switcher__rows d-flex flex-column gap-1 overflow-y-auto'>
         {renderContent()}
       </div>
       {footer}

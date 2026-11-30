@@ -10,19 +10,20 @@ import { useHasPermission } from 'common/providers/Permission'
 import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import { OrganisationPermission } from 'common/types/permissions.types'
+import CreateOrganisationModal from 'components/modals/CreateOrganisation'
 
-// The organisation whose projects are listed starts as the current one, and
-// changes when another organisation is picked in the switcher
-const useSwitcherData = (onNavigate: () => void) => {
+// Lists the projects of the current organisation, or of the one picked in the
+// switcher. The create actions are undefined without permission.
+const useSwitcher = (close: () => void) => {
   const history = useHistory()
   const current = useSelectedOrganisation()
   const [pickedId, setPickedId] = useState<number>()
-  const organisationsQuery = useGetOrganisationsQuery({})
+  const organisations = useGetOrganisationsQuery({})
   const organisationId = pickedId ?? current?.id
-  const organisation = organisationsQuery.data?.results.find(
+  const organisation = organisations.data?.results.find(
     (v) => v.id === organisationId,
   )
-  const projectsQuery = useGetProjectsQuery(
+  const projects = useGetProjectsQuery(
     organisationId ? { organisationId } : skipToken,
   )
   const { permission: canCreateProject } = useHasPermission({
@@ -37,19 +38,28 @@ const useSwitcherData = (onNavigate: () => void) => {
     // Loads the environments first, as the project page expects them
     getEnvironments(getStore(), { projectId: project.id }).then(() => {
       history.push(`/project/${project.id}`)
-      onNavigate()
+      close()
     })
+  }
+  const createOrganisation = () => {
+    close()
+    openModal('Create Organisation', <CreateOrganisationModal />, 'side-modal')
+  }
+  const createProject = () => {
+    document.location = `/organisation/${organisationId}/projects/?create=1`
   }
 
   return {
-    canCreateOrganisation: Utils.canCreateOrganisation(),
-    canCreateProject,
+    createOrganisation: Utils.canCreateOrganisation()
+      ? createOrganisation
+      : undefined,
+    createProject: canCreateProject ? createProject : undefined,
     openProject,
     organisation,
-    organisationsQuery,
+    organisations,
     pickOrganisation: setPickedId,
-    projectsQuery,
+    projects,
   }
 }
 
-export default useSwitcherData
+export default useSwitcher

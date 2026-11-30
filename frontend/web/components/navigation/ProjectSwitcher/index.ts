@@ -1,1 +1,1 @@
-export { default } from './OrgProjectSwitcher'
+export { default } from './ProjectSwitcher'

@@ -14,7 +14,7 @@ const SwitcherItem: FC<SwitcherItemProps> = ({ name, onSelect, selected }) => (
   <BareButton
     data-switcher-item
     className={classNames(
-      'org-project-switcher__item d-flex align-items-center gap-2 w-100 px-3 py-2 rounded-md text-start',
+      'project-switcher__item d-flex align-items-center gap-2 w-100 px-3 py-2 rounded-md text-start',
       { 'bg-surface-action-subtle': selected },
     )}
     aria-current={selected || undefined}

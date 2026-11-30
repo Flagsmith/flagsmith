@@ -2,7 +2,7 @@ import React, { FC } from 'react'
 import { Link } from 'react-router-dom'
 import { Project } from 'common/types/responses'
 import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
-import OrgProjectSwitcher from './OrgProjectSwitcher'
+import ProjectSwitcher from './ProjectSwitcher'
 import { appLevelPaths } from './constants'
 
 type SelectOrgAndProjectType = {
@@ -36,18 +36,18 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
               hasProject ? 'd-none d-md-flex align-items-center gap-1' : ''
             }
           >
-            <OrgProjectSwitcher
+            <ProjectSwitcher
               label={organisation?.name ?? ''}
               projectId={projectId}
-              active={!hasProject}
+              current={!hasProject}
             />
             {hasProject && <span className='text-secondary'>/</span>}
           </div>
           {hasProject && (
-            <OrgProjectSwitcher
+            <ProjectSwitcher
               label={activeProject.name}
               projectId={projectId}
-              active
+              current
             />
           )}
         </div>

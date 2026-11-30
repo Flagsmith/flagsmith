@@ -5,17 +5,17 @@ import BareButton from 'components/base/forms/BareButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
 import SwitcherPanel from './SwitcherPanel'
-import './OrgProjectSwitcher.scss'
+import './ProjectSwitcher.scss'
 
-type OrgProjectSwitcherProps = {
+type ProjectSwitcherProps = {
   // The organisation or project name the trigger shows
   label: string
   projectId?: number
-  active?: boolean
+  current?: boolean
 }
 
-const OrgProjectSwitcher: FC<OrgProjectSwitcherProps> = ({
-  active,
+const ProjectSwitcher: FC<ProjectSwitcherProps> = ({
+  current,
   label,
   projectId,
 }) => (
@@ -25,8 +25,8 @@ const OrgProjectSwitcher: FC<OrgProjectSwitcherProps> = ({
       <BareButton
         {...props}
         className={classNames(
-          'org-project-switcher__trigger d-inline-flex align-items-center gap-1 ps-2 pe-1 py-1 rounded-md text-default',
-          { 'bg-surface-muted': active || isOpen },
+          'project-switcher__trigger d-inline-flex align-items-center gap-1 ps-2 pe-1 py-1 rounded-md text-default',
+          { 'bg-surface-muted': current || isOpen },
         )}
       >
         <BodyText inline weight='semibold' className='text-truncate'>
@@ -48,4 +48,4 @@ const OrgProjectSwitcher: FC<OrgProjectSwitcherProps> = ({
   </Popover>
 )
 
-export default OrgProjectSwitcher
+export default ProjectSwitcher
