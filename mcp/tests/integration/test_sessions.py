@@ -1,3 +1,5 @@
+import json
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -40,11 +42,25 @@ async def _post(
     )
 
 
+async def _chunked(body: bytes) -> AsyncIterator[bytes]:
+    yield body[:10]
+    yield body[10:]
+
+
+@pytest.mark.parametrize(
+    "content",
+    [json.dumps(INITIALIZE).encode(), _chunked(json.dumps(INITIALIZE).encode())],
+    ids=["content-length", "chunked"],
+)
 async def test_sessions__initialize__session_id_carries_client_info(
     http_client: httpx.AsyncClient,
+    content: bytes | AsyncIterator[bytes],
 ) -> None:
+    # Given an initialize request, with or without a content length
+    headers = {**HEADERS, "Content-Type": "application/json"}
+
     # When
-    response = await _post(http_client, INITIALIZE)
+    response = await http_client.post("/mcp", content=content, headers=headers)
 
     # Then
     assert response.status_code == 200

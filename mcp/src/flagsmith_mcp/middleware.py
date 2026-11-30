@@ -2,11 +2,9 @@ import base64
 
 import mcp.types as mt
 from mcp.server.streamable_http import MCP_SESSION_ID_HEADER
-from starlette.datastructures import Headers
-from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
-from starlette.requests import Request
-from starlette.responses import RedirectResponse, Response
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.responses import RedirectResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from flagsmith_mcp import constants
 
@@ -49,36 +47,52 @@ class RootRouterMiddleware:
 INITIALIZE_MAX_BODY_SIZE = 64 * 1024
 
 
-class ClientInfoSessionMiddleware(BaseHTTPMiddleware):
+class ClientInfoSessionMiddleware:
     """Carry the client's identity across stateless requests.
 
     A successful ``initialize`` response hands the client a session ID encoding
     its ``clientInfo``, which clients echo on every subsequent request.
     """
 
-    async def dispatch(
-        self, request: Request, call_next: RequestResponseEndpoint
-    ) -> Response:
-        # Read before authentication, so only small, length-delimited bodies
-        content_length = request.headers.get("content-length", "")
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if (
-            MCP_SESSION_ID_HEADER in request.headers
-            or not content_length.isdigit()
-            or int(content_length) > INITIALIZE_MAX_BODY_SIZE
+            scope["type"] != "http"
+            or scope["method"] != "POST"
+            or MCP_SESSION_ID_HEADER in Headers(scope=scope)
         ):
-            return await call_next(request)
-        body = await request.body()
-        response = await call_next(request)
-        if response.status_code == 200:
-            try:
-                message = mt.JSONRPCRequest.model_validate_json(body)
-                params = mt.InitializeRequestParams.model_validate(message.params)
-            except ValueError:
-                return response
-            response.headers[MCP_SESSION_ID_HEADER] = encode_session_id(
-                params.clientInfo
-            )
-        return response
+            await self.app(scope, receive, send)
+            return
+
+        # Read before authentication, so buffer no more than an initialize needs
+        messages: list[Message] = []
+        body = b""
+        more_body = True
+        while more_body and len(body) <= INITIALIZE_MAX_BODY_SIZE:
+            messages.append(await receive())
+            body += messages[-1].get("body", b"")
+            more_body = messages[-1].get("more_body", False)
+
+        async def replay() -> Message:
+            return messages.pop(0) if messages else await receive()
+
+        client_info = None
+        if not more_body and len(body) <= INITIALIZE_MAX_BODY_SIZE:
+            client_info = _get_initialize_client_info(body)
+        if client_info is None:
+            await self.app(scope, replay, send)
+            return
+
+        async def send_with_session_id(message: Message) -> None:
+            if message["type"] == "http.response.start" and message["status"] == 200:
+                MutableHeaders(scope=message).append(
+                    MCP_SESSION_ID_HEADER, encode_session_id(client_info)
+                )
+            await send(message)
+
+        await self.app(scope, replay, send_with_session_id)
 
 
 def encode_session_id(client_info: mt.Implementation) -> str:
@@ -91,5 +105,15 @@ def decode_session_id(session_id: str) -> mt.Implementation | None:
         return mt.Implementation.model_validate_json(
             base64.urlsafe_b64decode(session_id)
         )
+    except ValueError:
+        return None
+
+
+def _get_initialize_client_info(body: bytes) -> mt.Implementation | None:
+    try:
+        message = mt.JSONRPCRequest.model_validate_json(body)
+        if message.method != "initialize":
+            return None
+        return mt.InitializeRequestParams.model_validate(message.params).clientInfo
     except ValueError:
         return None
