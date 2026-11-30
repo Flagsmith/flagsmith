@@ -1,0 +1,10 @@
+// Fixed so the popover keeps its size while the lists change
+.switcher-popover {
+  &__organisations {
+    width: 220px;
+  }
+
+  &__projects {
+    width: 320px;
+  }
+}

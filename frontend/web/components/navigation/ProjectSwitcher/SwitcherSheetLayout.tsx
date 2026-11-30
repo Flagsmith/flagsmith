@@ -30,7 +30,7 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
 
   if (step === 'organisations') {
     return (
-      <div className='project-switcher project-switcher--sheet d-flex flex-column gap-1'>
+      <div className='d-flex flex-column gap-1'>
         <div className='d-flex'>
           <IconButton
             autoFocus
@@ -44,6 +44,7 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
         </div>
         <SwitcherList
           {...organisations}
+          variant='sheet'
           onSelect={(organisation) => {
             pickOrganisation(organisation)
             setStep('projects')
@@ -60,12 +61,12 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
   }
 
   return (
-    <div className='project-switcher project-switcher--sheet d-flex flex-column gap-1'>
+    <div className='d-flex flex-column gap-1'>
       <BareButton
         className='d-flex align-items-center gap-2 w-100 px-3 py-2 rounded-md bg-surface-subtle text-start'
         onClick={() => setStep('organisations')}
       >
-        <span className='d-flex flex-column flex-1 overflow-hidden'>
+        <span className='d-flex flex-column flex-grow-1 overflow-hidden'>
           <BodyText inline size='xs' weight='semibold' muted>
             Organisation
           </BodyText>
@@ -81,6 +82,7 @@ const SwitcherSheetLayout: FC<SwitcherLayoutProps> = ({
       <SwitcherList
         key={organisation?.id}
         {...projectList}
+        variant='sheet'
         label='Projects'
         footer={
           !!projectList.items?.length && (

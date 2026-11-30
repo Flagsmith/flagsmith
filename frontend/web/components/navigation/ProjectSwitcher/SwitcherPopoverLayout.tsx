@@ -5,13 +5,15 @@ import { BodyText } from 'components/base/typography'
 import SwitcherList from './SwitcherList'
 import { SwitcherLayoutProps } from './switcherLayout'
 
+import './SwitcherPopoverLayout.scss'
+
 const PopoverCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   label,
   onClick,
 }) =>
   onClick ? (
     <BareButton
-      className='d-flex align-items-center gap-2 w-100 mt-auto px-3 pt-3 pb-1 border-top text-action'
+      className='d-flex align-items-center justify-content-center gap-2 w-100 mt-auto px-3 pt-3 pb-1 border-top text-action'
       onClick={onClick}
     >
       <Icon name='plus' width={16} />
@@ -29,8 +31,8 @@ const SwitcherPopoverLayout: FC<SwitcherLayoutProps> = ({
   organisationList,
   projectList,
 }) => (
-  <div className='project-switcher d-flex'>
-    <div className='project-switcher__organisations p-2 bg-surface-subtle border-end'>
+  <div className='d-flex'>
+    <div className='switcher-popover__organisations p-2 bg-surface-subtle border-end'>
       <SwitcherList
         {...organisationList}
         footer={
@@ -41,7 +43,7 @@ const SwitcherPopoverLayout: FC<SwitcherLayoutProps> = ({
         }
       />
     </div>
-    <div className='project-switcher__projects p-2'>
+    <div className='switcher-popover__projects p-2'>
       <SwitcherList
         key={organisation?.id}
         {...projectList}

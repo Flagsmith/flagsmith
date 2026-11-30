@@ -1,0 +1,10 @@
+.switcher-item {
+  &:not([aria-current]):hover {
+    background: var(--color-surface-hover);
+  }
+
+  // Touch-sized on the phone sheet
+  &--sheet {
+    min-height: 44px;
+  }
+}

@@ -1,12 +1,15 @@
 import { FC, KeyboardEvent, ReactNode, useState } from 'react'
+import classNames from 'classnames'
 import Input from 'components/base/forms/Input'
 import { BodyText } from 'components/base/typography'
 import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
 import { nextFocusIndex } from 'common/utils/listFocus'
-import SwitcherItem from './SwitcherItem'
+import SwitcherItem, { SwitcherVariant } from './SwitcherItem'
 import { filterByName, listState } from './listState'
+
+import './SwitcherList.scss'
 
 export type SwitcherListItem = { id: number; name: string }
 
@@ -24,6 +27,8 @@ export type SwitcherListProps = {
   // Shown when the list is empty without a search
   empty?: ReactNode
   footer?: ReactNode
+  // Taller rows and no height cap on the phone sheet
+  variant?: SwitcherVariant
 }
 
 const SKELETON_WIDTHS = [180, 140, 200]
@@ -52,6 +57,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
   onRetry,
   onSelect,
   selectedId,
+  variant = 'popover',
 }) => {
   const [search, setSearch] = useState('')
   const matches = filterByName(items, search)
@@ -107,13 +113,19 @@ const SwitcherList: FC<SwitcherListProps> = ({
         key={item.id}
         name={item.name}
         selected={item.id === selectedId}
+        variant={variant}
         onSelect={() => onSelect(item)}
       />
     ))
   }
 
   return (
-    <div className='d-flex flex-column gap-1 h-100' onKeyDown={moveFocus}>
+    <div
+      className={classNames('d-flex flex-column gap-1 h-100', {
+        'switcher-list--sheet': variant === 'sheet',
+      })}
+      onKeyDown={moveFocus}
+    >
       <Input
         search
         autoFocus={autoFocus}
@@ -125,11 +137,16 @@ const SwitcherList: FC<SwitcherListProps> = ({
         placeholder={`Search ${itemName}`}
         aria-label={`Search ${itemName}`}
       />
-      <BodyText size='xs' weight='semibold' muted className='pt-2 pb-1 px-3'>
+      <BodyText
+        size='xs'
+        weight='semibold'
+        muted
+        className='pt-2 pb-1 px-3 text-truncate'
+      >
         {label}
       </BodyText>
       <div
-        className='project-switcher__rows d-flex flex-column gap-1 overflow-y-auto'
+        className='switcher-list__rows d-flex flex-column gap-1 overflow-y-auto'
         aria-busy={state === 'loading'}
         aria-label={label}
         role='group'
