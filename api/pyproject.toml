@@ -88,11 +88,11 @@ dependencies = [
 
 [project.optional-dependencies]
 private = [
-    "flagsmith-private>=0.16.1,<1",
+    "flagsmith-private>=0.17.1,<1",
 ]
 # flagsmith-private's test suite and its dependencies. See `make test-private`.
 private-tests = [
-    "flagsmith-private[test]>=0.17.0,<1",
+    "flagsmith-private[test]>=0.17.1,<1",
 ]
 dev = [
     "django-test-migrations>=1.2.0,<2.0.0",
