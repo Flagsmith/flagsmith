@@ -9,7 +9,7 @@ version = "2.68.0"
 description = "The API component for the Flagsmith application."
 authors = [{ name = "Flagsmith", email = "support@flagsmith.com" }]
 readme = "README.md"
-requires-python = ">=3.11, <3.14"
+requires-python = ">=3.12, <3.14"
 dependencies = [
     "django>=5,<6",
     "rudder-sdk-python>=2.0.2,<3",
