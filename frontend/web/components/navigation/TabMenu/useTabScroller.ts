@@ -1,54 +1,11 @@
-import { RefObject, useEffect, useLayoutEffect, useState } from 'react'
+import { RefObject, useEffect } from 'react'
 
-type ScrollEdges = {
-  canScrollStart: boolean
-  canScrollEnd: boolean
-}
-
-// Horizontally scrolling tabs: reports which edges have more tabs behind them
-// and keeps the active tab in view.
+// Scrolls the active tab to the middle of a horizontally scrolling tab row
 export const useTabScroller = (
   ref: RefObject<HTMLDivElement | null>,
   enabled: boolean,
   activeIndex: number,
-  tabCount: number,
-): ScrollEdges => {
-  const [edges, setEdges] = useState<ScrollEdges>({
-    canScrollEnd: false,
-    canScrollStart: false,
-  })
-
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!enabled || !el) return
-    const update = () => {
-      const next = {
-        canScrollEnd: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
-        canScrollStart: el.scrollLeft > 1,
-      }
-      // Keeps the same state while scrolling, so the tabs only re-render
-      // when an edge changes
-      setEdges((prev) =>
-        prev.canScrollEnd === next.canScrollEnd &&
-        prev.canScrollStart === next.canScrollStart
-          ? prev
-          : next,
-      )
-    }
-    update()
-    el.addEventListener('scroll', update, { passive: true })
-    const observer =
-      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
-    // The tabs too: a tab that grows, such as with the unsaved dot, moves the
-    // edges without resizing the row
-    const watched = [el, ...Array.from(el.children)]
-    watched.forEach((node) => observer?.observe(node))
-    return () => {
-      el.removeEventListener('scroll', update)
-      observer?.disconnect()
-    }
-  }, [enabled, ref, tabCount])
-
+) => {
   useEffect(() => {
     const el = ref.current
     const tab = el?.children.item(activeIndex)
@@ -65,6 +22,4 @@ export const useTabScroller = (
     )
     return () => cancelAnimationFrame(frame)
   }, [enabled, activeIndex, ref])
-
-  return edges
 }

@@ -1,10 +1,34 @@
-// Phones: tabs scroll sideways, and the edge with more tabs behind it fades
-.tabs-nav__scroller {
-  --tabs-fade: 40px;
+// Phones: tabs scroll sideways, and an edge with more tabs behind it fades.
+// The fades follow the scroll position in CSS; browsers without scroll-driven
+// animations scroll without them.
+@property --tabs-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 
-  position: relative;
+@property --tabs-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+$tabs-fade: 40px;
+
+.tabs-nav__scroller {
   overflow-x: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--tabs-fade-start),
+    black calc(100% - var(--tabs-fade-end)),
+    transparent
+  );
+  // Each fade grows over the first or last 40px of scroll
+  animation: tabs-fade-start linear both, tabs-fade-end linear both;
+  animation-timeline: scroll(self inline), scroll(self inline);
+  animation-range: 0 $tabs-fade, calc(100% - #{$tabs-fade}) 100%;
 
   &::-webkit-scrollbar {
     display: none;
@@ -13,30 +37,16 @@
   > * {
     flex-shrink: 0;
   }
+}
 
-  &--fade-end {
-    mask-image: linear-gradient(
-      to right,
-      black calc(100% - var(--tabs-fade)),
-      transparent
-    );
+@keyframes tabs-fade-start {
+  to {
+    --tabs-fade-start: #{$tabs-fade};
   }
+}
 
-  &--fade-start {
-    mask-image: linear-gradient(
-      to left,
-      black calc(100% - var(--tabs-fade)),
-      transparent
-    );
-  }
-
-  &--fade-start.tabs-nav__scroller--fade-end {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      black var(--tabs-fade),
-      black calc(100% - var(--tabs-fade)),
-      transparent
-    );
+@keyframes tabs-fade-end {
+  from {
+    --tabs-fade-end: #{$tabs-fade};
   }
 }
