@@ -1025,7 +1025,6 @@ class FeatureState(
             try:
                 return audit_helpers.get_segment_override_created_audit_message(self)
             except FeatureSegment.DoesNotExist:
-                # Cascade-deleted from segment overrides before this task ran
                 return None
 
         if self.environment.created_date > self.feature.created_date:  # type: ignore[union-attr]
