@@ -10031,23 +10031,6 @@ paths:
         - Master API Key: []
       tags:
         - Organisations
-  '/api/v1/organisations/{organisation_pk}/github/create-cleanup-issue/':
-    post:
-      operationId: api_v1_organisations_github_create_cleanup_issue_create
-      parameters:
-        - name: organisation_pk
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: No response body
-      security:
-        - tokenAuth: []
-        - Master API Key: []
-      tags:
-        - Organisations
   '/api/v1/organisations/{organisation_pk}/github/issues/':
     get:
       operationId: api_v1_organisations_github_issues_retrieve
