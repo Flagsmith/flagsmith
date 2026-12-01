@@ -1408,6 +1408,81 @@ def test_get_flags__server_key_only_with_server_auth__returns_feature(
     assert response.json()
 
 
+def test_get_flags__inactive_server_api_key__returns_forbidden(
+    api_client: APIClient,
+    environment_api_key: EnvironmentAPIKey,
+) -> None:
+    # Given
+    environment_api_key.active = False
+    environment_api_key.save()
+
+    url = reverse("api-v1:flags")
+
+    # When
+    api_client.credentials(HTTP_X_ENVIRONMENT_KEY=environment_api_key.key)
+    response = api_client.get(url)
+
+    # Then
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+def test_get_flags__expired_server_api_key__returns_forbidden(
+    api_client: APIClient,
+    environment_api_key: EnvironmentAPIKey,
+) -> None:
+    # Given
+    environment_api_key.expires_at = timezone.now() - timedelta(seconds=1)
+    environment_api_key.save()
+
+    url = reverse("api-v1:flags")
+
+    # When
+    api_client.credentials(HTTP_X_ENVIRONMENT_KEY=environment_api_key.key)
+    response = api_client.get(url)
+
+    # Then
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+def test_get_flags__server_api_key_deactivated_after_cache_warm__returns_forbidden(
+    api_client: APIClient,
+    environment_api_key: EnvironmentAPIKey,
+) -> None:
+    # Given
+    url = reverse("api-v1:flags")
+    api_client.credentials(HTTP_X_ENVIRONMENT_KEY=environment_api_key.key)
+
+    # Warm the environment cache with a valid key.
+    assert api_client.get(url).status_code == status.HTTP_200_OK
+
+    # When
+    environment_api_key.active = False
+    environment_api_key.save()
+    response = api_client.get(url)
+
+    # Then
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+def test_get_flags__server_api_key_deleted_after_cache_warm__returns_forbidden(
+    api_client: APIClient,
+    environment_api_key: EnvironmentAPIKey,
+) -> None:
+    # Given
+    url = reverse("api-v1:flags")
+    api_client.credentials(HTTP_X_ENVIRONMENT_KEY=environment_api_key.key)
+
+    # Warm the environment cache with a valid key.
+    assert api_client.get(url).status_code == status.HTTP_200_OK
+
+    # When
+    environment_api_key.delete()
+    response = api_client.get(url)
+
+    # Then
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
 def test_get_flags__server_key_only_feature__cache_isolation_between_client_and_server_keys(
     environment: Environment,
     environment_api_key: EnvironmentAPIKey,
