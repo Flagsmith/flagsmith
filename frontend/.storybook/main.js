@@ -85,7 +85,7 @@ const config = {
       '@stencil/core/internal/client': false,
       '@stencil/core': false,
       // Mock IonIcon so components that still use it (ClearFilters,
-      // NavSubLink, etc.) can render in stories
+      // NavSubLink, BreadcrumbSeparator, etc.) can render in stories
       // without forcing each one to migrate to our Icon component.
       '@ionic/react': path.resolve(__dirname, 'mocks/ionic-react.js'),
       'ionicons/icons': path.resolve(__dirname, 'mocks/ionicons-icons.js'),

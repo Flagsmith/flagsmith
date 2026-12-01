@@ -47,7 +47,10 @@ const SwitcherColumnsPanel: FC<SwitcherPanelProps> = ({
       <SwitcherList
         key={organisation?.id}
         {...projectList}
-        label={`Projects in ${organisation?.name ?? ''}`}
+        // No name while organisations load or after they fail
+        label={
+          organisation?.name ? `Projects in ${organisation.name}` : 'Projects'
+        }
         autoFocus
         footer={
           !!projectList.items?.length && (

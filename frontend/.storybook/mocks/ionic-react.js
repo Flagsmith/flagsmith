@@ -1,6 +1,6 @@
 // Storybook mock for @ionic/react.
 // Renders IonIcon as a small inline placeholder so components that depend on
-// IonIcon (ClearFilters, NavSubLink, etc.) can still
+// IonIcon (ClearFilters, NavSubLink, BreadcrumbSeparator, etc.) can still
 // render in stories without forcing a refactor of production components.
 import React from 'react'
 

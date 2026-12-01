@@ -36,9 +36,18 @@ const useSwitcher = (close: () => void) => {
       : OrganisationPermission.CREATE_PROJECT,
   })
 
+  const [openingId, setOpeningId] = useState<number>()
   const openProject = (project: Pick<Project, 'id'>) => {
+    // A second click while one loads would navigate twice
+    if (openingId) return
+    setOpeningId(project.id)
     // Loads the environments first, as the project page expects them
-    getEnvironments(getStore(), { projectId: project.id }).then(() => {
+    getEnvironments(getStore(), { projectId: project.id }).then((result) => {
+      setOpeningId(undefined)
+      if (result.error) {
+        toast('Could not open the project. Please try again.', 'danger')
+        return
+      }
       history.push(`/project/${project.id}`)
       close()
     })
