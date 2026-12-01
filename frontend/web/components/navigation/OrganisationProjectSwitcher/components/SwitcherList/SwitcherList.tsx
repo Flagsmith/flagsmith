@@ -38,12 +38,17 @@ export type SwitcherListProps = {
 
 const SKELETON_WIDTHS = [180, 140, 200]
 
-// Arrow keys move from the search into the rows and between rows
+// Arrow keys move from the search into the rows and between rows. Home and
+// End stay with the search caret, and the footer keeps its own keys.
 const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
   const rows = Array.from(
     e.currentTarget.querySelectorAll<HTMLElement>('[data-switcher-item]'),
   )
   const index = rows.findIndex((row) => row === e.target)
+  const fromSearch =
+    e.target instanceof HTMLInputElement &&
+    (e.key === 'ArrowDown' || e.key === 'ArrowUp')
+  if (index === -1 && !fromSearch) return
   const next = nextFocusIndex(e.key, index, rows.length)
   if (next === null || !rows.length) return
   e.preventDefault()

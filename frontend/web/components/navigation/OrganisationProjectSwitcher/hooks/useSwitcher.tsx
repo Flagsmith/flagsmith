@@ -42,7 +42,11 @@ const useSwitcher = (close: () => void) => {
     if (openingId) return
     setOpeningId(project.id)
     // Loads the environments first, as the project page expects them
-    getEnvironments(getStore(), { projectId: project.id }).then((result) => {
+    getEnvironments(
+      getStore(),
+      { projectId: project.id },
+      { subscribe: false },
+    ).then((result) => {
       setOpeningId(undefined)
       if (result.error) {
         toast('Could not open the project. Please try again.', 'danger')
