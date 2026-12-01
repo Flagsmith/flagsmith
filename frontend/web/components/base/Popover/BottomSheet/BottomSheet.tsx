@@ -18,16 +18,10 @@ type BottomSheetProps = {
   onOpenChange: (open: boolean) => void
   title: string
   children: ReactNode
-  // Index of the focusable item to focus on open (defaults to the first)
-  initialFocus?: number
 }
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 const BottomSheet: FC<BottomSheetProps> = ({
   children,
-  initialFocus = 0,
   onOpenChange,
   open,
   title,
@@ -40,16 +34,12 @@ const BottomSheet: FC<BottomSheetProps> = ({
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const titleId = useId()
 
-  const focusInitialItem = () => {
-    const items = sheetRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE)
-    const target = items?.[initialFocus] ?? sheetRef.current
-    target?.focus({ preventScroll: true })
-  }
-
-  // Focusing during the slide-in makes the browser scroll to the item, which
-  // cuts the animation short (Safari also jumps). Focus once it has finished.
+  // The sheet takes focus, not its first item: an input there would open the
+  // phone keyboard over the list. Focusing during the slide-in also cuts the
+  // animation short (Safari jumps), so focus once it has finished.
   const onAnimationEnd = (e: AnimationEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) focusInitialItem()
+    if (e.target === e.currentTarget)
+      sheetRef.current?.focus({ preventScroll: true })
   }
 
   if (!open) return null
@@ -69,7 +59,7 @@ const BottomSheet: FC<BottomSheetProps> = ({
       >
         <FloatingFocusManager
           context={context}
-          initialFocus={prefersReducedMotion ? initialFocus : -1}
+          initialFocus={prefersReducedMotion ? sheetRef : -1}
         >
           <div
             ref={(node) => {

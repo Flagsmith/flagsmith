@@ -99,7 +99,6 @@ const TableTagFilter: FC<TableFilterType> = ({
           </div>
           <div className='px-3 my-2'>
             <Input
-              autoFocus
               onChange={(e) => {
                 setFilter(Utils.safeParseEventValue(e))
               }}

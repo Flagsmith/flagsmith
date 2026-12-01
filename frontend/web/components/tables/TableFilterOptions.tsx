@@ -52,7 +52,6 @@ const TableFilterOptions: FC<TableFilterOptionsType> = ({
             {!!showSearch && (
               <div className='px-3 my-2'>
                 <Input
-                  autoFocus
                   onChange={(e) => {
                     setFilter(Utils.safeParseEventValue(e))
                   }}
