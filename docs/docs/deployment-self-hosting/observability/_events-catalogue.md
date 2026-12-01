@@ -1,1379 +1,1164 @@
+
 ### `api_usage.email.send_failed`
 
 Logged at `exception` from:
-
-- `api/organisations/task_helpers.py:38`
+ - `api/organisations/task_helpers.py:38`
 
 Attributes:
-
-- `email.subject`
-- `organisation.id`
+ - `email.subject`
+ - `organisation.id`
 
 ### `api_usage.notification.evaluated`
 
 Logged at `info` from:
-
-- `api/organisations/task_helpers.py:175`
+ - `api/organisations/task_helpers.py:175`
 
 Attributes:
-
-- `allowed_api_calls`
-- `api_usage`
-- `api_usage_percent`
-- `matched_threshold`
-- `organisation.id`
-- `period_ends_at`
-- `period_starts_at`
+ - `allowed_api_calls`
+ - `api_usage`
+ - `api_usage_percent`
+ - `matched_threshold`
+ - `organisation.id`
+ - `period_ends_at`
+ - `period_starts_at`
 
 ### `api_usage.notification.missing_billing_starts_at`
 
 Logged at `error` from:
-
-- `api/organisations/task_helpers.py:140`
+ - `api/organisations/task_helpers.py:140`
 
 Attributes:
-
-- `organisation.id`
+ - `organisation.id`
 
 ### `api_usage.notification.sent`
 
 Logged at `info` from:
-
-- `api/organisations/task_helpers.py:198`
+ - `api/organisations/task_helpers.py:198`
 
 Attributes:
-
-- `matched_threshold`
-- `organisation.id`
+ - `matched_threshold`
+ - `organisation.id`
 
 ### `api_usage.overage.charge_failed`
 
 Logged at `exception` from:
-
-- `api/organisations/tasks.py:325`
+ - `api/organisations/tasks.py:325`
 
 Attributes:
-
-- `api_overage`
-- `organisation.id`
+ - `api_overage`
+ - `organisation.id`
 
 ### `api_usage.overage.charged`
 
 Logged at `info` from:
-
-- `api/organisations/tasks.py:332`
+ - `api/organisations/tasks.py:332`
 
 Attributes:
-
-- `api_overage`
-- `organisation.id`
-- `quantity`
+ - `api_overage`
+ - `organisation.id`
+ - `quantity`
 
 ### `api_usage.overage.missing_allowance`
 
 Logged at `error` from:
-
-- `api/organisations/tasks.py:223`
+ - `api/organisations/tasks.py:223`
 
 Attributes:
-
-- `organisation.id`
+ - `organisation.id`
 
 ### `api_usage.overage.missing_subscription_id`
 
 Logged at `error` from:
-
-- `api/organisations/tasks.py:304`
+ - `api/organisations/tasks.py:304`
 
 Attributes:
-
-- `organisation.id`
+ - `organisation.id`
 
 ### `api_usage.overage.skipped`
 
 Logged at `info` from:
-
-- `api/organisations/tasks.py:250`
-- `api/organisations/tasks.py:274`
+ - `api/organisations/tasks.py:250`
+ - `api/organisations/tasks.py:274`
 
 Attributes:
-
-- `allowed_30d_api_calls`
-- `api_limit`
-- `api_usage`
-- `organisation.id`
-- `reason`
+ - `allowed_30d_api_calls`
+ - `api_limit`
+ - `api_usage`
+ - `organisation.id`
+ - `reason`
 
 ### `api_usage.overage.unknown_plan`
 
 Logged at `error` from:
-
-- `api/organisations/tasks.py:318`
+ - `api/organisations/tasks.py:318`
 
 Attributes:
-
-- `organisation.id`
-- `subscription.plan`
+ - `organisation.id`
+ - `subscription.plan`
 
 ### `api_usage.restriction.applied`
 
 Logged at `info` from:
-
-- `api/organisations/tasks.py:460`
+ - `api/organisations/tasks.py:460`
 
 Attributes:
-
-- `allowed_30d_api_calls`
-- `api_usage`
-- `block_access_to_admin`
-- `organisation.id`
-- `stop_serving_flags`
+ - `allowed_30d_api_calls`
+ - `api_usage`
+ - `block_access_to_admin`
+ - `organisation.id`
+ - `stop_serving_flags`
 
 ### `api_usage.restriction.failed`
 
 Logged at `exception` from:
-
-- `api/organisations/tasks.py:394`
+ - `api/organisations/tasks.py:394`
 
 Attributes:
-
-- `organisation.id`
+ - `organisation.id`
 
 ### `api_usage.restriction.skipped`
 
 Logged at `info` from:
-
-- `api/organisations/tasks.py:441`
+ - `api/organisations/tasks.py:441`
 
 Attributes:
-
-- `allowed_30d_api_calls`
-- `api_usage`
-- `organisation.id`
+ - `allowed_30d_api_calls`
+ - `api_usage`
+ - `organisation.id`
 
 ### `app_analytics.no_analytics_database_configured`
 
 Logged at `warning` from:
-
-- `api/app_analytics/analytics_db_service.py:83`
-- `api/app_analytics/analytics_db_service.py:230`
-- `api/app_analytics/analytics_db_service.py:321`
+ - `api/app_analytics/analytics_db_service.py:83`
+ - `api/app_analytics/analytics_db_service.py:230`
+ - `api/app_analytics/analytics_db_service.py:321`
 
 Attributes:
-
-- `details`
+ - `details`
 
 ### `billing.seat.added`
 
 Logged at `info` from:
-
-- `api/organisations/chargebee/chargebee.py:239`
+ - `api/organisations/chargebee/chargebee.py:239`
 
 Attributes:
-
-- `addon.id`
-- `organisation.id`
-- `seats.new`
-- `seats.previous`
-- `subscription.id`
+ - `addon.id`
+ - `organisation.id`
+ - `seats.new`
+ - `seats.previous`
+ - `subscription.id`
 
 ### `cli.request.made`
 
 Logged at `info` from:
-
-- `api/telemetry/middleware.py:71`
-- `api/telemetry/middleware.py:73`
+ - `api/telemetry/middleware.py:71`
+ - `api/telemetry/middleware.py:73`
 
 Attributes:
-
-- `amplitude.user_id`
-- `cli.arch`
-- `cli.os`
-- `cli.version`
-- `organisation.id`
-- `status`
+ - `amplitude.user_id`
+ - `cli.arch`
+ - `cli.os`
+ - `cli.version`
+ - `organisation.id`
+ - `status`
 
 ### `code_references.cleanup_issues.created`
 
 Logged at `info` from:
-
-- `api/integrations/github/views.py:388`
+ - `api/integrations/github/views.py:388`
 
 Attributes:
-
-- `issues_created.count`
-- `organisation.id`
+ - `issues_created.count`
+ - `organisation.id`
 
 ### `code_references.scan.created`
 
 Logged at `info` from:
-
-- `api/projects/code_references/views.py:61`
+ - `api/projects/code_references/views.py:61`
 
 Attributes:
-
-- `code_references.count`
-- `feature.count`
+ - `code_references.count`
+ - `feature.count`
 
 ### `cohorts.cohort.created`
 
 Logged at `info` from:
-
-- `api/cohorts/services.py:154`
+ - `api/cohorts/services.py:154`
 
 Attributes:
-
-- `cohort.id`
-- `environment.id`
-- `organisation.id`
-- `project.id`
-- `segment.id`
+ - `cohort.id`
+ - `environment.id`
+ - `organisation.id`
+ - `project.id`
+ - `segment.id`
 
 ### `cohorts.cohort.deleted`
 
 Logged at `info` from:
-
-- `api/cohorts/services.py:491`
+ - `api/cohorts/services.py:491`
 
 Attributes:
-
-- `cohort.id`
-- `environment.id`
+ - `cohort.id`
+ - `environment.id`
 
 ### `cohorts.cohort.deletion_requested`
 
 Logged at `info` from:
-
-- `api/cohorts/services.py:475`
+ - `api/cohorts/services.py:475`
 
 Attributes:
-
-- `cohort.id`
-- `environment.id`
+ - `cohort.id`
+ - `environment.id`
 
 ### `cohorts.csv.synced`
 
 Logged at `info` from:
-
-- `api/cohorts/services.py:423`
+ - `api/cohorts/services.py:423`
 
 Attributes:
-
-- `adds.count`
-- `cohort.id`
-- `cohort.version`
-- `environment.id`
-- `removes.count`
-- `unchanged.count`
+ - `adds.count`
+ - `cohort.id`
+ - `cohort.version`
+ - `environment.id`
+ - `removes.count`
+ - `unchanged.count`
 
 ### `cohorts.membership.adds_received`
 
 Logged at `info` from:
-
-- `api/cohorts/services.py:274`
+ - `api/cohorts/services.py:274`
 
 Attributes:
-
-- `cohort.id`
-- `deltas.count`
-- `environment.id`
+ - `cohort.id`
+ - `deltas.count`
+ - `environment.id`
 
 ### `cohorts.membership.applied`
 
 Logged at `info` from:
-
-- `api/cohorts/services.py:105`
+ - `api/cohorts/services.py:105`
 
 Attributes:
-
-- `adds.count`
-- `cohort.id`
-- `environment.id`
-- `removes.count`
+ - `adds.count`
+ - `cohort.id`
+ - `environment.id`
+ - `removes.count`
 
 ### `cohorts.membership.apply.skipped`
 
 Logged at `info` from:
-
-- `api/cohorts/tasks.py:22`
+ - `api/cohorts/tasks.py:22`
 
 Attributes:
-
-- `cohort.id`
-- `reason`
+ - `cohort.id`
+ - `reason`
 
 ### `cohorts.membership.apply.throttled`
 
 Logged at `warning` from:
-
-- `api/cohorts/tasks.py:32`
+ - `api/cohorts/tasks.py:32`
 
 Attributes:
-
-- `cohort.id`
+ - `cohort.id`
 
 ### `cohorts.membership.removals_received`
 
 Logged at `info` from:
-
-- `api/cohorts/services.py:299`
+ - `api/cohorts/services.py:299`
 
 Attributes:
-
-- `cohort.id`
-- `deltas.count`
-- `environment.id`
-- `members.matched`
+ - `cohort.id`
+ - `deltas.count`
+ - `environment.id`
+ - `members.matched`
 
 ### `cohorts.sync_webhook.rejected`
 
 Logged at `warning` from:
-
-- `api/cohorts/sync_views.py:226`
+ - `api/cohorts/sync_views.py:226`
 
 Attributes:
-
-- `action`
-- `environment.id`
-- `error.code`
-- `error.message`
-- `source`
+ - `action`
+ - `environment.id`
+ - `error.code`
+ - `error.message`
+ - `source`
 
 ### `dynamodb.environment_document_compressed`
 
 Logged at `info` from:
-
-- `api/environments/dynamodb/wrappers/environment_wrapper.py:93`
+ - `api/environments/dynamodb/wrappers/environment_wrapper.py:93`
 
 Attributes:
-
-- `environment_api_key`
-- `environment_id`
+ - `environment_api_key`
+ - `environment_id`
 
 ### `experimentation.encrypted_field.decrypt_failed`
 
 Logged at `warning` from:
-
-- `api/experimentation/fields.py:37`
+ - `api/experimentation/fields.py:37`
 
 Attributes:
-
-- `exc_info`
+ - `exc_info`
 
 ### `experimentation.experiment.completed`
 
 Logged at `info` from:
-
-- `api/experimentation/services.py:648`
+ - `api/experimentation/services.py:648`
 
 Attributes:
-
-- `environment.id`
-- `experiment.id`
-- `feature.id`
-- `rollout.decision`
-- `variant.id`
+ - `environment.id`
+ - `experiment.id`
+ - `feature.id`
+ - `rollout.decision`
+ - `variant.id`
 
 ### `experimentation.exposures.compute_failed`
 
 Logged at `error` from:
-
-- `api/experimentation/tasks.py:57`
+ - `api/experimentation/tasks.py:57`
 
 Attributes:
-
-- `environment.id`
-- `exc_info`
-- `experiment.id`
-- `feature.id`
-- `organisation.id`
+ - `environment.id`
+ - `exc_info`
+ - `experiment.id`
+ - `feature.id`
+ - `organisation.id`
 
 ### `experimentation.exposures.compute_unsupported`
 
 Logged at `warning` from:
-
-- `api/experimentation/tasks.py:47`
+ - `api/experimentation/tasks.py:47`
 
 Attributes:
-
-- `environment.id`
-- `experiment.id`
-- `organisation.id`
-- `warehouse.type`
+ - `environment.id`
+ - `experiment.id`
+ - `organisation.id`
+ - `warehouse.type`
 
 ### `experimentation.results.compute_failed`
 
 Logged at `error` from:
-
-- `api/experimentation/tasks.py:105`
+ - `api/experimentation/tasks.py:105`
 
 Attributes:
-
-- `environment.id`
-- `exc_info`
-- `experiment.id`
-- `organisation.id`
+ - `environment.id`
+ - `exc_info`
+ - `experiment.id`
+ - `organisation.id`
 
 ### `experimentation.results.compute_unsupported`
 
 Logged at `warning` from:
-
-- `api/experimentation/tasks.py:95`
+ - `api/experimentation/tasks.py:95`
 
 Attributes:
-
-- `environment.id`
-- `experiment.id`
-- `organisation.id`
-- `warehouse.type`
+ - `environment.id`
+ - `experiment.id`
+ - `organisation.id`
+ - `warehouse.type`
 
 ### `experimentation.rollout.applied`
 
 Logged at `info` from:
-
-- `api/experimentation/services.py:1186`
+ - `api/experimentation/services.py:1186`
 
 Attributes:
-
-- `audience.match`
-- `audience.segment_ids`
-- `audience.segments_count`
-- `author.api_key_id`
-- `author.id`
-- `environment.id`
-- `experiment.id`
-- `feature.id`
-- `rollout.percentage`
+ - `audience.match`
+ - `audience.segment_ids`
+ - `audience.segments_count`
+ - `author.api_key_id`
+ - `author.id`
+ - `environment.id`
+ - `experiment.id`
+ - `feature.id`
+ - `rollout.percentage`
 
 ### `experimentation.rollout.superseded`
 
 Logged at `info` from:
-
-- `api/experimentation/services.py:777`
+ - `api/experimentation/services.py:777`
 
 Attributes:
-
-- `environment.id`
-- `experiment.id`
-- `feature.id`
-- `superseded_experiment.id`
+ - `environment.id`
+ - `experiment.id`
+ - `feature.id`
+ - `superseded_experiment.id`
 
 ### `experimentation.sdk_events.rejected`
 
 Logged at `warning` from:
-
-- `api/experimentation/services.py:224`
+ - `api/experimentation/services.py:224`
 
 Attributes:
-
-- `environment.id`
-- `rejected_events.count`
-- `rejected_events.fields`
-- `submitted_events.count`
+ - `environment.id`
+ - `rejected_events.count`
+ - `rejected_events.fields`
+ - `submitted_events.count`
 
 ### `feature_health.feature_health_event_dismissal_not_supported`
 
 Logged at `warning` from:
-
-- `api/features/feature_health/services.py:136`
+ - `api/features/feature_health/services.py:136`
 
 Attributes:
-
-- `feature_health_event_external_id`
-- `feature_health_event_id`
-- `feature_health_event_type`
-- `provider_name`
+ - `feature_health_event_external_id`
+ - `feature_health_event_id`
+ - `feature_health_event_type`
+ - `provider_name`
 
 ### `feature_health.feature_health_provider_error`
 
 Logged at `error` from:
-
-- `api/features/feature_health/services.py:51`
+ - `api/features/feature_health/services.py:51`
 
 Attributes:
-
-- `exc_info`
-- `provider_id`
-- `provider_name`
+ - `exc_info`
+ - `provider_id`
+ - `provider_name`
 
 ### `feature_health.invalid_feature_health_webhook_path_requested`
 
 Logged at `warning` from:
-
-- `api/features/feature_health/providers/services.py:30`
+ - `api/features/feature_health/providers/services.py:30`
 
 Attributes:
-
-- `path`
+ - `path`
 
 ### `feature_lifecycle.summarised`
 
 Logged at `info` from:
-
-- `api/features/feature_lifecycle/views.py:53`
+ - `api/features/feature_lifecycle/views.py:53`
 
 Attributes:
-
-- `environment.id`
-- `organisation.id`
+ - `environment.id`
+ - `organisation.id`
 
 ### `features.dependencies.create_failed`
 
 Logged at `info` from:
-
-- `api/features/dependencies/services.py:212`
-- `api/features/dependencies/services.py:498`
-- `api/features/dependencies/services.py:503`
-- `api/features/dependencies/services.py:513`
-- `api/features/dependencies/services.py:570`
-- `api/features/dependencies/services.py:573`
+ - `api/features/dependencies/services.py:212`
+ - `api/features/dependencies/services.py:498`
+ - `api/features/dependencies/services.py:503`
+ - `api/features/dependencies/services.py:513`
+ - `api/features/dependencies/services.py:570`
+ - `api/features/dependencies/services.py:573`
 
 Attributes:
-
-- `environment.key`
-- `feature.name`
-- `organisation.id`
-- `prerequisite_feature.name`
-- `project.id`
+ - `environment.key`
+ - `feature.name`
+ - `organisation.id`
+ - `prerequisite_feature.name`
+ - `project.id`
 
 ### `features.dependencies.created`
 
 Logged at `info` from:
-
-- `api/features/dependencies/services.py:138`
+ - `api/features/dependencies/services.py:138`
 
 Attributes:
-
-- `environment.key`
-- `feature.name`
-- `organisation.id`
-- `prerequisite_feature.name`
-- `project.id`
+ - `environment.key`
+ - `feature.name`
+ - `organisation.id`
+ - `prerequisite_feature.name`
+ - `project.id`
 
 ### `features.dependencies.delete_failed`
 
 Logged at `info` from:
-
-- `api/features/dependencies/services.py:645`
-- `api/features/dependencies/services.py:659`
+ - `api/features/dependencies/services.py:645`
+ - `api/features/dependencies/services.py:659`
 
 Attributes:
-
-- `environment.key`
-- `feature.name`
-- `organisation.id`
-- `prerequisite_feature.name`
-- `project.id`
+ - `environment.key`
+ - `feature.name`
+ - `organisation.id`
+ - `prerequisite_feature.name`
+ - `project.id`
 
 ### `features.dependencies.deleted`
 
 Logged at `info` from:
-
-- `api/features/dependencies/services.py:110`
-- `api/features/dependencies/services.py:136`
+ - `api/features/dependencies/services.py:110`
+ - `api/features/dependencies/services.py:136`
 
 Attributes:
-
-- `environment.key`
-- `feature.name`
-- `organisation.id`
-- `prerequisite_feature.name`
-- `project.id`
+ - `environment.key`
+ - `feature.name`
+ - `organisation.id`
+ - `prerequisite_feature.name`
+ - `project.id`
 
 ### `features.flag.staged`
 
 Logged at `info` from:
-
-- `api/features/future/services.py:463`
+ - `api/features/future/services.py:463`
 
 Attributes:
-
-- `change_request.id`
-- `environment.id`
-- `feature.id`
-- `organisation.id`
-- `project.id`
-- `segment_overrides.created.segment.ids`
-- `segment_overrides.deleted.segment.ids`
+ - `change_request.id`
+ - `environment.id`
+ - `feature.id`
+ - `organisation.id`
+ - `project.id`
+ - `segment_overrides.created.segment.ids`
+ - `segment_overrides.deleted.segment.ids`
 
 ### `features.flag.update_rejected`
 
 Logged at `warning` from:
-
-- `api/features/future/views.py:36`
+ - `api/features/future/views.py:36`
 
 Attributes:
-
-- `environment.id`
-- `feature.id`
-- `organisation.id`
-- `project.id`
-- `reason`
+ - `environment.id`
+ - `feature.id`
+ - `organisation.id`
+ - `project.id`
+ - `reason`
 
 ### `features.flag.updated`
 
 Logged at `info` from:
-
-- `api/features/future/services.py:559`
-- `api/features/future/services.py:628`
+ - `api/features/future/services.py:559`
+ - `api/features/future/services.py:628`
 
 Attributes:
-
-- `environment.id`
-- `feature.id`
-- `organisation.id`
-- `project.id`
-- `segment_overrides.created.segment.ids`
-- `segment_overrides.deleted.segment.ids`
-- `segment_overrides.updated.segment.ids`
+ - `environment.id`
+ - `feature.id`
+ - `organisation.id`
+ - `project.id`
+ - `segment_overrides.created.segment.ids`
+ - `segment_overrides.deleted.segment.ids`
+ - `segment_overrides.updated.segment.ids`
 
 ### `features.version.publish_rejected`
 
 Logged at `warning` from:
-
-- `api/features/versioning/views.py:60`
+ - `api/features/versioning/views.py:60`
 
 Attributes:
-
-- `environment.id`
-- `feature.id`
-- `organisation.id`
-- `project.id`
-- `reason`
+ - `environment.id`
+ - `feature.id`
+ - `organisation.id`
+ - `project.id`
+ - `reason`
 
 ### `gitlab.api_call.failed`
 
 Logged at `error` from:
-
-- `api/integrations/gitlab/views/browse_gitlab.py:59`
+ - `api/integrations/gitlab/views/browse_gitlab.py:59`
 
 Attributes:
-
-- `exc_info`
-- `organisation.id`
-- `project.id`
+ - `exc_info`
+ - `organisation.id`
+ - `project.id`
 
 ### `gitlab.comment.post_failed`
 
 Logged at `warning` from:
-
-- `api/integrations/gitlab/services/comments.py:69`
+ - `api/integrations/gitlab/services/comments.py:69`
 
 Attributes:
-
-- `exc_info`
-- `feature.id`
-- `gitlab.project.path`
-- `gitlab.resource.iid`
-- `organisation.id`
-- `project.id`
+ - `exc_info`
+ - `feature.id`
+ - `gitlab.project.path`
+ - `gitlab.resource.iid`
+ - `organisation.id`
+ - `project.id`
 
 ### `gitlab.comment.posted`
 
 Logged at `info` from:
-
-- `api/integrations/gitlab/services/comments.py:71`
+ - `api/integrations/gitlab/services/comments.py:71`
 
 Attributes:
-
-- `feature.id`
-- `gitlab.project.path`
-- `gitlab.resource.iid`
-- `organisation.id`
-- `project.id`
+ - `feature.id`
+ - `gitlab.project.path`
+ - `gitlab.resource.iid`
+ - `organisation.id`
+ - `project.id`
 
 ### `gitlab.configuration.created`
 
 Logged at `info` from:
-
-- `api/integrations/gitlab/views/configuration.py:26`
+ - `api/integrations/gitlab/views/configuration.py:26`
 
 Attributes:
-
-- `gitlab_instance_url`
-- `organisation.id`
-- `project.id`
+ - `gitlab_instance_url`
+ - `organisation.id`
+ - `project.id`
 
 ### `gitlab.configuration.updated`
 
 Logged at `info` from:
-
-- `api/integrations/gitlab/views/configuration.py:34`
+ - `api/integrations/gitlab/views/configuration.py:34`
 
 Attributes:
-
-- `gitlab_instance_url`
-- `organisation.id`
-- `project.id`
+ - `gitlab_instance_url`
+ - `organisation.id`
+ - `project.id`
 
 ### `gitlab.label.created`
 
 Logged at `info` from:
-
-- `api/integrations/gitlab/services/labels.py:66`
+ - `api/integrations/gitlab/services/labels.py:66`
 
 Attributes:
-
-- `feature.id`
-- `gitlab_project.path`
-- `organisation.id`
-- `project.id`
-- `resource.iid`
-- `resource.type`
+ - `feature.id`
+ - `gitlab_project.path`
+ - `organisation.id`
+ - `project.id`
+ - `resource.iid`
+ - `resource.type`
 
 ### `gitlab.label.failed`
 
 Logged at `exception` from:
-
-- `api/integrations/gitlab/services/labels.py:76`
+ - `api/integrations/gitlab/services/labels.py:76`
 
 Attributes:
-
-- `feature.id`
-- `gitlab_project.path`
-- `organisation.id`
-- `project.id`
-- `resource.iid`
-- `resource.type`
+ - `feature.id`
+ - `gitlab_project.path`
+ - `organisation.id`
+ - `project.id`
+ - `resource.iid`
+ - `resource.type`
 
 ### `gitlab.label.removal_failed`
 
 Logged at `exception` from:
-
-- `api/integrations/gitlab/tasks.py:189`
+ - `api/integrations/gitlab/tasks.py:189`
 
 Attributes:
-
-- `feature.id`
-- `gitlab_project.path`
-- `project.id`
-- `resource.iid`
-- `resource.type`
+ - `feature.id`
+ - `gitlab_project.path`
+ - `project.id`
+ - `resource.iid`
+ - `resource.type`
 
 ### `gitlab.label.removed`
 
 Logged at `info` from:
-
-- `api/integrations/gitlab/tasks.py:187`
+ - `api/integrations/gitlab/tasks.py:187`
 
 Attributes:
-
-- `feature.id`
-- `gitlab_project.path`
-- `project.id`
-- `resource.iid`
-- `resource.type`
+ - `feature.id`
+ - `gitlab_project.path`
+ - `project.id`
+ - `resource.iid`
+ - `resource.type`
 
 ### `gitlab.resource.linked`
 
 Logged at `info` from:
-
-- `api/integrations/vcs/services.py:38`
+ - `api/integrations/vcs/services.py:38`
 
 Attributes:
-
-- `feature.id`
-- `organisation.id`
-- `project.id`
-- `resource.type`
+ - `feature.id`
+ - `organisation.id`
+ - `project.id`
+ - `resource.type`
 
 ### `gitlab.resource.unlinked`
 
 Logged at `info` from:
-
-- `api/integrations/vcs/services.py:73`
+ - `api/integrations/vcs/services.py:73`
 
 Attributes:
-
-- `feature.id`
-- `organisation.id`
-- `project.id`
-- `resource.type`
+ - `feature.id`
+ - `organisation.id`
+ - `project.id`
+ - `resource.type`
 
 ### `gitlab.webhook.deregistered`
 
 Logged at `info` from:
-
-- `api/integrations/gitlab/services/webhooks.py:157`
+ - `api/integrations/gitlab/services/webhooks.py:157`
 
 Attributes:
-
-- `gitlab.hook.id`
-- `gitlab.project.id`
-- `organisation.id`
-- `project.id`
+ - `gitlab.hook.id`
+ - `gitlab.project.id`
+ - `organisation.id`
+ - `project.id`
 
 ### `gitlab.webhook.deregistration_failed`
 
 Logged at `warning` from:
-
-- `api/integrations/gitlab/services/webhooks.py:150`
+ - `api/integrations/gitlab/services/webhooks.py:150`
 
 Attributes:
-
-- `exc_info`
-- `gitlab.hook.id`
-- `gitlab.project.id`
-- `organisation.id`
-- `project.id`
+ - `exc_info`
+ - `gitlab.hook.id`
+ - `gitlab.project.id`
+ - `organisation.id`
+ - `project.id`
 
 ### `gitlab.webhook.processed`
 
 Logged at `info` from:
-
-- `api/integrations/gitlab/views/webhook.py:35`
+ - `api/integrations/gitlab/views/webhook.py:35`
 
 Attributes:
-
-- `action`
-- `object_kind`
-- `organisation.id`
-- `project.id`
+ - `action`
+ - `object_kind`
+ - `organisation.id`
+ - `project.id`
 
 ### `gitlab.webhook.registered`
 
 Logged at `info` from:
-
-- `api/integrations/gitlab/services/webhooks.py:110`
+ - `api/integrations/gitlab/services/webhooks.py:110`
 
 Attributes:
-
-- `gitlab.hook.id`
-- `gitlab.project.id`
-- `gitlab.project.path`
-- `organisation.id`
-- `project.id`
+ - `gitlab.hook.id`
+ - `gitlab.project.id`
+ - `gitlab.project.path`
+ - `organisation.id`
+ - `project.id`
 
 ### `gitlab.webhook.registration_failed`
 
 Logged at `error` from:
-
-- `api/integrations/gitlab/services/webhooks.py:95`
+ - `api/integrations/gitlab/services/webhooks.py:95`
 
 Attributes:
-
-- `exc_info`
-- `gitlab.project.path`
-- `organisation.id`
-- `project.id`
+ - `exc_info`
+ - `gitlab.project.path`
+ - `organisation.id`
+ - `project.id`
 
 ### `launch_darkly.import_failed`
 
 Logged at `exception` from:
-
-- `api/integrations/launch_darkly/tasks.py:36`
+ - `api/integrations/launch_darkly/tasks.py:36`
 
 Attributes:
-
-- `import_request_id`
-- `ld_project_key`
-- `organisation_id`
-- `project_id`
+ - `import_request_id`
+ - `ld_project_key`
+ - `organisation_id`
+ - `project_id`
 
 ### `launch_darkly.import_rate_limit_reached`
 
 Logged at `warning` from:
-
-- `api/integrations/launch_darkly/tasks.py:26`
+ - `api/integrations/launch_darkly/tasks.py:26`
 
 Attributes:
-
-- `error_message`
-- `import_request_id`
-- `ld_project_key`
-- `organisation_id`
-- `project_id`
-- `retry_at`
+ - `error_message`
+ - `import_request_id`
+ - `ld_project_key`
+ - `organisation_id`
+ - `project_id`
+ - `retry_at`
 
 ### `mcp.tool.called`
 
 Logged at `info` from:
-
-- `api/telemetry/middleware.py:47`
-- `api/telemetry/middleware.py:49`
+ - `api/telemetry/middleware.py:47`
+ - `api/telemetry/middleware.py:49`
 
 Attributes:
-
-- `organisation.id`
-- `status`
+ - `organisation.id`
+ - `status`
 
 ### `oauth2_metadata.registration.rejected`
 
 Logged at `error` from:
-
-- `api/oauth2_metadata/views.py:175`
+ - `api/oauth2_metadata/views.py:175`
 
 Attributes:
-
-- `client.name`
-- `error`
-- `error_description`
-- `redirect_uris`
-- `user_agent`
+ - `client.name`
+ - `error`
+ - `error_description`
+ - `redirect_uris`
+ - `user_agent`
 
 ### `onboarding.environment.already_evaluated`
 
 Logged at `info` from:
-
-- `api/environments/onboarding/services.py:26`
+ - `api/environments/onboarding/services.py:26`
 
 Attributes:
-
-- `environment.id`
-- `organisation.id`
-- `project.id`
-- `sdk.label`
+ - `environment.id`
+ - `organisation.id`
+ - `project.id`
+ - `sdk.label`
 
 ### `onboarding.environment.first_evaluated`
 
 Logged at `info` from:
-
-- `api/environments/onboarding/services.py:45`
+ - `api/environments/onboarding/services.py:45`
 
 Attributes:
-
-- `environment.id`
-- `organisation.id`
-- `project.id`
-- `sdk.label`
+ - `environment.id`
+ - `organisation.id`
+ - `project.id`
+ - `sdk.label`
 
 ### `organisations.billing_term.stale`
 
 Logged at `warning` from:
-
-- `api/organisations/models.py:614`
+ - `api/organisations/models.py:614`
 
 Attributes:
-
-- `billing_term.ends_at`
-- `billing_term.starts_at`
-- `organisation.id`
+ - `billing_term.ends_at`
+ - `billing_term.starts_at`
+ - `organisation.id`
 
 ### `platform_hub.no_analytics_database_configured`
 
 Logged at `warning` from:
-
-- `api/platform_hub/services.py:116`
-- `api/platform_hub/services.py:206`
-- `api/platform_hub/services.py:428`
+ - `api/platform_hub/services.py:116`
+ - `api/platform_hub/services.py:206`
+ - `api/platform_hub/services.py:428`
 
 Attributes:
 
 ### `segment_membership.compute.segment.skipped`
 
 Logged at `error` from:
-
-- `api/segment_membership/services.py:149`
+ - `api/segment_membership/services.py:149`
 
 Attributes:
-
-- `project.id`
-- `reason`
-- `segment.id`
+ - `project.id`
+ - `reason`
+ - `segment.id`
 
 ### `segment_membership.members.segment.skipped`
 
 Logged at `error` from:
-
-- `api/segment_membership/services.py:215`
+ - `api/segment_membership/services.py:215`
 
 Attributes:
-
-- `reason`
-- `segment.id`
+ - `reason`
+ - `segment.id`
 
 ### `segment_membership.refresh.project.completed`
 
 Logged at `info` from:
-
-- `api/segment_membership/tasks.py:272`
+ - `api/segment_membership/tasks.py:272`
 
 Attributes:
-
-- `membership_counts.count`
-- `project.id`
-- `stale_counts.count`
+ - `membership_counts.count`
+ - `project.id`
+ - `stale_counts.count`
 
 ### `segment_membership.refresh.project.failed`
 
 Logged at `exception` from:
-
-- `api/segment_membership/tasks.py:245`
+ - `api/segment_membership/tasks.py:245`
 
 Attributes:
-
-- `project.id`
+ - `project.id`
 
 ### `segment_membership.refresh.project.skipped`
 
 Logged at `info` from:
-
-- `api/segment_membership/tasks.py:212`
-- `api/segment_membership/tasks.py:224`
+ - `api/segment_membership/tasks.py:212`
+ - `api/segment_membership/tasks.py:224`
 
 Attributes:
-
-- `project.id`
-- `reason`
-- `stale_counts.count`
+ - `project.id`
+ - `reason`
+ - `stale_counts.count`
 
 ### `segment_membership.seed.environment.completed`
 
 Logged at `info` from:
-
-- `api/segment_membership/tasks.py:127`
+ - `api/segment_membership/tasks.py:127`
 
 Attributes:
-
-- `environment.id`
-- `organisation.id`
-- `project.id`
-- `rows.count`
+ - `environment.id`
+ - `organisation.id`
+ - `project.id`
+ - `rows.count`
 
 ### `segment_membership.seed.environment.failed`
 
 Logged at `exception` from:
-
-- `api/segment_membership/tasks.py:120`
+ - `api/segment_membership/tasks.py:120`
 
 Attributes:
-
-- `environment.id`
-- `organisation.id`
-- `project.id`
+ - `environment.id`
+ - `organisation.id`
+ - `project.id`
 
 ### `segment_membership.seed.skipped`
 
 Logged at `warning` from:
-
-- `api/segment_membership/tasks.py:70`
-- `api/segment_membership/tasks.py:75`
-- `api/segment_membership/tasks.py:80`
+ - `api/segment_membership/tasks.py:70`
+ - `api/segment_membership/tasks.py:75`
+ - `api/segment_membership/tasks.py:80`
 
 Attributes:
-
-- `organisation.id`
-- `reason`
+ - `organisation.id`
+ - `reason`
 
 ### `segments.delete_rejected`
 
 Logged at `warning` from:
-
-- `api/segments/views.py:296`
+ - `api/segments/views.py:296`
 
 Attributes:
-
-- `organisation.id`
-- `project.id`
-- `reason`
-- `segment.id`
+ - `organisation.id`
+ - `project.id`
+ - `reason`
+ - `segment.id`
 
 ### `segments.serializers.segment_revision_created`
 
 Logged at `info` from:
-
-- `api/segments/serializers.py:244`
+ - `api/segments/serializers.py:244`
 
 Attributes:
-
-- `revision_id`
-- `segment_id`
+ - `revision_id`
+ - `segment_id`
 
 ### `segments.update_rejected`
 
 Logged at `warning` from:
-
-- `api/segments/views.py:268`
+ - `api/segments/views.py:268`
 
 Attributes:
-
-- `organisation.id`
-- `project.id`
-- `reason`
-- `segment.id`
+ - `organisation.id`
+ - `project.id`
+ - `reason`
+ - `segment.id`
 
 ### `sentry_change_tracking.integration_error`
 
 Logged at `warning` from:
-
-- `api/integrations/sentry/change_tracking.py:109`
+ - `api/integrations/sentry/change_tracking.py:109`
 
 Attributes:
-
-- `feature_name`
-- `sentry_action`
-- `sentry_response_body`
-- `sentry_response_status`
+ - `feature_name`
+ - `sentry_action`
+ - `sentry_response_body`
+ - `sentry_response_status`
 
 ### `sentry_change_tracking.request_failure`
 
 Logged at `warning` from:
-
-- `api/integrations/sentry/change_tracking.py:99`
+ - `api/integrations/sentry/change_tracking.py:99`
 
 Attributes:
-
-- `error`
-- `feature_name`
-- `sentry_action`
+ - `error`
+ - `feature_name`
+ - `sentry_action`
 
 ### `sentry_change_tracking.sending`
 
 Logged at `debug` from:
-
-- `api/integrations/sentry/change_tracking.py:84`
+ - `api/integrations/sentry/change_tracking.py:84`
 
 Attributes:
-
-- `feature_name`
-- `headers`
-- `payload`
-- `sentry_action`
-- `url`
+ - `feature_name`
+ - `headers`
+ - `payload`
+ - `sentry_action`
+ - `url`
 
 ### `sentry_change_tracking.success`
 
 Logged at `info` from:
-
-- `api/integrations/sentry/change_tracking.py:106`
+ - `api/integrations/sentry/change_tracking.py:106`
 
 Attributes:
-
-- `feature_name`
-- `sentry_action`
+ - `feature_name`
+ - `sentry_action`
 
 ### `trust_relationships.created`
 
 Logged at `info` from:
-
-- `api/trust_relationships/services.py:63`
+ - `api/trust_relationships/services.py:63`
 
 Attributes:
-
-- `organisation.id`
-- `trust_relationship.id`
-- `trust_relationship.issuer`
+ - `organisation.id`
+ - `trust_relationship.id`
+ - `trust_relationship.issuer`
 
 ### `trust_relationships.deleted`
 
 Logged at `info` from:
-
-- `api/trust_relationships/services.py:109`
+ - `api/trust_relationships/services.py:109`
 
 Attributes:
-
-- `organisation.id`
-- `trust_relationship.id`
+ - `organisation.id`
+ - `trust_relationship.id`
 
 ### `trust_relationships.token.exchanged`
 
 Logged at `info` from:
-
-- `api/trust_relationships/services.py:234`
+ - `api/trust_relationships/services.py:234`
 
 Attributes:
-
-- `organisation.id`
-- `token.sub`
-- `trust_relationship.id`
+ - `organisation.id`
+ - `token.sub`
+ - `trust_relationship.id`
 
 ### `trust_relationships.token.rejected`
 
 Logged at `info` from:
-
-- `api/trust_relationships/services.py:172`
-- `api/trust_relationships/services.py:176`
-- `api/trust_relationships/services.py:186`
-- `api/trust_relationships/services.py:203`
-- `api/trust_relationships/services.py:208`
-- `api/trust_relationships/services.py:224`
-- `api/trust_relationships/services.py:229`
+ - `api/trust_relationships/services.py:172`
+ - `api/trust_relationships/services.py:176`
+ - `api/trust_relationships/services.py:186`
+ - `api/trust_relationships/services.py:203`
+ - `api/trust_relationships/services.py:208`
+ - `api/trust_relationships/services.py:224`
+ - `api/trust_relationships/services.py:229`
 
 Attributes:
-
-- `reason`
-- `token.issuer`
+ - `reason`
+ - `token.issuer`
 
 ### `trust_relationships.updated`
 
 Logged at `info` from:
-
-- `api/trust_relationships/services.py:94`
+ - `api/trust_relationships/services.py:94`
 
 Attributes:
-
-- `organisation.id`
-- `trust_relationship.id`
-- `trust_relationship.issuer`
+ - `organisation.id`
+ - `trust_relationship.id`
+ - `trust_relationship.issuer`
 
 ### `usage_reporting.run.skipped`
 
 Logged at `debug` from:
-
-- `api/telemetry/services.py:25`
-- `api/telemetry/services.py:28`
-- `api/telemetry/services.py:31`
+ - `api/telemetry/services.py:26`
+ - `api/telemetry/services.py:29`
+ - `api/telemetry/services.py:32`
 
 Attributes:
-
-- `reason`
+ - `reason`
 
 ### `usage_reporting.snapshot.errored`
 
 Logged at `exception` from:
-
-- `api/telemetry/services.py:43`
+ - `api/telemetry/services.py:58`
 
 Attributes:
-
-- `reason`
+ - `reason`
 
 ### `usage_reporting.snapshot.pushed`
 
 Logged at `info` from:
-
-- `api/telemetry/control_plane/client.py:49`
+ - `api/telemetry/control_plane/client.py:49`
 
 Attributes:
-
-- `status_code`
+ - `status_code`
 
 ### `usage_reporting.snapshot.skipped`
 
 Logged at `debug` from:
-
-- `api/telemetry/services.py:38`
+ - `api/telemetry/services.py:42`
 
 Attributes:
-
-- `reason`
+ - `reason`
 
 ### `warehouse.connection.connected`
 
 Logged at `info` from:
-
-- `api/experimentation/services.py:1362`
+ - `api/experimentation/services.py:1362`
 
 Attributes:
-
-- `environment.id`
-- `organisation.id`
+ - `environment.id`
+ - `organisation.id`
 
 ### `warehouse.connection.event_names_failed`
 
 Logged at `warning` from:
-
-- `api/experimentation/warehouses/clickhouse.py:298`
-- `api/experimentation/warehouses/flagsmith.py:182`
-- `api/experimentation/warehouses/postgres.py:444`
-- `api/experimentation/warehouses/snowflake.py:552`
+ - `api/experimentation/warehouses/clickhouse.py:298`
+ - `api/experimentation/warehouses/flagsmith.py:182`
+ - `api/experimentation/warehouses/postgres.py:444`
+ - `api/experimentation/warehouses/snowflake.py:552`
 
 Attributes:
-
-- `environment.id`
-- `environment.key`
-- `exc_info`
+ - `environment.id`
+ - `environment.key`
+ - `exc_info`
 
 ### `warehouse.connection.event_stats_failed`
 
 Logged at `warning` from:
-
-- `api/experimentation/warehouses/clickhouse.py:337`
-- `api/experimentation/warehouses/postgres.py:483`
-- `api/experimentation/warehouses/snowflake.py:590`
+ - `api/experimentation/warehouses/clickhouse.py:337`
+ - `api/experimentation/warehouses/postgres.py:483`
+ - `api/experimentation/warehouses/snowflake.py:590`
 
 Attributes:
-
-- `environment.id`
-- `exc_info`
+ - `environment.id`
+ - `exc_info`
 
 ### `warehouse.connection.test_event_sent`
 
 Logged at `info` from:
-
-- `api/experimentation/services.py:1305`
+ - `api/experimentation/services.py:1305`
 
 Attributes:
-
-- `environment.id`
-- `organisation.id`
+ - `environment.id`
+ - `organisation.id`
 
 ### `warehouse.connection.verification_failed`
 
 Logged at `warning` from:
-
-- `api/experimentation/services.py:1337`
+ - `api/experimentation/services.py:1337`
 
 Attributes:
-
-- `environment.id`
-- `exc_info`
-- `organisation.id`
+ - `environment.id`
+ - `exc_info`
+ - `organisation.id`
 
 ### `warehouse.connection.verification_succeeded`
 
 Logged at `info` from:
-
-- `api/experimentation/services.py:1347`
+ - `api/experimentation/services.py:1347`
 
 Attributes:
-
-- `environment.id`
-- `organisation.id`
+ - `environment.id`
+ - `organisation.id`
 
 ### `warehouse.srm.overallocated`
 
 Logged at `error` from:
-
-- `api/experimentation/services.py:463`
+ - `api/experimentation/services.py:463`
 
 Attributes:
-
-- `environment.id`
-- `experiment.id`
-- `feature.id`
+ - `environment.id`
+ - `experiment.id`
+ - `feature.id`
 
 ### `warehouse.srm.unkeyed_variant`
 
 Logged at `error` from:
-
-- `api/experimentation/services.py:449`
+ - `api/experimentation/services.py:449`
 
 Attributes:
-
-- `environment.id`
-- `experiment.id`
-- `feature.id`
+ - `environment.id`
+ - `experiment.id`
+ - `feature.id`
 
 ### `workflows.change_request.committed`
 
 Logged at `info` from:
-
-- `api/core/workflows_services.py:49`
+ - `api/core/workflows_services.py:49`
 
 Attributes:
-
-- `environment.id`
-- `feature_states.count`
-- `organisation.id`
+ - `environment.id`
+ - `feature_states.count`
+ - `organisation.id`
 
 ### `workflows.missing_live_segment`
 
 Logged at `warning` from:
-
-- `api/core/workflows_services.py:133`
+ - `api/core/workflows_services.py:133`
 
 Attributes:
-
-- `draft_segment`
+ - `draft_segment`
 
 ### `workflows.segment_revision_created`
 
 Logged at `info` from:
-
-- `api/core/workflows_services.py:138`
+ - `api/core/workflows_services.py:138`
 
 Attributes:
+ - `revision_id`
+ - `segment_id`
 
-- `revision_id`
-- `segment_id`
