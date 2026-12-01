@@ -8,7 +8,7 @@ const securityHeaders = require('./middleware/security-headers-middleware')
 const path = require('path')
 const app = express()
 
-app.use(securityHeaders)
+app.use(securityHeaders(process.env))
 
 const SLACK_TOKEN = process.env.SLACK_TOKEN
 const slackClient = SLACK_TOKEN && require('./slack-client')

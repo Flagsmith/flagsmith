@@ -11,7 +11,7 @@ describe('securityHeadersMiddleware', () => {
     const next = jest.fn()
 
     // When
-    securityHeadersMiddleware.forEach((middleware) =>
+    securityHeadersMiddleware({}).forEach((middleware) =>
       middleware(req, res, next),
     )
 
@@ -22,6 +22,6 @@ describe('securityHeadersMiddleware', () => {
       'x-content-type-options': 'nosniff',
       'x-frame-options': 'DENY',
     })
-    expect(next).toHaveBeenCalledTimes(securityHeadersMiddleware.length)
+    expect(next).toHaveBeenCalledTimes(5)
   })
 })
