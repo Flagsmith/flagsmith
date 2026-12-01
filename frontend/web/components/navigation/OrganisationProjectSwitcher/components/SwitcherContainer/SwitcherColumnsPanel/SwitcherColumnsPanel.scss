@@ -1,5 +1,8 @@
-// Fixed so the popover keeps its size while the lists change
 .switcher-columns-panel {
+  // Fits the popover, so only the rows scroll
+  min-height: 0;
+
+  // Fixed so the popover keeps its size while the lists change
   &__organisations {
     width: 220px;
   }

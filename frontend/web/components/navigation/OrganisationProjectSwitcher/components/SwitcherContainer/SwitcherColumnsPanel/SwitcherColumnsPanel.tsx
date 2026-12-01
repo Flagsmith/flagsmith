@@ -31,7 +31,7 @@ const SwitcherColumnsPanel: FC<SwitcherPanelProps> = ({
   organisationList,
   projectList,
 }) => (
-  <div className='d-flex'>
+  <div className='switcher-columns-panel d-flex'>
     <div className='switcher-columns-panel__organisations p-2 bg-surface-subtle border-end'>
       <SwitcherList
         {...organisationList}
