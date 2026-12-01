@@ -25,10 +25,14 @@ $tabs-fade: 40px;
     black calc(100% - var(--tabs-fade-end)),
     transparent
   );
-  // Each fade grows over the first or last 40px of scroll
-  animation: tabs-fade-start linear both, tabs-fade-end linear both;
-  animation-timeline: scroll(self inline), scroll(self inline);
-  animation-range: 0 $tabs-fade, calc(100% - #{$tabs-fade}) 100%;
+
+  // Each fade grows over the first or last 40px of scroll. Without scroll
+  // timelines the animations would end at once and leave a fade on.
+  @supports (animation-timeline: scroll()) {
+    animation: tabs-fade-start linear both, tabs-fade-end linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range: 0 $tabs-fade, calc(100% - #{$tabs-fade}) 100%;
+  }
 
   &::-webkit-scrollbar {
     display: none;
