@@ -4,7 +4,6 @@ import re
 import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -38,6 +37,7 @@ from experimentation.warehouses.snowflake import (
     SnowflakeTimeout,
     SnowflakeWarehouse,
 )
+from tests.unit.experimentation.conftest import WAREHOUSE_SQL_DIR
 from tests.unit.experimentation.warehouses.test_snowflake_queries import (
     CONVERSIONS_HOUR_SQL,
     EVENT_NAMES_SQL,
@@ -53,9 +53,7 @@ HOST = "https://acme-org-prod.snowflakecomputing.com"
 STATEMENTS_URL = f"{HOST}/api/v2/statements"
 STATEMENT_HANDLE_URL = f"{STATEMENTS_URL}/01-handle"
 
-SNOWFLAKE_EVENTS_SQL_PATH = (
-    Path(__file__).resolve().parents[5] / "experimentation" / "snowflake" / "events.sql"
-)
+SNOWFLAKE_EVENTS_SQL_PATH = WAREHOUSE_SQL_DIR / "snowflake" / "events.sql"
 SETUP_SQL_TYPE_SYNONYMS = {"STRING": "VARCHAR"}
 
 VALID_CONFIG = {"account_identifier": "ACME-PROD"}
@@ -342,7 +340,7 @@ def test_run__statement__sends_key_pair_authenticated_request(
         "iss": f"ACME-ORG_PROD.FLAGSMITH_SERVICE.SHA256:{fingerprint}",
         "sub": "ACME-ORG_PROD.FLAGSMITH_SERVICE",
         "iat": 1767225600,
-        "exp": 1767225600 + 59 * 60,
+        "exp": 1767225600 + 60,
     }
 
 
@@ -625,6 +623,7 @@ def test_run__redirect__is_not_followed(
 
 def test_run__still_running__polls_until_done(
     snowflake_connection: WarehouseConnection,
+    snowflake_private_key: rsa.RSAPrivateKey,
     requests_mock: RequestsMockerFixture,
     sleep: MagicMock,
 ) -> None:
@@ -647,10 +646,14 @@ def test_run__still_running__polls_until_done(
     # Then
     assert result == ([[42]], ["n"])
     assert poll.call_count == 2
-    assert (
-        poll.request_history[-1].headers["Authorization"]
-        == statements.request_history[-1].headers["Authorization"]
-    )
+    assert [
+        jwt.decode(
+            request.headers["Authorization"].removeprefix("Bearer "),
+            snowflake_private_key.public_key(),
+            algorithms=["RS256"],
+        )["iat"]
+        for request in (*statements.request_history, *poll.request_history)
+    ] == [1767225600, 1767225601, 1767225602]
     assert sleep.call_count == 2
 
 
@@ -1069,18 +1072,6 @@ def test_validate_credentials__valid__returns_trimmed_private_key(
             },
             {"credentials": {"private_key": "Enter an RSA private key."}},
         ),
-        (
-            lambda rsa_key: {
-                "private_key": _pem(
-                    rsa.generate_private_key(public_exponent=65537, key_size=1024)
-                )
-            },
-            {
-                "credentials": {
-                    "private_key": "Enter an RSA private key of at least 2048 bits."
-                }
-            },
-        ),
     ],
     ids=[
         "not-a-dict",
@@ -1091,7 +1082,6 @@ def test_validate_credentials__valid__returns_trimmed_private_key(
         "encrypted",
         "public-key",
         "not-rsa",
-        "rsa-1024",
     ],
 )
 def test_validate_credentials__invalid__raises_validation_error(
@@ -1108,6 +1098,27 @@ def test_validate_credentials__invalid__raises_validation_error(
 
     # Then
     assert exc_info.value.detail == expected_errors
+
+
+def test_validate_credentials__rsa_key_below_minimum_size__raises_validation_error(
+    snowflake_private_key_pem: str,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    mocker.patch("experimentation.warehouses.snowflake.MIN_RSA_KEY_SIZE_BITS", 4096)
+
+    # When
+    with pytest.raises(serializers.ValidationError) as exc_info:
+        SnowflakeWarehouse().validate_credentials(
+            {"private_key": snowflake_private_key_pem}
+        )
+
+    # Then
+    assert exc_info.value.detail == {
+        "credentials": {
+            "private_key": "Enter an RSA private key of at least 4096 bits."
+        }
+    }
 
 
 def test_verify__reachable__checks_columns_then_probes_warehouse(

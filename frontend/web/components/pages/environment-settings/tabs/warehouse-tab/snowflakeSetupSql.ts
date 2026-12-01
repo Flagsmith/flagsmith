@@ -8,7 +8,7 @@ type SnowflakeSetupSqlParams = {
   user?: string
 }
 
-// The events table mirrors experimentation/snowflake/events.sql; a parity test keeps them aligned.
+// The events table mirrors api/experimentation/warehouses/sql/snowflake/events.sql; a parity test keeps them aligned.
 export const getSnowflakeSetupSql = (
   params: SnowflakeSetupSqlParams = {},
 ): string => {

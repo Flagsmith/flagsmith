@@ -81,7 +81,7 @@ from features.feature_segments.services import get_next_segment_override_priorit
 from features.feature_states.models import API_VALUE_TYPES
 from features.future.services import delete_segment_override, update_flag
 from features.future.types import EnvironmentDefaultRequest, SegmentOverrideRequest
-from features.models import FeatureState
+from features.models import Feature, FeatureState
 from features.value_types import BOOLEAN, STRING
 from features.versioning.versioning_service import get_environment_flags_list
 from integrations.flagsmith.client import get_openfeature_client
@@ -611,6 +611,11 @@ def transition_experiment_status(
     *,
     rollout_decision: RolloutDecisionSpec | None = None,
 ) -> Experiment:
+    from experimentation.tasks import (
+        compute_experiment_exposures,
+        compute_experiment_results,
+    )
+
     with transaction.atomic():
         experiment.refresh_from_db(from_queryset=Experiment.objects.select_for_update())
         valid_targets = VALID_STATUS_TRANSITIONS.get(experiment.status, set())
@@ -621,6 +626,9 @@ def transition_experiment_status(
 
         experiment.status = target_status
         if target_status == ExperimentStatus.RUNNING and not experiment.started_at:
+            Feature.objects.select_for_update().filter(
+                pk=experiment.feature_id
+            ).exists()
             experiment.started_at = timezone.now()
             _remove_superseded_experiment_rollouts(
                 experiment, AuthorData.from_user(user)
@@ -646,6 +654,16 @@ def transition_experiment_status(
                     variant__id=rollout_decision.rollout_variant_id,
                 )
             )
+
+            def _compute_final_results() -> None:
+                compute_experiment_results.delay(
+                    kwargs={"experiment_id": experiment.id}
+                )
+                compute_experiment_exposures.delay(
+                    kwargs={"experiment_id": experiment.id}
+                )
+
+            transaction.on_commit(_compute_final_results)
 
         experiment.save()
         create_experiment_audit_log(experiment, user, action=target_status)

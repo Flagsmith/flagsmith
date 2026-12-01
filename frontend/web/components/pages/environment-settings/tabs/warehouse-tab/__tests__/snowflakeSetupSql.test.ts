@@ -52,11 +52,11 @@ describe('getSnowflakeSetupSql', () => {
     expect(sql).not.toMatch(/FLAGSMITH/)
   })
 
-  it('matches the events columns in experimentation/snowflake/events.sql', () => {
+  it('matches the events columns in api/experimentation/warehouses/sql/snowflake/events.sql', () => {
     const eventsSql = fs.readFileSync(
       path.join(
         __dirname,
-        '../../../../../../../../experimentation/snowflake/events.sql',
+        '../../../../../../../../api/experimentation/warehouses/sql/snowflake/events.sql',
       ),
       'utf8',
     )

@@ -1,6 +1,6 @@
 import { POSTGRES_DEFAULTS } from './postgresConfig'
 
-// Mirrors experimentation/postgres/events.sql; a parity test keeps them aligned.
+// Mirrors api/experimentation/warehouses/sql/postgres/events.sql; a parity test keeps them aligned.
 export const getPostgresSetupSql = (
   schema: string,
 ): string => `CREATE SCHEMA IF NOT EXISTS ${schema};

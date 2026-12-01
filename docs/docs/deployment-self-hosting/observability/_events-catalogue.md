@@ -42,7 +42,7 @@ Attributes:
 ### `api_usage.overage.charge_failed`
 
 Logged at `exception` from:
- - `api/organisations/tasks.py:331`
+ - `api/organisations/tasks.py:325`
 
 Attributes:
  - `api_overage`
@@ -51,7 +51,7 @@ Attributes:
 ### `api_usage.overage.charged`
 
 Logged at `info` from:
- - `api/organisations/tasks.py:338`
+ - `api/organisations/tasks.py:332`
 
 Attributes:
  - `api_overage`
@@ -61,7 +61,7 @@ Attributes:
 ### `api_usage.overage.missing_allowance`
 
 Logged at `error` from:
- - `api/organisations/tasks.py:229`
+ - `api/organisations/tasks.py:223`
 
 Attributes:
  - `organisation.id`
@@ -69,7 +69,7 @@ Attributes:
 ### `api_usage.overage.missing_subscription_id`
 
 Logged at `error` from:
- - `api/organisations/tasks.py:310`
+ - `api/organisations/tasks.py:304`
 
 Attributes:
  - `organisation.id`
@@ -77,8 +77,8 @@ Attributes:
 ### `api_usage.overage.skipped`
 
 Logged at `info` from:
- - `api/organisations/tasks.py:256`
- - `api/organisations/tasks.py:280`
+ - `api/organisations/tasks.py:250`
+ - `api/organisations/tasks.py:274`
 
 Attributes:
  - `allowed_30d_api_calls`
@@ -90,7 +90,7 @@ Attributes:
 ### `api_usage.overage.unknown_plan`
 
 Logged at `error` from:
- - `api/organisations/tasks.py:324`
+ - `api/organisations/tasks.py:318`
 
 Attributes:
  - `organisation.id`
@@ -99,7 +99,7 @@ Attributes:
 ### `api_usage.restriction.applied`
 
 Logged at `info` from:
- - `api/organisations/tasks.py:466`
+ - `api/organisations/tasks.py:460`
 
 Attributes:
  - `allowed_30d_api_calls`
@@ -111,7 +111,7 @@ Attributes:
 ### `api_usage.restriction.failed`
 
 Logged at `exception` from:
- - `api/organisations/tasks.py:400`
+ - `api/organisations/tasks.py:394`
 
 Attributes:
  - `organisation.id`
@@ -119,7 +119,7 @@ Attributes:
 ### `api_usage.restriction.skipped`
 
 Logged at `info` from:
- - `api/organisations/tasks.py:447`
+ - `api/organisations/tasks.py:441`
 
 Attributes:
  - `allowed_30d_api_calls`
@@ -151,8 +151,8 @@ Attributes:
 ### `cli.request.made`
 
 Logged at `info` from:
- - `api/telemetry/middleware.py:72`
- - `api/telemetry/middleware.py:74`
+ - `api/telemetry/middleware.py:71`
+ - `api/telemetry/middleware.py:73`
 
 Attributes:
  - `amplitude.user_id`
@@ -179,7 +179,6 @@ Logged at `info` from:
 Attributes:
  - `code_references.count`
  - `feature.count`
- - `organisation.id`
 
 ### `cohorts.cohort.created`
 
@@ -305,7 +304,7 @@ Attributes:
 ### `experimentation.experiment.completed`
 
 Logged at `info` from:
- - `api/experimentation/services.py:640`
+ - `api/experimentation/services.py:648`
 
 Attributes:
  - `environment.id`
@@ -362,7 +361,7 @@ Attributes:
 ### `experimentation.rollout.applied`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1168`
+ - `api/experimentation/services.py:1186`
 
 Attributes:
  - `audience.match`
@@ -378,7 +377,7 @@ Attributes:
 ### `experimentation.rollout.superseded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:759`
+ - `api/experimentation/services.py:777`
 
 Attributes:
  - `environment.id`
@@ -754,8 +753,8 @@ Attributes:
 ### `mcp.tool.called`
 
 Logged at `info` from:
- - `api/telemetry/middleware.py:48`
- - `api/telemetry/middleware.py:50`
+ - `api/telemetry/middleware.py:47`
+ - `api/telemetry/middleware.py:49`
 
 Attributes:
  - `organisation.id`
@@ -1024,8 +1023,9 @@ Attributes:
 ### `usage_reporting.run.skipped`
 
 Logged at `debug` from:
- - `api/organisations/usage_reporting/services.py:60`
- - `api/organisations/usage_reporting/services.py:63`
+ - `api/telemetry/services.py:25`
+ - `api/telemetry/services.py:28`
+ - `api/telemetry/services.py:31`
 
 Attributes:
  - `reason`
@@ -1033,14 +1033,14 @@ Attributes:
 ### `usage_reporting.snapshot.errored`
 
 Logged at `exception` from:
- - `api/organisations/usage_reporting/services.py:75`
+ - `api/telemetry/services.py:43`
 
 Attributes:
 
 ### `usage_reporting.snapshot.push_failed`
 
 Logged at `warning` from:
- - `api/organisations/usage_reporting/services.py:55`
+ - `api/telemetry/control_plane/client.py:40`
 
 Attributes:
  - `status_code`
@@ -1048,7 +1048,7 @@ Attributes:
 ### `usage_reporting.snapshot.pushed`
 
 Logged at `info` from:
- - `api/organisations/usage_reporting/services.py:53`
+ - `api/telemetry/control_plane/client.py:38`
 
 Attributes:
  - `status_code`
@@ -1056,7 +1056,7 @@ Attributes:
 ### `warehouse.connection.connected`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1344`
+ - `api/experimentation/services.py:1362`
 
 Attributes:
  - `environment.id`
@@ -1068,7 +1068,7 @@ Logged at `warning` from:
  - `api/experimentation/warehouses/clickhouse.py:298`
  - `api/experimentation/warehouses/flagsmith.py:182`
  - `api/experimentation/warehouses/postgres.py:444`
- - `api/experimentation/warehouses/snowflake.py:548`
+ - `api/experimentation/warehouses/snowflake.py:552`
 
 Attributes:
  - `environment.id`
@@ -1080,7 +1080,7 @@ Attributes:
 Logged at `warning` from:
  - `api/experimentation/warehouses/clickhouse.py:337`
  - `api/experimentation/warehouses/postgres.py:483`
- - `api/experimentation/warehouses/snowflake.py:586`
+ - `api/experimentation/warehouses/snowflake.py:590`
 
 Attributes:
  - `environment.id`
@@ -1089,7 +1089,7 @@ Attributes:
 ### `warehouse.connection.test_event_sent`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1287`
+ - `api/experimentation/services.py:1305`
 
 Attributes:
  - `environment.id`
@@ -1098,7 +1098,7 @@ Attributes:
 ### `warehouse.connection.verification_failed`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:1319`
+ - `api/experimentation/services.py:1337`
 
 Attributes:
  - `environment.id`
@@ -1108,7 +1108,7 @@ Attributes:
 ### `warehouse.connection.verification_succeeded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1329`
+ - `api/experimentation/services.py:1347`
 
 Attributes:
  - `environment.id`

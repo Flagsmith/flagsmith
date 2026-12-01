@@ -114,9 +114,6 @@ jobs:
       image-name: flagsmith-api-private-test
       scan: false
       codeartifact-login: true
-    secrets:
-      secrets: |
-        github_private_cloud_token=${{ secrets.GH_PRIVATE_ACCESS_TOKEN }}
 
   docker-build-e2e:
     if: github.event.pull_request.draft == false && !cancelled()
@@ -140,9 +137,6 @@ jobs:
       image-name: flagsmith-private-cloud
       comment: true
       codeartifact-login: true
-    secrets:
-      secrets: |
-        github_private_cloud_token=${{ secrets.GH_PRIVATE_ACCESS_TOKEN }}
 
   run-e2e-tests:
     if: github.event.pull_request.draft == false && !cancelled()
