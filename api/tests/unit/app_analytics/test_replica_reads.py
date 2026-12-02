@@ -107,8 +107,6 @@ def _get_features_in_use(environment: Environment, **_: Any) -> Any:
     "read_report, expected_manager, expected_result",
     [
         (_get_usage_data, APIUsageBucket.objects, "non-empty"),
-        (_get_top_organisations, APIUsageBucket.objects, "non-empty"),
-        (_get_total_events_count, APIUsageBucket.objects, 10),
         (_get_feature_evaluation_data, FeatureEvaluationBucket.objects, "non-empty"),
         (_get_features_in_use, FeatureEvaluationBucket.objects, "non-empty"),
     ],
@@ -150,6 +148,47 @@ def test_report_read__shared_main_database__reads_buckets_through_replica(
 
     # Then
     using_database_replica_mock.assert_any_call(expected_manager)
+    if expected_result == "non-empty":
+        assert result
+    else:
+        assert result == expected_result
+
+
+@pytest.mark.parametrize(
+    "read_usage, expected_result",
+    [
+        (_get_top_organisations, "non-empty"),
+        (_get_total_events_count, 10),
+    ],
+)
+@pytest.mark.usefixtures("shared_analytics_database")
+def test_billing_usage_read__shared_main_database__reads_buckets_from_writer(
+    environment: Environment,
+    organisation: Organisation,
+    settings: SettingsWrapper,
+    using_database_replica_mock: MagicMock,
+    mocker: MockerFixture,
+    read_usage: Callable[..., Any],
+    expected_result: Any,
+) -> None:
+    # Given
+    settings.USE_POSTGRES_FOR_ANALYTICS = True
+    mocker.patch("app_analytics.analytics_db_service.is_saas", return_value=False)
+    APIUsageBucket.objects.create(
+        environment_id=environment.id,
+        resource=Resource.FLAGS,
+        total_count=10,
+        bucket_size=ANALYTICS_READ_BUCKET_SIZE,
+        created_at=timezone.now() - timedelta(days=1),
+    )
+
+    # When
+    result = read_usage(organisation=organisation)
+
+    # Then
+    assert APIUsageBucket.objects not in (
+        call.args[0] for call in using_database_replica_mock.call_args_list
+    )
     if expected_result == "non-empty":
         assert result
     else:

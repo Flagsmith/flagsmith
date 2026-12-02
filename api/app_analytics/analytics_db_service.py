@@ -260,8 +260,7 @@ def get_top_organisations_from_local_db(
     )
 
     usage_per_environment = (
-        using_analytics_replica(APIUsageBucket.objects)
-        .filter(
+        APIUsageBucket.objects.filter(
             created_at__gte=date_start,
             bucket_size=constants.ANALYTICS_READ_BUCKET_SIZE,
         )
@@ -290,16 +289,12 @@ def get_total_events_count(
     date_start = date_start or (today - timedelta(days=30))
     date_stop = date_stop or today
     if settings.USE_POSTGRES_FOR_ANALYTICS:
-        count: int = (
-            using_analytics_replica(APIUsageBucket.objects)
-            .filter(
-                environment_id__in=_get_environment_ids_for_org(organisation),
-                created_at__date__lte=date_stop,
-                created_at__date__gt=date_start,
-                bucket_size=constants.ANALYTICS_READ_BUCKET_SIZE,
-            )
-            .aggregate(total_count=Sum("total_count"))["total_count"]
-        )
+        count: int = APIUsageBucket.objects.filter(
+            environment_id__in=_get_environment_ids_for_org(organisation),
+            created_at__date__lte=date_stop,
+            created_at__date__gt=date_start,
+            bucket_size=constants.ANALYTICS_READ_BUCKET_SIZE,
+        ).aggregate(total_count=Sum("total_count"))["total_count"]
     else:
         count = get_events_for_organisation(
             organisation.id,
