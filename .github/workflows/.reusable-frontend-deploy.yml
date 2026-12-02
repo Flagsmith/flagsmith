@@ -42,38 +42,9 @@ jobs:
           key: npm-${{ hashFiles('package-lock.json') }}
           restore-keys: npm-
 
-      - name: Authenticate to Vercel via OIDC
+      - name: Vercel login
         id: vercel-auth
-        uses: actions/github-script@v9
-        with:
-          script: |
-            // Default audience is https://github.com/<owner>, which the team's
-            // OIDC policies pin alongside the repo, project and command.
-            const subjectToken = await core.getIDToken()
-
-            const response = await fetch('https://api.vercel.com/login/oauth/token', {
-              method: 'POST',
-              body: new URLSearchParams({
-                grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
-                subject_token_type: 'urn:ietf:params:oauth:token-type:id_token',
-                requested_token_type: 'urn:ietf:params:oauth:token-type:access_token',
-                // Built-in "Vercel CLI" app; policies are managed with
-                // `vercel oidc-policies`.
-                client_id: 'cl_HYyOPBNtFMfHhaUn9L4QPfTZz6TP47bp',
-                team_id_or_slug: 'flagsmith',
-                subject_token: subjectToken,
-              }),
-            })
-
-            if (!response.ok) {
-              throw new Error(
-                `Vercel token exchange failed (${response.status}): ${await response.text()}`,
-              )
-            }
-
-            const { access_token: accessToken } = await response.json()
-            core.setSecret(accessToken)
-            core.setOutput('token', accessToken)
+        uses: ./.github/actions/vercel-login
 
       - name: Deploy to Vercel
         env:
