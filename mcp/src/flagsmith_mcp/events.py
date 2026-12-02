@@ -11,9 +11,7 @@ logger = structlog.get_logger("mcp")
 
 
 def get_client_info() -> mt.Implementation | None:
-    """The connected client's self-declared identity, captured by the
-    session during initialize, or carried by the session ID over stateless
-    HTTP."""
+    """The connected client's self-declared identity, captured during initialize."""
     try:
         client_params = get_context().session.client_params
     except RuntimeError:
