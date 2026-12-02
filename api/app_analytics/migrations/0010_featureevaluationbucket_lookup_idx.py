@@ -22,8 +22,13 @@ class Migration(migrations.Migration):
                 ),
             ],
             database_operations=[
+                # Clears an invalid index left by an interrupted concurrent build.
                 PostgresOnlyRunSQL(
-                    'CREATE INDEX CONCURRENTLY IF NOT EXISTS "fe_bucket_lookup_idx" '
+                    'DROP INDEX CONCURRENTLY IF EXISTS "fe_bucket_lookup_idx";',
+                    reverse_sql=migrations.RunSQL.noop,
+                ),
+                PostgresOnlyRunSQL(
+                    'CREATE INDEX CONCURRENTLY "fe_bucket_lookup_idx" '
                     'ON "app_analytics_featureevaluationbucket" '
                     '("environment_id", "bucket_size", "created_at");',
                     reverse_sql='DROP INDEX CONCURRENTLY IF EXISTS "fe_bucket_lookup_idx";',
