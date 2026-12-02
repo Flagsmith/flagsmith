@@ -128,7 +128,7 @@ class FeatureEvaluationBucket(AbstractBucket):
     class Meta:
         indexes = [
             models.Index(
-                fields=["environment_id", "bucket_size", "feature_name", "created_at"],
+                fields=["environment_id", "bucket_size", "created_at"],
                 name="fe_bucket_lookup_idx",
             ),
         ]

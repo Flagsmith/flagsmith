@@ -16,12 +16,7 @@ class Migration(migrations.Migration):
                 migrations.AddIndex(
                     model_name="featureevaluationbucket",
                     index=models.Index(
-                        fields=[
-                            "environment_id",
-                            "bucket_size",
-                            "feature_name",
-                            "created_at",
-                        ],
+                        fields=["environment_id", "bucket_size", "created_at"],
                         name="fe_bucket_lookup_idx",
                     ),
                 ),
@@ -30,7 +25,7 @@ class Migration(migrations.Migration):
                 PostgresOnlyRunSQL(
                     'CREATE INDEX CONCURRENTLY IF NOT EXISTS "fe_bucket_lookup_idx" '
                     'ON "app_analytics_featureevaluationbucket" '
-                    '("environment_id", "bucket_size", "feature_name", "created_at");',
+                    '("environment_id", "bucket_size", "created_at");',
                     reverse_sql='DROP INDEX CONCURRENTLY IF EXISTS "fe_bucket_lookup_idx";',
                 ),
             ],
