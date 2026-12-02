@@ -23,7 +23,6 @@ jobs:
 
     permissions:
       contents: read
-      # Minting the OIDC token that is exchanged for a Vercel access token.
       id-token: write
 
     steps:
@@ -42,6 +41,18 @@ jobs:
           key: npm-${{ hashFiles('package-lock.json') }}
           restore-keys: npm-
 
+      # Keeps the deploy credential out of reach of install scripts and the
+      # build, and mints it only once there is something to deploy.
+      - name: Build the frontend
+        env:
+          ENV: ${{ inputs.npm_build_environment }}
+        run: |
+          npm ci --only=prod
+          npm run env
+          npm run bundle
+          echo ${{ github.sha }} > CI_COMMIT_SHA
+          npm install --global vercel@51.2.1
+
       - name: Vercel login
         id: vercel-auth
         uses: ./.github/actions/vercel-login
@@ -50,12 +61,5 @@ jobs:
         env:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          ENV: ${{ inputs.npm_build_environment }}
           VERCEL_TOKEN: ${{ steps.vercel-auth.outputs.token }}
-        run: |
-          npm ci --only=prod
-          npm run env
-          npm run bundle
-          echo ${{ github.sha }} > CI_COMMIT_SHA
-          npm install --global vercel@51.2.1
-          vercel --prod
+        run: vercel --prod
