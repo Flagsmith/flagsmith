@@ -1,46 +1,149 @@
-from unittest import mock
+from typing import Any
 
 import pytest
+import requests
+import responses
+from pytest_django.fixtures import SettingsWrapper
 
 from custom_auth.oauth.exceptions import GoogleError
-from custom_auth.oauth.google import USER_INFO_URL, get_user_info
+from custom_auth.oauth.google import (
+    NON_200_ERROR_MESSAGE,
+    TOKEN_INFO_URL,
+    USER_INFO_URL,
+    get_user_info,
+)
+
+CLIENT_ID = "flagsmith-client-id.apps.googleusercontent.com"
+
+VALID_USER_INFO = {
+    "id": "test-id",
+    "given_name": "testy",
+    "family_name": "tester",
+    "email": "testytester@example.com",
+    "verified_email": True,
+}
 
 
-@mock.patch("custom_auth.oauth.google.requests")
-def test_get_user_info__valid_access_token__returns_user_data(mock_requests):  # type: ignore[no-untyped-def]
+@pytest.fixture(autouse=True)
+def google_oauth_client_id(settings: SettingsWrapper) -> None:
+    settings.GOOGLE_OAUTH_CLIENT_ID = CLIENT_ID
+
+
+@responses.activate
+def test_get_user_info__valid_access_token__returns_user_data() -> None:
     # Given
     access_token = "access-token"
-    mock_google_response_data = {
-        "id": "test-id",
-        "given_name": "testy",
-        "family_name": "tester",
-        "email": "testytester@example.com",
-    }
-    expected_headers = {"Authorization": f"Bearer {access_token}"}
-    mock_response = mock.MagicMock(status_code=200)
-    mock_requests.get.return_value = mock_response
-    mock_response.json.return_value = mock_google_response_data
+    responses.get(
+        TOKEN_INFO_URL,
+        match=[responses.matchers.query_param_matcher({"access_token": access_token})],
+        json={"aud": CLIENT_ID},
+    )
+    responses.get(
+        USER_INFO_URL,
+        match=[
+            responses.matchers.header_matcher(
+                {"Authorization": f"Bearer {access_token}"}
+            )
+        ],
+        json={
+            "id": "test-id",
+            "given_name": "testy",
+            "family_name": "tester",
+            "email": "testytester@example.com",
+            "verified_email": True,
+        },
+    )
 
     # When
-    response = get_user_info(access_token)  # type: ignore[no-untyped-call]
+    user_info = get_user_info(access_token)
 
     # Then
-    mock_requests.get.assert_called_with(USER_INFO_URL, headers=expected_headers)
-    assert response == {
-        "email": mock_google_response_data["email"],
-        "first_name": mock_google_response_data["given_name"],
-        "last_name": mock_google_response_data["family_name"],
-        "google_user_id": mock_google_response_data["id"],
+    assert user_info == {
+        "email": "testytester@example.com",
+        "first_name": "testy",
+        "last_name": "tester",
+        "google_user_id": "test-id",
     }
 
 
-@mock.patch("custom_auth.oauth.google.requests")
-def test_get_user_info__non_200_status_code__raises_google_error(mock_requests):  # type: ignore[no-untyped-def]
+@responses.activate
+def test_get_user_info__client_id_not_configured__raises_google_error(
+    settings: SettingsWrapper,
+) -> None:
     # Given
-    access_token = "access-token"
-    mock_response = mock.MagicMock(status_code=400)
-    mock_requests.get.return_value = mock_response
+    settings.GOOGLE_OAUTH_CLIENT_ID = ""
+    responses.get(TOKEN_INFO_URL, json={"aud": CLIENT_ID})
+    responses.get(USER_INFO_URL, json=VALID_USER_INFO)
 
     # When / Then
-    with pytest.raises(GoogleError):
-        get_user_info(access_token)  # type: ignore[no-untyped-call]
+    with pytest.raises(GoogleError, match="Google login is not configured."):
+        get_user_info("access-token")
+    assert len(responses.calls) == 0
+
+
+@responses.activate
+def test_get_user_info__google_api_unreachable__raises_google_error() -> None:
+    # Given
+    responses.get(TOKEN_INFO_URL, body=requests.ConnectionError())
+    responses.get(USER_INFO_URL, json=VALID_USER_INFO)
+
+    # When / Then
+    with pytest.raises(GoogleError, match="Failed to communicate with the Google API."):
+        get_user_info("access-token")
+
+
+@pytest.mark.parametrize(
+    "token_info_status, token_info_json, user_info_status, user_info_json, "
+    "expected_message",
+    [
+        (
+            400,
+            {"error": "invalid_token"},
+            200,
+            VALID_USER_INFO,
+            NON_200_ERROR_MESSAGE.format(400),
+        ),
+        (
+            200,
+            {"aud": "another-client-id"},
+            200,
+            VALID_USER_INFO,
+            "Access token was not issued for this application.",
+        ),
+        (
+            200,
+            {"aud": CLIENT_ID},
+            401,
+            {},
+            NON_200_ERROR_MESSAGE.format(401),
+        ),
+        (
+            200,
+            {"aud": CLIENT_ID},
+            200,
+            {**VALID_USER_INFO, "verified_email": False},
+            "Google account email is not verified.",
+        ),
+    ],
+    ids=[
+        "invalid-token",
+        "token-issued-to-another-client",
+        "user-info-error",
+        "email-not-verified",
+    ],
+)
+@responses.activate
+def test_get_user_info__untrusted_token__raises_google_error(
+    token_info_status: int,
+    token_info_json: dict[str, Any],
+    user_info_status: int,
+    user_info_json: dict[str, Any],
+    expected_message: str,
+) -> None:
+    # Given
+    responses.get(TOKEN_INFO_URL, status=token_info_status, json=token_info_json)
+    responses.get(USER_INFO_URL, status=user_info_status, json=user_info_json)
+
+    # When / Then
+    with pytest.raises(GoogleError, match=expected_message):
+        get_user_info("access-token")

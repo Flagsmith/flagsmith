@@ -1011,6 +1011,8 @@ OAUTH2_PROVIDER = {
 GITHUB_CLIENT_ID = env.str("GITHUB_CLIENT_ID", default="")
 GITHUB_CLIENT_SECRET = env.str("GITHUB_CLIENT_SECRET", default="")
 
+GOOGLE_OAUTH_CLIENT_ID = env.str("GOOGLE_OAUTH_CLIENT_ID", default="")
+
 # Allow the configuration of registration via OAuth
 ALLOW_REGISTRATION_WITHOUT_INVITE = env.bool(
     "ALLOW_REGISTRATION_WITHOUT_INVITE", default=True
