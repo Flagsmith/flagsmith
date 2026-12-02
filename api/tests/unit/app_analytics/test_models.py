@@ -3,8 +3,6 @@ from datetime import timezone as dt_timezone
 
 import pytest
 from django.core.exceptions import ValidationError
-from django.db import connections
-from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from app_analytics.models import (
