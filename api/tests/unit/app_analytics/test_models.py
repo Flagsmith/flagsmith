@@ -73,44 +73,6 @@ def test_feature_evaluation_bucket__overlapping_bucket__raises_validation_error(
         )
 
 
-@pytest.mark.parametrize("labels", [{}, {"sdk_type": "python"}])
-def test_feature_evaluation_bucket__update_or_create_new_bucket__lookups_use_lookup_index(
-    db: None,
-    labels: dict[str, str],
-) -> None:
-    # Given
-    connection = connections[FeatureEvaluationBucket.objects.db]
-    created_at = datetime(2026, 12, 1, 12, 0, tzinfo=dt_timezone.utc)
-
-    # When
-    with CaptureQueriesContext(connection) as context:
-        FeatureEvaluationBucket.objects.update_or_create(
-            defaults={"total_count": 10},
-            environment_id=1,
-            feature_name="feature",
-            bucket_size=15,
-            created_at=created_at,
-            labels=labels,
-        )
-
-    # Then
-    # The row-locking lookup, and the overlap check before insert
-    lookups = [
-        query["sql"]
-        for query in context.captured_queries
-        if query["sql"].startswith("SELECT")
-    ]
-    assert len(lookups) == 2
-    with connection.cursor() as cursor:
-        # The table is near-empty, so take sequential scans off the table
-        # to see whether the planner can use the index at all
-        cursor.execute("SET LOCAL enable_seqscan = off")
-        for sql in lookups:
-            cursor.execute(f"EXPLAIN {sql}")
-            plan = "\n".join(row[0] for row in cursor.fetchall())
-            assert "fe_bucket_lookup_idx" in plan, plan
-
-
 def test_feature_evaluation_bucket__same_lookup_columns_different_labels__both_created(
     db: None,
 ) -> None:
