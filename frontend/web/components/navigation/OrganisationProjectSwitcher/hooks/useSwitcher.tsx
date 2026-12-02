@@ -7,12 +7,12 @@ import { getEnvironments } from 'common/services/useEnvironment'
 import { getStore } from 'common/store'
 import AppActions from 'common/dispatcher/app-actions'
 import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
-import { useHasPermission } from 'common/providers/Permission'
+import { useGetPermissionQuery } from 'common/services/usePermission'
 import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
-import { OrganisationPermission } from 'common/types/permissions.types'
 import CreateOrganisationModal from 'components/modals/CreateOrganisation'
 import { listedOrganisationId } from 'components/navigation/OrganisationProjectSwitcher/utils/listedOrganisation'
+import { canCreateProjectIn } from 'components/navigation/OrganisationProjectSwitcher/utils/createProjectPermission'
 import { isProjectListLoading } from 'components/navigation/OrganisationProjectSwitcher/utils/projectListLoading'
 
 // Lists the projects of the current organisation, or of the one picked in the
@@ -29,14 +29,17 @@ const useSwitcher = (close: () => void) => {
   const projects = useGetProjectsQuery(
     organisationId ? { organisationId } : skipToken,
   )
-  const { permission: canCreateProject } = useHasPermission({
-    id: organisationId,
-    level: 'organisation',
-    // Admin until the organisation is known, as it may restrict creating
-    permission: organisation
-      ? Utils.getCreateProjectPermission(organisation)
-      : OrganisationPermission.ADMIN,
-  })
+  const { data: permissions } = useGetPermissionQuery(
+    organisationId ? { id: organisationId, level: 'organisation' } : skipToken,
+  )
+  // Not until the organisation is known, as it may restrict creating
+  const canCreateProject =
+    !!organisation &&
+    canCreateProjectIn(
+      organisation.role,
+      permissions,
+      Utils.getCreateProjectPermission(organisation),
+    )
 
   const [openingId, setOpeningId] = useState<number>()
   const openProject = (project: Pick<Project, 'id'>) => {
