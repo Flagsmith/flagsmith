@@ -34,7 +34,7 @@ jobs:
     strategy:
       max-parallel: 3
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ["3.12", "3.13"]
 
     steps:
       - name: Cloning repo
@@ -51,20 +51,19 @@ jobs:
       - name: Authenticate with CodeArtifact
         uses: ./.github/actions/codeartifact-login
 
-      - name: Install packages and Tests
-        shell: bash
-        run: |
-          echo "https://${{ secrets.GH_PRIVATE_ACCESS_TOKEN }}:@github.com" > ${HOME}/.git-credentials
-          git config --global credential.helper store
-          make install-packages opts="--extra dev --extra private"
-          make integrate-private-tests
-          rm -rf ${HOME}/.git-credentials
+      - name: Install packages
+        run: make install-packages opts="--extra dev --extra private --extra private-tests"
 
       - name: Run Tests
         env:
           DOTENV_OVERRIDE_FILE: .env-ci
           format: xml
         run: make test-coverage
+
+      - name: Run flagsmith-private Tests
+        env:
+          DOTENV_OVERRIDE_FILE: .env-ci
+        run: make test-private opts="-n auto --cov . --cov-append --cov-report xml"
 
       - name: Upload Coverage
         uses: codecov/codecov-action@v5

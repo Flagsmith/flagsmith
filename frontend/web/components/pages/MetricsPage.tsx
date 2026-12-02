@@ -15,6 +15,7 @@ import { Metric, WarehouseType } from 'common/types/responses'
 import useDebouncedSearch from 'common/useDebouncedSearch'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
+import EmptyState from 'components/EmptyState'
 import PageTitle from 'components/PageTitle'
 import Paging from 'components/Paging'
 import CreateMetricForm from 'components/experiments/CreateMetricForm'
@@ -70,7 +71,11 @@ const MetricsPage: FC = () => {
     setPage(1)
   }, [search])
 
-  const { data: metricsData, isLoading } = useGetMetricsQuery(
+  const {
+    data: metricsData,
+    error: metricsError,
+    isLoading,
+  } = useGetMetricsQuery(
     {
       environmentId: environmentId ?? '',
       page,
@@ -80,18 +85,37 @@ const MetricsPage: FC = () => {
     { skip: !environmentId || !isEnabled },
   )
 
-  const { data: warehouseConnections } = useGetWarehouseConnectionsQuery(
-    { environmentId: environmentId ?? '', exclude_event_stats: true },
-    { skip: !environmentId || !isEnabled },
-  )
-
-  const { data: editedMetric, isFetching: isFetchingEditedMetric } =
-    useGetMetricQuery(
-      { environmentId: environmentId ?? '', metricId: editingId ?? 0 },
-      { skip: !environmentId || !isEnabled || editingId === null },
+  const { data: warehouseConnections, error: warehouseError } =
+    useGetWarehouseConnectionsQuery(
+      { environmentId: environmentId ?? '', exclude_event_stats: true },
+      { skip: !environmentId || !isEnabled },
     )
 
+  const {
+    data: editedMetric,
+    error: editedMetricError,
+    isFetching: isFetchingEditedMetric,
+  } = useGetMetricQuery(
+    { environmentId: environmentId ?? '', metricId: editingId ?? 0 },
+    { skip: !environmentId || !isEnabled || editingId === null },
+  )
+
   if (!environmentId || !projectId || !isEnabled) return null
+
+  const isForbidden = [metricsError, warehouseError, editedMetricError].some(
+    (error) => error && 'status' in error && error.status === 403,
+  )
+  if (isForbidden) {
+    return (
+      <div className='app-container container'>
+        <PageTitle title='Metrics' />
+        <EmptyState
+          icon='lock'
+          title='You do not have permission to view this page'
+        />
+      </div>
+    )
+  }
 
   const connection = warehouseConnections?.[0]
   const warehouseLabel = connection

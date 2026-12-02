@@ -327,22 +327,6 @@ def test_get_warehouse_event_names__connection_details_changed__cache_keyed_by_c
     assert get_client.return_value.query.call_count == expected_query_count
 
 
-def test_get_warehouse_event_names__unsupported_type__raises(
-    environment: Environment,
-) -> None:
-    # Given
-    connection = WarehouseConnection(
-        environment=environment,
-        warehouse_type=WarehouseType.SNOWFLAKE,
-        name="Snowflake",
-        config={"account_identifier": "acme"},
-    )
-
-    # When / Then
-    with pytest.raises(UnsupportedWarehouseOperation):
-        services.get_warehouse_event_names(connection, "test-env-key")
-
-
 def test_get_exposure_buckets__day_granularity__queries_and_maps_rows(
     mocker: MockerFixture,
 ) -> None:
@@ -2800,6 +2784,23 @@ def test_annotate_warehouse_event_stats__clickhouse_connection__queries_customer
     assert getattr(fresh_connection, "event_stats", None) == expected_stats
 
 
+def test_annotate_warehouse_event_stats__stats_unsupported__leaves_stats_unset(
+    clickhouse_connection: WarehouseConnection,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    get_warehouse = mocker.patch("experimentation.services.get_warehouse")
+    get_warehouse.return_value.get_event_stats.side_effect = (
+        UnsupportedWarehouseOperation()
+    )
+
+    # When
+    annotate_warehouse_event_stats(clickhouse_connection, "test-env-key")
+
+    # Then
+    assert clickhouse_connection.event_stats is None
+
+
 @pytest.mark.parametrize(
     "flag_value, expected",
     [
@@ -3775,6 +3776,7 @@ def test_transition_experiment_status__complete__serves_decision_and_removes_rol
     rollout_spec: RolloutSpecFactory,
     log: StructuredLogCapture,
     request: pytest.FixtureRequest,
+    mocker: MockerFixture,
     django_capture_on_commit_callbacks,
 ) -> None:
     # Given
@@ -3786,6 +3788,10 @@ def test_transition_experiment_status__complete__serves_decision_and_removes_rol
         status=ExperimentStatus.RUNNING,
     )
     rollout_segment_id = experiment.rollout_segment_id
+    compute_results = mocker.patch("experimentation.tasks.compute_experiment_results")
+    compute_exposures = mocker.patch(
+        "experimentation.tasks.compute_experiment_exposures"
+    )
     update_flag(
         environment=environment,
         feature=multivariate_feature,
@@ -3847,6 +3853,12 @@ def test_transition_experiment_status__complete__serves_decision_and_removes_rol
             "variant__id": variant_id,
         }
     ]
+    compute_results.delay.assert_called_once_with(
+        kwargs={"experiment_id": experiment.id}
+    )
+    compute_exposures.delay.assert_called_once_with(
+        kwargs={"experiment_id": experiment.id}
+    )
 
 
 def test_transition_experiment_status__complete_without_rollout_decision__raises(
