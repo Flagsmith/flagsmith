@@ -19,6 +19,30 @@ def zero_draft_rollout_splits(
     ).update(value="0.0")
 
 
+def restore_draft_rollout_splits(
+    apps: Apps, _: BaseDatabaseSchemaEditor | None = None
+) -> None:
+    Experiment = apps.get_model("experimentation", "Experiment")
+    Condition = apps.get_model("segments", "Condition")
+    draft_experiments = (
+        Experiment.objects.filter(
+            status="created",
+            deleted_at__isnull=True,
+            rollout_segment__isnull=False,
+        )
+        .select_related("rollout_segment")
+        .only("rollout_segment_id", "rollout_segment__rules_data")
+    )
+    for experiment in draft_experiments:
+        if rules_data := experiment.rollout_segment.rules_data:
+            for condition in rules_data[0]["conditions"]:
+                if condition["operator"] == "PERCENTAGE_SPLIT":
+                    Condition.objects.filter(
+                        operator="PERCENTAGE_SPLIT",
+                        rule__segment_id=experiment.rollout_segment_id,
+                    ).update(value=str(condition["value"]))
+
+
 class Migration(migrations.Migration):
     dependencies = [
         ("experimentation", "0020_add_experiment_rollout_decision"),
@@ -28,6 +52,6 @@ class Migration(migrations.Migration):
     operations = [
         migrations.RunPython(
             zero_draft_rollout_splits,
-            migrations.RunPython.noop,
+            restore_draft_rollout_splits,
         ),
     ]

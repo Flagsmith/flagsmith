@@ -4270,7 +4270,7 @@ def test_transition_experiment_status__first_start__activates_rollout_in_environ
     assert _rollout_percentage_in_written_document(mock_dynamo_env_wrapper) == "50.0"
 
 
-def test_zero_draft_rollout_splits_migration__zeroes_only_created_experiments(
+def test_zero_draft_rollout_splits__mixed_statuses__zeroes_and_restores_only_created_experiments(
     experiment: Experiment,
     rollout_spec: RolloutSpecFactory,
     admin_user: FFAdminUser,
@@ -4295,7 +4295,7 @@ def test_zero_draft_rollout_splits_migration__zeroes_only_created_experiments(
         operator=PERCENTAGE_SPLIT,
     ).update(value="100.0")
 
-    # When
+    # When applying forward migration
     migration.zero_draft_rollout_splits(apps)
 
     # Then draft live Condition is zeroed while rules_data keeps 100.0
@@ -4310,7 +4310,19 @@ def test_zero_draft_rollout_splits_migration__zeroes_only_created_experiments(
     assert rollout is not None
     assert rollout["rollout_percentage"] == 100.0
 
-    # And running experiments are left untouched
+    # When rolling back the migration
+    migration.restore_draft_rollout_splits(apps)
+
+    # Then draft live Condition is restored from Segment.rules_data
+    assert (
+        Condition.objects.get(
+            rule__segment_id=segment_id,
+            operator=PERCENTAGE_SPLIT,
+        ).value
+        == "100.0"
+    )
+
+    # And running experiments are left untouched by both forward and reverse
     services.transition_experiment_status(
         experiment, ExperimentStatus.RUNNING, admin_user
     )
