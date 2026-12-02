@@ -125,6 +125,14 @@ class FeatureEvaluationRaw(models.Model):
 class FeatureEvaluationBucket(AbstractBucket):
     feature_name = models.CharField(max_length=2000)
 
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["environment_id", "bucket_size", "feature_name", "created_at"],
+                name="fe_bucket_lookup_idx",
+            ),
+        ]
+
     @hook(BEFORE_CREATE)
     def check_overlapping_buckets(self):  # type: ignore[no-untyped-def]
         filter = models.Q(feature_name=self.feature_name)
