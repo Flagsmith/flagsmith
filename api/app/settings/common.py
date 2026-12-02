@@ -1011,6 +1011,10 @@ OAUTH2_PROVIDER = {
 GITHUB_CLIENT_ID = env.str("GITHUB_CLIENT_ID", default="")
 GITHUB_CLIENT_SECRET = env.str("GITHUB_CLIENT_SECRET", default="")
 
+# Google OAuth client ID that access tokens must be issued for. Leaving this
+# unset disables Google login, since tokens cannot be validated without it.
+GOOGLE_OAUTH_CLIENT_ID = env.str("GOOGLE_OAUTH_CLIENT_ID", default="")
+
 # Allow the configuration of registration via OAuth
 ALLOW_REGISTRATION_WITHOUT_INVITE = env.bool(
     "ALLOW_REGISTRATION_WITHOUT_INVITE", default=True
