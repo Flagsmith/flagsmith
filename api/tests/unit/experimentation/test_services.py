@@ -4191,7 +4191,7 @@ def test_annotate_warehouse_delivery_statuses__connection_not_delivered_by_servi
 
 
 @pytest.mark.parametrize("enabled", [True, False])
-def test_draft_experiment__does_not_serve_variants_until_started(
+def test_apply_experiment_rollout__created_experiment__does_not_serve_variants_until_started(
     enabled: bool,
     environment: Environment,
     multivariate_feature: Feature,
@@ -4268,3 +4268,57 @@ def test_transition_experiment_status__first_start__activates_rollout_in_environ
     # Then
     assert mock_dynamo_env_wrapper.write_environments.called
     assert _rollout_percentage_in_written_document(mock_dynamo_env_wrapper) == "50.0"
+
+
+def test_zero_draft_rollout_splits_migration__zeroes_only_created_experiments(
+    experiment: Experiment,
+    rollout_spec: RolloutSpecFactory,
+    admin_user: FFAdminUser,
+) -> None:
+    from importlib import import_module
+
+    from django.apps import apps
+
+    migration = import_module(
+        "experimentation.migrations.0021_zero_draft_rollout_splits"
+    )
+
+    # Given a pre-existing draft experiment whose live Condition is non-zero
+    services.apply_experiment_rollout(
+        experiment, rollout_spec(rollout_percentage=100.0)
+    )
+    experiment.refresh_from_db()
+    segment_id = experiment.rollout_segment_id
+    assert segment_id is not None
+    Condition.objects.filter(
+        rule__segment_id=segment_id,
+        operator=PERCENTAGE_SPLIT,
+    ).update(value="100.0")
+
+    # When
+    migration.zero_draft_rollout_splits(apps)
+
+    # Then draft live Condition is zeroed while rules_data keeps 100.0
+    assert (
+        Condition.objects.get(
+            rule__segment_id=segment_id,
+            operator=PERCENTAGE_SPLIT,
+        ).value
+        == "0.0"
+    )
+    rollout = services.get_experiment_rollout(experiment)
+    assert rollout is not None
+    assert rollout["rollout_percentage"] == 100.0
+
+    # And running experiments are left untouched
+    services.transition_experiment_status(
+        experiment, ExperimentStatus.RUNNING, admin_user
+    )
+    migration.zero_draft_rollout_splits(apps)
+    assert (
+        Condition.objects.get(
+            rule__segment_id=segment_id,
+            operator=PERCENTAGE_SPLIT,
+        ).value
+        == "100.0"
+    )

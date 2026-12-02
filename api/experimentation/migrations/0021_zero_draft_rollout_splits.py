@@ -1,0 +1,33 @@
+from django.apps.registry import Apps
+from django.db import migrations
+from django.db.backends.base.schema import BaseDatabaseSchemaEditor
+
+
+def zero_draft_rollout_splits(
+    apps: Apps, _: BaseDatabaseSchemaEditor | None = None
+) -> None:
+    Experiment = apps.get_model("experimentation", "Experiment")
+    Condition = apps.get_model("segments", "Condition")
+    draft_segment_ids = Experiment.objects.filter(
+        status="created",
+        deleted_at__isnull=True,
+        rollout_segment__isnull=False,
+    ).values("rollout_segment_id")
+    Condition.objects.filter(
+        operator="PERCENTAGE_SPLIT",
+        rule__segment_id__in=draft_segment_ids,
+    ).update(value="0.0")
+
+
+class Migration(migrations.Migration):
+    dependencies = [
+        ("experimentation", "0020_add_experiment_rollout_decision"),
+        ("segments", "0033_add_system_segment_managed_by"),
+    ]
+
+    operations = [
+        migrations.RunPython(
+            zero_draft_rollout_splits,
+            migrations.RunPython.noop,
+        ),
+    ]

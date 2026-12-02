@@ -86,7 +86,7 @@ from features.value_types import BOOLEAN, STRING
 from features.versioning.versioning_service import get_environment_flags_list
 from integrations.flagsmith.client import get_openfeature_client
 from organisations.subscriptions.constants import PLAN_RANK, SubscriptionPlanFamily
-from segments.models import Condition, Segment, SegmentManagedBy, SegmentRule
+from segments.models import Segment, SegmentManagedBy, SegmentRule
 from segments.services import write_segment_rules
 
 # TODO: Delete alias as per https://github.com/Flagsmith/flagsmith/issues/7818
@@ -633,7 +633,8 @@ def transition_experiment_status(
             _remove_superseded_experiment_rollouts(
                 experiment, AuthorData.from_user(user)
             )
-            _activate_rollout_segment(experiment)
+            if (segment := experiment.rollout_segment) and segment.rules_data:
+                write_segment_rules(segment, segment.rules_data)
         elif target_status == ExperimentStatus.COMPLETED:
             if rollout_decision is None:
                 raise ValueError(
@@ -1035,31 +1036,12 @@ def _is_noop_rollout(
     } == {variant["id"]: variant["weight"] for variant in spec.variants}
 
 
-def _configured_rollout_percentage(
-    rules_data: list[SegmentRuleType] | None,
-) -> float | None:
-    if not rules_data:
-        return None
-    for condition in rules_data[0].get("conditions", []):
-        if condition["operator"] == PERCENTAGE_SPLIT:
-            return float(condition["value"] or 0)
-    return None
-
-
-def _activate_rollout_segment(experiment: Experiment) -> None:
-    segment = experiment.rollout_segment
-    if segment is None:
-        return
-    configured = _configured_rollout_percentage(segment.rules_data)
-    if configured is None:
-        return
-    value = str(configured)
-    if (
-        Condition.objects.filter(rule__segment_id=segment.id, operator=PERCENTAGE_SPLIT)
-        .exclude(value=value)
-        .update(value=value)
-    ):
-        segment.project.clear_environments_cache()
+def _configured_rollout_percentage(rules_data: list[SegmentRuleType]) -> float:
+    return next(
+        float(condition["value"] or 0)
+        for condition in rules_data[0]["conditions"]
+        if condition["operator"] == PERCENTAGE_SPLIT
+    )
 
 
 def _create_rollout_segment(
@@ -1182,6 +1164,8 @@ def apply_experiment_rollout(experiment: Experiment, spec: RolloutSpec) -> None:
             return
         if audience_segment_ids != stored_segment_ids:
             experiment.audience_segments.set(audience_segment_ids)
+        # Draft experiments store the configured split in Segment.rules_data
+        # while live ORM conditions stay at 0% until the experiment starts.
         live_rules = (
             _rollout_segment_rules(0.0, audience_rules)
             if experiment.status == ExperimentStatus.CREATED
@@ -1263,13 +1247,12 @@ def get_experiment_rollout(experiment: Experiment) -> dict[str, typing.Any] | No
     if feature_state is None:
         return None
 
-    rules_data = Segment.objects.values_list("rules_data", flat=True).get(id=segment_id)
+    rules_data: list[SegmentRuleType] = (
+        Segment.objects.all_with_deleted()
+        .values_list("rules_data", flat=True)
+        .get(id=segment_id)
+    )
     configured = _configured_rollout_percentage(rules_data)
-    if configured is None:
-        condition = Condition.objects.get(
-            rule__segment_id=segment_id, operator=PERCENTAGE_SPLIT
-        )
-        configured = float(condition.value or 0)
     str_value, value_type = _serialize_feature_state_value(
         feature_state.feature_state_value
     )
