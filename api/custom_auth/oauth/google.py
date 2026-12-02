@@ -39,10 +39,6 @@ def get_user_info(access_token: str) -> dict[str, str]:
 
 
 def _verify_access_token(access_token: str, client_id: str) -> None:
-    # Ensure the token was issued to our own OAuth client. Google accepts any
-    # valid access token at the userinfo endpoint regardless of which app it was
-    # minted for, so without this check a token from any other application would
-    # authenticate the user.
     response = requests.get(TOKEN_INFO_URL, params={"access_token": access_token})
     if response.status_code != status.HTTP_200_OK:
         raise GoogleError(NON_200_ERROR_MESSAGE.format(response.status_code))

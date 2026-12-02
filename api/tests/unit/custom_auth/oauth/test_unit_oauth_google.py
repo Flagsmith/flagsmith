@@ -15,9 +15,6 @@ from custom_auth.oauth.google import (
 
 CLIENT_ID = "flagsmith-client-id.apps.googleusercontent.com"
 
-# A userinfo response that would authenticate successfully on its own. The
-# rejection tests pair it with a bad token so that a failure can only come from
-# the audience/verification guards, never from an invalid profile.
 VALID_USER_INFO = {
     "id": "test-id",
     "given_name": "testy",
@@ -81,8 +78,6 @@ def test_get_user_info__client_id_not_configured__raises_google_error(
     # When / Then
     with pytest.raises(GoogleError, match="Google login is not configured."):
         get_user_info("access-token")
-
-    # Then: login is refused before any call to Google.
     assert len(responses.calls) == 0
 
 
