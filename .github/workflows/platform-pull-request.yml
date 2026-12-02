@@ -14,7 +14,7 @@ jobs:
     outputs:
       can-write: ${{ steps.check.outputs.require-result }}
     steps:
-      - uses: actions-cool/check-user-permission@main
+      - uses: actions-cool/check-user-permission@c21884f3dda18dafc2f8b402fe807ccc9ec1aa5e # v2.4.0
         id: check
         with:
           require: write
@@ -28,7 +28,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Auto-label PR with Conventional Commit title
-        uses: kramen22/conventional-release-labels@v1
+        uses: kramen22/conventional-release-labels@3e89b11914ab3a954063de6b06679245484b9514 # v1.4.1
         with:
           type_labels: |
             {
@@ -53,7 +53,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: .github/
           sparse-checkout-cone-mode: false

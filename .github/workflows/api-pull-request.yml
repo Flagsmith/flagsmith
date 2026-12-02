@@ -40,7 +40,7 @@ jobs:
 
     steps:
       - name: Cloning repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - uses: ./.github/actions/install-uv
         with:
@@ -55,7 +55,7 @@ jobs:
           opts: --no-input --dry-run --check
         run: make django-make-migrations
 
-      - uses: liskin/gh-problem-matcher-wrap@v2
+      - uses: liskin/gh-problem-matcher-wrap@a89a18291dcde8d4e6158adf736b5432987bbf95 # v2.0.2
         with:
           action: add
           linters: mypy
@@ -63,7 +63,7 @@ jobs:
       - name: Check for new typing errors
         run: make typecheck
 
-      - uses: liskin/gh-problem-matcher-wrap@v2
+      - uses: liskin/gh-problem-matcher-wrap@a89a18291dcde8d4e6158adf736b5432987bbf95 # v2.0.2
         with:
           action: remove
           linters: mypy
@@ -74,7 +74,7 @@ jobs:
         run: make test-coverage
 
       - name: Upload Coverage
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         env:
           PYTHON: ${{ matrix.python-version }}
         with:

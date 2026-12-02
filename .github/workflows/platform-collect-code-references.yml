@@ -9,7 +9,7 @@ on:
 jobs:
   collect-code-references:
     name: Collect
-    uses: Flagsmith/ci/.github/workflows/collect-code-references.yml@v1.0.0
+    uses: Flagsmith/ci/.github/workflows/collect-code-references.yml@e97821fb0977991fd5eef3eb6e429ee82d7a2e90 # v1.0.0
     permissions:
       contents: read  # For scanning feature flag code references
     with:

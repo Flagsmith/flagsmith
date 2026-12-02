@@ -1,10 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "security:only-security-updates",
-    ":semanticCommitTypeAll(deps)"
-  ],
-  "gitIgnoredAuthors": ["flagsmith-engineering[bot]@users.noreply.github.com"],
+  "extends": ["github>Flagsmith/renovate-config:security-only"],
   "constraints": {
     "npm": "^11.10.0"
   },
