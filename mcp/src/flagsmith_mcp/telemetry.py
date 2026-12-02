@@ -75,7 +75,6 @@ def setup_telemetry(settings: config.Settings) -> None:
         application_loggers=APPLICATION_LOGGERS,
         otel_processors=otel_processors,
     )
-    # Stateless HTTP terminates a transport per request, logging each at info
     logging.getLogger("mcp.server.streamable_http").setLevel(logging.WARNING)
 
 
