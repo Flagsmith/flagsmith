@@ -2202,10 +2202,15 @@ def test_action_rollout__valid__updates_percentage(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
+    experiment_with_rollout.refresh_from_db()
+    assert experiment_with_rollout.rollout_segment is not None
+    rules_data = experiment_with_rollout.rollout_segment.rules_data
+    assert rules_data is not None
+    assert rules_data[0]["conditions"][0]["value"] == "75.0"
     condition = Condition.objects.get(
         rule__segment=experiment_with_rollout.rollout_segment
     )
-    assert condition.value == "75.0"
+    assert condition.value == "0.0"
 
 
 def test_action_rollout__running_experiment__updates_percentage(

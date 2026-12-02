@@ -1893,8 +1893,9 @@ def test_apply_experiment_rollout__no_segment__creates_segment_and_override(
         }
     ]
 
-    # TODO: Drop the legacy rows as per https://github.com/Flagsmith/flagsmith/issues/7818
-    assert _rules_from_orm(segment) == segment.rules_data
+    # Draft experiments keep the configured split in rules_data while live
+    # evaluation stays at 0% until started.
+    assert _rules_from_orm(segment) == [_split_rule("0.0")]
 
     override = FeatureState.objects.get(
         environment=experiment.environment,
@@ -2045,9 +2046,12 @@ def test_apply_experiment_rollout__existing_segment__leaves_default_allocations(
     ).percentage_allocation
     assert allocation == 25.0
 
-    # ...while the rollout update itself is applied
+    # ...while the rollout update itself is applied (dormant while draft)
+    rollout = services.get_experiment_rollout(experiment)
+    assert rollout is not None
+    assert rollout["rollout_percentage"] == 80.0
     condition = Condition.objects.get(rule__segment=experiment.rollout_segment)
-    assert condition.value == "80.0"
+    assert condition.value == "0.0"
     override = FeatureState.objects.get(
         environment=experiment.environment,
         feature=experiment.feature,
@@ -2106,8 +2110,7 @@ def test_apply_experiment_rollout__existing_segment__updates_percentage_and_enab
             "rules": [],
         }
     ]
-    # TODO: Drop the legacy rows as per https://github.com/Flagsmith/flagsmith/issues/7818
-    assert _rules_from_orm(segment) == segment.rules_data
+    assert _rules_from_orm(segment) == [_split_rule("0.0")]
 
     override = FeatureState.objects.get(
         environment=experiment.environment,
@@ -2237,10 +2240,9 @@ def test_apply_experiment_rollout__update_flag_fails__rolls_back(
         )
 
     # Then
-    condition = Condition.objects.get(
-        rule__segment=experiment.rollout_segment, operator=PERCENTAGE_SPLIT
-    )
-    assert condition.value == "20.0"
+    rollout = services.get_experiment_rollout(experiment)
+    assert rollout is not None
+    assert rollout["rollout_percentage"] == 20.0
 
 
 def _rollout_percentage_in_written_document(
@@ -3166,7 +3168,7 @@ def test_apply_experiment_rollout__audience_segment__copies_rules_and_logs_event
     ]
     assert segment.rules_data == expected
 
-    assert _rules_from_orm(segment) == expected
+    assert _rules_from_orm(segment) == [_split_rule("0.0"), expected[1]]
     assert _snapshot_ids(experiment) == [audience_segment.id]
     assert {
         "level": "info",
@@ -3230,7 +3232,7 @@ def test_apply_experiment_rollout__audience_changed_while_created__recompiles(
     segment = Segment.objects.get(pk=experiment.rollout_segment_id)
     expected = [_split_rule("100.0"), *expected_extra_rules]
     assert segment.rules_data == expected
-    assert _rules_from_orm(segment) == expected
+    assert _rules_from_orm(segment) == [_split_rule("0.0"), *expected_extra_rules]
     assert _snapshot_ids(experiment) == new_segment_ids
 
 
@@ -3547,6 +3549,7 @@ def experiment_with_audience_rollout(
     experiment: Experiment,
     multivariate_options: list[MultivariateFeatureOption],
     rollout_spec: RolloutSpecFactory,
+    admin_user: FFAdminUser,
 ) -> Callable[[str, list[int]], Experiment]:
     """Roll the experiment out to every identity in the given audience, serving
     them all the first variant."""
@@ -3564,6 +3567,9 @@ def experiment_with_audience_rollout(
                 ],
                 audience=AudienceSpec(match=match, segment_ids=segment_ids),
             ),
+        )
+        services.transition_experiment_status(
+            experiment, ExperimentStatus.RUNNING, admin_user
         )
         experiment.refresh_from_db()
         return experiment
@@ -4182,3 +4188,83 @@ def test_annotate_warehouse_delivery_statuses__connection_not_delivered_by_servi
     # Then
     assert warehouse_connection.status == WarehouseConnectionStatus.CONNECTED
     assert warehouse_connection.status_detail is None
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_draft_experiment__does_not_serve_variants_until_started(
+    enabled: bool,
+    environment: Environment,
+    multivariate_feature: Feature,
+    multivariate_options: list[MultivariateFeatureOption],
+    experiment: Experiment,
+    rollout_spec: RolloutSpecFactory,
+    admin_user: FFAdminUser,
+) -> None:
+    # Given a draft (CREATED) experiment configured with 100% rollout
+    option_a, option_b, option_c = multivariate_options
+    services.apply_experiment_rollout(
+        experiment,
+        rollout_spec(
+            enabled=enabled,
+            rollout_percentage=100.0,
+            variants=[
+                {"id": option_a.id, "weight": 100.0},
+                {"id": option_b.id, "weight": 0.0},
+                {"id": option_c.id, "weight": 0.0},
+            ],
+        ),
+    )
+    experiment.refresh_from_db()
+    identity = Identity.objects.create(
+        identifier="draft-probe-identity", environment=environment
+    )
+
+    # Then identities still receive control while the experiment is a draft,
+    # while get_experiment_rollout reports the configured percentage
+    assert _identity_flag_value(identity, multivariate_feature) == ("control", None)
+    rollout = services.get_experiment_rollout(experiment)
+    assert rollout is not None
+    assert rollout["rollout_percentage"] == 100.0
+
+    # When the experiment is started
+    services.transition_experiment_status(
+        experiment, ExperimentStatus.RUNNING, admin_user
+    )
+
+    # Then the configured rollout percentage becomes live
+    assert _identity_flag_value(identity, multivariate_feature) == (
+        option_a.string_value,
+        experiment.rollout_segment_id,
+    )
+
+
+def test_transition_experiment_status__first_start__activates_rollout_in_environment_document(  # type: ignore[no-untyped-def]
+    environment: Environment,
+    multivariate_feature: Feature,
+    experiment: Experiment,
+    rollout_spec: RolloutSpecFactory,
+    admin_user: FFAdminUser,
+    mocker: MockerFixture,
+    django_capture_on_commit_callbacks,
+) -> None:
+    # Given
+    mock_dynamo_env_wrapper = mocker.patch("environments.models.environment_wrapper")
+    environment.project.enable_dynamo_db = True
+    environment.project.save()
+    with django_capture_on_commit_callbacks(execute=True):
+        services.apply_experiment_rollout(
+            experiment, rollout_spec(rollout_percentage=50.0)
+        )
+    experiment.refresh_from_db()
+    assert _rollout_percentage_in_written_document(mock_dynamo_env_wrapper) == "0.0"
+
+    # When
+    mock_dynamo_env_wrapper.reset_mock()
+    with django_capture_on_commit_callbacks(execute=True):
+        services.transition_experiment_status(
+            experiment, ExperimentStatus.RUNNING, admin_user
+        )
+
+    # Then
+    assert mock_dynamo_env_wrapper.write_environments.called
+    assert _rollout_percentage_in_written_document(mock_dynamo_env_wrapper) == "50.0"
