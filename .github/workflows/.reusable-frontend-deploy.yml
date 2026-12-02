@@ -44,33 +44,36 @@ jobs:
 
       - name: Authenticate to Vercel via OIDC
         id: vercel-auth
-        env:
-          # Built-in "Vercel CLI" OIDC app. The team's policies decide which
-          # repo, project and command a token is good for; manage them with
-          # `vercel oidc-policies`.
-          VERCEL_CLI_CLIENT_ID: cl_HYyOPBNtFMfHhaUn9L4QPfTZz6TP47bp
-          VERCEL_TEAM: flagsmith
-          # Matches the aud claim the policies pin.
-          OIDC_AUDIENCE: https://github.com/${{ github.repository_owner }}
-        run: |
-          set -euo pipefail
+        uses: actions/github-script@v9
+        with:
+          script: |
+            // Default audience is https://github.com/<owner>, which the team's
+            // OIDC policies pin alongside the repo, project and command.
+            const subjectToken = await core.getIDToken()
 
-          github_token="$(curl -sS -f \
-            -H "authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${OIDC_AUDIENCE}" \
-            | jq -re '.value')"
+            const response = await fetch('https://api.vercel.com/login/oauth/token', {
+              method: 'POST',
+              body: new URLSearchParams({
+                grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+                subject_token_type: 'urn:ietf:params:oauth:token-type:id_token',
+                requested_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+                // Built-in "Vercel CLI" app; policies are managed with
+                // `vercel oidc-policies`.
+                client_id: 'cl_HYyOPBNtFMfHhaUn9L4QPfTZz6TP47bp',
+                team_id_or_slug: 'flagsmith',
+                subject_token: subjectToken,
+              }),
+            })
 
-          vercel_token="$(curl -sS -f -X POST https://api.vercel.com/login/oauth/token \
-            --data 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
-            --data 'subject_token_type=urn:ietf:params:oauth:token-type:id_token' \
-            --data 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
-            --data-urlencode "client_id=${VERCEL_CLI_CLIENT_ID}" \
-            --data-urlencode "team_id_or_slug=${VERCEL_TEAM}" \
-            --data-urlencode "subject_token=${github_token}" \
-            | jq -re '.access_token')"
+            if (!response.ok) {
+              throw new Error(
+                `Vercel token exchange failed (${response.status}): ${await response.text()}`,
+              )
+            }
 
-          echo "::add-mask::$vercel_token"
-          echo "token=$vercel_token" >> "$GITHUB_OUTPUT"
+            const { access_token: accessToken } = await response.json()
+            core.setSecret(accessToken)
+            core.setOutput('token', accessToken)
 
       - name: Deploy to Vercel
         env:
