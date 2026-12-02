@@ -1015,8 +1015,10 @@ def _resolve_audience(
     return _frozen_audience_rules(experiment), _audience_segment_ids(experiment)
 
 
-def _configured_rollout_percentage(segment: Segment) -> float | None:
-    if not (rules := segment.rules_data):
+def _configured_rollout_percentage_from_rules(
+    rules: list[SegmentRuleType],
+) -> float | None:
+    if not rules:
         return None
     for condition in rules[0].get("conditions", []):
         if condition["operator"] == PERCENTAGE_SPLIT:
@@ -1024,10 +1026,20 @@ def _configured_rollout_percentage(segment: Segment) -> float | None:
     return None
 
 
+def _configured_rollout_percentage(segment: Segment) -> float | None:
+    return _configured_rollout_percentage_from_rules(segment.rules_data or [])
+
+
 def _set_rollout_segment_serving(experiment: Experiment, *, serving: bool) -> None:
     if (segment := experiment.rollout_segment) is None:
         return
     configured_percentage = _configured_rollout_percentage(segment)
+    if configured_percentage is None and not segment.rules_data:
+        rules = _copy_segment_rules(segment)
+        configured_percentage = _configured_rollout_percentage_from_rules(rules)
+        if configured_percentage is not None:
+            segment.rules_data = rules
+            segment.save(update_fields=["rules_data"])
     if configured_percentage is None:
         return
     Condition.objects.filter(

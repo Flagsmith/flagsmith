@@ -2145,12 +2145,16 @@ def test_apply_experiment_rollout__completed__raises(
 
 
 @pytest.mark.parametrize(
-    "status",
-    [ExperimentStatus.RUNNING, ExperimentStatus.PAUSED],
+    ("status", "expected_live_split"),
+    [
+        (ExperimentStatus.RUNNING, "50.0"),
+        (ExperimentStatus.PAUSED, "0.0"),
+    ],
 )
 def test_apply_experiment_rollout__running_or_paused__updates_rollout(
     multivariate_options: list[MultivariateFeatureOption],
     status: ExperimentStatus,
+    expected_live_split: str,
     experiment_with_rollout: Experiment,
     admin_user: FFAdminUser,
 ) -> None:
@@ -2175,8 +2179,11 @@ def test_apply_experiment_rollout__running_or_paused__updates_rollout(
     )
 
     # Then
+    rollout = services.get_experiment_rollout(experiment)
+    assert rollout is not None
+    assert rollout["rollout_percentage"] == 50.0
     condition = Condition.objects.get(rule__segment=experiment.rollout_segment)
-    assert condition.value == "50.0"
+    assert condition.value == expected_live_split
 
 
 def test_apply_experiment_rollout__duplicate_options__raises(
@@ -3947,36 +3954,100 @@ def test_transition_experiment_status__pause_and_resume__stops_and_restores_roll
     )
 
 
-def test_transition_experiment_status__pause_without_rollout_or_legacy_segment__handles_gracefully(
-    experiment: Experiment,
+def test_transition_experiment_status__legacy_rollout_empty_rules_data__pauses_and_resumes_split(
+    environment: Environment,
+    multivariate_feature: Feature,
     multivariate_options: list[MultivariateFeatureOption],
     admin_user: FFAdminUser,
     rollout_spec: RolloutSpecFactory,
 ) -> None:
-    # Given an experiment without a rollout
+    # Given
+    option_a, option_b, option_c = multivariate_options
+    experiment = Experiment.objects.create(
+        environment=environment,
+        feature=multivariate_feature,
+        name="Legacy rollout experiment",
+        hypothesis="h",
+    )
+    services.apply_experiment_rollout(
+        experiment,
+        rollout_spec(
+            rollout_percentage=100.0,
+            variants=[
+                {"id": option_a.id, "weight": 0.0},
+                {"id": option_b.id, "weight": 100.0},
+                {"id": option_c.id, "weight": 0.0},
+            ],
+        ),
+    )
+    experiment.refresh_from_db()
     services.transition_experiment_status(
         experiment, ExperimentStatus.RUNNING, admin_user
     )
-    services.transition_experiment_status(
-        experiment, ExperimentStatus.PAUSED, admin_user
-    )
-    assert experiment.status == ExperimentStatus.PAUSED
-
-    # And when a rollout segment has empty rules_data (legacy fallback path)
-    services.apply_experiment_rollout(experiment, rollout_spec(rollout_percentage=50.0))
-    experiment.refresh_from_db()
     assert experiment.rollout_segment is not None
     experiment.rollout_segment.rules_data = []
     experiment.rollout_segment.save(update_fields=["rules_data"])
 
-    # Then get_experiment_rollout falls back to the Condition row and transitions succeed
-    rollout = services.get_experiment_rollout(experiment)
-    assert rollout is not None
-    assert rollout["rollout_percentage"] == 0.0
+    identity = Identity.objects.create(
+        identifier="legacy-rollout-user", environment=environment
+    )
+    rollout_before_pause = services.get_experiment_rollout(experiment)
+    assert rollout_before_pause is not None
+    assert rollout_before_pause["rollout_percentage"] == 100.0
+    assert _identity_flag_value(identity, multivariate_feature) == (
+        option_b.value,
+        experiment.rollout_segment_id,
+    )
+
+    # When
+    services.transition_experiment_status(
+        experiment, ExperimentStatus.PAUSED, admin_user
+    )
+    rollout_while_paused = services.get_experiment_rollout(experiment)
+    flag_while_paused = _identity_flag_value(identity, multivariate_feature)
     services.transition_experiment_status(
         experiment, ExperimentStatus.RUNNING, admin_user
     )
-    assert experiment.status == ExperimentStatus.RUNNING
+    flag_after_resume = _identity_flag_value(identity, multivariate_feature)
+
+    # Then
+    assert rollout_while_paused is not None
+    assert rollout_while_paused["rollout_percentage"] == 100.0
+    assert flag_while_paused == (multivariate_feature.initial_value, None)
+    assert flag_after_resume == (option_b.value, experiment.rollout_segment_id)
+
+
+def test_transition_experiment_status__pause_without_percentage_split__handles_gracefully(
+    experiment: Experiment,
+    project: Project,
+    admin_user: FFAdminUser,
+) -> None:
+    # Given
+    services.transition_experiment_status(
+        experiment, ExperimentStatus.RUNNING, admin_user
+    )
+    empty_segment = Segment.objects.create(
+        project=project,
+        name="no-split-segment",
+        is_system_segment=True,
+        rules_data=[],
+    )
+
+    # When
+    services.transition_experiment_status(
+        experiment, ExperimentStatus.PAUSED, admin_user
+    )
+    status_without_segment = experiment.status
+    experiment.status = ExperimentStatus.RUNNING
+    experiment.rollout_segment = empty_segment
+    experiment.save(update_fields=["status", "rollout_segment"])
+    services.transition_experiment_status(
+        experiment, ExperimentStatus.PAUSED, admin_user
+    )
+
+    # Then
+    assert status_without_segment == ExperimentStatus.PAUSED
+    assert experiment.status == ExperimentStatus.PAUSED
 
 
 def test_configured_rollout_percentage__rules_without_percentage_split__returns_none(
