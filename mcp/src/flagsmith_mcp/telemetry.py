@@ -1,3 +1,5 @@
+import logging
+
 import httpx
 import sentry_sdk
 from common.core.logging import setup_logging
@@ -73,6 +75,8 @@ def setup_telemetry(settings: config.Settings) -> None:
         application_loggers=APPLICATION_LOGGERS,
         otel_processors=otel_processors,
     )
+    # Stateless HTTP terminates a transport per request, logging each at info
+    logging.getLogger("mcp.server.streamable_http").setLevel(logging.WARNING)
 
 
 def setup_sentry(settings: config.Settings) -> None:
