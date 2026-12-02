@@ -58,6 +58,11 @@ const useSwitcher = (close: () => void) => {
         return
       }
       history.push(`/project/${project.id}`)
+      // The project page selects it too; doing it here makes the switch explicit
+      if (organisationId && organisationId !== current?.id) {
+        AppActions.selectOrganisation(organisationId)
+        AppActions.getOrganisation(organisationId)
+      }
       close()
     })
   }
