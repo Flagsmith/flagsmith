@@ -1053,16 +1053,13 @@ def _activate_rollout_segment(experiment: Experiment) -> None:
     configured = _configured_rollout_percentage(segment.rules_data)
     if configured is None:
         return
-    if Condition.objects.filter(
-        rule__segment_id=segment.id, operator=PERCENTAGE_SPLIT
-    ).update(value=str(configured)):
+    value = str(configured)
+    if (
+        Condition.objects.filter(rule__segment_id=segment.id, operator=PERCENTAGE_SPLIT)
+        .exclude(value=value)
+        .update(value=value)
+    ):
         segment.project.clear_environments_cache()
-        environment_id = experiment.environment_id
-        transaction.on_commit(
-            lambda: rebuild_environment_document.delay(
-                kwargs={"environment_id": environment_id}
-            )
-        )
 
 
 def _create_rollout_segment(
