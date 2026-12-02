@@ -23,6 +23,8 @@ jobs:
 
     permissions:
       contents: read
+      # Minting the OIDC token that is exchanged for a Vercel access token.
+      id-token: write
 
     steps:
       - name: Cloning repo
@@ -40,15 +42,46 @@ jobs:
           key: npm-${{ hashFiles('package-lock.json') }}
           restore-keys: npm-
 
+      - name: Authenticate to Vercel via OIDC
+        id: vercel-auth
+        env:
+          # Built-in "Vercel CLI" OIDC app. The team's policies decide which
+          # repo, project and command a token is good for; manage them with
+          # `vercel oidc-policies`.
+          VERCEL_CLI_CLIENT_ID: cl_HYyOPBNtFMfHhaUn9L4QPfTZz6TP47bp
+          VERCEL_TEAM: flagsmith
+          # Matches the aud claim the policies pin.
+          OIDC_AUDIENCE: https://github.com/${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+
+          github_token="$(curl -sS -f \
+            -H "authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${OIDC_AUDIENCE}" \
+            | jq -re '.value')"
+
+          vercel_token="$(curl -sS -f -X POST https://api.vercel.com/login/oauth/token \
+            --data 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
+            --data 'subject_token_type=urn:ietf:params:oauth:token-type:id_token' \
+            --data 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
+            --data-urlencode "client_id=${VERCEL_CLI_CLIENT_ID}" \
+            --data-urlencode "team_id_or_slug=${VERCEL_TEAM}" \
+            --data-urlencode "subject_token=${github_token}" \
+            | jq -re '.access_token')"
+
+          echo "::add-mask::$vercel_token"
+          echo "token=$vercel_token" >> "$GITHUB_OUTPUT"
+
       - name: Deploy to Vercel
         env:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           ENV: ${{ inputs.npm_build_environment }}
+          VERCEL_TOKEN: ${{ steps.vercel-auth.outputs.token }}
         run: |
           npm ci --only=prod
           npm run env
           npm run bundle
           echo ${{ github.sha }} > CI_COMMIT_SHA
           npm install --global vercel@51.2.1
-          vercel --prod --token ${{ secrets.VERCEL_TOKEN }}
+          vercel --prod
