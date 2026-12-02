@@ -6,7 +6,7 @@ test.describe('Management API keys', () => {
   test('can create, edit, and delete a role-scoped key @enterprise', async ({
     page,
   }) => {
-    const roleName = 'management_api_key_e2e_role'
+    const roleName = `management_api_key_e2e_role_${Date.now()}`
     const apiKeyName = 'Management API key E2E'
     const updatedApiKeyName = `${apiKeyName} updated`
     const { login, waitForToastsToClear } = createHelpers(page)
@@ -138,5 +138,16 @@ test.describe('Management API keys', () => {
         name: new RegExp(`^Edit API key ${updatedApiKeyName}`),
       }),
     ).toHaveCount(0)
+
+    await page.getByRole('link', { name: 'Users and Permissions' }).click()
+    await page.getByRole('button', { name: 'Roles', exact: true }).click()
+    await page
+      .getByRole('button', { name: `Delete role ${roleName}`, exact: true })
+      .click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Delete', exact: true })
+      .click()
+    await expect(page.getByText(roleName, { exact: true })).toHaveCount(0)
   })
 })
