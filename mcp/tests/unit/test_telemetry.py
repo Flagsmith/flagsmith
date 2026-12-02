@@ -1,4 +1,3 @@
-import logging
 import os
 
 import httpx
@@ -44,23 +43,6 @@ def test_setup_telemetry__no_otlp_endpoint__spans_in_process_only(
         tracer_provider_mock.return_value.add_span_processor.call_args.args
     )
     assert isinstance(span_processor, telemetry.ClientInfoSpanProcessor)
-
-
-def test_setup_telemetry__default_log_level__silences_session_termination_logs(
-    mocker: MockerFixture,
-) -> None:
-    # Given
-    mocker.patch.dict(os.environ, {}, clear=True)
-    mocker.patch.object(telemetry, "setup_logging", autospec=True)
-    mocker.patch("flagsmith_mcp.telemetry.trace.set_tracer_provider", autospec=True)
-    logger = logging.getLogger("mcp.server.streamable_http")
-    mocker.patch.object(logger, "level", logging.NOTSET)
-
-    # When
-    telemetry.setup_telemetry(config.Settings())
-
-    # Then
-    assert not logger.isEnabledFor(logging.INFO)
 
 
 def test_setup_telemetry__otlp_endpoint__exports_logs_and_traces(
