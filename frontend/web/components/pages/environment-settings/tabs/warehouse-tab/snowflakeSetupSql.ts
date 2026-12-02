@@ -55,8 +55,8 @@ GRANT SELECT, INSERT ON TABLE ${database}.${schema}.EVENTS TO ROLE ${role};
 CREATE USER IF NOT EXISTS ${user}
   TYPE = SERVICE
   DEFAULT_ROLE = ${role}
-  DEFAULT_WAREHOUSE = ${warehouse}
-  RSA_PUBLIC_KEY = '<PUBLIC_KEY>';
+  DEFAULT_WAREHOUSE = ${warehouse};
+ALTER USER ${user} SET RSA_PUBLIC_KEY = '<PUBLIC_KEY>';
 GRANT ROLE ${role} TO USER ${user};`
 }
 
