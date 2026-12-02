@@ -4271,6 +4271,8 @@ def test_transition_experiment_status__first_start__activates_rollout_in_environ
 
 
 def test_zero_draft_rollout_splits__mixed_statuses__zeroes_and_restores_only_created_experiments(
+    environment: Environment,
+    multivariate_feature: Feature,
     experiment: Experiment,
     rollout_spec: RolloutSpecFactory,
     admin_user: FFAdminUser,
@@ -4283,54 +4285,101 @@ def test_zero_draft_rollout_splits__mixed_statuses__zeroes_and_restores_only_cre
         "experimentation.migrations.0021_zero_draft_rollout_splits"
     )
 
-    # Given a pre-existing draft experiment whose live Condition is non-zero
+    # Given a pre-existing draft experiment with both a soft-deleted historical
+    # Condition and a live non-zero Condition...
+    services.apply_experiment_rollout(experiment, rollout_spec(rollout_percentage=40.0))
     services.apply_experiment_rollout(
         experiment, rollout_spec(rollout_percentage=100.0)
     )
     experiment.refresh_from_db()
-    segment_id = experiment.rollout_segment_id
-    assert segment_id is not None
+    draft_segment_id = experiment.rollout_segment_id
+    assert draft_segment_id is not None
+
+    deleted_condition = Condition.objects.all_with_deleted().get(
+        rule__segment_id=draft_segment_id,
+        operator=PERCENTAGE_SPLIT,
+        deleted_at__isnull=False,
+    )
+    Condition.objects.all_with_deleted().filter(pk=deleted_condition.pk).update(
+        value="40.0"
+    )
     Condition.objects.filter(
-        rule__segment_id=segment_id,
+        rule__segment_id=draft_segment_id,
         operator=PERCENTAGE_SPLIT,
     ).update(value="100.0")
+
+    # ...alongside a separate RUNNING experiment whose live split differs from
+    # both 0.0 and its configured rules_data
+    other_environment = Environment.objects.create(
+        name="Other Env", project=environment.project
+    )
+    running_experiment = Experiment.objects.create(
+        environment=other_environment,
+        feature=multivariate_feature,
+        name="Running Experiment",
+        hypothesis="Test hypothesis",
+        status=ExperimentStatus.CREATED,
+    )
+    services.apply_experiment_rollout(
+        running_experiment, rollout_spec(rollout_percentage=50.0)
+    )
+    services.transition_experiment_status(
+        running_experiment, ExperimentStatus.RUNNING, admin_user
+    )
+    running_experiment.refresh_from_db()
+    running_segment_id = running_experiment.rollout_segment_id
+    assert running_segment_id is not None
+    Condition.objects.filter(
+        rule__segment_id=running_segment_id,
+        operator=PERCENTAGE_SPLIT,
+    ).update(value="25.0")
 
     # When applying forward migration
     migration.zero_draft_rollout_splits(apps)
 
-    # Then draft live Condition is zeroed while rules_data keeps 100.0
+    # Then only the draft live Condition is zeroed; soft-deleted history and
+    # the RUNNING experiment are untouched
     assert (
         Condition.objects.get(
-            rule__segment_id=segment_id,
+            rule__segment_id=draft_segment_id,
             operator=PERCENTAGE_SPLIT,
         ).value
         == "0.0"
+    )
+    assert (
+        Condition.objects.all_with_deleted().get(pk=deleted_condition.pk).value
+        == "40.0"
+    )
+    assert (
+        Condition.objects.get(
+            rule__segment_id=running_segment_id,
+            operator=PERCENTAGE_SPLIT,
+        ).value
+        == "25.0"
     )
     rollout = services.get_experiment_rollout(experiment)
     assert rollout is not None
     assert rollout["rollout_percentage"] == 100.0
 
-    # When rolling back the migration
+    # When rolling back the migration while both experiments exist
     migration.restore_draft_rollout_splits(apps)
 
-    # Then draft live Condition is restored from Segment.rules_data
+    # Then only the draft live Condition is restored from Segment.rules_data
     assert (
         Condition.objects.get(
-            rule__segment_id=segment_id,
+            rule__segment_id=draft_segment_id,
             operator=PERCENTAGE_SPLIT,
         ).value
         == "100.0"
     )
-
-    # And running experiments are left untouched by both forward and reverse
-    services.transition_experiment_status(
-        experiment, ExperimentStatus.RUNNING, admin_user
+    assert (
+        Condition.objects.all_with_deleted().get(pk=deleted_condition.pk).value
+        == "40.0"
     )
-    migration.zero_draft_rollout_splits(apps)
     assert (
         Condition.objects.get(
-            rule__segment_id=segment_id,
+            rule__segment_id=running_segment_id,
             operator=PERCENTAGE_SPLIT,
         ).value
-        == "100.0"
+        == "25.0"
     )

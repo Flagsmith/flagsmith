@@ -14,6 +14,8 @@ def zero_draft_rollout_splits(
         rollout_segment__isnull=False,
     ).values("rollout_segment_id")
     Condition.objects.filter(
+        deleted_at__isnull=True,
+        rule__deleted_at__isnull=True,
         operator="PERCENTAGE_SPLIT",
         rule__segment_id__in=draft_segment_ids,
     ).update(value="0.0")
@@ -29,6 +31,7 @@ def restore_draft_rollout_splits(
             status="created",
             deleted_at__isnull=True,
             rollout_segment__isnull=False,
+            rollout_segment__deleted_at__isnull=True,
         )
         .select_related("rollout_segment")
         .only("rollout_segment_id", "rollout_segment__rules_data")
@@ -38,9 +41,11 @@ def restore_draft_rollout_splits(
             for condition in rules_data[0]["conditions"]:
                 if condition["operator"] == "PERCENTAGE_SPLIT":
                     Condition.objects.filter(
+                        deleted_at__isnull=True,
+                        rule__deleted_at__isnull=True,
                         operator="PERCENTAGE_SPLIT",
                         rule__segment_id=experiment.rollout_segment_id,
-                    ).update(value=str(condition["value"]))
+                    ).update(value=str(condition["value"] or 0))
 
 
 class Migration(migrations.Migration):
