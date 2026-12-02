@@ -28,13 +28,13 @@ const SwitcherColumnsPanel: FC<SwitcherPanelProps> = ({
   onCreateOrganisation,
   onCreateProject,
   organisation,
-  organisationList,
-  projectList,
+  organisationListProps,
+  projectListProps,
 }) => (
   <div className='switcher-columns-panel d-flex'>
     <div className='switcher-columns-panel__organisations p-2 bg-surface-subtle border-end'>
       <SwitcherList
-        {...organisationList}
+        {...organisationListProps}
         footer={
           <ColumnsCreateAction
             label='New organisation'
@@ -46,14 +46,14 @@ const SwitcherColumnsPanel: FC<SwitcherPanelProps> = ({
     <div className='switcher-columns-panel__projects p-2'>
       <SwitcherList
         key={organisation?.id}
-        {...projectList}
+        {...projectListProps}
         // No name while organisations load or after they fail
         label={
           organisation?.name ? `Projects in ${organisation.name}` : 'Projects'
         }
         autoFocus
         footer={
-          !!projectList.items?.length && (
+          !!projectListProps.items?.length && (
             <ColumnsCreateAction
               label='New project'
               onClick={onCreateProject}

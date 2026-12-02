@@ -22,11 +22,11 @@ const SwitcherStepsPanel: FC<SwitcherPanelProps> = ({
   onCreateOrganisation,
   onCreateProject,
   organisation,
-  organisationList,
-  projectList,
+  organisationListProps,
+  projectListProps,
 }) => {
   const [step, setStep] = useState<'projects' | 'organisations'>('projects')
-  const { onSelect: pickOrganisation, ...organisations } = organisationList
+  const { onSelect: pickOrganisation, ...organisations } = organisationListProps
 
   if (step === 'organisations') {
     return (
@@ -80,11 +80,11 @@ const SwitcherStepsPanel: FC<SwitcherPanelProps> = ({
       </BareButton>
       <SwitcherList
         key={organisation?.id}
-        {...projectList}
+        {...projectListProps}
         variant='touch'
         label='Projects'
         footer={
-          !!projectList.items?.length && (
+          !!projectListProps.items?.length && (
             <StepsCreateAction label='New project' onClick={onCreateProject} />
           )
         }

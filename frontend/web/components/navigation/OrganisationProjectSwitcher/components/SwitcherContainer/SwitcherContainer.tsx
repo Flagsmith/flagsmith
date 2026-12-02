@@ -25,14 +25,15 @@ const SwitcherContainer: FC<SwitcherContainerProps> = ({
       organisation={organisation}
       onCreateOrganisation={switcher.createOrganisation}
       onCreateProject={switcher.createProject}
-      organisationList={{
+      organisationListProps={{
         ...organisations,
         itemName: 'organisations',
         label: 'Organisations',
         onSelect: (item) => switcher.pickOrganisation(item.id),
         selectedId: organisation?.id,
       }}
-      projectList={{
+      projectListProps={{
+        ...projects,
         empty: (
           <EmptyState
             icon='layers'
@@ -52,7 +53,6 @@ const SwitcherContainer: FC<SwitcherContainerProps> = ({
             }
           />
         ),
-        ...projects,
         itemName: 'projects',
         onSelect: switcher.openProject,
         selectedId: projectId,

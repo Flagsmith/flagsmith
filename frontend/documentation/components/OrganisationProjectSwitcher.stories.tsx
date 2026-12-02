@@ -39,14 +39,14 @@ const meta: Meta<typeof SwitcherColumnsPanel> = {
     onCreateOrganisation: noop,
     onCreateProject: noop,
     organisation: organisations[0],
-    organisationList: {
+    organisationListProps: {
       itemName: 'organisations',
       items: organisations,
       label: 'Organisations',
       onSelect: noop,
       selectedId: 1,
     },
-    projectList: {
+    projectListProps: {
       empty: noProjects,
       itemName: 'projects',
       items: projects,
@@ -87,14 +87,18 @@ export const Default: Story = {}
 
 export const Loading: Story = {
   args: {
-    projectList: { ...meta.args?.projectList, isLoading: true, items: [] },
+    projectListProps: {
+      ...meta.args?.projectListProps,
+      isLoading: true,
+      items: [],
+    },
   },
 }
 
 export const LoadError: Story = {
   args: {
-    projectList: {
-      ...meta.args?.projectList,
+    projectListProps: {
+      ...meta.args?.projectListProps,
       isError: true,
       items: undefined,
       onRetry: noop,
@@ -104,7 +108,7 @@ export const LoadError: Story = {
 
 export const NoProjects: Story = {
   args: {
-    projectList: { ...meta.args?.projectList, items: [] },
+    projectListProps: { ...meta.args?.projectListProps, items: [] },
   },
 }
 
@@ -118,15 +122,15 @@ export const NoSearchResults: Story = {
 export const LongNames: Story = {
   args: {
     organisation: { id: 1, name: 'Acme Corporation International Holdings' },
-    organisationList: {
-      ...meta.args?.organisationList,
+    organisationListProps: {
+      ...meta.args?.organisationListProps,
       items: [
         { id: 1, name: 'Acme Corporation International Holdings' },
         { id: 2, name: 'Acme Labs' },
       ],
     },
-    projectList: {
-      ...meta.args?.projectList,
+    projectListProps: {
+      ...meta.args?.projectListProps,
       items: [
         { id: 10, name: 'Customer facing web application, production' },
         ...projects.slice(1),
@@ -148,8 +152,8 @@ export const NoProjectsNoCreatePermission: Story = {
   args: {
     onCreateOrganisation: undefined,
     onCreateProject: undefined,
-    projectList: {
-      ...meta.args?.projectList,
+    projectListProps: {
+      ...meta.args?.projectListProps,
       empty: (
         <EmptyState
           icon='layers'
