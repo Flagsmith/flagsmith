@@ -7,6 +7,9 @@ on:
       - docs/**
       - .github/**
 
+permissions:
+  contents: read
+
 defaults:
   run:
     working-directory: docs
@@ -32,3 +35,5 @@ jobs:
 
       - name: Run docusaurus build to check for broken links etc
         run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
