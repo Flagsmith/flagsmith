@@ -108,8 +108,6 @@ def http_client_factory() -> HTTPClientFactoryFixture:
             ],
             stateless_http=True,
         )
-        # Fixture setup and teardown run in different tasks, but the
-        # lifespan's task group must be entered and exited in the same one
         started, stopping = asyncio.Event(), asyncio.Event()
 
         async def serve() -> None:

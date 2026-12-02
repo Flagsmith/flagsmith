@@ -48,11 +48,7 @@ INITIALIZE_MAX_BODY_SIZE = 64 * 1024
 
 
 class ClientInfoSessionMiddleware:
-    """Carry the client's identity across stateless requests.
-
-    A successful ``initialize`` response hands the client a session ID encoding
-    its ``clientInfo``, which clients echo on every subsequent request.
-    """
+    """Carry the client's identity across stateless requests in the session ID."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -66,7 +62,6 @@ class ClientInfoSessionMiddleware:
             await self.app(scope, receive, send)
             return
 
-        # Read before authentication, so buffer no more than an initialize needs
         messages, body = await _buffer_body(receive)
 
         async def replay() -> Message:
@@ -102,7 +97,6 @@ def decode_session_id(session_id: str) -> mt.Implementation | None:
 
 
 async def _buffer_body(receive: Receive) -> tuple[list[Message], bytes | None]:
-    """Buffer the request body, giving up past the size of an initialize."""
     messages: list[Message] = []
     size = 0
     while True:
