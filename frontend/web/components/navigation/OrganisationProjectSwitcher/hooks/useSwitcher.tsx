@@ -5,6 +5,7 @@ import { useGetOrganisationsQuery } from 'common/services/useOrganisation'
 import { useGetProjectsQuery } from 'common/services/useProject'
 import { getEnvironments } from 'common/services/useEnvironment'
 import { getStore } from 'common/store'
+import AppActions from 'common/dispatcher/app-actions'
 import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
 import { useHasPermission } from 'common/providers/Permission'
 import Utils from 'common/utils/utils'
@@ -31,9 +32,10 @@ const useSwitcher = (close: () => void) => {
   const { permission: canCreateProject } = useHasPermission({
     id: organisationId,
     level: 'organisation',
+    // Admin until the organisation is known, as it may restrict creating
     permission: organisation
       ? Utils.getCreateProjectPermission(organisation)
-      : OrganisationPermission.CREATE_PROJECT,
+      : OrganisationPermission.ADMIN,
   })
 
   const [openingId, setOpeningId] = useState<number>()
@@ -56,6 +58,13 @@ const useSwitcher = (close: () => void) => {
       close()
     })
   }
+  const openOrganisation = () => {
+    if (!organisationId) return
+    AppActions.selectOrganisation(organisationId)
+    AppActions.getOrganisation(organisationId)
+    history.push(Utils.getOrganisationHomePage(`${organisationId}`))
+    close()
+  }
   const createOrganisation = () => {
     close()
     openModal('Create Organisation', <CreateOrganisationModal />, 'side-modal')
@@ -69,6 +78,7 @@ const useSwitcher = (close: () => void) => {
       ? createOrganisation
       : undefined,
     createProject: canCreateProject ? createProject : undefined,
+    openOrganisation,
     openProject,
     organisation,
     organisations: {

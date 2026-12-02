@@ -143,6 +143,30 @@ export const NoCreatePermission: Story = {
   },
 }
 
+// Without create permission, the empty list leads to the organisation instead
+export const NoProjectsNoCreatePermission: Story = {
+  args: {
+    onCreateOrganisation: undefined,
+    onCreateProject: undefined,
+    projectList: {
+      ...meta.args?.projectList,
+      empty: (
+        <EmptyState
+          icon='layers'
+          title='No projects yet'
+          description='Projects hold your environments and flags.'
+          action={
+            <Button theme='text' onClick={noop}>
+              Go to organisation
+            </Button>
+          }
+        />
+      ),
+      items: [],
+    },
+  },
+}
+
 const phone: Story = {
   globals: { viewport: { isRotated: false, value: 'mobile1' } },
   parameters: { layout: 'fullscreen', sheet: true },
