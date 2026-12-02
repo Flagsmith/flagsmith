@@ -37,9 +37,6 @@ jobs:
       target: private-cloud-api
       image-name: flagsmith-private-cloud-api
       codeartifact-login: true
-    secrets:
-      secrets: |
-        github_private_cloud_token=${{ secrets.GH_PRIVATE_ACCESS_TOKEN }}
 
   docker-build-private-cloud:
     name: Build Private Cloud Image
@@ -48,9 +45,6 @@ jobs:
       target: private-cloud-unified
       image-name: flagsmith-private-cloud
       codeartifact-login: true
-    secrets:
-      secrets: |
-        github_private_cloud_token=${{ secrets.GH_PRIVATE_ACCESS_TOKEN }}
 
   docker-build-api-test:
     name: Build API Test Image
@@ -68,9 +62,6 @@ jobs:
       image-name: flagsmith-api-private-test
       scan: false
       codeartifact-login: true
-    secrets:
-      secrets: |
-        github_private_cloud_token=${{ secrets.GH_PRIVATE_ACCESS_TOKEN }}
 
   docker-build-e2e:
     name: Build E2E Image

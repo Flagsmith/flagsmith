@@ -4,11 +4,11 @@ const exphbs = require('express-handlebars')
 const express = require('express')
 const bodyParser = require('body-parser')
 const spm = require('./middleware/single-page-middleware')
-const frameProtection = require('./middleware/frame-protection-middleware')
+const securityHeaders = require('./middleware/security-headers-middleware')
 const path = require('path')
 const app = express()
 
-app.use(frameProtection)
+app.use(securityHeaders)
 
 const SLACK_TOKEN = process.env.SLACK_TOKEN
 const slackClient = SLACK_TOKEN && require('./slack-client')
@@ -100,7 +100,6 @@ app.get('/config/project-overrides', (req, res) => {
     },
     { name: 'amplitude', value: process.env.AMPLITUDE_API_KEY },
     { name: 'reo', value: process.env.REO_API_KEY },
-    { name: 'capterraKey', value: process.env.CAPTERRA_API_KEY },
     {
       name: 'hideInviteLinks',
       value: envToBool('DISABLE_INVITE_LINKS', false),

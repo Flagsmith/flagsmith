@@ -17,7 +17,7 @@ from flagsmith_mcp import config, constants
 from flagsmith_mcp.auth import FlagsmithAuth
 from flagsmith_mcp.events import EventLoggingMiddleware
 from flagsmith_mcp.metrics import PrometheusMiddleware
-from flagsmith_mcp.middleware import RootRouterMiddleware
+from flagsmith_mcp.middleware import ClientInfoSessionMiddleware, RootRouterMiddleware
 from flagsmith_mcp.oauth import FlagsmithResourceAuth
 from flagsmith_mcp.telemetry import (
     propagate_span_attributes,
@@ -103,7 +103,11 @@ def run() -> None:
             transport=settings.transport,
             show_banner=False,
             path=constants.STREAMABLE_HTTP_PATH,
-            middleware=[Middleware(RootRouterMiddleware)],
+            middleware=[
+                Middleware(RootRouterMiddleware),
+                Middleware(ClientInfoSessionMiddleware),
+            ],
+            stateless_http=True,
             # Let uvicorn log records propagate to the root logger so they
             # are rendered by the configured formatter.
             uvicorn_config={"log_config": None},

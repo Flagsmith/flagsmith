@@ -23,7 +23,7 @@ async def http_client_with_flagsmith_api_token(
     server_with_flagsmith_api_token: FastMCP,
     http_client_factory: HTTPClientFactoryFixture,
 ) -> AsyncIterator[httpx.AsyncClient]:
-    async for client in http_client_factory(server_with_flagsmith_api_token):
+    async with http_client_factory(server_with_flagsmith_api_token) as client:
         yield client
 
 
@@ -46,7 +46,7 @@ async def test_http_no_token__missing_authorization__401_points_at_prm(
     http_client: httpx.AsyncClient,
 ) -> None:
     # When a request reaches the MCP endpoint with no credential
-    response = await http_client.get("/mcp")
+    response = await http_client.post("/mcp")
 
     # Then it 401s (no API round-trip) and points the client at the PRM
     assert response.status_code == 401

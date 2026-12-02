@@ -82,7 +82,7 @@ FLAGSMITH_DATABASE_DIALECT = PostgresDialect(
     events_table_name=SDKExperimentationEvent._meta.db_table
 )
 
-# Kept in step with experimentation/postgres/events.sql.
+# Kept in step with sql/postgres/events.sql.
 EVENTS_TABLE_COLUMN_TYPES = {
     "environment_key": "text",
     "event": "text",
