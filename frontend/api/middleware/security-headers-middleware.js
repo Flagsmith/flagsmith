@@ -1,4 +1,5 @@
 const helmet = require('helmet')
+const googleDomains = require('./google-domains')
 
 const sentrySecurityReportUri = (sentryDsn) => {
   const { host, pathname, protocol, username } = new URL(sentryDsn)
@@ -15,9 +16,11 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'edge.api.flagsmith.com', // Flagsmith SDK flag evaluation
         'events.api.flagsmith.com', // Flagsmith SDK custom events
         'realtime.flagsmith.com', // Flagsmith SDK realtime flag updates
+        'api.github.com', // GitHub star count
         'api.eu.amplitude.com', // Amplitude product analytics
         'sr-client-cfg.eu.amplitude.com', // Amplitude session replay config
         'api-sr.eu.amplitude.com', // Amplitude session replay upload
+        'diagnostics.prod.eu-central-1.amplitude.com', // Amplitude SDK diagnostics
         'o486744.ingest.sentry.io', // Sentry error reports
         'api.reo.dev', // Reo.dev visitor tracking
         'api-eu1.hubapi.com', // HubSpot forms and ads pixel API
@@ -26,6 +29,7 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'flagsmith.chargebeestaticv2.com', // Chargebee.js static assets
         'www.google-analytics.com', // Google Analytics
         'analytics.google.com', // Google Analytics
+        '*.analytics.google.com', // Google Analytics
         'www.google.com', // Google Ads conversions
         'stats.g.doubleclick.net', // Google Analytics ad audiences
         'ad.doubleclick.net', // Google Ads conversions
@@ -48,9 +52,10 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'perf-eu1.hsforms.com', // HubSpot forms
         'cb-invoice-logos-prod.s3.us-east-1.amazonaws.com', // Chargebee logos
         '*.hcaptcha.com', // Chargebee checkout bot detection
-        'www.google.com', // Google Ads conversions
+        ...googleDomains.map((domain) => `www.${domain}`), // Google Ads conversions
         'googleads.g.doubleclick.net', // Google Ads conversions
-        'www.googletagmanager.com/gtag/', // Google Ads tag
+        'ad.doubleclick.net', // Google Ads conversions
+        'www.googletagmanager.com', // Google Ads tag
         '*.ads.linkedin.com', // LinkedIn Insight Tag
         'www.linkedin.com', // LinkedIn Insight Tag
         'cdn.prod.website-files.com', // Onboarding article thumbnails
@@ -82,6 +87,10 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         "'self'",
         'js.chargebee.com', // Chargebee.js checkout and billing portal
         "'unsafe-inline'",
+      ],
+      workerSrc: [
+        "'self'",
+        'blob:', // Amplitude session replay worker
       ],
     },
     reportOnly: true,
