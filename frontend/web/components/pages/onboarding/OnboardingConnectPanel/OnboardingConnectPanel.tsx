@@ -33,6 +33,8 @@ export type OnboardingConnectPanelProps = {
   onCopyPrompt?: () => void
   onSelectSdk?: (sdk: string) => void
   onSelectTab?: (tab: ConnectTab) => void
+  // Setup still running: no environment key or flag yet.
+  loading?: boolean
 }
 
 // Two ways to connect an app to the pre-created flag: paste an agent-agnostic
@@ -42,6 +44,7 @@ export type OnboardingConnectPanelProps = {
 const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
   environmentKey,
   featureName,
+  loading,
   onCopyInstall,
   onCopyPrompt,
   onCopyWire,
@@ -69,6 +72,7 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
         className='onboarding-connect__panel d-flex flex-column gap-3'
       >
         <ConnectWithAiPanel
+          loading={loading}
           environmentKey={environmentKey}
           featureName={featureName}
           onCopyPrompt={onCopyPrompt}
@@ -81,6 +85,7 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
         className='onboarding-connect__panel d-flex flex-column gap-4'
       >
         <ConnectYourCodePanel
+          loading={loading}
           environmentKey={environmentKey}
           featureName={featureName}
           onCopyInstall={onCopyInstall}

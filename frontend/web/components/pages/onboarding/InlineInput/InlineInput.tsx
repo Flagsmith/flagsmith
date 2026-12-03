@@ -1,6 +1,7 @@
 import React, { FC, useEffect, useState } from 'react'
 import GhostInput from 'components/base/forms/GhostInput'
 import Icon from 'components/icons/Icon'
+import Skeleton from 'components/Skeleton'
 import { colorIconAction } from 'common/theme/tokens'
 import './InlineInput.scss'
 
@@ -20,6 +21,8 @@ export type InlineInputProps = {
   variant?: InlineInputVariant
   // Cap the length, matching the source modal (e.g. the flag uses FEATURE_ID).
   maxLength?: number
+  // The value doesn't exist yet (onboarding setup still running).
+  loading?: boolean
 }
 
 // Onboarding-local inline editable value (GhostInput + pencil) for the welcome
@@ -29,6 +32,7 @@ export type InlineInputProps = {
 // feature-local for now, both should converge on one primitive.
 const InlineInput: FC<InlineInputProps> = ({
   label,
+  loading,
   maxLength,
   onCommit,
   transform,
@@ -55,6 +59,18 @@ const InlineInput: FC<InlineInputProps> = ({
     } else {
       setDraft(value)
     }
+  }
+
+  if (loading) {
+    return (
+      <Skeleton
+        variant='badge'
+        width={110}
+        height={24}
+        className='d-inline-block align-middle'
+        aria-label={`Creating your ${label.toLowerCase()}`}
+      />
+    )
   }
 
   return (
