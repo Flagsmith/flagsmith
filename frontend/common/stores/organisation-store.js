@@ -167,7 +167,8 @@ const controller = {
                 .then((links) => {
                   store.model.inviteLinks = links
                   if (!links || !links.length) {
-                    Promise.all([
+                    // Returned so a failure reaches the catch below.
+                    return Promise.all([
                       data.post(
                         `${Project.api}organisations/${id}/invite-links/`,
                         {
@@ -180,18 +181,17 @@ const controller = {
                           role: 'USER',
                         },
                       ),
-                    ]).then(() => {
+                    ]).then(() =>
                       data
                         .get(`${Project.api}organisations/${id}/invite-links/`)
                         .then((links) => {
                           store.model.inviteLinks = links
 
                           store.loaded()
-                        })
-                    })
-                  } else {
-                    store.loaded()
+                        }),
+                    )
                   }
+                  store.loaded()
                 })
                 .catch((e) => {
                   API.ajaxHandler(store, e)
@@ -203,7 +203,12 @@ const controller = {
             store.loaded()
           }
         })
-        .catch((e) => API.ajaxHandler(store, e))
+        .catch((e) => {
+          // A newer request may have replaced this one.
+          if (`${id}` === `${store.id}`) {
+            API.ajaxHandler(store, e)
+          }
+        })
     }
   },
   invalidateInviteLink: (link) => {
