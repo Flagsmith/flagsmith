@@ -22,8 +22,9 @@ jobs:
   publish:
     name: Publish ${{ inputs.source-images }} to ${{ inputs.target-images }}
     runs-on: depot-ubuntu-latest
-    # Quay's robot federation matches this environment's OIDC subject; Docker Hub matches the ref, so no environment there.
-    environment: ${{ inputs.target-registry-url == 'quay.io' && 'quay' || '' }}
+    # Each registry's OIDC trust matches this environment's subject (quay or dockerhub);
+    # the environment's deployment rules limit which refs can publish.
+    environment: ${{ inputs.target-registry-url == 'quay.io' && 'quay' || 'dockerhub' }}
 
     permissions:
       contents: read
