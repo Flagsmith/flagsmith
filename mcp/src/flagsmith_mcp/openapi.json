@@ -1836,7 +1836,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganisationSerializerFull"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectList"
+                  }
                 }
               }
             }
@@ -1974,7 +1977,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectList"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnvironmentSerializerLight"
+                  }
                 }
               }
             }
@@ -2433,7 +2439,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeatureFlagCodeReferencesRepositorySummary"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeatureFlagCodeReferencesRepositorySummary"
+                  }
                 }
               }
             }
@@ -2944,7 +2953,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeatureEvaluationData"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeatureEvaluationData"
+                  }
                 }
               }
             }
@@ -4458,6 +4470,103 @@
             "format": "date-time"
           }
         }
+      },
+      "EnvironmentSerializerLight": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "api_key": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          },
+          "project": {
+            "description": "Changing the project selected will remove all previous Feature States for the previously associated projects Features that are related to this Environment. New default Feature States will be created for the new selected projects Features for this Environment.",
+            "type": "integer"
+          },
+          "minimum_change_request_approvals": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "maximum": 2147483647,
+            "minimum": -2147483648
+          },
+          "allow_client_traits": {
+            "description": "Allows clients using the client API key to set traits.",
+            "type": "boolean"
+          },
+          "banner_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255
+          },
+          "banner_colour": {
+            "description": "hex code for the banner colour",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 7
+          },
+          "hide_disabled_flags": {
+            "description": "If true will exclude flags from SDK which are disabled. NOTE: If set, this will override the project `hide_disabled_flags`",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "use_mv_v2_evaluation": {
+            "description": "To avoid breaking the API, we return this field as well.\n\nWarning: this will still mean that sending the `use_mv_v2_evaluation` field\n(e.g. in a PUT request) will not behave as expected but, since this is a minor\nissue, I think we can ignore.",
+            "type": "boolean",
+            "readOnly": true
+          },
+          "use_identity_composite_key_for_hashing": {
+            "description": "Enable this to have consistent multivariate and percentage split evaluations across all SDKs (in local and server side mode)",
+            "type": "boolean"
+          },
+          "hide_sensitive_data": {
+            "description": "If true, will hide sensitive data(e.g: traits, description etc) from the SDK endpoints",
+            "type": "boolean"
+          },
+          "use_v2_feature_versioning": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "use_identity_overrides_in_local_eval": {
+            "description": "When enabled, identity overrides will be included in the environment document",
+            "type": "boolean"
+          },
+          "is_creating": {
+            "description": "Attribute used to indicate when an environment is still being created (via clone for example)",
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "name",
+          "project"
+        ]
       },
       "EnvironmentSerializerWithMetadata": {
         "description": "Functionality for serializers that need to handle metadata",
