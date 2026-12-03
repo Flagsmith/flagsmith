@@ -48,7 +48,7 @@ const syncSegmentOverrides = async (
       featureId: v.feature,
       feature_segment: { segment: v.segment },
       feature_state_value: Utils.valueToFeatureState(v.value),
-      multivariate_feature_state_values: v.multivariate_options ?? null,
+      multivariate_feature_state_values: v.multivariate_options,
     })
     if (!created.data) throw created.error
     const saved = created.data

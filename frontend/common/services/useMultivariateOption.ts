@@ -10,6 +10,8 @@ export const multivariateOptionService = service
         Res['multivariateOption'],
         Req['createMultivariateOption']
       >({
+        // The feature list shows each feature's variations.
+        invalidatesTags: ['FeatureList', 'ProjectFlag'],
         query: (query) => ({
           body: query.body,
           method: 'POST',

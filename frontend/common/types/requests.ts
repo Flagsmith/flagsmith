@@ -517,7 +517,8 @@ export type Req = {
     environmentId: string
     featureId: number
     enabled: boolean
-    multivariate_feature_state_values: MultivariateOption[] | null
+    // Leave it out for a flag without variations: the API refuses null.
+    multivariate_feature_state_values?: MultivariateOption[]
     feature_segment: {
       segment: number
     }

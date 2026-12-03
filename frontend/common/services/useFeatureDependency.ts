@@ -36,13 +36,29 @@ const dependencyUrl = (query: Req['createFeatureDependency']) =>
     query.changeRequestId,
   )
 
+// A live dependency adds or removes a segment override that it manages.
+const overrideTags = [
+  { id: 'LIST', type: 'FeatureSegment' as const },
+  { id: 'LIST', type: 'FeatureState' as const },
+  'FeatureList' as const,
+  'ProjectFlag' as const,
+]
+
 const pendingTags = (featureId: number): DependencyTag[] => [
   { id: `PENDING-${featureId}`, type: 'FeatureDependency' },
   { id: 'PENDING', type: 'FeatureDependency' },
 ]
 
 export const featureDependencyService = service
-  .enhanceEndpoints({ addTagTypes: ['FeatureDependency'] })
+  .enhanceEndpoints({
+    addTagTypes: [
+      'FeatureDependency',
+      'FeatureSegment',
+      'FeatureState',
+      'FeatureList',
+      'ProjectFlag',
+    ],
+  })
   .injectEndpoints({
     endpoints: (builder) => ({
       createFeatureDependency: builder.mutation<
@@ -53,7 +69,7 @@ export const featureDependencyService = service
         invalidatesTags: (res, err, query) =>
           query.changeRequestId
             ? pendingTags(query.featureId)
-            : invalidateEnvironment(query),
+            : [...invalidateEnvironment(query), ...overrideTags],
         // The POST answers with the edge, so the row need not wait on the
         // refetch the invalidation triggers.
         onQueryStarted: async (query, { dispatch, queryFulfilled }) => {
@@ -93,7 +109,7 @@ export const featureDependencyService = service
         invalidatesTags: (res, err, query) =>
           query.changeRequestId
             ? pendingTags(query.featureId)
-            : invalidateEnvironment(query),
+            : [...invalidateEnvironment(query), ...overrideTags],
         query: (query: Req['deleteFeatureDependency']) => ({
           method: 'DELETE',
           url: dependencyUrl(query),

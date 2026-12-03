@@ -15,7 +15,7 @@ import {
   findEnvironmentByKey,
   useCurrentEnvironments,
 } from 'common/hooks/useCurrentProject'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import ConfirmRemoveEnvironment from 'components/modals/ConfirmRemoveEnvironment'
@@ -154,7 +154,15 @@ const EnvironmentSettingsPage: React.FC = () => {
       source.active,
   )
 
+  // Read through a ref: the list refetches often, and each copy would reset
+  // the form. It loads once per environment and organisation.
+  const envRef = useRef(env)
+  envRef.current = env
+  const hasEnv = !!env
+  const organisationId = organisation?.id
+
   const getEnvironment = useCallback(async () => {
+    const env = envRef.current
     if (!env || !organisation) return
 
     setCurrentEnv(env)
@@ -182,7 +190,8 @@ const EnvironmentSettingsPage: React.FC = () => {
       )
       setEnvironmentContentType(environmentContentType)
     }
-  }, [dispatch, env, organisation])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, hasEnv, organisationId])
 
   useEffect(() => {
     getEnvironment()
