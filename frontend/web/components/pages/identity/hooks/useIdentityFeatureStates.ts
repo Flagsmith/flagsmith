@@ -17,10 +17,12 @@ export const useIdentityFeatureStates = (
     environmentId,
     identityId,
   })
-  const resolved = useGetIdentityFeatureStatesAllQuery({
-    environment: environmentId,
-    user: identityId,
-  })
+  // Segments, traits and environment values all change what an identity
+  // resolves to, so read it fresh on each visit.
+  const resolved = useGetIdentityFeatureStatesAllQuery(
+    { environment: environmentId, user: identityId },
+    { refetchOnMountOrArgChange: true },
+  )
 
   const overridesByFeature = useMemo(
     () => overrides.data && keyBy(overrides.data, (v) => v.feature),
