@@ -4,10 +4,9 @@ import { RouterChildContext, useHistory } from 'react-router'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import AppActions from 'common/dispatcher/app-actions'
 import { useGetChangeRequestsQuery } from 'common/services/useChangeRequest'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import {
   ChangeRequestSummary,
-  Environment,
   PagedResponse,
   User,
 } from 'common/types/responses'
@@ -39,9 +38,7 @@ const ChangeRequestsPage: FC<ChangeRequestsPageType> = ({ match, router }) => {
   const [pageCommitted, setPageCommitted] = useState(1)
   const history = useHistory()
   const organisationId = useCurrentOrganisation()?.id
-  const environment = ProjectStore.getEnvironment(
-    environmentId,
-  ) as unknown as Environment
+  const environment = getCurrentEnvironment(environmentId)
 
   // @ts-ignore
 
@@ -84,7 +81,7 @@ const ChangeRequestsPage: FC<ChangeRequestsPageType> = ({ match, router }) => {
       setPage={setPage}
       changeRequests={changeRequests}
       changeRequestsDisabled={
-        environment &&
+        !!environment &&
         !Utils.changeRequestsEnabled(
           environment.minimum_change_request_approvals,
         )

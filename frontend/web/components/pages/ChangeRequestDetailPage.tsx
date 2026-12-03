@@ -15,7 +15,6 @@ import { getFeatureStates } from 'common/services/useFeatureState'
 import { getStore } from 'common/store'
 import {
   ChangeRequest,
-  Environment,
   FeatureState,
   ProjectChangeRequest,
   ProjectFlag,
@@ -24,7 +23,7 @@ import {
 } from 'common/types/responses'
 import Utils from 'common/utils/utils'
 import moment from 'moment'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import { useHasPermission } from 'common/providers/Permission'
 import Constants from 'common/constants'
 import Button from 'components/base/forms/Button'
@@ -156,9 +155,7 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
   ) => {
     if (!changeRequest) return
 
-    const environment: Environment = ProjectStore.getEnvironment(
-      environmentId,
-    ) as any
+    const environment = getCurrentEnvironment(environmentId)
 
     const isVersioned = !!environment?.use_v2_feature_versioning
     let changedEnvironmentFlag = environmentFlag
@@ -222,9 +219,8 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
     const scheduledDate = getChangeRequestLiveDate(changeRequest)
     const isScheduled = moment(scheduledDate).valueOf() > moment().valueOf()
     const featureId = changeRequest.feature_states?.[0]?.feature
-    const environment = ProjectStore.getEnvironment(
-      environmentId,
-    ) as unknown as Environment
+    const environment = getCurrentEnvironment(environmentId)
+    if (!environment) return
 
     openPublishChangeRequestConfirm({
       changeRequest,
@@ -307,11 +303,9 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
   const scheduledDate = getChangeRequestLiveDate(changeRequest)
   const isScheduled = moment(scheduledDate).valueOf() > moment().valueOf()
 
-  const environment = ProjectStore.getEnvironment(
-    environmentId,
-  ) as unknown as Environment
-  const isVersioned = environment?.use_v2_feature_versioning
-  const minApprovals = environment.minimum_change_request_approvals || 0
+  const environment = getCurrentEnvironment(environmentId)
+  const isVersioned = !!environment?.use_v2_feature_versioning
+  const minApprovals = environment?.minimum_change_request_approvals || 0
 
   return (
     <div

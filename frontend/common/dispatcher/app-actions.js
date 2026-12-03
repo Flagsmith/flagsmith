@@ -16,12 +16,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
       pin,
     })
   },
-  createEnv(data) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.CREATE_ENV,
-      ...data,
-    })
-  },
   createFlag(projectId, environmentId, flag, segmentOverrides) {
     Dispatcher.handleViewAction({
       actionType: Actions.CREATE_FLAG,
@@ -45,12 +39,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
     })
   },
 
-  deleteEnv(env) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.DELETE_ENVIRONMENT,
-      env,
-    })
-  },
   deleteOrganisation() {
     Dispatcher.handleViewAction({
       actionType: Actions.DELETE_ORGANISATION,
@@ -71,12 +59,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
   disableTwoFactor() {
     Dispatcher.handleViewAction({
       actionType: Actions.DISABLE_TWO_FACTOR,
-    })
-  },
-  editEnv(env) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.EDIT_ENVIRONMENT,
-      env,
     })
   },
   editEnvironmentFlag(
@@ -148,13 +130,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
     })
   },
 
-  editProject(id, project) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.EDIT_PROJECT,
-      id,
-      project,
-    })
-  },
   enableTwoFactor() {
     Dispatcher.handleViewAction({
       actionType: Actions.ENABLE_TWO_FACTOR,
@@ -164,12 +139,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
     Dispatcher.handleViewAction({
       actionType: Actions.GET_ORGANISATION,
       id: organisationId,
-    })
-  },
-  getProject(projectId) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.GET_PROJECT,
-      projectId,
     })
   },
   invalidateInviteLink(link) {

@@ -2,14 +2,13 @@ import { skipToken } from '@reduxjs/toolkit/query'
 import React, { FC } from 'react'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { useRouteMatch } from 'react-router-dom'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import {
   useGetFeatureVersionQuery,
   useGetFeatureVersionsQuery,
 } from 'common/services/useFeatureVersion'
 import { useGetUsersQuery } from 'common/services/useUser'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import { Environment } from 'common/types/responses'
 import PageTitle from 'components/PageTitle'
 import FeatureVersion from 'components/FeatureVersion'
 import moment from 'moment'
@@ -31,9 +30,7 @@ const FeatureHistoryPage: FC = () => {
   const match = useRouteMatch<RouteParams>()
   const { projectId } = useRouteContext()
 
-  const env: Environment | undefined = ProjectStore.getEnvironment(
-    match.params.environmentId,
-  ) as any
+  const env = getCurrentEnvironment(match.params.environmentId)
   // @ts-ignore
   const environmentId = `${env?.id}`
   const uuid = match.params.id

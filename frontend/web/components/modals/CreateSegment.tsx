@@ -39,7 +39,7 @@ import TabItem from 'components/navigation/TabMenu/TabItem'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { cloneDeep } from 'lodash'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentProject } from 'common/hooks/useCurrentProject'
 import AddMetadataToEntity from 'components/metadata/AddMetadataToEntity'
 import { useGetSupportedContentTypeQuery } from 'common/services/useSupportedContentType'
 import { setInterceptClose } from './base/ModalDefault'
@@ -205,8 +205,8 @@ const CreateSegment: FC<CreateSegmentType> = ({
   const [metadata, setMetadata] = useState<Metadata[]>(segment.metadata)
   const metadataEnable = Utils.getPlansPermission('METADATA')
   const error: CreateSegmentError = createError || updateError
-  const totalSegments = ProjectStore.getTotalSegments() ?? 0
-  const maxSegmentsAllowed = ProjectStore.getMaxSegmentsAllowed() ?? 0
+  const totalSegments = getCurrentProject()?.total_segments ?? 0
+  const maxSegmentsAllowed = getCurrentProject()?.max_segments_allowed ?? 0
   const isLimitReached = totalSegments >= maxSegmentsAllowed
 
   const THRESHOLD = 90

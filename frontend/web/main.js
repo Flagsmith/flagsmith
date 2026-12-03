@@ -4,6 +4,8 @@ import './project/api'
 import './project/project-components'
 import './styles/styles.scss'
 import { BrowserRouter as Router } from 'react-router-dom'
+import { Provider } from 'react-redux'
+import { getStore } from 'common/store'
 import { createBrowserHistory } from 'history'
 import { createRoot } from 'react-dom/client'
 import ToastMessages from './project/toast'
@@ -108,7 +110,12 @@ setTimeout(() => {
   }
 
   const root = createRoot(rootElement)
-  root.render(<Router basename={Project.basename || ''}>{routes}</Router>)
+  // The Redux provider sits above the routes, so HOCs wrapping App can read it.
+  root.render(
+    <Provider store={getStore()}>
+      <Router basename={Project.basename || ''}>{routes}</Router>
+    </Provider>,
+  )
 }, 1)
 
 // Setup for toast messages

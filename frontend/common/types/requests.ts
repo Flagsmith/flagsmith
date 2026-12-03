@@ -656,7 +656,7 @@ export type Req = {
     }
   }
   createFeatureExport: {
-    environment_id: string
+    environment_id: number
     tag_ids?: number[]
   }
   getFeatureExport: {
@@ -666,7 +666,7 @@ export type Req = {
     projectId: number
   }
   createFlagsmithProjectImport: {
-    environment_id: string
+    environment_id: number
     strategy: ImportStrategy
     file: File
   }
@@ -891,8 +891,23 @@ export type Req = {
     feature_id: number
     group_ids: number[]
   }
-  createEnvironment: { name: string; project: number }
-  updateEnvironment: { id: number; body: Environment }
+  createEnvironment: {
+    name: string
+    project: number
+    description?: string
+    metadata?: Metadata[]
+  }
+  cloneEnvironment: {
+    // The source environment's api key.
+    apiKey: string
+    name: string
+    description?: string
+    metadata?: Metadata[]
+    clone_feature_states_async?: boolean
+  }
+  // The API addresses environments by api key.
+  updateEnvironment: { id: string; body: Partial<Environment> }
+  deleteEnvironment: { apiKey: string }
   createCloneIdentityFeatureStates: {
     environment_id: string
     identity_id: string

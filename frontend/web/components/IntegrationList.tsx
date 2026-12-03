@@ -1,17 +1,16 @@
 import React, { FC, useEffect, useState } from 'react'
 import _data from 'common/data/base/_data'
-import ProjectStore from 'common/stores/project-store'
+import {
+  getCurrentEnvironment,
+  getCurrentEnvironments,
+} from 'common/hooks/useCurrentProject'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { getStore } from 'common/store'
 import { getGithubIntegration } from 'common/services/useGithubIntegration'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import CreateEditIntegration from './modals/CreateEditIntegrationModal'
 import Project from 'common/project'
-import {
-  ActiveIntegration,
-  Environment,
-  IntegrationData,
-} from 'common/types/responses'
+import { ActiveIntegration, IntegrationData } from 'common/types/responses'
 import map from 'lodash/map'
 import Button from './base/forms/Button'
 import DropdownMenu, { DropdownMenuItem } from './base/DropdownMenu'
@@ -438,7 +437,7 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
               .catch(() => {})
           } else if (integration.perEnvironment) {
             return Promise.all(
-              ((ProjectStore.getEnvs() as any) || []).map((env: Environment) =>
+              (getCurrentEnvironments() || []).map((env) =>
                 _data
                   .get(
                     `${Project.api}environments/${env.api_key}/integrations/${key}/`,
@@ -452,9 +451,8 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
                   allItems = allItems.concat(
                     envIntegrations.map((integration: any) => ({
                       ...integration,
-                      flagsmithEnvironment: (
-                        ProjectStore.getEnvs()?.[index] as Environment | null
-                      )?.api_key,
+                      flagsmithEnvironment:
+                        getCurrentEnvironments()?.[index]?.api_key,
                     })),
                   )
                 }
@@ -492,9 +490,7 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
 
   const removeIntegration = (integration: any, id: string) => {
     const env = integration.flagsmithEnvironment
-      ? (ProjectStore.getEnvironment(
-          integration.flagsmithEnvironment,
-        ) as Environment | null)
+      ? getCurrentEnvironment(integration.flagsmithEnvironment)
       : null
     const name = env?.name
     openConfirm({

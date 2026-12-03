@@ -4,7 +4,6 @@ import { sortBy } from 'lodash'
 
 import Constants from 'common/constants'
 import useDebouncedSearch from 'common/useDebouncedSearch'
-import { Environment } from 'common/types/responses'
 import {
   useDeleteSegmentMutation,
   useGetSegmentsQuery,
@@ -26,7 +25,10 @@ import PanelSearch from 'components/PanelSearch'
 import JSONReference from 'components/JSONReference'
 
 import Utils from 'common/utils/utils'
-import ProjectStore from 'common/stores/project-store'
+import {
+  getCurrentEnvironment,
+  getCurrentProject,
+} from 'common/hooks/useCurrentProject'
 import PageTitle from 'components/PageTitle'
 import Switch from 'components/Switch'
 import classNames from 'classnames'
@@ -41,9 +43,7 @@ const SegmentsPage: FC = () => {
   const route = useRouteMatch<{ environmentId: string; projectId: string }>()
 
   const { projectId } = route.params
-  const environmentId = (
-    ProjectStore.getEnvironment() as unknown as Environment | undefined
-  )?.api_key
+  const environmentId = getCurrentEnvironment(undefined)?.api_key
   const params = Utils.fromParam()
   const id = params.id
   const { search, searchInput, setSearchInput } = useDebouncedSearch('')
@@ -71,8 +71,8 @@ const SegmentsPage: FC = () => {
   const [_, { isLoading: isRemoving }] = useDeleteSegmentMutation()
 
   const segmentsLimitAlert = Utils.calculateRemainingLimitsPercentage(
-    ProjectStore.getTotalSegments(),
-    ProjectStore.getMaxSegmentsAllowed(),
+    getCurrentProject()?.total_segments,
+    getCurrentProject()?.max_segments_allowed ?? undefined,
   )
 
   useEffect(() => {

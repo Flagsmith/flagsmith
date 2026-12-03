@@ -1,5 +1,9 @@
 import React, { ComponentProps, FC } from 'react'
-import ProjectStore from 'common/stores/project-store'
+import {
+  findEnvironmentById,
+  findEnvironmentByKey,
+  useCurrentEnvironments,
+} from 'common/hooks/useCurrentProject'
 import Utils from 'common/utils/utils'
 import { Environment } from 'common/types/responses'
 import ConfigProvider from 'common/providers/ConfigProvider'
@@ -7,12 +11,10 @@ import Permission from 'common/providers/Permission'
 import { Link, useHistory, withRouter } from 'react-router-dom'
 import { IonIcon } from '@ionic/react'
 import { checkmarkCircle, createOutline, menu, warning } from 'ionicons/icons'
-import ProjectProvider from 'common/providers/ProjectProvider'
 import OrganisationProvider from 'common/providers/OrganisationProvider'
 // @ts-ignore
 import { AsyncStorage } from 'polyfill-react-native'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import AppActions from 'common/dispatcher/app-actions'
 import EnvironmentSelect from 'components/EnvironmentSelect'
 import { components } from 'react-select'
 import BuildVersion from 'components/BuildVersion'
@@ -102,6 +104,7 @@ const CustomSingleValue = ({ hasWarning, ...rest }: CustomSingleValueProps) => {
 
 const EnvironmentAside: FC<HomeAsideType> = ({ environmentId, projectId }) => {
   const organisation = useCurrentOrganisation()
+  const environments = useCurrentEnvironments()
   const history = useHistory()
   const { data: healthEvents } = useGetHealthEventsQuery(
     { projectId: projectId },
@@ -111,12 +114,7 @@ const EnvironmentAside: FC<HomeAsideType> = ({ environmentId, projectId }) => {
   const unhealthyEnvironments = healthEvents
     ?.filter((event) => event?.type === 'UNHEALTHY' && !!event?.environment)
     .map(
-      (event) =>
-        (
-          ProjectStore.getEnvironmentById(
-            event.environment,
-          ) as Environment | null
-        )?.api_key,
+      (event) => findEnvironmentById(environments, event.environment)?.api_key,
     )
 
   const hasUnhealthyEnvironments =
@@ -125,159 +123,147 @@ const EnvironmentAside: FC<HomeAsideType> = ({ environmentId, projectId }) => {
   const environment: Environment | null =
     environmentId === 'create'
       ? null
-      : (ProjectStore.getEnvironment(environmentId) as any)
+      : findEnvironmentByKey(environments, environmentId) ?? null
 
-  const onProjectSave = () => {
-    AppActions.refreshOrganisation()
-  }
+  const createEnvironmentButton = (
+    <Permission
+      level='project'
+      permission={ProjectPermission.CREATE_ENVIRONMENT}
+      id={projectId}
+    >
+      {({ permission }) =>
+        permission && (
+          <Link
+            id='create-env-link'
+            className='btn mt-1 mb-2 ml-2 mr-2 d-flex justify-content-center btn-xsm d-flex gap-1 align-items-center btn--outline'
+            to={`/project/${projectId}/environment/create`}
+          >
+            <IonIcon className='fs-small' icon={createOutline} />
+            Create Environment
+          </Link>
+        )
+      }
+    </Permission>
+  )
   return (
     <>
       <OrganisationProvider>
         {() => (
-          <ProjectProvider id={projectId} onSave={onProjectSave}>
-            {({}) => {
-              const createEnvironmentButton = (
-                <Permission
-                  level='project'
-                  permission={ProjectPermission.CREATE_ENVIRONMENT}
-                  id={projectId}
-                >
-                  {({ permission }) =>
-                    permission && (
-                      <Link
-                        id='create-env-link'
-                        className='btn mt-1 mb-2 ml-2 mr-2 d-flex justify-content-center btn-xsm d-flex gap-1 align-items-center btn--outline'
-                        to={`/project/${projectId}/environment/create`}
-                      >
-                        <IonIcon className='fs-small' icon={createOutline} />
-                        Create Environment
-                      </Link>
-                    )
-                  }
-                </Permission>
-              )
-              return (
-                <div className='border-md-right home-aside d-flex flex-column pe-0 me-0'>
-                  <div className='flex-1 flex-column ms-0 me-2'>
-                    <div className='mt-3'>
-                      <div className='mb-md-2 ps-2 ps-md-0 d-flex align-items-center'>
-                        <div className='full-width'>
-                          {!!environment && (
-                            <EnvironmentSelect
-                              dataTest={({ label }) =>
-                                `switch-environment-${label.toLowerCase()}`
-                              }
-                              id='environment-select'
-                              data-test={`switch-environment-${environment.name.toLowerCase()}-active`}
-                              styles={{
-                                container: (base: any) => ({
-                                  ...base,
-                                  border: hasUnhealthyEnvironments
-                                    ? `1px solid ${Constants.featureHealth.unhealthyColor}`
-                                    : 'none',
-                                  borderRadius: 6,
-                                  padding: 0,
-                                }),
-                              }}
-                              label={environment.name}
-                              value={environmentId}
-                              projectId={projectId}
-                              components={{
-                                Control: (props) => (
-                                  <TooltipWrapper
-                                    showWarning={hasUnhealthyEnvironments}
-                                    title={<components.Control {...props} />}
-                                  />
-                                ),
-                                Menu: ({ ...props }: any) => (
-                                  <components.Menu {...props}>
-                                    {props.children}
-                                    {createEnvironmentButton}
-                                  </components.Menu>
-                                ),
-                                Option: (props) => (
-                                  <CustomOption
-                                    {...props}
-                                    hasWarning={unhealthyEnvironments?.includes(
-                                      props.data.value,
-                                    )}
-                                  />
-                                ),
-                                SingleValue: (props) => (
-                                  <CustomSingleValue
-                                    {...props}
-                                    hasWarning={unhealthyEnvironments?.includes(
-                                      props.data.value,
-                                    )}
-                                  />
-                                ),
-                              }}
-                              onChange={(newEnvironmentId) => {
-                                if (newEnvironmentId !== environmentId) {
-                                  // App.js can't restore an environment saved
-                                  // without its organisation
-                                  const saved = organisation
-                                    ? AsyncStorage.setItem(
-                                        'lastEnv',
-                                        JSON.stringify({
-                                          environmentId: newEnvironmentId,
-                                          orgId: organisation.id,
-                                          projectId: projectId,
-                                        }),
-                                      )
-                                    : Promise.resolve()
-                                  saved.finally(() => {
-                                    const pathname =
-                                      document.location.pathname.replace(
-                                        /\/experiments\/[^/]+\/?$/,
-                                        '/experiments',
-                                      )
-                                    history.push(
-                                      `${pathname}${
-                                        document.location.search || ''
-                                      }`.replace(
-                                        environmentId,
-                                        newEnvironmentId,
-                                      ),
-                                    )
-                                  })
-                                }
-                              }}
+          <div className='border-md-right home-aside d-flex flex-column pe-0 me-0'>
+            <div className='flex-1 flex-column ms-0 me-2'>
+              <div className='mt-3'>
+                <div className='mb-md-2 ps-2 ps-md-0 d-flex align-items-center'>
+                  <div className='full-width'>
+                    {!!environment && (
+                      <EnvironmentSelect
+                        dataTest={({ label }) =>
+                          `switch-environment-${label.toLowerCase()}`
+                        }
+                        id='environment-select'
+                        data-test={`switch-environment-${environment.name.toLowerCase()}-active`}
+                        styles={{
+                          container: (base: any) => ({
+                            ...base,
+                            border: hasUnhealthyEnvironments
+                              ? `1px solid ${Constants.featureHealth.unhealthyColor}`
+                              : 'none',
+                            borderRadius: 6,
+                            padding: 0,
+                          }),
+                        }}
+                        label={environment.name}
+                        value={environmentId}
+                        projectId={projectId}
+                        components={{
+                          Control: (props) => (
+                            <TooltipWrapper
+                              showWarning={hasUnhealthyEnvironments}
+                              title={<components.Control {...props} />}
                             />
-                          )}
-                          {E2E && createEnvironmentButton}
-                        </div>
-                        <OverflowNav
-                          label='More environment pages'
-                          icon={<IonIcon icon={menu} />}
-                          force
-                          containerClassName='d-block d-md-none'
-                        >
-                          <EnvironmentNavbar
-                            mobile
-                            environmentId={environmentId}
-                            projectId={projectId}
-                          />
-                        </OverflowNav>
-                      </div>
-                      <div id={'desktop-nav'} className='d-none d-md-block'>
-                        <EnvironmentNavbar
-                          environmentId={environmentId}
-                          projectId={projectId}
-                        />
-                      </div>
-                    </div>
+                          ),
+                          Menu: ({ ...props }: any) => (
+                            <components.Menu {...props}>
+                              {props.children}
+                              {createEnvironmentButton}
+                            </components.Menu>
+                          ),
+                          Option: (props) => (
+                            <CustomOption
+                              {...props}
+                              hasWarning={unhealthyEnvironments?.includes(
+                                props.data.value,
+                              )}
+                            />
+                          ),
+                          SingleValue: (props) => (
+                            <CustomSingleValue
+                              {...props}
+                              hasWarning={unhealthyEnvironments?.includes(
+                                props.data.value,
+                              )}
+                            />
+                          ),
+                        }}
+                        onChange={(newEnvironmentId) => {
+                          if (newEnvironmentId !== environmentId) {
+                            // App.js can't restore an environment saved
+                            // without its organisation
+                            const saved = organisation
+                              ? AsyncStorage.setItem(
+                                  'lastEnv',
+                                  JSON.stringify({
+                                    environmentId: newEnvironmentId,
+                                    orgId: organisation.id,
+                                    projectId: projectId,
+                                  }),
+                                )
+                              : Promise.resolve()
+                            saved.finally(() => {
+                              const pathname =
+                                document.location.pathname.replace(
+                                  /\/experiments\/[^/]+\/?$/,
+                                  '/experiments',
+                                )
+                              history.push(
+                                `${pathname}${
+                                  document.location.search || ''
+                                }`.replace(environmentId, newEnvironmentId),
+                              )
+                            })
+                          }
+                        }}
+                      />
+                    )}
+                    {E2E && createEnvironmentButton}
                   </div>
-                  <div
-                    style={{ width: 260 }}
-                    className='d-none d-lg-block text-muted position-fixed bottom-0 p-2 fs-caption d-flex flex-column gap-4'
+                  <OverflowNav
+                    label='More environment pages'
+                    icon={<IonIcon icon={menu} />}
+                    force
+                    containerClassName='d-block d-md-none'
                   >
-                    <BuildVersion />
-                  </div>
+                    <EnvironmentNavbar
+                      mobile
+                      environmentId={environmentId}
+                      projectId={projectId}
+                    />
+                  </OverflowNav>
                 </div>
-              )
-            }}
-          </ProjectProvider>
+                <div id={'desktop-nav'} className='d-none d-md-block'>
+                  <EnvironmentNavbar
+                    environmentId={environmentId}
+                    projectId={projectId}
+                  />
+                </div>
+              </div>
+            </div>
+            <div
+              style={{ width: 260 }}
+              className='d-none d-lg-block text-muted position-fixed bottom-0 p-2 fs-caption d-flex flex-column gap-4'
+            >
+              <BuildVersion />
+            </div>
+          </div>
         )}
       </OrganisationProvider>
     </>

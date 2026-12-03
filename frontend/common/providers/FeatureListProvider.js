@@ -1,6 +1,6 @@
 import React from 'react'
 import FeatureListStore from 'common/stores/feature-list-store'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentProject } from 'common/hooks/useCurrentProject'
 import { getStore } from 'common/store'
 import { projectFlagService } from 'common/services/useProjectFlag'
 
@@ -14,9 +14,9 @@ const FeatureListProvider = class extends React.Component {
       isLoading: FeatureListStore.isLoading,
       isSaving: FeatureListStore.isSaving,
       lastSaved: FeatureListStore.getLastSaved(),
-      maxFeaturesAllowed: ProjectStore.getMaxFeaturesAllowed(),
+      maxFeaturesAllowed: getCurrentProject()?.max_features_allowed,
       projectFlags: FeatureListStore.getProjectFlags(),
-      totalFeatures: ProjectStore.getTotalFeatures(),
+      totalFeatures: getCurrentProject()?.total_features,
     }
     ES6Component(this)
     this.listenTo(FeatureListStore, 'change', () => {
@@ -26,9 +26,9 @@ const FeatureListProvider = class extends React.Component {
         isLoading: FeatureListStore.isLoading,
         isSaving: FeatureListStore.isSaving,
         lastSaved: FeatureListStore.getLastSaved(),
-        maxFeaturesAllowed: ProjectStore.getMaxFeaturesAllowed(),
+        maxFeaturesAllowed: getCurrentProject()?.max_features_allowed,
         projectFlags: FeatureListStore.getProjectFlags(),
-        totalFeatures: ProjectStore.getTotalFeatures(),
+        totalFeatures: getCurrentProject()?.total_features,
       })
     })
     this.listenTo(FeatureListStore, 'saved', (data) => {

@@ -1,7 +1,7 @@
 // import propTypes from 'prop-types';
 import React, { Component } from 'react'
 import FlagSelect from './FlagSelect'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentEnvironments } from 'common/hooks/useCurrentProject'
 import data from 'common/data/base/_data'
 import FeatureRow from './feature-summary/FeatureRow'
 import ConfigProvider from 'common/providers/ConfigProvider'
@@ -41,7 +41,7 @@ class CompareFeatures extends Component {
             `${Project.api}projects/${this.props.projectId}/features/${this.state.flagId}/`,
           ),
         ].concat(
-          ProjectStore.getEnvs().map((v) =>
+          getCurrentEnvironments().map((v) =>
             data.get(
               `${Project.api}environments/${v.api_key}/featurestates/?feature=${this.state.flagId}`,
             ),
@@ -49,7 +49,7 @@ class CompareFeatures extends Component {
         ),
       ).then(([_flag, ...rest]) => {
         const flag = _flag
-        const environmentResults = ProjectStore.getEnvs().map((env, i) => {
+        const environmentResults = getCurrentEnvironments().map((env, i) => {
           const flags = {}
           flags[flag.id] = rest[i].results[0]
           return flags
@@ -204,7 +204,7 @@ class CompareFeatures extends Component {
                               </Flex>
                             </Row>
                           }
-                          items={ProjectStore.getEnvs()}
+                          items={getCurrentEnvironments()}
                           renderRow={renderRow}
                         />
                       </div>

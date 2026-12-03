@@ -18,7 +18,7 @@ import { sortBy } from 'lodash'
 import { useHasPermission } from 'common/providers/Permission'
 import Constants from 'common/constants'
 import Button from './base/forms/Button'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import SegmentOverridesIcon from './icons/SegmentOverridesIcon'
 import IdentityOverridesIcon from './icons/IdentityOverridesIcon'
 import Tooltip from './Tooltip'
@@ -61,7 +61,7 @@ const CompareIdentities: FC<CompareIdentitiesType> = ({
 }) => {
   const [leftId, setLeftId] = useState<IdentitySelectType['value']>()
   const [rightId, setRightId] = useState<IdentitySelectType['value']>()
-  const envId = ProjectStore.getEnvironmentIdFromKey(_environmentId)
+  const envId = getCurrentEnvironment(_environmentId)?.id
   const { data: projectFlags, refetch } = useGetProjectFlagsQuery(
     {
       environment: envId,

@@ -8,7 +8,10 @@ import TagFilter from 'components/tags/TagFilter'
 import PanelSearch from 'components/PanelSearch'
 import FeatureRow from 'components/feature-summary/FeatureRow'
 import { ProjectFlag, TagStrategy } from 'common/types/responses'
-import ProjectStore from 'common/stores/project-store'
+import {
+  getCurrentEnvironment,
+  getCurrentEnvironments,
+} from 'common/hooks/useCurrentProject'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
 import {
@@ -26,7 +29,7 @@ type FeatureExportType = {
 
 const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
   const [environment, setEnvironment] = useState<string>(
-    ProjectStore.getEnvs()?.[0]?.api_key,
+    getCurrentEnvironments()?.[0]?.api_key ?? '',
   )
   const [tags, setTags] = useState<(number | string)[]>([])
   const [search, setSearch] = useState()
@@ -69,7 +72,8 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
 
   const { data: exports, refetch } = useGetFeatureExportsQuery({ projectId })
   const onSubmit = () => {
-    const env = ProjectStore.getEnvironment(environment)
+    const env = getCurrentEnvironment(environment)
+    if (!env) return
     createFeatureExport({
       environment_id: env.id,
       tag_ids: tags,

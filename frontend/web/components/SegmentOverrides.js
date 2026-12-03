@@ -6,7 +6,10 @@ import classNames from 'classnames'
 import { DragDropProvider } from '@dnd-kit/react'
 import { useSortable, isSortable } from '@dnd-kit/react/sortable'
 import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
-import ProjectStore from 'common/stores/project-store'
+import {
+  getCurrentEnvironment,
+  getCurrentProject,
+} from 'common/hooks/useCurrentProject'
 import ValueEditor from './ValueEditor'
 import ControlWeightChip from './mv/ControlWeightChip'
 import { VariationOptions } from './mv/VariationOptions'
@@ -662,15 +665,11 @@ class TheComponent extends Component {
       return
     }
     const newValue = {
-      environment: ProjectStore.getEnvironmentIdFromKey(
-        this.props.environmentId,
-      ),
+      environment: getCurrentEnvironment(this.props.environmentId)?.id,
       feature: this.props.feature,
       feature_segment_value: {
         enabled: false,
-        environment: ProjectStore.getEnvironmentIdFromKey(
-          this.props.environmentId,
-        ),
+        environment: getCurrentEnvironment(this.props.environmentId)?.id,
         feature: this.props.feature,
         feature_segment: null,
         feature_state_value: Utils.valueToFeatureState(
@@ -801,7 +800,7 @@ class TheComponent extends Component {
 
     const segmentOverrideLimitAlert = Utils.calculateRemainingLimitsPercentage(
       this.state.totalSegmentOverrides,
-      ProjectStore.getMaxSegmentOverridesAllowed(),
+      getCurrentProject()?.max_segment_overrides_allowed,
     )
 
     const isLimitReached =
@@ -900,7 +899,9 @@ class TheComponent extends Component {
                   <div className='my-4'>
                     <SegmentOverrideLimit
                       id={this.props.environmentId}
-                      maxSegmentOverridesAllowed={ProjectStore.getMaxSegmentOverridesAllowed()}
+                      maxSegmentOverridesAllowed={
+                        getCurrentProject()?.max_segment_overrides_allowed
+                      }
                     />
                   </div>
                 )}

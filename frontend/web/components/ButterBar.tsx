@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import ConfigProvider from 'common/providers/ConfigProvider'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import ReactMarkdown from 'react-markdown'
 import Icon from './icons/Icon'
 import Utils from 'common/utils/utils'
@@ -69,7 +69,7 @@ const ButterBar: React.FC<ButterBarProps> = ({ billingStatus, projectId }) => {
     )
   }
   const environmentDetail: Environment | null = environment
-    ? (ProjectStore.getEnvironment(environment) as Environment | null)
+    ? getCurrentEnvironment(environment) ?? null
     : null
 
   return (

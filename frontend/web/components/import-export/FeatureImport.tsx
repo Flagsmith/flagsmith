@@ -3,7 +3,11 @@ import EnvironmentSelect from 'components/EnvironmentSelect'
 import Tooltip from 'components/Tooltip'
 import { IonIcon } from '@ionic/react'
 import { informationCircle } from 'ionicons/icons'
-import ProjectStore from 'common/stores/project-store'
+import {
+  getCurrentEnvironment,
+  getCurrentEnvironments,
+  getCurrentProject,
+} from 'common/hooks/useCurrentProject'
 import Radio from 'components/base/forms/Radio'
 import { ImportStrategy } from 'common/types/responses'
 import { SortOrder } from 'common/types/requests'
@@ -37,10 +41,10 @@ type FeatureExportType = {
 
 const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
   const [environment, setEnvironment] = useState<string>(
-    ProjectStore.getEnvs()?.[0]?.api_key,
+    getCurrentEnvironments()?.[0]?.api_key ?? '',
   )
   const [previewEnvironment, setPreviewEnvironment] = useState<string>(
-    ProjectStore.getEnvs()?.[0]?.api_key,
+    getCurrentEnvironments()?.[0]?.api_key ?? '',
   )
   const { data: featureImports, refetch } = useGetFeatureImportsQuery({
     projectId,
@@ -48,7 +52,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
   const [tags, setTags] = useState<(number | string)[]>([])
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const env = ProjectStore.getEnvironment(environment)
+  const env = getCurrentEnvironment(environment)
   const [file, setFile] = useState<File | null>(null)
   const [fileData, setFileData] = useState<FeatureImportItem[] | null>(null)
 
@@ -187,7 +191,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
             num_identity_overrides: 0,
             num_segment_overrides: 0,
             owners: [],
-            project: ProjectStore.model!.id,
+            project: getCurrentProject()!.id,
             tags: [],
             type: importItem.multivariate?.length ? 'MULTIVARIATE' : 'STANDARD',
             uuid: `${i}`,

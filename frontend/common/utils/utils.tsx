@@ -1,6 +1,6 @@
 import AccountStore from 'common/stores/account-store'
 import { getCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentProject } from 'common/hooks/useCurrentProject'
 import Project from 'common/project'
 import {
   ContentType,
@@ -263,7 +263,7 @@ const Utils = Object.assign({}, BaseUtils, {
     }
   },
   getFeatureStatesEndpoint(_project?: ProjectType) {
-    const project = _project || ProjectStore.model
+    const project = _project || getCurrentProject()
     if (project && project.use_edge_identities) {
       return 'edge-featurestates'
     }
@@ -339,7 +339,7 @@ const Utils = Object.assign({}, BaseUtils, {
   },
 
   getIdentitiesEndpoint(_project?: ProjectType) {
-    const project = _project || ProjectStore.model
+    const project = _project || getCurrentProject()
     if (project && project.use_edge_identities) {
       return 'edge-identities'
     }
@@ -352,9 +352,9 @@ const Utils = Object.assign({}, BaseUtils, {
     )
   },
   getIsEdge() {
-    const model = ProjectStore.model as null | ProjectType
+    const model = getCurrentProject()
 
-    if (ProjectStore.model && model?.use_edge_identities) {
+    if (getCurrentProject() && model?.use_edge_identities) {
       return true
     }
     return false
@@ -533,7 +533,7 @@ const Utils = Object.assign({}, BaseUtils, {
   },
 
   getSDKEndpoint(_project: ProjectType) {
-    const project = _project || ProjectStore.model
+    const project = _project || getCurrentProject()
 
     if (project && project.use_edge_identities) {
       return Project.flagsmithClientEdgeAPI
@@ -549,7 +549,7 @@ const Utils = Object.assign({}, BaseUtils, {
   },
 
   getShouldHideIdentityOverridesTab(_project: ProjectType) {
-    const project = _project || ProjectStore.model
+    const project = _project || getCurrentProject()
     if (!Utils.getIsEdge()) {
       return false
     }
@@ -562,7 +562,7 @@ const Utils = Object.assign({}, BaseUtils, {
   },
 
   getShouldUpdateTraitOnDelete(_project: ProjectType) {
-    const project = _project || ProjectStore.model
+    const project = _project || getCurrentProject()
     if (project && project.use_edge_identities) {
       return true
     }
@@ -638,7 +638,7 @@ const Utils = Object.assign({}, BaseUtils, {
   isEnterpriseImage: () =>
     selectBuildVersion(getStore().getState())?.backend.is_enterprise,
   isMigrating() {
-    const model = ProjectStore.model as null | ProjectType
+    const model = getCurrentProject()
     if (
       model?.migration_status === 'MIGRATION_IN_PROGRESS' ||
       model?.migration_status === 'MIGRATION_SCHEDULED'

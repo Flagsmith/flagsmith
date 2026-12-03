@@ -1,3 +1,5 @@
+import { useCurrentEnvironments } from 'common/hooks/useCurrentProject'
+import { useCreateProjectEnvironment } from 'common/hooks/useCreateProjectEnvironment'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from 'components/icons/Icon'
 import ConfigProvider from 'common/providers/ConfigProvider'
@@ -9,9 +11,6 @@ import CondensedRow from 'components/CondensedRow'
 import AddMetadataToEntity from 'components/metadata/AddMetadataToEntity'
 import { getSupportedContentType } from 'common/services/useSupportedContentType'
 import { getStore } from 'common/store'
-import ProjectProvider, {
-  CreateEnvType,
-} from 'common/providers/ProjectProvider'
 import { useCurrentUser } from 'common/hooks/useCurrentUser'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import Utils from 'common/utils/utils'
@@ -49,19 +48,11 @@ const CreateEnvironmentPage: React.FC = () => {
   const history = useHistory()
   const { projectId } = useRouteContext()
 
-  // ProjectProvider wires onSave into a Flux listener once on mount, so any
-  // state we read in the saved handler is stale. Mirror selections into refs.
-  const adminIdsRef = useRef<number[]>(adminIds)
-  const adminRoleIdsRef = useRef<number[]>(adminRoleIds)
-  const projectIdRef = useRef<number | undefined>(projectId)
-  adminIdsRef.current = adminIds
-  adminRoleIdsRef.current = adminRoleIds
-  projectIdRef.current = projectId
+  const environments = useCurrentEnvironments()
+  const { create, error, isSaving } = useCreateProjectEnvironment()
 
   const organisation = useCurrentOrganisation()
   const organisationId = organisation?.id
-  const organisationIdRef = useRef<number | undefined>(organisationId)
-  organisationIdRef.current = organisationId
   const currentUserId = useCurrentUser()?.id
   const hasRbac = Utils.getPlansPermission('RBAC')
   const { data: users } = useGetUsersQuery(
@@ -96,29 +87,27 @@ const CreateEnvironmentPage: React.FC = () => {
   )
 
   const assignEnvironmentAdmins = async (environment: Environment) => {
-    const userIds = adminIdsRef.current
-    const roleIds = adminRoleIdsRef.current
-    const orgId = organisationIdRef.current
-    const userRequests = userIds.map((userId) =>
+    const userRequests = adminIds.map((userId) =>
       createUserPermission({
         body: { admin: true, permissions: [], user: userId },
         environmentId: environment.api_key,
       }).unwrap(),
     )
-    const roleRequests = roleIds.map((roleId) =>
-      createRolePermission({
-        body: { admin: true, environment: environment.id, permissions: [] },
-        organisation_id: orgId!,
-        role_id: roleId,
-      }).unwrap(),
-    )
+    const roleRequests = organisationId
+      ? adminRoleIds.map((roleId) =>
+          createRolePermission({
+            body: { admin: true, environment: environment.id, permissions: [] },
+            organisation_id: organisationId,
+            role_id: roleId,
+          }).unwrap(),
+        )
+      : []
     const results = await Promise.allSettled([...userRequests, ...roleRequests])
     return results.filter((r) => r.status === 'rejected').length
   }
 
   const onSave = async (environment: Environment) => {
-    const hasAssignments =
-      adminIdsRef.current.length || adminRoleIdsRef.current.length
+    const hasAssignments = adminIds.length || adminRoleIds.length
     if (hasAssignments) {
       setAssigningAdmins(true)
       const failures = await assignEnvironmentAdmins(environment)
@@ -133,7 +122,7 @@ const CreateEnvironmentPage: React.FC = () => {
       }
     }
     history.push(
-      `/project/${projectIdRef.current}/environment/${environment.api_key}/features`,
+      `/project/${projectId}/environment/${environment.api_key}/features`,
     )
   }
 
@@ -159,20 +148,21 @@ const CreateEnvironmentPage: React.FC = () => {
     })
   }, [organisationId])
 
-  const handleCreateEnv =
-    (createEnv: CreateEnvType, busy: boolean) => (e: React.FormEvent) => {
-      e.preventDefault()
-      if (name && !busy && projectId) {
-        createEnv({
-          cloneFeatureStatesAsync: true,
-          cloneId: selectedEnv?.api_key,
-          description,
-          metadata,
-          name,
-          projectId,
-        })
-      }
+  const busy = isSaving || assigningAdmins
+  const handleCreateEnv = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!name || busy || !projectId) return
+    const environment = await create({
+      cloneFromApiKey: selectedEnv?.api_key,
+      description,
+      metadata,
+      name,
+      projectId,
+    })
+    if (environment) {
+      await onSave(environment)
     }
+  }
 
   return (
     <div className='app-container container'>
@@ -218,250 +208,235 @@ const CreateEnvironmentPage: React.FC = () => {
           const showRoleSelector = !!hasRbac && !!roles.length
           const showAdminSelector = showUserSelector || showRoleSelector
           return (
-            <ProjectProvider id={projectId} onSave={onSave}>
-              {({ createEnv, error, isSaving, project }) => {
-                const busy = isSaving || assigningAdmins
-                return (
-                  <form
-                    id='create-env-modal'
-                    onSubmit={handleCreateEnv(createEnv, busy)}
-                  >
-                    <div className='mt-5'>
-                      <CondensedRow>
-                        <InputGroup
-                          ref={inputRef as any}
-                          inputProps={{
-                            className: 'full-width',
-                            name: 'envName',
+            <form id='create-env-modal' onSubmit={handleCreateEnv}>
+              <div className='mt-5'>
+                <CondensedRow>
+                  <InputGroup
+                    ref={inputRef as any}
+                    inputProps={{
+                      className: 'full-width',
+                      name: 'envName',
+                    }}
+                    onChange={(e: InputEvent) =>
+                      setName(Utils.safeParseEventValue(e))
+                    }
+                    isValid={!!name}
+                    type='text'
+                    title='Name*'
+                    placeholder='An environment name e.g. Develop'
+                  />
+                </CondensedRow>
+                <CondensedRow>
+                  <InputGroup
+                    textarea
+                    ref={inputRef as any}
+                    value={description}
+                    inputProps={{ className: 'input--wide textarea-lg' }}
+                    onChange={(e: InputEvent) =>
+                      setDescription(Utils.safeParseEventValue(e))
+                    }
+                    isValid={!!name}
+                    type='text'
+                    title='Description'
+                    placeholder='Environment Description'
+                  />
+                </CondensedRow>
+                <CondensedRow>
+                  {!!environments?.length && (
+                    <InputGroup
+                      tooltip='This will copy feature enabled states and remote config values from the selected environment.'
+                      title='Clone from environment'
+                      component={
+                        <Select
+                          onChange={(env: { value: string }) => {
+                            setSelectedEnv(
+                              environments?.find(
+                                (v) => v.api_key === env.value,
+                              ),
+                            )
                           }}
-                          onChange={(e: InputEvent) =>
-                            setName(Utils.safeParseEventValue(e))
-                          }
-                          isValid={!!name}
-                          type='text'
-                          title='Name*'
-                          placeholder='An environment name e.g. Develop'
-                        />
-                      </CondensedRow>
-                      <CondensedRow>
-                        <InputGroup
-                          textarea
-                          ref={inputRef as any}
-                          value={description}
-                          inputProps={{ className: 'input--wide textarea-lg' }}
-                          onChange={(e: InputEvent) =>
-                            setDescription(Utils.safeParseEventValue(e))
-                          }
-                          isValid={!!name}
-                          type='text'
-                          title='Description'
-                          placeholder='Environment Description'
-                        />
-                      </CondensedRow>
-                      <CondensedRow>
-                        {!!project?.environments?.length && (
-                          <InputGroup
-                            tooltip='This will copy feature enabled states and remote config values from the selected environment.'
-                            title='Clone from environment'
-                            component={
-                              <Select
-                                onChange={(env: { value: string }) => {
-                                  setSelectedEnv(
-                                    project?.environments.find(
-                                      (v) => v.api_key === env.value,
-                                    ),
-                                  )
-                                }}
-                                options={project.environments.map((env) => ({
-                                  label: env.name,
-                                  value: env.api_key,
-                                }))}
-                                value={
-                                  selectedEnv
-                                    ? {
-                                        label: selectedEnv.name,
-                                        value: selectedEnv.api_key,
-                                      }
-                                    : { label: 'Please select an environment' }
+                          options={(environments ?? []).map((env) => ({
+                            label: env.name,
+                            value: env.api_key,
+                          }))}
+                          value={
+                            selectedEnv
+                              ? {
+                                  label: selectedEnv.name,
+                                  value: selectedEnv.api_key,
                                 }
+                              : { label: 'Please select an environment' }
+                          }
+                        />
+                      }
+                    />
+                  )}
+                </CondensedRow>
+                {showAdminSelector && (
+                  <CondensedRow>
+                    <div>
+                      <label className='form-label mb-1'>
+                        Environment administrators
+                      </label>
+                      <div className='text-muted text-small mb-3'>
+                        Optionally grant other users or roles administrator
+                        access to this environment. Organisation administrators
+                        already have full access to all environments.
+                      </div>
+                      {showUserSelector && (
+                        <div className='mb-3'>
+                          <SettingsButton
+                            onClick={() => setShowUsers(!showUsers)}
+                            dropdown={
+                              <UserSelect
+                                users={eligibleAdmins}
+                                value={adminIds}
+                                onAdd={(id: number) =>
+                                  setAdminIds([...adminIds, id])
+                                }
+                                onRemove={(id: number) =>
+                                  setAdminIds(adminIds.filter((v) => v !== id))
+                                }
+                                isOpen={showUsers}
+                                onToggle={() => setShowUsers(!showUsers)}
                               />
                             }
-                          />
-                        )}
-                      </CondensedRow>
-                      {showAdminSelector && (
-                        <CondensedRow>
-                          <div>
-                            <label className='form-label mb-1'>
-                              Environment administrators
-                            </label>
-                            <div className='text-muted text-small mb-3'>
-                              Optionally grant other users or roles
-                              administrator access to this environment.
-                              Organisation administrators already have full
-                              access to all environments.
-                            </div>
-                            {showUserSelector && (
-                              <div className='mb-3'>
-                                <SettingsButton
-                                  onClick={() => setShowUsers(!showUsers)}
-                                  dropdown={
-                                    <UserSelect
-                                      users={eligibleAdmins}
-                                      value={adminIds}
-                                      onAdd={(id: number) =>
-                                        setAdminIds([...adminIds, id])
-                                      }
-                                      onRemove={(id: number) =>
-                                        setAdminIds(
-                                          adminIds.filter((v) => v !== id),
-                                        )
-                                      }
-                                      isOpen={showUsers}
-                                      onToggle={() => setShowUsers(!showUsers)}
-                                    />
-                                  }
-                                  content={
-                                    <Row className='row-gap-3'>
-                                      {selectedAdmins.map((u) => (
-                                        <Row
-                                          key={u.id}
-                                          onClick={() =>
-                                            setAdminIds(
-                                              adminIds.filter(
-                                                (id) => id !== u.id,
-                                              ),
-                                            )
-                                          }
-                                          className='chip mr-2'
-                                        >
-                                          <span>{getUserDisplayName(u)}</span>
-                                          <span className='chip-icon'>
-                                            <Icon name='close' width={18} />
-                                          </span>
-                                        </Row>
-                                      ))}
-                                      {!selectedAdmins.length && (
-                                        <div className='text-muted'>
-                                          No users assigned
-                                        </div>
-                                      )}
-                                    </Row>
-                                  }
-                                >
-                                  Users
-                                </SettingsButton>
-                              </div>
-                            )}
-                            {showRoleSelector && (
-                              <div className='mb-3'>
-                                <SettingsButton
-                                  onClick={() => setShowRoles(!showRoles)}
-                                  dropdown={
-                                    <MyRoleSelect
-                                      orgId={organisationId!}
-                                      value={adminRoleIds}
-                                      onAdd={(id: number) =>
-                                        setAdminRoleIds([...adminRoleIds, id])
-                                      }
-                                      onRemove={(id: number) =>
-                                        setAdminRoleIds(
-                                          adminRoleIds.filter((v) => v !== id),
-                                        )
-                                      }
-                                      isOpen={showRoles}
-                                      onToggle={() => setShowRoles(!showRoles)}
-                                    />
-                                  }
-                                  content={
-                                    <Row className='row-gap-3'>
-                                      {selectedRoles.map((r) => (
-                                        <Row
-                                          key={r.id}
-                                          onClick={() =>
-                                            setAdminRoleIds(
-                                              adminRoleIds.filter(
-                                                (id) => id !== r.id,
-                                              ),
-                                            )
-                                          }
-                                          className='chip mr-2'
-                                        >
-                                          <span>{r.name}</span>
-                                          <span className='chip-icon'>
-                                            <Icon name='close' width={18} />
-                                          </span>
-                                        </Row>
-                                      ))}
-                                      {!selectedRoles.length && (
-                                        <div className='text-muted'>
-                                          No roles assigned
-                                        </div>
-                                      )}
-                                    </Row>
-                                  }
-                                >
-                                  Roles
-                                </SettingsButton>
-                              </div>
-                            )}
-                          </div>
-                        </CondensedRow>
+                            content={
+                              <Row className='row-gap-3'>
+                                {selectedAdmins.map((u) => (
+                                  <Row
+                                    key={u.id}
+                                    onClick={() =>
+                                      setAdminIds(
+                                        adminIds.filter((id) => id !== u.id),
+                                      )
+                                    }
+                                    className='chip mr-2'
+                                  >
+                                    <span>{getUserDisplayName(u)}</span>
+                                    <span className='chip-icon'>
+                                      <Icon name='close' width={18} />
+                                    </span>
+                                  </Row>
+                                ))}
+                                {!selectedAdmins.length && (
+                                  <div className='text-muted'>
+                                    No users assigned
+                                  </div>
+                                )}
+                              </Row>
+                            }
+                          >
+                            Users
+                          </SettingsButton>
+                        </div>
+                      )}
+                      {showRoleSelector && (
+                        <div className='mb-3'>
+                          <SettingsButton
+                            onClick={() => setShowRoles(!showRoles)}
+                            dropdown={
+                              <MyRoleSelect
+                                orgId={organisationId!}
+                                value={adminRoleIds}
+                                onAdd={(id: number) =>
+                                  setAdminRoleIds([...adminRoleIds, id])
+                                }
+                                onRemove={(id: number) =>
+                                  setAdminRoleIds(
+                                    adminRoleIds.filter((v) => v !== id),
+                                  )
+                                }
+                                isOpen={showRoles}
+                                onToggle={() => setShowRoles(!showRoles)}
+                              />
+                            }
+                            content={
+                              <Row className='row-gap-3'>
+                                {selectedRoles.map((r) => (
+                                  <Row
+                                    key={r.id}
+                                    onClick={() =>
+                                      setAdminRoleIds(
+                                        adminRoleIds.filter(
+                                          (id) => id !== r.id,
+                                        ),
+                                      )
+                                    }
+                                    className='chip mr-2'
+                                  >
+                                    <span>{r.name}</span>
+                                    <span className='chip-icon'>
+                                      <Icon name='close' width={18} />
+                                    </span>
+                                  </Row>
+                                ))}
+                                {!selectedRoles.length && (
+                                  <div className='text-muted'>
+                                    No roles assigned
+                                  </div>
+                                )}
+                              </Row>
+                            }
+                          >
+                            Roles
+                          </SettingsButton>
+                        </div>
                       )}
                     </div>
-                    {Utils.getPlansPermission('METADATA') &&
-                      envContentType?.id &&
-                      organisation && (
-                        <CondensedRow>
-                          <FormGroup className='mt-2 setting'>
-                            <div className='form-group'>
-                              <FieldLabel
-                                tooltip='You need to add a value to the custom field if it is required to successfully clone the environment'
-                                tooltipPlace='right'
-                              >
-                                Custom fields
-                              </FieldLabel>
-                              <AddMetadataToEntity
-                                organisationId={organisation.id}
-                                projectId={projectId}
-                                entityId={selectedEnv?.api_key}
-                                envName={name}
-                                entityContentType={envContentType.id}
-                                entity={envContentType.model}
-                                isCloningEnvironment
-                                onChange={setMetadata}
-                                setHasMetadataRequired={setHasMetadataRequired}
-                              />
-                            </div>
-                          </FormGroup>
-                        </CondensedRow>
-                      )}
-                    {error && (
-                      <CondensedRow>
-                        <ErrorMessage error={error} />
-                      </CondensedRow>
-                    )}
-                    <CondensedRow>
-                      <div className='text-right'>
-                        <Button
-                          id='create-env-btn'
-                          className='mt-3'
-                          type='submit'
-                          disabled={busy || !name || hasMetadataRequired}
+                  </CondensedRow>
+                )}
+              </div>
+              {Utils.getPlansPermission('METADATA') &&
+                envContentType?.id &&
+                organisation && (
+                  <CondensedRow>
+                    <FormGroup className='mt-2 setting'>
+                      <div className='form-group'>
+                        <FieldLabel
+                          tooltip='You need to add a value to the custom field if it is required to successfully clone the environment'
+                          tooltipPlace='right'
                         >
-                          {busy ? 'Creating' : 'Create Environment'}
-                        </Button>
+                          Custom fields
+                        </FieldLabel>
+                        <AddMetadataToEntity
+                          organisationId={organisation.id}
+                          projectId={projectId}
+                          entityId={selectedEnv?.api_key}
+                          envName={name}
+                          entityContentType={envContentType.id}
+                          entity={envContentType.model}
+                          isCloningEnvironment
+                          onChange={setMetadata}
+                          setHasMetadataRequired={setHasMetadataRequired}
+                        />
                       </div>
-                    </CondensedRow>
-                    <hr />
-                    <p className='faint mt-2'>
-                      Not seeing an environment? Check that your project
-                      administrator has invited you to it.
-                    </p>
-                  </form>
-                )
-              }}
-            </ProjectProvider>
+                    </FormGroup>
+                  </CondensedRow>
+                )}
+              {error && (
+                <CondensedRow>
+                  <ErrorMessage error={error} />
+                </CondensedRow>
+              )}
+              <CondensedRow>
+                <div className='text-right'>
+                  <Button
+                    id='create-env-btn'
+                    className='mt-3'
+                    type='submit'
+                    disabled={busy || !name || hasMetadataRequired}
+                  >
+                    {busy ? 'Creating' : 'Create Environment'}
+                  </Button>
+                </div>
+              </CondensedRow>
+              <hr />
+              <p className='faint mt-2'>
+                Not seeing an environment? Check that your project administrator
+                has invited you to it.
+              </p>
+            </form>
           )
         }}
       </Permission>

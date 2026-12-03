@@ -3,7 +3,7 @@ import ConfirmToggleFeature from 'components/modals/ConfirmToggleFeature'
 import ConfirmRemoveFeature from 'components/modals/ConfirmRemoveFeature'
 import CreateFlagModal from 'components/modals/create-feature'
 import IconButton from 'components/base/IconButton'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import Constants from 'common/constants'
 import { useProtectedTags } from 'common/utils/useProtectedTags'
 import Icon from 'components/icons/Icon'
@@ -11,7 +11,6 @@ import FeatureValue from './FeatureValue'
 import FeatureAction, { FeatureActionProps } from './FeatureAction'
 import classNames from 'classnames'
 import {
-  Environment,
   FeatureListProviderData,
   FeatureState,
   ProjectFlag,
@@ -298,9 +297,7 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
   const isFeatureHealthEnabled = Utils.getFlagsmithHasFeature('feature_health')
 
   const { description } = projectFlag
-  const environment = ProjectStore.getEnvironment(
-    environmentId,
-  ) as Environment | null
+  const environment = getCurrentEnvironment(environmentId)
 
   if (condensed) {
     return (

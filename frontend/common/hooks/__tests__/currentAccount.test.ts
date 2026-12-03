@@ -5,9 +5,11 @@ import {
 } from 'common/hooks/useCurrentOrganisation'
 import { getCurrentUser } from 'common/hooks/useCurrentUser'
 import { AccountModel, Organisation } from 'common/types/responses'
+import { getStore } from 'common/store'
+import { organisationService } from 'common/services/useOrganisation'
+import { setSelectedOrganisationId } from 'common/selectedOrganisationSlice'
 
 jest.mock('common/stores/account-store', () => ({
-  getOrganisation: jest.fn(),
   getUser: jest.fn(),
 }))
 
@@ -45,13 +47,27 @@ const organisation = (role: Organisation['role']): Organisation => ({
 })
 
 describe('getCurrentOrganisation', () => {
-  it.each([
-    ['the organisation', organisation('ADMIN'), organisation('ADMIN')],
-    ['undefined for null', null, undefined],
-    ['undefined for undefined', undefined, undefined],
-  ])('returns %s', (_, stored, expected) => {
-    store.getOrganisation.mockReturnValue(stored)
-    expect(getCurrentOrganisation()).toEqual(expected)
+  const cacheOrganisations = (results: Organisation[]) =>
+    getStore().dispatch(
+      organisationService.util.upsertQueryEntries([
+        {
+          arg: {},
+          endpointName: 'getOrganisations',
+          value: { count: results.length, next: null, previous: null, results },
+        },
+      ]),
+    )
+
+  it('returns the selected organisation', () => {
+    cacheOrganisations([organisation('ADMIN')])
+    getStore().dispatch(setSelectedOrganisationId(1))
+    expect(getCurrentOrganisation()).toEqual(organisation('ADMIN'))
+  })
+
+  it('returns undefined when the selected id is not in the list', () => {
+    cacheOrganisations([organisation('ADMIN')])
+    getStore().dispatch(setSelectedOrganisationId(2))
+    expect(getCurrentOrganisation()).toBeUndefined()
   })
 })
 

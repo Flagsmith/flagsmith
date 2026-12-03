@@ -60,7 +60,6 @@ const IdentityTraits: FC<IdentityTraitsType> = ({
         identity={identityId}
         identityName={decodeURIComponent(identityName)}
         environmentId={environmentId}
-        projectId={projectId}
       />,
       'p-0',
     )
@@ -76,7 +75,6 @@ const IdentityTraits: FC<IdentityTraitsType> = ({
         identity={identityId}
         identityName={decodeURIComponent(identityName)}
         environmentId={environmentId}
-        projectId={projectId}
       />,
       'p-0',
     )

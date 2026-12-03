@@ -1,10 +1,13 @@
+import {
+  getCurrentEnvironment,
+  getEnvironmentIdFromKeyAsync,
+} from 'common/hooks/useCurrentProject'
 import find from 'lodash/find'
 import findIndex from 'lodash/findIndex'
 import keyBy from 'lodash/keyBy'
 import map from 'lodash/map'
 import throttle from 'lodash/throttle'
 import Constants from 'common/constants'
-import ProjectStore from './project-store'
 import {
   createAndSetFeatureVersion,
   getFeatureStateCrud,
@@ -19,7 +22,6 @@ import OrganisationStore from './organisation-store'
 import { SortOrder } from 'common/types/requests'
 import {
   ChangeRequest,
-  Environment,
   FeatureState,
   MultivariateOption,
   PagedResponse,
@@ -153,11 +155,9 @@ const controller = {
       .then(() =>
         Promise.all([
           data.get(
-            `${
-              Project.api
-            }projects/${projectId}/features/?environment=${ProjectStore.getEnvironmentIdFromKey(
-              environmentId,
-            )}&sort_field=created_date&sort_direction=DESC`,
+            `${Project.api}projects/${projectId}/features/?environment=${
+              getCurrentEnvironment(environmentId)?.id
+            }&sort_field=created_date&sort_direction=DESC`,
           ),
         ]).then(([features]) => {
           const environmentFeatures = features.results.map((v) => ({
@@ -311,9 +311,9 @@ const controller = {
     let prom
     startSaving()
     API.trackEvent(Constants.events.EDIT_FEATURE)
-    const env = ProjectStore.getEnvironment(environmentId)
+    const env = getCurrentEnvironment(environmentId)
 
-    if (env.use_v2_feature_versioning) {
+    if (env?.use_v2_feature_versioning) {
       controller.editVersionedFeatureState(
         projectId,
         environmentId,
@@ -550,7 +550,7 @@ const controller = {
     startSaving()
     try {
       API.trackEvent(Constants.events.EDIT_FEATURE)
-      const env: Environment = ProjectStore.getEnvironment(environmentId) as any
+      const env = getCurrentEnvironment(environmentId)
       // Detect differences between change request and existing feature states
       const res: { data: PagedResponse<TypedFeatureState> } =
         await getFeatureStates(
@@ -581,7 +581,7 @@ const controller = {
         segment_ids_to_delete_overrides:
           | Req['createFeatureVersion']['segment_ids_to_delete_overrides']
           | undefined = undefined
-      if (env.use_v2_feature_versioning) {
+      if (env?.use_v2_feature_versioning) {
         const featureStates = (segmentOverrides || [])
           .map((override: any, i: number) =>
             convertSegmentOverrideToFeatureState(override, i, changeRequest),
@@ -655,7 +655,7 @@ const controller = {
           const req = {
             approvals: userApprovals,
             change_sets: changeSets,
-            feature_states: !env.use_v2_feature_versioning
+            feature_states: !env?.use_v2_feature_versioning
               ? [
                   {
                     enabled: flag.default_enabled,
@@ -773,49 +773,48 @@ const controller = {
       const featureStates = segmentOverrides?.map(
         convertSegmentOverrideToFeatureState,
       )
-      prom = ProjectStore.getEnvironmentIdFromKeyAsync(
-        projectId,
-        environmentId,
-      ).then((res) => {
-        return createAndSetFeatureVersion(getStore(), {
-          environmentId: res,
-          featureId: projectFlag.id,
-          featureStates,
-          projectId,
-        }).then((version) => {
-          if (version.error) {
-            throw version.error
-          }
-          getStore().dispatch(
-            projectFlagService.util.invalidateTags([
-              'ProjectFlag',
-              'FeatureList',
-            ]),
-          )
-          if (!store.model) {
-            return
-          }
-          // Fetch and update the latest environment feature state
-          return getVersionFeatureState(getStore(), {
-            environmentId: ProjectStore.getEnvironmentIdFromKey(environmentId),
+      prom = getEnvironmentIdFromKeyAsync(projectId, environmentId).then(
+        (res) => {
+          return createAndSetFeatureVersion(getStore(), {
+            environmentId: res,
             featureId: projectFlag.id,
-            sha: version.data.version_sha,
-          }).then((res) => {
-            const environmentFeatureState = res.data.find(
-              (v) => !v.feature_segment,
-            )
-            if (store.model?.keyedEnvironmentFeatures) {
-              store.model.keyedEnvironmentFeatures[projectFlag.id] = {
-                ...store.model.keyedEnvironmentFeatures[projectFlag.id],
-                ...environmentFeatureState,
-                feature_state_value: Utils.featureStateToValue(
-                  environmentFeatureState.feature_state_value,
-                ),
-              }
+            featureStates,
+            projectId,
+          }).then((version) => {
+            if (version.error) {
+              throw version.error
             }
+            getStore().dispatch(
+              projectFlagService.util.invalidateTags([
+                'ProjectFlag',
+                'FeatureList',
+              ]),
+            )
+            if (!store.model) {
+              return
+            }
+            // Fetch and update the latest environment feature state
+            return getVersionFeatureState(getStore(), {
+              environmentId: res,
+              featureId: projectFlag.id,
+              sha: version.data.version_sha,
+            }).then((res) => {
+              const environmentFeatureState = res.data.find(
+                (v) => !v.feature_segment,
+              )
+              if (store.model?.keyedEnvironmentFeatures) {
+                store.model.keyedEnvironmentFeatures[projectFlag.id] = {
+                  ...store.model.keyedEnvironmentFeatures[projectFlag.id],
+                  ...environmentFeatureState,
+                  feature_state_value: Utils.featureStateToValue(
+                    environmentFeatureState.feature_state_value,
+                  ),
+                }
+              }
+            })
           })
-        })
-      })
+        },
+      )
     } else if (environmentFlag) {
       // Create a new version with feature state / multivariate options
       prom = data
@@ -841,40 +840,39 @@ const controller = {
           environmentFlag.multivariate_feature_state_values =
             multivariate_feature_state_values
 
-          return ProjectStore.getEnvironmentIdFromKeyAsync(
-            projectId,
-            environmentId,
-          ).then((res) => {
-            const data = Object.assign({}, environmentFlag, {
-              enabled: flag.default_enabled,
-              feature_state_value:
-                flag.initial_value === '' ? null : flag.initial_value,
-            })
-            return createAndSetFeatureVersion(getStore(), {
-              environmentId: res,
-              featureId: projectFlag.id,
-              featureStates: [data],
-              projectId,
-            }).then((version) => {
-              if (version.error) {
-                // Multivariate options are saved separately at the project
-                // level, so an unchanged environment state is not a failure.
-                if (version.error.message === 'Feature contains no changes') {
-                  return
+          return getEnvironmentIdFromKeyAsync(projectId, environmentId).then(
+            (res) => {
+              const data = Object.assign({}, environmentFlag, {
+                enabled: flag.default_enabled,
+                feature_state_value:
+                  flag.initial_value === '' ? null : flag.initial_value,
+              })
+              return createAndSetFeatureVersion(getStore(), {
+                environmentId: res,
+                featureId: projectFlag.id,
+                featureStates: [data],
+                projectId,
+              }).then((version) => {
+                if (version.error) {
+                  // Multivariate options are saved separately at the project
+                  // level, so an unchanged environment state is not a failure.
+                  if (version.error.message === 'Feature contains no changes') {
+                    return
+                  }
+                  throw version.error
                 }
-                throw version.error
-              }
-              const featureState = version.data.feature_states[0].data
-              if (store.model?.keyedEnvironmentFeatures) {
-                store.model.keyedEnvironmentFeatures[projectFlag.id] = {
-                  ...featureState,
-                  feature_state_value: Utils.featureStateToValue(
-                    featureState.feature_state_value,
-                  ),
+                const featureState = version.data.feature_states[0].data
+                if (store.model?.keyedEnvironmentFeatures) {
+                  store.model.keyedEnvironmentFeatures[projectFlag.id] = {
+                    ...featureState,
+                    feature_state_value: Utils.featureStateToValue(
+                      featureState.feature_state_value,
+                    ),
+                  }
                 }
-              }
-            })
-          })
+              })
+            },
+          )
         })
     } else {
       prom = data.post(
@@ -912,7 +910,7 @@ const controller = {
         filterUrl = `&${Utils.toParam(store.filter)}`
       }
 
-      ProjectStore.getEnvironmentIdFromKeyAsync(projectId, environmentId).then(
+      getEnvironmentIdFromKeyAsync(projectId, environmentId).then(
         (environment) => {
           let featuresEndpoint =
             typeof page === 'string'

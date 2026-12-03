@@ -125,7 +125,8 @@ const AddMetadataToEntity: FC<AddMetadataToEntityProps> = ({
         name: envName,
         project: projectId,
       },
-      id: entityId,
+      // For environments, entityId holds the api key.
+      id: `${entityId}`,
     })
 
     if ('error' in result) {

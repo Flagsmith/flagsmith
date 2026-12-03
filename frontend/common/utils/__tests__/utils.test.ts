@@ -2,7 +2,9 @@
 // aren't available under the jest `node` test environment, so they're
 // mocked out to allow `common/utils/utils` to load for real.
 jest.mock('common/stores/account-store', () => ({}))
-jest.mock('common/stores/project-store', () => ({}))
+jest.mock('common/hooks/useCurrentProject', () => ({
+  getCurrentProject: () => undefined,
+}))
 jest.mock('common/store', () => ({
   getStore: () => ({ getState: () => ({}) }),
 }))

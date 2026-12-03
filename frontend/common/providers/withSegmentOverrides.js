@@ -2,7 +2,7 @@ import cloneDeep from 'lodash/cloneDeep'
 import each from 'lodash/each'
 import findIndex from 'lodash/findIndex'
 import data from 'common/data/base/_data'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import FeatureListStore from 'common/stores/feature-list-store'
 import { mergeChangeSets } from 'common/services/useChangeRequest'
 
@@ -35,18 +35,14 @@ export default (WrappedComponent) => {
         const projectId = this.props.projectFlag.project
         Promise.all([
           data.get(
-            `${
-              Project.api
-            }features/feature-segments/?environment=${ProjectStore.getEnvironmentIdFromKey(
-              this.props.environmentId,
-            )}&feature=${this.props.projectFlag.id}`,
+            `${Project.api}features/feature-segments/?environment=${
+              getCurrentEnvironment(this.props.environmentId)?.id
+            }&feature=${this.props.projectFlag.id}`,
           ),
           data.get(
-            `${
-              Project.api
-            }features/featurestates/?environment=${ProjectStore.getEnvironmentIdFromKey(
-              this.props.environmentId,
-            )}&feature=${this.props.projectFlag.id}`,
+            `${Project.api}features/featurestates/?environment=${
+              getCurrentEnvironment(this.props.environmentId)?.id
+            }&feature=${this.props.projectFlag.id}`,
           ),
           this.props.changeRequest?.change_sets
             ? data.get(

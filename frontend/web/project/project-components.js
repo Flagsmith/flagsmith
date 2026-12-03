@@ -9,7 +9,6 @@ import PanelSearch from 'components/PanelSearch'
 import CodeHelp from 'components/CodeHelp'
 import AccountStore from 'common/stores/account-store'
 import Tooltip from 'components/Tooltip'
-import ProjectProvider from 'common/providers/ProjectProvider'
 import AccountProvider from 'common/providers/AccountProvider'
 import OrganisationProvider from 'common/providers/OrganisationProvider'
 import Panel from 'components/base/grid/Panel'
@@ -32,7 +31,6 @@ window.AccountProvider = AccountProvider
 window.AccountStore = AccountStore
 window.FeatureListProvider = FeatureListProvider
 window.OrganisationProvider = OrganisationProvider
-window.ProjectProvider = ProjectProvider
 
 window.Paging = Paging
 

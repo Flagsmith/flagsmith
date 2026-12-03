@@ -14,6 +14,7 @@ import storage from 'redux-persist/lib/storage'
 import { Persistor } from 'redux-persist/es/types'
 import { service } from './service'
 import selectedOrganisationReducer from './selectedOrganisationSlice'
+import selectedProjectReducer from './selectedProjectSlice'
 import lifecycleEnvironmentReducer from './lifecycleEnvironmentSlice'
 // END OF IMPORTS
 const createStore = () => {
@@ -21,6 +22,7 @@ const createStore = () => {
     [service.reducerPath]: service.reducer,
     lifecycleEnvironment: lifecycleEnvironmentReducer,
     selectedOrganisation: selectedOrganisationReducer,
+    selectedProject: selectedProjectReducer,
     // END OF REDUCERS
   })
 

@@ -8,6 +8,17 @@ export const environmentService = service
   .enhanceEndpoints({ addTagTypes: ['Environment'] })
   .injectEndpoints({
     endpoints: (builder) => ({
+      cloneEnvironment: builder.mutation<
+        Res['environment'],
+        Req['cloneEnvironment']
+      >({
+        invalidatesTags: [{ id: 'LIST', type: 'Environment' }],
+        query: ({ apiKey, ...body }) => ({
+          body,
+          method: 'POST',
+          url: `environments/${apiKey}/clone/`,
+        }),
+      }),
       createEnvironment: builder.mutation<
         Res['environment'],
         Req['createEnvironment']
@@ -17,6 +28,13 @@ export const environmentService = service
           body,
           method: 'POST',
           url: `environments/`,
+        }),
+      }),
+      deleteEnvironment: builder.mutation<void, Req['deleteEnvironment']>({
+        invalidatesTags: [{ id: 'LIST', type: 'Environment' }],
+        query: ({ apiKey }) => ({
+          method: 'DELETE',
+          url: `environments/${apiKey}/`,
         }),
       }),
       getAllEnvironments: builder.query<
@@ -110,7 +128,9 @@ export async function updateEnvironment(
 // END OF FUNCTION_EXPORTS
 
 export const {
+  useCloneEnvironmentMutation,
   useCreateEnvironmentMutation,
+  useDeleteEnvironmentMutation,
   useGetAllEnvironmentsQuery,
   useGetEnvironmentMetricsQuery,
   useGetEnvironmentQuery,

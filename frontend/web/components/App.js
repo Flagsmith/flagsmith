@@ -10,7 +10,7 @@ import Blocked from './Blocked'
 import AppLoader from './AppLoader'
 import ButterBar from './ButterBar'
 import AccountSettingsPage from './pages/AccountSettingsPage'
-import ProjectStore from 'common/stores/project-store'
+import CurrentProjectGate from './CurrentProjectGate'
 import {
   decideOnboardingEntry,
   getStoredOnboardingVariant,
@@ -99,12 +99,7 @@ const App = class extends Component {
       amplitude.add(sessionReplayTracking)
     }
     getBuildVersion(getStore(), {})
-    this.state.projectId = this.getProjectId(this.props)
-    if (this.state.projectId) {
-      AppActions.getProject(this.state.projectId)
-    }
     this.listenTo(OrganisationStore, 'change', () => this.forceUpdate())
-    this.listenTo(ProjectStore, 'change', () => this.forceUpdate())
     if (AccountStore.model) {
       this.onLogin()
     }
@@ -113,12 +108,6 @@ const App = class extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.location.pathname !== this.props.location.pathname) {
-      const newProjectId = this.getProjectId(this.props)
-      if (this.state.projectId !== newProjectId && !!newProjectId) {
-        this.state.projectId = newProjectId
-        AppActions.getProject(this.state.projectId)
-      }
-
       if (isMobile) {
         this.setState({ asideIsVisible: false })
       }
@@ -313,13 +302,8 @@ const App = class extends Component {
       return <Maintenance />
     }
     const activeProject = OrganisationStore.getProject(projectId)
-    // Pages still read the project from ProjectStore (e.g. Edge identities),
-    // so wait for it as well as the organisation's project list
     const projectNotLoaded =
-      document.location.href.includes('project/') &&
-      (!activeProject ||
-        !ProjectStore.model ||
-        `${ProjectStore.id}` !== `${projectId}`)
+      document.location.href.includes('project/') && !activeProject
 
     if (this.props.isLoading) {
       return (
@@ -418,7 +402,9 @@ const App = class extends Component {
                       <Loader />
                     </div>
                   ) : (
-                    this.props.children
+                    <CurrentProjectGate projectId={projectId || undefined}>
+                      {this.props.children}
+                    </CurrentProjectGate>
                   )}
                 </div>
               </Nav>

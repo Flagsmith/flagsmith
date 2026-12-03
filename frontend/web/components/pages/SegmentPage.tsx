@@ -3,8 +3,7 @@ import IconButton from 'components/base/IconButton'
 import { useGetSegmentQuery } from 'common/services/useSegment'
 import { useHistory, useRouteMatch } from 'react-router-dom'
 import CreateSegment from 'components/modals/CreateSegment'
-import ProjectStore from 'common/stores/project-store'
-import { Environment } from 'common/types/responses'
+import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import Breadcrumb from 'components/Breadcrumb'
 import { useHasPermission } from 'common/providers/Permission'
 import Icon from 'components/icons/Icon'
@@ -19,9 +18,7 @@ const SegmentPage: FC<SegmentPageType> = ({}) => {
   const route = useRouteMatch<{ id: string; projectId: string }>()
   const { id, projectId } = route.params
   const history = useHistory()
-  const environmentId = (
-    ProjectStore.getEnvironment() as unknown as Environment | undefined
-  )?.api_key
+  const environmentId = getCurrentEnvironment(undefined)?.api_key
   const { data: segment } = useGetSegmentQuery({
     id: Number(id),
     projectId: Number(projectId),

@@ -1,8 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  findEnvironmentByKey,
+  useCurrentEnvironments,
+} from 'common/hooks/useCurrentProject'
+import React, { useCallback, useEffect, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import ConfirmRemoveEnvironment from 'components/modals/ConfirmRemoveEnvironment'
-import ProjectStore from 'common/stores/project-store'
 import { useExperimentationEnabled } from 'common/hooks/useExperimentationEnabled'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import CreateWebhookModal from 'components/modals/CreateWebhook'
@@ -16,7 +19,6 @@ import ColourSelect from 'components/tags/ColourSelect'
 import Constants from 'common/constants'
 import Switch from 'components/Switch'
 import Icon from 'components/icons/Icon'
-import find from 'lodash/find'
 import PageTitle from 'components/PageTitle'
 import { getStore } from 'common/store'
 import { getRoles } from 'common/services/useRole'
@@ -28,12 +30,10 @@ import { getSupportedContentType } from 'common/services/useSupportedContentType
 import Format from 'common/utils/format'
 import Setting from 'components/Setting'
 import API from 'project/api'
-import AppActions from 'common/dispatcher/app-actions'
 import { Environment, Webhook, Role } from 'common/types/responses'
 import PanelSearch from 'components/PanelSearch'
 import moment from 'moment'
 import Panel from 'components/base/grid/Panel'
-import ProjectProvider from 'common/providers/ProjectProvider'
 import InputGroup from 'components/base/forms/InputGroup'
 import Utils from 'common/utils/utils'
 import useFormNotSavedModal from 'components/hooks/useFormNotSavedModal'
@@ -45,7 +45,12 @@ import {
 } from 'common/services/useWebhooks'
 import Button from 'components/base/forms/Button'
 import Input from 'components/base/forms/Input'
-import { useGetEnvironmentQuery } from 'common/services/useEnvironment'
+import {
+  environmentService,
+  useDeleteEnvironmentMutation,
+  useGetEnvironmentQuery,
+  useUpdateEnvironmentMutation,
+} from 'common/services/useEnvironment'
 import { useRouteContext } from 'components/providers/RouteContext'
 import SettingTitle from 'components/SettingTitle'
 import ChangeRequestsSetting from 'components/ChangeRequestsSetting'
@@ -78,13 +83,22 @@ const EnvironmentSettingsPage: React.FC = () => {
   const [environmentContentType, setEnvironmentContentType] =
     useState<any>(null)
 
-  const env = useMemo(() => {
-    return (
-      (ProjectStore?.getEnvs() as Environment[] | null | undefined)?.find(
-        (env: Environment) => env.api_key === match.params.environmentId,
-      ) ?? null
-    )
-  }, [match.params.environmentId])
+  const environments = useCurrentEnvironments()
+  const env =
+    findEnvironmentByKey(environments, match.params.environmentId) ?? null
+  const [updateEnvironment, { isLoading: isSaving }] =
+    useUpdateEnvironmentMutation()
+  const [deleteEnvironment] = useDeleteEnvironmentMutation()
+  const editEnv = (body: Environment) =>
+    updateEnvironment({ body, id: body.api_key })
+      .unwrap()
+      .then(() => toast('Environment Saved'))
+      .catch((e: { data?: { metadata?: string[] } }) => {
+        toast(
+          e.data?.metadata?.[0] ?? 'Error updating the environment',
+          'danger',
+        )
+      })
 
   const { data: webhooks, isLoading: webhooksLoading } = useGetWebhooksQuery(
     { environmentId: match.params.environmentId },
@@ -157,10 +171,6 @@ const EnvironmentSettingsPage: React.FC = () => {
   }, [store, env, organisation])
 
   useEffect(() => {
-    AppActions.getProject(projectId)
-  }, [projectId])
-
-  useEffect(() => {
     getEnvironment()
   }, [match.params.environmentId, getEnvironment])
 
@@ -181,7 +191,11 @@ const EnvironmentSettingsPage: React.FC = () => {
       !!currentEnv && !currentEnv?.use_v2_feature_versioning
     if (isEnvDataVersioningEnabled && isCurrentEnvVersioningDisabled) {
       setCurrentEnv((currentEnvState) => {
-        AppActions.editEnv(environmentData)
+        getStore().dispatch(
+          environmentService.util.invalidateTags([
+            { id: 'LIST', type: 'Environment' },
+          ]),
+        )
         return {
           ...currentEnvState,
           ...environmentData,
@@ -198,15 +212,6 @@ const EnvironmentSettingsPage: React.FC = () => {
     currentEnv?.use_v2_feature_versioning,
   ])
 
-  const onSave = () => {
-    toast('Environment Saved')
-  }
-
-  const onRemove = () => {
-    toast('Your project has been removed')
-    history.replace(Utils.getOrganisationHomePage())
-  }
-
   const confirmRemove = (environment: Environment, callback: () => void) => {
     openModal(
       'Remove Environment',
@@ -216,7 +221,7 @@ const EnvironmentSettingsPage: React.FC = () => {
   }
 
   const onRemoveEnvironment = (environment: Environment) => {
-    const envs = ProjectStore.getEnvs() as Environment[] | null
+    const envs = environments?.filter((e) => e.id !== environment.id)
     if (envs && envs?.length > 0) {
       history.replace(
         `/project/${projectId}/environment` + `/${envs[0].api_key}/features`,
@@ -253,12 +258,12 @@ const EnvironmentSettingsPage: React.FC = () => {
   }
 
   const saveEnv = (newEnv: Partial<Environment> = {}) => {
-    if (ProjectStore.isSaving || !currentEnv?.name) {
+    if (isSaving || !currentEnv?.name) {
       return
     }
     const editedEnv = { ...currentEnv, ...newEnv }
 
-    AppActions.editEnv(
+    editEnv(
       Object.assign({}, currentEnv, {
         allow_client_traits: !!editedEnv?.allow_client_traits,
         banner_colour: editedEnv?.banner_colour,
@@ -318,7 +323,6 @@ const EnvironmentSettingsPage: React.FC = () => {
       'Remove Webhook',
       <ConfirmRemoveWebhook
         environmentId={match.params.environmentId}
-        projectId={projectId}
         url={webhook.url}
         cb={() =>
           deleteWebhook({
@@ -331,7 +335,7 @@ const EnvironmentSettingsPage: React.FC = () => {
     )
   }
 
-  const saveDisabled = ProjectStore.isSaving || !currentEnv?.name
+  const saveDisabled = isSaving || !currentEnv?.name
 
   const confirmToggle = (
     title: string,
@@ -380,591 +384,549 @@ const EnvironmentSettingsPage: React.FC = () => {
     })
   }
 
+  if (
+    (env && typeof env?.minimum_change_request_approvals === 'undefined') ||
+    env?.api_key !== match.params.environmentId
+  ) {
+    setTimeout(() => {
+      const minimumChangeRequestApprovals = Utils.changeRequestsEnabled(
+        env?.minimum_change_request_approvals,
+      )
+      updateCurrentEnv(
+        {
+          allow_client_traits: !!env?.allow_client_traits,
+          banner_colour: env?.banner_colour || Constants.tagColors[0],
+          banner_text: env?.banner_text,
+          hide_disabled_flags: env?.hide_disabled_flags || false,
+          hide_sensitive_data: !!env?.hide_sensitive_data,
+          minimum_change_request_approvals: minimumChangeRequestApprovals
+            ? env?.minimum_change_request_approvals
+            : null,
+          name: env?.name ?? '',
+          use_identity_composite_key_for_hashing:
+            !!env?.use_identity_composite_key_for_hashing,
+          use_identity_overrides_in_local_eval:
+            !!env?.use_identity_overrides_in_local_eval,
+          use_v2_feature_versioning: !!env?.use_v2_feature_versioning,
+        },
+        false,
+        true,
+      )
+    }, 10)
+  }
+
+  const isLoading = !environments
+
   return (
     <div className='app-container container'>
-      <ProjectProvider
-        onRemoveEnvironment={onRemoveEnvironment}
-        id={projectId}
-        onRemove={onRemove}
-        onSave={onSave}
-      >
-        {({ deleteEnv, isLoading, isSaving, project }) => {
-          const env = find(project?.environments, {
-            api_key: match.params.environmentId,
-          })
-          if (
-            (env &&
-              typeof env?.minimum_change_request_approvals === 'undefined') ||
-            env?.api_key !== match.params.environmentId
-          ) {
-            setTimeout(() => {
-              const minimumChangeRequestApprovals = Utils.changeRequestsEnabled(
-                env?.minimum_change_request_approvals,
-              )
-              updateCurrentEnv(
-                {
-                  allow_client_traits: !!env?.allow_client_traits,
-                  banner_colour: env?.banner_colour || Constants.tagColors[0],
-                  banner_text: env?.banner_text,
-                  hide_disabled_flags: env?.hide_disabled_flags || false,
-                  hide_sensitive_data: !!env?.hide_sensitive_data,
-                  minimum_change_request_approvals:
-                    minimumChangeRequestApprovals
-                      ? env?.minimum_change_request_approvals
-                      : null,
-                  name: env?.name ?? '',
-                  use_identity_composite_key_for_hashing:
-                    !!env?.use_identity_composite_key_for_hashing,
-                  use_identity_overrides_in_local_eval:
-                    !!env?.use_identity_overrides_in_local_eval,
-                  use_v2_feature_versioning: !!env?.use_v2_feature_versioning,
-                },
-                false,
-                true,
-              )
-            }, 10)
-          }
-
-          return (
-            <>
-              <DirtyFormModal />
-              <PageTitle title='Environment Settings' />
-              {isLoading && (
-                <div className='centered-container'>
-                  <Loader />
-                </div>
-              )}
-              {!isLoading && (
-                <Tabs urlParam='tab' className='mt-0' uncontrolled noFocus>
-                  <TabItem tabLabel='General'>
-                    <div className='mt-4 col-md-8'>
-                      <SettingTitle>Environment Information</SettingTitle>
-                      <JSONReference title={'Environment'} json={env} />
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault()
-                          saveEnv()
-                        }}
-                      >
-                        <InputGroup
-                          value={currentEnv?.name}
-                          inputProps={{
-                            className: 'full-width',
-                            name: 'env-name',
-                          }}
-                          className='full-width'
-                          onChange={(
-                            e: React.ChangeEvent<HTMLInputElement>,
-                          ) => {
-                            const value = Utils.safeParseEventValue(e)
-                            updateCurrentEnv({ name: value }, false)
-                          }}
-                          isValid={currentEnv?.name && currentEnv?.name.length}
-                          type='text'
-                          title='Name'
-                          placeholder='Environment Name'
-                        />
-                        <InputGroup
-                          textarea
-                          // ref={(e) => (this.input = e)}
-                          value={currentEnv?.description ?? ''}
-                          inputProps={{
-                            className: 'input--wide textarea-lg',
-                          }}
-                          onChange={(
-                            e: React.ChangeEvent<HTMLInputElement>,
-                          ) => {
-                            const value = Utils.safeParseEventValue(e)
-                            updateCurrentEnv({ description: value })
-                          }}
-                          isValid={
-                            currentEnv?.description &&
-                            currentEnv?.description.length
-                          }
-                          type='text'
-                          title='Description'
-                          placeholder='Environment Description'
-                        />
-                        <div className='text-right mt-5'>
-                          <Button
-                            id='save-env-btn'
-                            type='submit'
-                            disabled={saveDisabled}
-                          >
-                            {isSaving ? 'Updating' : 'Update'}
-                          </Button>
-                        </div>
-                      </form>
-                      <SettingTitle>Additional Settings</SettingTitle>
-                      <div className='mt-4'>
-                        <Setting
-                          onChange={(value) =>
-                            updateCurrentEnv(
-                              {
-                                banner_text: value
-                                  ? `${currentEnv?.name} Environment`
-                                  : null,
-                              },
-                              true,
-                            )
-                          }
-                          checked={typeof currentEnv?.banner_text === 'string'}
-                          title={'Environment Banner'}
-                          description={
-                            <div>
-                              This will show a banner whenever you view its
-                              pages.
-                              <br />
-                              This is generally used to warn people that they
-                              are viewing and editing a sensitive environment.
-                            </div>
-                          }
-                        />
-                        {typeof currentEnv?.banner_text === 'string' && (
-                          <Row className='mt-4 flex-nowrap'>
-                            <Input
-                              placeholder='Banner text'
-                              value={currentEnv?.banner_text}
-                              onChange={(
-                                e: React.ChangeEvent<HTMLInputElement>,
-                              ) => {
-                                const bannerText = Utils.safeParseEventValue(e)
-                                updateCurrentEnv(
-                                  { banner_text: bannerText },
-                                  false,
-                                )
-                              }}
-                              className='full-width'
-                            />
-                            <div className='ml-2'>
-                              <ColourSelect
-                                value={currentEnv?.banner_colour || ''}
-                                onChange={(banner_colour) =>
-                                  updateCurrentEnv({ banner_colour }, false)
-                                }
-                              />
-                            </div>
-                            <Button onClick={() => saveEnv()} size='small'>
-                              Save
-                            </Button>
-                          </Row>
-                        )}
+      <>
+        <DirtyFormModal />
+        <PageTitle title='Environment Settings' />
+        {isLoading && (
+          <div className='centered-container'>
+            <Loader />
+          </div>
+        )}
+        {!isLoading && (
+          <Tabs urlParam='tab' className='mt-0' uncontrolled noFocus>
+            <TabItem tabLabel='General'>
+              <div className='mt-4 col-md-8'>
+                <SettingTitle>Environment Information</SettingTitle>
+                <JSONReference title={'Environment'} json={env} />
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    saveEnv()
+                  }}
+                >
+                  <InputGroup
+                    value={currentEnv?.name}
+                    inputProps={{
+                      className: 'full-width',
+                      name: 'env-name',
+                    }}
+                    className='full-width'
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                      const value = Utils.safeParseEventValue(e)
+                      updateCurrentEnv({ name: value }, false)
+                    }}
+                    isValid={currentEnv?.name && currentEnv?.name.length}
+                    type='text'
+                    title='Name'
+                    placeholder='Environment Name'
+                  />
+                  <InputGroup
+                    textarea
+                    // ref={(e) => (this.input = e)}
+                    value={currentEnv?.description ?? ''}
+                    inputProps={{
+                      className: 'input--wide textarea-lg',
+                    }}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                      const value = Utils.safeParseEventValue(e)
+                      updateCurrentEnv({ description: value })
+                    }}
+                    isValid={
+                      currentEnv?.description && currentEnv?.description.length
+                    }
+                    type='text'
+                    title='Description'
+                    placeholder='Environment Description'
+                  />
+                  <div className='text-right mt-5'>
+                    <Button
+                      id='save-env-btn'
+                      type='submit'
+                      disabled={saveDisabled}
+                    >
+                      {isSaving ? 'Updating' : 'Update'}
+                    </Button>
+                  </div>
+                </form>
+                <SettingTitle>Additional Settings</SettingTitle>
+                <div className='mt-4'>
+                  <Setting
+                    onChange={(value) =>
+                      updateCurrentEnv(
+                        {
+                          banner_text: value
+                            ? `${currentEnv?.name} Environment`
+                            : null,
+                        },
+                        true,
+                      )
+                    }
+                    checked={typeof currentEnv?.banner_text === 'string'}
+                    title={'Environment Banner'}
+                    description={
+                      <div>
+                        This will show a banner whenever you view its pages.
+                        <br />
+                        This is generally used to warn people that they are
+                        viewing and editing a sensitive environment.
                       </div>
-                      {Utils.getFlagsmithHasFeature('feature_versioning') && (
-                        <div>
-                          <div className='mt-4'>
-                            <Setting
-                              title={'Feature Versioning'}
-                              description={
-                                <div>
-                                  Allows you to attach versions to updating
-                                  feature values and segment overrides.
-                                  <br />
-                                  This setting may take up to a minute to take
-                                  affect.
-                                  <br />
-                                  <div className='text-danger'>
-                                    Enabling this is irreversible.
-                                  </div>
-                                </div>
-                              }
-                              disabled={
-                                currentEnv?.use_v2_feature_versioning ||
-                                currentEnv?.enabledFeatureVersioning
-                              }
-                              data-test={
-                                currentEnv?.use_v2_feature_versioning
-                                  ? 'feature-versioning-enabled'
-                                  : 'enable-versioning'
-                              }
-                              checked={currentEnv?.use_v2_feature_versioning}
-                              onChange={onEnableVersioning}
-                            />
-                          </div>
-                        </div>
-                      )}
-                      <FormGroup className='mt-4'>
-                        <ChangeRequestsSetting
-                          feature='4_EYES'
-                          isLoading={saveDisabled}
-                          value={currentEnv?.minimum_change_request_approvals}
-                          onSave={saveEnv}
-                          onToggle={(v) =>
-                            updateCurrentEnv(
-                              {
-                                minimum_change_request_approvals: v,
-                              },
-                              true,
-                            )
+                    }
+                  />
+                  {typeof currentEnv?.banner_text === 'string' && (
+                    <Row className='mt-4 flex-nowrap'>
+                      <Input
+                        placeholder='Banner text'
+                        value={currentEnv?.banner_text}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                          const bannerText = Utils.safeParseEventValue(e)
+                          updateCurrentEnv({ banner_text: bannerText }, false)
+                        }}
+                        className='full-width'
+                      />
+                      <div className='ml-2'>
+                        <ColourSelect
+                          value={currentEnv?.banner_colour || ''}
+                          onChange={(banner_colour) =>
+                            updateCurrentEnv({ banner_colour }, false)
                           }
-                          onChange={(value) => {
-                            updateCurrentEnv({
-                              minimum_change_request_approvals: value
-                                ? parseInt(value)
-                                : undefined,
-                            })
-                          }}
                         />
-                      </FormGroup>
-                      <SettingTitle danger>Delete Environment</SettingTitle>
-                      <FormGroup className='mt-4'>
-                        <Row space>
-                          <p className='fs-small lh-sm mb-0'>
-                            This environment will be permanently deleted.
-                          </p>
-                          <Button
-                            id='delete-env-btn'
-                            onClick={() => {
-                              const envToRemove = find(project?.environments, {
-                                api_key: match.params.environmentId,
-                              })
-                              if (!envToRemove) return
-                              confirmRemove(envToRemove, () => {
-                                deleteEnv(envToRemove)
-                              })
-                            }}
-                            theme='danger'
-                          >
-                            Delete Environment
-                          </Button>
-                        </Row>
-                      </FormGroup>
-                    </div>
-                  </TabItem>
-                  <TabItem data-test='js-sdk-settings' tabLabel='SDK Settings'>
+                      </div>
+                      <Button onClick={() => saveEnv()} size='small'>
+                        Save
+                      </Button>
+                    </Row>
+                  )}
+                </div>
+                {Utils.getFlagsmithHasFeature('feature_versioning') && (
+                  <div>
                     <div className='mt-4'>
-                      <JSONReference
-                        title={'Environment'}
-                        json={env}
-                        className='mb-4'
-                      />
-                      <form onSubmit={() => saveEnv()}>
-                        <div>
-                          <h5 className='mb-2'>
-                            Hide disabled flags from SDKs
-                          </h5>
-                          <Select
-                            value={
-                              showDisabledFlagOptions.find(
-                                (option) =>
-                                  option.value ===
-                                  currentEnv?.hide_disabled_flags,
-                              ) || showDisabledFlagOptions[0]
-                            }
-                            onChange={(option: {
-                              label: string
-                              value: boolean | null
-                            }) => {
-                              updateCurrentEnv(
-                                { hide_disabled_flags: option.value },
-                                true,
-                              )
-                            }}
-                            options={showDisabledFlagOptions}
-                            data-test='js-hide-disabled-flags'
-                            disabled={isSaving}
-                            className='full-width react-select mb-2'
-                          />
-                          <p className='mb-0 fs-small lh-sm'>
-                            To prevent letting your users know about your
-                            upcoming features and to cut down on payload,
-                            enabling this will prevent the API from returning
-                            features that are disabled. You can also manage this
-                            in{' '}
-                            <Link to={`/project/${projectId}/settings`}>
-                              Project settings
-                            </Link>
-                            .
-                          </p>
-                        </div>
-                        <div className='mt-4'>
-                          <Setting
-                            title='Persist traits when using client-side SDK keys'
-                            description={
-                              'If enabled, Flagsmith will persist any non-transient traits sent by SDKs using client-side keys when remotely evaluating flags.'
-                            }
-                            checked={currentEnv?.allow_client_traits}
-                            onChange={(value) => {
-                              updateCurrentEnv(
-                                { allow_client_traits: value },
-                                true,
-                              )
-                            }}
-                          />
-                        </div>
-                        <div className='mt-4'>
-                          <Setting
-                            checked={
-                              currentEnv?.use_identity_composite_key_for_hashing
-                            }
-                            onChange={(value) =>
-                              updateCurrentEnv(
-                                {
-                                  use_identity_composite_key_for_hashing: value,
-                                },
-                                true,
-                              )
-                            }
-                            title={`Use consistent hashing`}
-                            description={
-                              <div>
-                                Enabling this setting will ensure that
-                                multivariate and percentage split evaluations
-                                made by the API are consistent with those made
-                                by local evaluation mode in our server side
-                                SDKs.
-                                <div className='text-danger'>
-                                  Toggling this setting will mean that some
-                                  users will start receiving different values
-                                  for multivariate flags and flags with a
-                                  percentage split segment override via the API
-                                  / remote evaluation. Values received in local
-                                  evaluation mode will not change.
-                                </div>
-                              </div>
-                            }
-                          />
-                          <Setting
-                            title='Hide sensitive data'
-                            checked={currentEnv?.hide_sensitive_data}
-                            onChange={(value) => {
-                              confirmToggle(
-                                'Confirm Environment Setting',
-                                'hide_sensitive_data',
-                                value,
-                              )
-                            }}
-                            description={
-                              <div>
-                                Exclude sensitive data from endpoints returning
-                                flags and identity information to the SDKs or
-                                via our REST API.
-                                <br />
-                                For full information on the excluded fields see
-                                documentation{' '}
-                                <Button
-                                  theme='text'
-                                  href='https://docs.flagsmith.com/system-administration/security#hide-sensitive-data'
-                                  target='_blank'
-                                  className='fw-normal'
-                                >
-                                  here.
-                                </Button>
-                                <div className='text-danger'>
-                                  Enabling this feature will change the response
-                                  from the API and could break your existing
-                                  code.
-                                </div>
-                              </div>
-                            }
-                          />
-                        </div>
-                        {Utils.getFlagsmithHasFeature(
-                          'use_identity_overrides_in_local_eval',
-                        ) && (
-                          <div className='mt-4'>
-                            <Setting
-                              title='Use identity overrides in local evaluation'
-                              description={`This determines whether server-side SDKs running in local evaluation mode receive identity overrides in the environment document.`}
-                              checked={
-                                !!currentEnv?.use_identity_overrides_in_local_eval
-                              }
-                              onChange={(value) => {
-                                updateCurrentEnv(
-                                  {
-                                    use_identity_overrides_in_local_eval: value,
-                                  },
-                                  true,
-                                )
-                              }}
-                            />
+                      <Setting
+                        title={'Feature Versioning'}
+                        description={
+                          <div>
+                            Allows you to attach versions to updating feature
+                            values and segment overrides.
+                            <br />
+                            This setting may take up to a minute to take affect.
+                            <br />
+                            <div className='text-danger'>
+                              Enabling this is irreversible.
+                            </div>
                           </div>
-                        )}
-                      </form>
-                    </div>
-                  </TabItem>
-                  <TabItem tabLabel='Permissions'>
-                    <FormGroup>
-                      <EditPermissions
-                        tabClassName='flat-panel'
-                        parentId={projectId}
-                        parentLevel='project'
-                        parentSettingsLink={`/project/${projectId}/settings`}
-                        id={match.params.environmentId}
-                        envId={env?.id}
-                        level='environment'
-                        roleTabTitle='Environment Permissions'
-                        roles={roles}
-                        isEditRolePermission={rolesLoaded}
+                        }
+                        disabled={
+                          currentEnv?.use_v2_feature_versioning ||
+                          currentEnv?.enabledFeatureVersioning
+                        }
+                        data-test={
+                          currentEnv?.use_v2_feature_versioning
+                            ? 'feature-versioning-enabled'
+                            : 'enable-versioning'
+                        }
+                        checked={currentEnv?.use_v2_feature_versioning}
+                        onChange={onEnableVersioning}
                       />
-                    </FormGroup>
-                  </TabItem>
-                  <TabItem tabLabel='Webhooks'>
-                    <FormGroup className='mt-4'>
-                      <div className='col-md-8'>
-                        <h5 className='mb-2'>Feature Webhooks</h5>
-                        <p className='fs-small lh-sm mb-4'>
-                          Feature webhooks let you know when features have
-                          changed. You can configure 1 or more Feature Webhooks
-                          per Environment.{' '}
+                    </div>
+                  </div>
+                )}
+                <FormGroup className='mt-4'>
+                  <ChangeRequestsSetting
+                    feature='4_EYES'
+                    isLoading={saveDisabled}
+                    value={currentEnv?.minimum_change_request_approvals}
+                    onSave={saveEnv}
+                    onToggle={(v) =>
+                      updateCurrentEnv(
+                        {
+                          minimum_change_request_approvals: v,
+                        },
+                        true,
+                      )
+                    }
+                    onChange={(value) => {
+                      updateCurrentEnv({
+                        minimum_change_request_approvals: value
+                          ? parseInt(value)
+                          : undefined,
+                      })
+                    }}
+                  />
+                </FormGroup>
+                <SettingTitle danger>Delete Environment</SettingTitle>
+                <FormGroup className='mt-4'>
+                  <Row space>
+                    <p className='fs-small lh-sm mb-0'>
+                      This environment will be permanently deleted.
+                    </p>
+                    <Button
+                      id='delete-env-btn'
+                      onClick={() => {
+                        if (!env) return
+                        confirmRemove(env, () => {
+                          API.trackEvent(Constants.events.REMOVE_ENVIRONMENT)
+                          deleteEnvironment({ apiKey: env.api_key })
+                            .unwrap()
+                            .then(() => onRemoveEnvironment(env))
+                        })
+                      }}
+                      theme='danger'
+                    >
+                      Delete Environment
+                    </Button>
+                  </Row>
+                </FormGroup>
+              </div>
+            </TabItem>
+            <TabItem data-test='js-sdk-settings' tabLabel='SDK Settings'>
+              <div className='mt-4'>
+                <JSONReference
+                  title={'Environment'}
+                  json={env}
+                  className='mb-4'
+                />
+                <form onSubmit={() => saveEnv()}>
+                  <div>
+                    <h5 className='mb-2'>Hide disabled flags from SDKs</h5>
+                    <Select
+                      value={
+                        showDisabledFlagOptions.find(
+                          (option) =>
+                            option.value === currentEnv?.hide_disabled_flags,
+                        ) || showDisabledFlagOptions[0]
+                      }
+                      onChange={(option: {
+                        label: string
+                        value: boolean | null
+                      }) => {
+                        updateCurrentEnv(
+                          { hide_disabled_flags: option.value },
+                          true,
+                        )
+                      }}
+                      options={showDisabledFlagOptions}
+                      data-test='js-hide-disabled-flags'
+                      disabled={isSaving}
+                      className='full-width react-select mb-2'
+                    />
+                    <p className='mb-0 fs-small lh-sm'>
+                      To prevent letting your users know about your upcoming
+                      features and to cut down on payload, enabling this will
+                      prevent the API from returning features that are disabled.
+                      You can also manage this in{' '}
+                      <Link to={`/project/${projectId}/settings`}>
+                        Project settings
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                  <div className='mt-4'>
+                    <Setting
+                      title='Persist traits when using client-side SDK keys'
+                      description={
+                        'If enabled, Flagsmith will persist any non-transient traits sent by SDKs using client-side keys when remotely evaluating flags.'
+                      }
+                      checked={currentEnv?.allow_client_traits}
+                      onChange={(value) => {
+                        updateCurrentEnv({ allow_client_traits: value }, true)
+                      }}
+                    />
+                  </div>
+                  <div className='mt-4'>
+                    <Setting
+                      checked={
+                        currentEnv?.use_identity_composite_key_for_hashing
+                      }
+                      onChange={(value) =>
+                        updateCurrentEnv(
+                          {
+                            use_identity_composite_key_for_hashing: value,
+                          },
+                          true,
+                        )
+                      }
+                      title={`Use consistent hashing`}
+                      description={
+                        <div>
+                          Enabling this setting will ensure that multivariate
+                          and percentage split evaluations made by the API are
+                          consistent with those made by local evaluation mode in
+                          our server side SDKs.
+                          <div className='text-danger'>
+                            Toggling this setting will mean that some users will
+                            start receiving different values for multivariate
+                            flags and flags with a percentage split segment
+                            override via the API / remote evaluation. Values
+                            received in local evaluation mode will not change.
+                          </div>
+                        </div>
+                      }
+                    />
+                    <Setting
+                      title='Hide sensitive data'
+                      checked={currentEnv?.hide_sensitive_data}
+                      onChange={(value) => {
+                        confirmToggle(
+                          'Confirm Environment Setting',
+                          'hide_sensitive_data',
+                          value,
+                        )
+                      }}
+                      description={
+                        <div>
+                          Exclude sensitive data from endpoints returning flags
+                          and identity information to the SDKs or via our REST
+                          API.
+                          <br />
+                          For full information on the excluded fields see
+                          documentation{' '}
                           <Button
                             theme='text'
-                            href='https://docs.flagsmith.com/system-administration/webhooks#environment-web-hooks'
+                            href='https://docs.flagsmith.com/system-administration/security#hide-sensitive-data'
                             target='_blank'
                             className='fw-normal'
                           >
-                            Learn about Feature Webhooks.
+                            here.
                           </Button>
-                        </p>
-                      </div>
-                      <Button onClick={handleCreateWebhook}>
-                        Create feature webhook
-                      </Button>
-                      <hr className='py-0 my-4' />
-                      {webhooksLoading && !webhooks ? (
-                        <Loader />
-                      ) : (
-                        <PanelSearch
-                          id='webhook-list'
-                          title={
-                            <Tooltip
-                              title={
-                                <h5 className='mb-0'>
-                                  Webhooks <Icon name='info-outlined' />
-                                </h5>
-                              }
-                              place='right'
-                            >
-                              {Constants.strings.WEBHOOKS_DESCRIPTION}
-                            </Tooltip>
-                          }
-                          className='no-pad'
-                          items={webhooks}
-                          renderRow={(webhook) => (
-                            <Row
-                              onClick={() => {
-                                handleEditWebhook(webhook)
-                              }}
-                              space
-                              className='list-item clickable cursor-pointer'
-                              key={webhook.id}
-                            >
-                              <Flex className='table-column px-3'>
-                                <div className='font-weight-medium mb-1'>
-                                  {webhook.url}
-                                </div>
-                                <div className='list-item-subtitle'>
-                                  Created{' '}
-                                  {moment(webhook.created_at).format(
-                                    'DD/MMM/YYYY',
-                                  )}
-                                </div>
-                              </Flex>
-                              <div className='table-column'>
-                                <Switch checked={webhook.enabled} />
-                              </div>
-                              <div className='table-column'>
-                                <IconButton
-                                  variant='secondary'
-                                  size='large'
-                                  aria-label={`Delete webhook ${webhook.url}`}
-                                  id='delete-invite'
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    e.preventDefault()
-                                    handleDeleteWebhook(webhook)
-                                  }}
-                                >
-                                  <Icon width={20} name='trash-2' />
-                                </IconButton>
-                              </div>
-                            </Row>
-                          )}
-                          renderNoResults={
-                            <Panel
-                              className='no-pad'
-                              title={
-                                <Tooltip
-                                  title={
-                                    <h5 className='mb-0'>
-                                      Webhooks <Icon name='info-outlined' />
-                                    </h5>
-                                  }
-                                  place='right'
-                                >
-                                  {Constants.strings.WEBHOOKS_DESCRIPTION}
-                                </Tooltip>
-                              }
-                            >
-                              <div className='search-list'>
-                                <Row className='list-item p-3 text-muted'>
-                                  You currently have no Feature Webhooks
-                                  configured for this Environment.
-                                </Row>
-                              </div>
-                            </Panel>
-                          }
-                          isLoading={webhooksLoading}
-                        />
-                      )}
-                    </FormGroup>
-                  </TabItem>
-                  {warehouseEnabled && (
-                    <TabItem tabLabel='Warehouse'>
-                      <div className='mt-4'>
-                        <WarehouseTab
-                          environmentId={match.params.environmentId}
-                        />
-                      </div>
-                    </TabItem>
-                  )}
-                  {cohortSyncEnabled && (
-                    <TabItem tabLabel='Cohorts'>
-                      <div className='mt-4'>
-                        <CohortSyncTab
-                          environmentApiKey={match.params.environmentId}
-                          projectId={projectId ?? ''}
-                        />
-                      </div>
-                    </TabItem>
-                  )}
-                  {metadataEnable &&
-                    environmentContentType?.id &&
-                    organisation && (
-                      <TabItem tabLabel='Custom Fields'>
-                        <FormGroup className='mt-5 setting'>
-                          <div className='form-group'>
-                            <FieldLabel
-                              tooltip={`${Constants.strings.TOOLTIP_METADATA_DESCRIPTION(
-                                'environments',
-                              )}`}
-                              tooltipPlace='right'
-                            >
-                              Custom fields
-                            </FieldLabel>
-                            <AddMetadataToEntity
-                              organisationId={organisation.id}
-                              projectId={projectId}
-                              entityId={currentEnv?.api_key ?? ''}
-                              envName={currentEnv?.name}
-                              entityContentType={environmentContentType?.id}
-                              entity={environmentContentType.model}
-                              onMetadataSave={(metadata) => {
-                                setCurrentEnv((prev) =>
-                                  prev ? { ...prev, metadata } : null,
-                                )
-                              }}
-                            />
+                          <div className='text-danger'>
+                            Enabling this feature will change the response from
+                            the API and could break your existing code.
                           </div>
-                        </FormGroup>
-                      </TabItem>
+                        </div>
+                      }
+                    />
+                  </div>
+                  {Utils.getFlagsmithHasFeature(
+                    'use_identity_overrides_in_local_eval',
+                  ) && (
+                    <div className='mt-4'>
+                      <Setting
+                        title='Use identity overrides in local evaluation'
+                        description={`This determines whether server-side SDKs running in local evaluation mode receive identity overrides in the environment document.`}
+                        checked={
+                          !!currentEnv?.use_identity_overrides_in_local_eval
+                        }
+                        onChange={(value) => {
+                          updateCurrentEnv(
+                            {
+                              use_identity_overrides_in_local_eval: value,
+                            },
+                            true,
+                          )
+                        }}
+                      />
+                    </div>
+                  )}
+                </form>
+              </div>
+            </TabItem>
+            <TabItem tabLabel='Permissions'>
+              <FormGroup>
+                <EditPermissions
+                  tabClassName='flat-panel'
+                  parentId={projectId}
+                  parentLevel='project'
+                  parentSettingsLink={`/project/${projectId}/settings`}
+                  id={match.params.environmentId}
+                  envId={env?.id}
+                  level='environment'
+                  roleTabTitle='Environment Permissions'
+                  roles={roles}
+                  isEditRolePermission={rolesLoaded}
+                />
+              </FormGroup>
+            </TabItem>
+            <TabItem tabLabel='Webhooks'>
+              <FormGroup className='mt-4'>
+                <div className='col-md-8'>
+                  <h5 className='mb-2'>Feature Webhooks</h5>
+                  <p className='fs-small lh-sm mb-4'>
+                    Feature webhooks let you know when features have changed.
+                    You can configure 1 or more Feature Webhooks per
+                    Environment.{' '}
+                    <Button
+                      theme='text'
+                      href='https://docs.flagsmith.com/system-administration/webhooks#environment-web-hooks'
+                      target='_blank'
+                      className='fw-normal'
+                    >
+                      Learn about Feature Webhooks.
+                    </Button>
+                  </p>
+                </div>
+                <Button onClick={handleCreateWebhook}>
+                  Create feature webhook
+                </Button>
+                <hr className='py-0 my-4' />
+                {webhooksLoading && !webhooks ? (
+                  <Loader />
+                ) : (
+                  <PanelSearch
+                    id='webhook-list'
+                    title={
+                      <Tooltip
+                        title={
+                          <h5 className='mb-0'>
+                            Webhooks <Icon name='info-outlined' />
+                          </h5>
+                        }
+                        place='right'
+                      >
+                        {Constants.strings.WEBHOOKS_DESCRIPTION}
+                      </Tooltip>
+                    }
+                    className='no-pad'
+                    items={webhooks}
+                    renderRow={(webhook) => (
+                      <Row
+                        onClick={() => {
+                          handleEditWebhook(webhook)
+                        }}
+                        space
+                        className='list-item clickable cursor-pointer'
+                        key={webhook.id}
+                      >
+                        <Flex className='table-column px-3'>
+                          <div className='font-weight-medium mb-1'>
+                            {webhook.url}
+                          </div>
+                          <div className='list-item-subtitle'>
+                            Created{' '}
+                            {moment(webhook.created_at).format('DD/MMM/YYYY')}
+                          </div>
+                        </Flex>
+                        <div className='table-column'>
+                          <Switch checked={webhook.enabled} />
+                        </div>
+                        <div className='table-column'>
+                          <IconButton
+                            variant='secondary'
+                            size='large'
+                            aria-label={`Delete webhook ${webhook.url}`}
+                            id='delete-invite'
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              e.preventDefault()
+                              handleDeleteWebhook(webhook)
+                            }}
+                          >
+                            <Icon width={20} name='trash-2' />
+                          </IconButton>
+                        </div>
+                      </Row>
                     )}
-                </Tabs>
-              )}
-            </>
-          )
-        }}
-      </ProjectProvider>
+                    renderNoResults={
+                      <Panel
+                        className='no-pad'
+                        title={
+                          <Tooltip
+                            title={
+                              <h5 className='mb-0'>
+                                Webhooks <Icon name='info-outlined' />
+                              </h5>
+                            }
+                            place='right'
+                          >
+                            {Constants.strings.WEBHOOKS_DESCRIPTION}
+                          </Tooltip>
+                        }
+                      >
+                        <div className='search-list'>
+                          <Row className='list-item p-3 text-muted'>
+                            You currently have no Feature Webhooks configured
+                            for this Environment.
+                          </Row>
+                        </div>
+                      </Panel>
+                    }
+                    isLoading={webhooksLoading}
+                  />
+                )}
+              </FormGroup>
+            </TabItem>
+            {warehouseEnabled && (
+              <TabItem tabLabel='Warehouse'>
+                <div className='mt-4'>
+                  <WarehouseTab environmentId={match.params.environmentId} />
+                </div>
+              </TabItem>
+            )}
+            {cohortSyncEnabled && (
+              <TabItem tabLabel='Cohorts'>
+                <div className='mt-4'>
+                  <CohortSyncTab
+                    environmentApiKey={match.params.environmentId}
+                    projectId={projectId ?? ''}
+                  />
+                </div>
+              </TabItem>
+            )}
+            {metadataEnable && environmentContentType?.id && organisation && (
+              <TabItem tabLabel='Custom Fields'>
+                <FormGroup className='mt-5 setting'>
+                  <div className='form-group'>
+                    <FieldLabel
+                      tooltip={`${Constants.strings.TOOLTIP_METADATA_DESCRIPTION(
+                        'environments',
+                      )}`}
+                      tooltipPlace='right'
+                    >
+                      Custom fields
+                    </FieldLabel>
+                    <AddMetadataToEntity
+                      organisationId={organisation.id}
+                      projectId={projectId}
+                      entityId={currentEnv?.api_key ?? ''}
+                      envName={currentEnv?.name}
+                      entityContentType={environmentContentType?.id}
+                      entity={environmentContentType.model}
+                      onMetadataSave={(metadata) => {
+                        setCurrentEnv((prev) =>
+                          prev ? { ...prev, metadata } : null,
+                        )
+                      }}
+                    />
+                  </div>
+                </FormGroup>
+              </TabItem>
+            )}
+          </Tabs>
+        )}
+      </>
     </div>
   )
 }

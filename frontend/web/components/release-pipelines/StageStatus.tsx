@@ -1,6 +1,8 @@
-import ProjectStore from 'common/stores/project-store'
 import {
-  Environment,
+  findEnvironmentById,
+  getCurrentEnvironments,
+} from 'common/hooks/useCurrentProject'
+import {
   Features,
   StageAction,
   StageTrigger,
@@ -47,9 +49,7 @@ const StageStatus = ({
     marginRight: lastStage ? '0px' : '24px',
   }
 
-  const env = ProjectStore.getEnvironmentById(
-    stageEnvironment,
-  ) as unknown as Environment
+  const env = findEnvironmentById(getCurrentEnvironments(), stageEnvironment)
   const envName = env?.name
 
   return (

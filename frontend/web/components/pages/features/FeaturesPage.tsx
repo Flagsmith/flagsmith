@@ -95,14 +95,6 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
     useFeatureListWithApiKey(effectiveFilters, page, environmentId, projectId)
   const isDataStale = !!data && !currentData
 
-  // Backward compatibility: Populate ProjectStore for legacy components (CreateFlag)
-  // TODO: Remove this when CreateFlag is migrated to RTK Query
-  useEffect(() => {
-    if (projectId) {
-      AppActions.getProject(projectId)
-    }
-  }, [projectId])
-
   useEffect(() => {
     if (data && environmentId) {
       // TODO: Remove this when CreateFlag is migrated to RTK Query

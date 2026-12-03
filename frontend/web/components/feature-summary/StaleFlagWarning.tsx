@@ -1,12 +1,12 @@
 import { FC } from 'react'
 import Constants from 'common/constants'
 import moment from 'moment'
-import { Project, ProjectFlag } from 'common/types/responses'
+import { ProjectFlag } from 'common/types/responses'
 import { useProtectedTags } from 'common/utils/useProtectedTags'
 import { IonIcon } from '@ionic/react'
 import { warning } from 'ionicons/icons'
 import Tooltip from 'components/Tooltip'
-import ProjectStore from 'common/stores/project-store'
+import { getCurrentProject } from 'common/hooks/useCurrentProject'
 import Utils from 'common/utils/utils'
 
 type StaleFlagWarningType = {
@@ -34,8 +34,7 @@ const StaleFlagWarning: FC<StaleFlagWarningType> = ({ projectFlag }) => {
   const created_date = projectFlag?.created_date
   const daysAgo = created_date && moment().diff(moment(created_date), 'days')
   const suggestStale =
-    daysAgo >=
-    ((ProjectStore.model as Project | null)?.stale_flags_limit_days || 30)
+    daysAgo >= (getCurrentProject()?.stale_flags_limit_days || 30)
   if (!suggestStale) {
     return null
   }
