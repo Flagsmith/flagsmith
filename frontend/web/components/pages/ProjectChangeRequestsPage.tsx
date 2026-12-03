@@ -45,9 +45,6 @@ const ProjectChangeRequestsPage: FC<ProjectChangeRequestsPageType> = ({
     project_id: projectId,
   })
 
-  useEffect(() => {
-    AppActions.getOrganisation(organisationId)
-  }, [organisationId])
 
   return (
     <ChangeRequestsInner

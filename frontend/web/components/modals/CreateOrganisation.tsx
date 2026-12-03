@@ -13,7 +13,6 @@ const CreateOrganisationModal: FC = () => {
 
   const onSave = (id: any) => {
     AppActions.selectOrganisation(id)
-    AppActions.getOrganisation(id)
     API.setCookie('organisation', `${id}`)
     getStore().dispatch(
       organisationService.util.invalidateTags([

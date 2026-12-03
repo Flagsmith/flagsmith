@@ -23,9 +23,6 @@ export const useUpdateProjectWithToast = () => {
           id: projectId,
         }).unwrap()
         toast(options?.successMessage || 'Project Saved')
-        // Refresh OrganisationStore to update navbar and other components
-        // that rely on the legacy store
-        AppActions.refreshOrganisation()
       } catch (error) {
         toast(
           options?.errorMessage ||

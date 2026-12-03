@@ -1,9 +1,9 @@
+import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import { skipToken } from '@reduxjs/toolkit/query'
 import React, { FC, useEffect, useMemo, useState } from 'react'
 import Icon from 'components/icons/Icon'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import UserSelect from 'components/UserSelect'
-import OrganisationProvider from 'common/providers/OrganisationProvider'
 import Button from 'components/base/forms/Button'
 import MyGroupsSelect from 'components/MyGroupsSelect'
 import { useGetMyGroupsQuery } from 'common/services/useMyGroup'
@@ -52,6 +52,7 @@ const ChangeRequestModal: FC<ChangeRequestModalProps> = ({
   showAssignees,
   showIgnoreConflicts,
 }) => {
+  const { data: users = [] } = useOrganisationUsers()
   const user = useCurrentUser()
   const organisation = useCurrentOrganisation()
   const [approvals, setApprovals] = useState<Approval[]>([
@@ -138,195 +139,175 @@ const ChangeRequestModal: FC<ChangeRequestModalProps> = ({
     return !!title?.length && !!liveFrom
   }, [title, liveFrom, hasChanges, ignoreConflicts])
 
+  const ownerUsers = getApprovals(users, approvals)
   return (
-    <OrganisationProvider>
-      {({ users }) => {
-        const ownerUsers = getApprovals(users, approvals)
-        return (
-          <div>
-            <FormGroup className='mb-4'>
-              <InputGroup
-                value={title}
-                onChange={(e: Event) => setTitle(Utils.safeParseEventValue(e))}
-                isValid={!!title && title.length > 0}
-                type='text'
-                title='Title'
-                inputProps={{ className: 'full-width' }}
-                className='full-width'
-                placeholder='My Change Request'
-              />
-            </FormGroup>
-            <FormGroup className='mb-4'>
-              <InputGroup
-                textarea
-                value={description}
-                onChange={(e: Event) =>
-                  setDescription(Utils.safeParseEventValue(e))
-                }
-                type='text'
-                title='Description'
-                inputProps={{
-                  className: 'full-width',
-                  style: { minHeight: 80 },
-                }}
-                className='full-width'
-                placeholder='Add an optional description...'
-              />
-            </FormGroup>
-            <div>
-              <div className='form-group'>
-                <FieldLabel
-                  htmlFor='change-request-live-from'
-                  tooltip='Allows you to set a date and time in which your change will only become active. All dates are displayed in your local timezone.'
-                >
-                  Schedule Change
-                </FieldLabel>
+    <div>
+      <FormGroup className='mb-4'>
+        <InputGroup
+          value={title}
+          onChange={(e: Event) => setTitle(Utils.safeParseEventValue(e))}
+          isValid={!!title && title.length > 0}
+          type='text'
+          title='Title'
+          inputProps={{ className: 'full-width' }}
+          className='full-width'
+          placeholder='My Change Request'
+        />
+      </FormGroup>
+      <FormGroup className='mb-4'>
+        <InputGroup
+          textarea
+          value={description}
+          onChange={(e: Event) => setDescription(Utils.safeParseEventValue(e))}
+          type='text'
+          title='Description'
+          inputProps={{
+            className: 'full-width',
+            style: { minHeight: 80 },
+          }}
+          className='full-width'
+          placeholder='Add an optional description...'
+        />
+      </FormGroup>
+      <div>
+        <div className='form-group'>
+          <FieldLabel
+            htmlFor='change-request-live-from'
+            tooltip='Allows you to set a date and time in which your change will only become active. All dates are displayed in your local timezone.'
+          >
+            Schedule Change
+          </FieldLabel>
+          <Row>
+            <DateSelect
+              id='change-request-live-from'
+              isValid={!!liveFrom?.length}
+              dateFormat='MMMM d, yyyy h:mm aa'
+              onChange={handleOnDateChange}
+              selected={liveFrom ? moment(liveFrom).toDate() : null}
+            />
+            <Button className='ml-2' onClick={handleClear} theme='secondary'>
+              Clear
+            </Button>
+          </Row>
+        </div>
+      </div>
+      {showAssignees && moment(liveFrom).isSame(currDate) && (
+        <InfoMessage>
+          <strong>Changes will take effect immediately after approval.</strong>
+        </InfoMessage>
+      )}
+      {liveFrom && moment(liveFrom).isAfter(moment()) && (
+        <InfoMessage>
+          This change will be scheduled to go live at{' '}
+          <strong>
+            {moment(liveFrom).format('Do MMM YYYY hh:mma')} (
+            {Intl.DateTimeFormat().resolvedOptions().timeZone} Time).
+          </strong>
+        </InfoMessage>
+      )}
+      {!changeRequest &&
+        showAssignees &&
+        !Utils.getFlagsmithHasFeature('disable_users_as_reviewers') && (
+          <FormGroup className='mb-4'>
+            <div className='form-group full-width'>
+              <FieldLabel tooltip='Assignees will be able to review and approve the change request'>
+                Assignees
+              </FieldLabel>
+              <div>
+                {!Utils.getFlagsmithHasFeature(
+                  'disable_users_as_reviewers',
+                ) && (
+                  <Row>
+                    <strong style={{ width: 70 }}> Users: </strong>
+                    {ownerUsers.map((u) => (
+                      <Row
+                        key={u.id}
+                        onClick={() => removeOwner(u.id)}
+                        className='chip'
+                        style={{ marginBottom: 4, marginTop: 4 }}
+                      >
+                        <span className='font-weight-bold'>
+                          {getUserDisplayName(u)}
+                        </span>
+                        <span className='chip-icon'>
+                          <Icon name='close' width={18} />
+                        </span>
+                      </Row>
+                    ))}
+                    <Button theme='text' onClick={() => setShowUsers(true)}>
+                      Add user
+                    </Button>
+                  </Row>
+                )}
                 <Row>
-                  <DateSelect
-                    id='change-request-live-from'
-                    isValid={!!liveFrom?.length}
-                    dateFormat='MMMM d, yyyy h:mm aa'
-                    onChange={handleOnDateChange}
-                    selected={liveFrom ? moment(liveFrom).toDate() : null}
-                  />
-                  <Button
-                    className='ml-2'
-                    onClick={handleClear}
-                    theme='secondary'
-                  >
-                    Clear
+                  <strong style={{ width: 70 }}> Groups: </strong>
+                  {ownerGroups?.map((u) => (
+                    <Row
+                      key={u.id}
+                      onClick={() => removeOwner(u.id, false)}
+                      className='chip'
+                      style={{ marginBottom: 4, marginTop: 4 }}
+                    >
+                      <span className='font-weight-bold'>{u.name}</span>
+                      <span className='chip-icon'>
+                        <Icon name='close' width={18} />
+                      </span>
+                    </Row>
+                  ))}
+                  <Button theme='text' onClick={() => setShowGroups(true)}>
+                    Add group
                   </Button>
                 </Row>
               </div>
             </div>
-            {showAssignees && moment(liveFrom).isSame(currDate) && (
-              <InfoMessage>
-                <strong>
-                  Changes will take effect immediately after approval.
-                </strong>
-              </InfoMessage>
-            )}
-            {liveFrom && moment(liveFrom).isAfter(moment()) && (
-              <InfoMessage>
-                This change will be scheduled to go live at{' '}
-                <strong>
-                  {moment(liveFrom).format('Do MMM YYYY hh:mma')} (
-                  {Intl.DateTimeFormat().resolvedOptions().timeZone} Time).
-                </strong>
-              </InfoMessage>
-            )}
-            {!changeRequest &&
-              showAssignees &&
-              !Utils.getFlagsmithHasFeature('disable_users_as_reviewers') && (
-                <FormGroup className='mb-4'>
-                  <div className='form-group full-width'>
-                    <FieldLabel tooltip='Assignees will be able to review and approve the change request'>
-                      Assignees
-                    </FieldLabel>
-                    <div>
-                      {!Utils.getFlagsmithHasFeature(
-                        'disable_users_as_reviewers',
-                      ) && (
-                        <Row>
-                          <strong style={{ width: 70 }}> Users: </strong>
-                          {ownerUsers.map((u) => (
-                            <Row
-                              key={u.id}
-                              onClick={() => removeOwner(u.id)}
-                              className='chip'
-                              style={{ marginBottom: 4, marginTop: 4 }}
-                            >
-                              <span className='font-weight-bold'>
-                                {getUserDisplayName(u)}
-                              </span>
-                              <span className='chip-icon'>
-                                <Icon name='close' width={18} />
-                              </span>
-                            </Row>
-                          ))}
-                          <Button
-                            theme='text'
-                            onClick={() => setShowUsers(true)}
-                          >
-                            Add user
-                          </Button>
-                        </Row>
-                      )}
-                      <Row>
-                        <strong style={{ width: 70 }}> Groups: </strong>
-                        {ownerGroups?.map((u) => (
-                          <Row
-                            key={u.id}
-                            onClick={() => removeOwner(u.id, false)}
-                            className='chip'
-                            style={{ marginBottom: 4, marginTop: 4 }}
-                          >
-                            <span className='font-weight-bold'>{u.name}</span>
-                            <span className='chip-icon'>
-                              <Icon name='close' width={18} />
-                            </span>
-                          </Row>
-                        ))}
-                        <Button
-                          theme='text'
-                          onClick={() => setShowGroups(true)}
-                        >
-                          Add group
-                        </Button>
-                      </Row>
-                    </div>
-                  </div>
-                </FormGroup>
-              )}
-            {!changeRequest &&
-              !Utils.getFlagsmithHasFeature('disable_users_as_reviewers') && (
-                <UserSelect
-                  users={users.filter((v) => v.id !== user?.id)}
-                  value={approvals.map((v) => v.user)}
-                  onAdd={addOwner}
-                  onRemove={removeOwner}
-                  isOpen={showUsers}
-                  onToggle={() => setShowUsers(!showUsers)}
-                />
-              )}
-            {!changeRequest && (
-              <MyGroupsSelect
-                orgId={organisation?.id}
-                value={approvals.map((v) => Number(v.group))}
-                onAdd={addOwner}
-                onRemove={removeOwner}
-                isOpen={showGroups}
-                onToggle={() => setShowGroups(!showGroups)}
-                size='-sm'
-              />
-            )}
-            {!changeRequest && showIgnoreConflicts && (
-              <ChangeRequestConflictCheck
-                action={isScheduledChange ? 'publish' : 'create'}
-                projectId={projectId!}
-                environmentId={environmentId!}
-                featureId={featureId!}
-                featureStates={featureStates || []}
-                liveFrom={liveFrom}
-                ignoreConflicts={ignoreConflicts}
-                onIgnoreConflictsChange={setIgnoreConflicts}
-                onHasChangesChange={setHasChanges}
-              />
-            )}
-            <FormGroup className='text-right mt-2'>
-              <Button
-                id='confirm-cancel-plan'
-                className='btn btn-primary'
-                disabled={!isValid}
-                onClick={save}
-              >
-                {changeRequest ? 'Update' : 'Create'}
-              </Button>
-            </FormGroup>
-          </div>
-        )
-      }}
-    </OrganisationProvider>
+          </FormGroup>
+        )}
+      {!changeRequest &&
+        !Utils.getFlagsmithHasFeature('disable_users_as_reviewers') && (
+          <UserSelect
+            users={users.filter((v) => v.id !== user?.id)}
+            value={approvals.map((v) => v.user)}
+            onAdd={addOwner}
+            onRemove={removeOwner}
+            isOpen={showUsers}
+            onToggle={() => setShowUsers(!showUsers)}
+          />
+        )}
+      {!changeRequest && (
+        <MyGroupsSelect
+          orgId={organisation?.id}
+          value={approvals.map((v) => Number(v.group))}
+          onAdd={addOwner}
+          onRemove={removeOwner}
+          isOpen={showGroups}
+          onToggle={() => setShowGroups(!showGroups)}
+          size='-sm'
+        />
+      )}
+      {!changeRequest && showIgnoreConflicts && (
+        <ChangeRequestConflictCheck
+          action={isScheduledChange ? 'publish' : 'create'}
+          projectId={projectId!}
+          environmentId={environmentId!}
+          featureId={featureId!}
+          featureStates={featureStates || []}
+          liveFrom={liveFrom}
+          ignoreConflicts={ignoreConflicts}
+          onIgnoreConflictsChange={setIgnoreConflicts}
+          onHasChangesChange={setHasChanges}
+        />
+      )}
+      <FormGroup className='text-right mt-2'>
+        <Button
+          id='confirm-cancel-plan'
+          className='btn btn-primary'
+          disabled={!isValid}
+          onClick={save}
+        >
+          {changeRequest ? 'Update' : 'Create'}
+        </Button>
+      </FormGroup>
+    </div>
   )
 }
 

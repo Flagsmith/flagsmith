@@ -1,13 +1,13 @@
+import { useOrganisationProjects } from 'common/hooks/useOrganisationData'
 import React, { FC, Ref, useState } from 'react'
 import { EditPermissionsModal } from './EditPermissions'
-import { Project, Role, User, UserGroupSummary } from 'common/types/responses'
+import { Role, User, UserGroupSummary } from 'common/types/responses'
 import Tabs from './navigation/TabMenu/Tabs'
 import TabItem from './navigation/TabMenu/TabItem'
 import Input from './base/forms/Input'
 import Utils from 'common/utils/utils'
 import RolePermissionsList from './RolePermissionsList'
 import ProjectFilter from './ProjectFilter'
-import OrganisationStore from 'common/stores/organisation-store'
 import PlanBasedAccess from './PlanBasedAccess'
 import WarningMessage from './WarningMessage'
 import EmptyState from './EmptyState'
@@ -36,7 +36,7 @@ const PermissionsTabs: FC<PermissionsTabsType> = ({
 }) => {
   const [searchProject, setSearchProject] = useState<string>('')
   const [searchEnv, setSearchEnv] = useState<string>('')
-  const projectData: Project[] | undefined = OrganisationStore.getProjects()
+  const { data: projectData } = useOrganisationProjects()
   const [project, setProject] = useState<string>('')
   const { environments, isError, isLoading, refetch } =
     useSortedProjectEnvironments(Number(project) || undefined)

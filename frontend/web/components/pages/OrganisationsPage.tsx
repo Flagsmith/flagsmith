@@ -21,7 +21,6 @@ const OrganisationsPage: FC = () => {
 
   const onSave = (id: number) => {
     AppActions.selectOrganisation(id)
-    AppActions.getOrganisation(id)
     history.push(Utils.getOrganisationHomePage(id))
   }
   return (
@@ -103,7 +102,6 @@ const OrganisationsPage: FC = () => {
                       id={`organisation-select-${i}`}
                       onClick={() => {
                         AppActions.selectOrganisation(id)
-                        AppActions.getOrganisation(id)
                         history.push(Utils.getOrganisationHomePage())
                       }}
                       className='clickable col-md-6 col-xl-3'

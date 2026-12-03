@@ -139,7 +139,6 @@ const GitHubSetupPage: FC<GitHubSetupPageType> = ({ location }) => {
                 onChange={(organisationId) => {
                   setOrganisation(`${organisationId}`)
                   AppActions.selectOrganisation(organisationId)
-                  AppActions.getOrganisation(organisationId)
                 }}
               />
             </div>

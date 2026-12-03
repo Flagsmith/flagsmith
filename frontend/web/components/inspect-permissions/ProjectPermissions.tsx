@@ -1,15 +1,14 @@
+import { useOrganisationProjects } from 'common/hooks/useOrganisationData'
 import React, { useState } from 'react'
 import PanelSearch from 'components/PanelSearch'
-import { Project } from 'common/types/responses'
 
 import Utils from 'common/utils/utils'
 
-import OrganisationStore from 'common/stores/organisation-store'
 import Input from 'components/base/forms/Input'
 import ExpandablePermissionsList from './ExpandablePermissionsList'
 
 const ProjectPermissions = ({ userId }: { userId?: number }) => {
-  const projectData: Project[] = OrganisationStore.getProjects()
+  const { data: projectData } = useOrganisationProjects()
   const [searchProject, setSearchProject] = useState<string>('')
   const filteredProjects =
     projectData &&

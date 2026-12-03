@@ -1,5 +1,5 @@
+import { useRemoveOrganisationUserMutation } from 'common/services/useUser'
 import React, { useMemo } from 'react'
-import AppActions from 'common/dispatcher/app-actions'
 import Constants from 'common/constants'
 import {
   decorateUsersForSort,
@@ -76,6 +76,7 @@ const OrganisationUsersTable: React.FC<OrganisationUsersTableProps> = ({
     )
   }
 
+  const [removeUser] = useRemoveOrganisationUserMutation()
   const deleteUser = (id: number, userDisplayName: string) => {
     openConfirm({
       body: (
@@ -86,7 +87,10 @@ const OrganisationUsersTable: React.FC<OrganisationUsersTableProps> = ({
         </div>
       ),
       destructive: true,
-      onYes: () => AppActions.deleteUser(id),
+      onYes: () =>
+        removeUser({ organisationId: organisation.id, userId: id })
+          .unwrap()
+          .then(() => API.trackEvent(Constants.events.DELETE_USER)),
       title: 'Delete User',
       yesText: 'Confirm',
     })

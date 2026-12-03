@@ -447,7 +447,6 @@ const controller = {
           )
           if (foundOrganisation) {
             store.organisation = foundOrganisation
-            AppActions.getOrganisation(orgId)
           }
         }
         syncOrganisationsToRtk()

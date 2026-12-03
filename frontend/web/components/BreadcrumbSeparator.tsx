@@ -247,7 +247,6 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
   }
   const goOrganisation = (organisation: Organisation) => {
     AppActions.selectOrganisation(organisation.id)
-    AppActions.getOrganisation(organisation.id)
     history.push(Utils.getOrganisationHomePage())
     setOpen(false)
   }

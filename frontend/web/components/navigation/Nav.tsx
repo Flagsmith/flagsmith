@@ -3,7 +3,7 @@ import { useHistory, useLocation } from 'react-router-dom'
 import { useCurrentUser } from 'common/hooks/useCurrentUser'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import EnvironmentAside from './EnvironmentAside'
-import { Project as ProjectType } from 'common/types/responses'
+import { useCurrentProject } from 'common/hooks/useCurrentProject'
 import { AsyncStorage } from 'polyfill-react-native'
 import ProjectNavbar from './navbars/ProjectNavbar'
 import OrganisationNavbar from './navbars/OrganisationNavbar'
@@ -14,18 +14,12 @@ type NavType = {
   environmentId: string | undefined
   projectId: number
   header?: ReactNode
-  activeProject: ProjectType | undefined
 }
 
-const Nav: FC<NavType> = ({
-  activeProject,
-  children,
-  environmentId,
-  header,
-  projectId,
-}) => {
+const Nav: FC<NavType> = ({ children, environmentId, header, projectId }) => {
   const user = useCurrentUser()
   const organisation = useCurrentOrganisation()
+  const activeProject = useCurrentProject()
   const [lastEnvironmentId, setLastEnvironmentId] = useState()
   const [lastProjectId, setLastProjectId] = useState()
 

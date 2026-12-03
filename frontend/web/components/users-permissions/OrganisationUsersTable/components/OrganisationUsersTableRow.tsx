@@ -1,3 +1,4 @@
+import { useUpdateOrganisationUserRoleMutation } from 'common/services/useUser'
 import React from 'react'
 import { Organisation, User } from 'common/types/responses'
 import classNames from 'classnames'
@@ -8,7 +9,6 @@ import map from 'lodash/map'
 import Utils from 'common/utils/utils'
 import UserAction from 'components/UserAction'
 import LastLogin from './LastLogin'
-import AppActions from 'common/dispatcher/app-actions'
 import { getPlanBasedOption } from 'components/PlanBasedAccess'
 import InactiveMembershipChip from 'components/users-permissions/InactiveMembershipChip'
 
@@ -33,8 +33,17 @@ const OrganisationUsersTableRow: React.FC<OrganisationUsersTableRowProps> = ({
   const isAdmin = useIsOrganisationAdmin()
   const { email, first_name, id, last_login, last_name, role } = user
   const isActiveUser = id === currentUserId
+  const [updateUserRole] = useUpdateOrganisationUserRoleMutation()
   const roleChanged = (id: number, { value: role }: { value: string }) => {
-    AppActions.updateUserRole(id, role)
+    updateUserRole({ organisationId: organisation.id, role, userId: id })
+      .unwrap()
+      .then(() => API.trackEvent(Constants.events.UPDATE_USER_ROLE))
+      .catch(() =>
+        toast(
+          "Failed to update this user's role. Please try again later",
+          'danger',
+        ),
+      )
   }
   return (
     <Row

@@ -38,6 +38,7 @@ import {
   FeatureType,
   LifecycleStage,
   TrustRelationshipClaimRule,
+  InviteLink,
 } from './responses'
 import { UtmsType } from './utms'
 
@@ -306,6 +307,14 @@ export type Req = {
   getEnvironments: {
     projectId: number
   }
+  removeOrganisationUser: { organisationId: number; userId: number }
+  updateOrganisationUserRole: {
+    organisationId: number
+    userId: number
+    role: string
+  }
+  getInviteLinks: { organisationId: number }
+  regenerateInviteLink: { organisationId: number; link: InviteLink }
   getAllEnvironments: {
     projectId: number
   }

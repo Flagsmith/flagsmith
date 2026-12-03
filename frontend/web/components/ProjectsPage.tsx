@@ -1,6 +1,5 @@
 import React, { FC } from 'react'
 import ProjectManageWidget from './ProjectManageWidget'
-import OrganisationProvider from 'common/providers/OrganisationProvider'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Project from 'common/project'
 import { onPaymentLoad } from './modals/payment/onPaymentLoad'
@@ -15,17 +14,11 @@ interface RouteParams {
 const ProjectsPage: FC = () => {
   const match = useRouteMatch<RouteParams>()
   return (
-    <OrganisationProvider id={Utils.getOrganisationIdFromUrl(match)}>
-      {() => {
-        return (
-          <div className='app-container container'>
-            <ProjectManageWidget
-              organisationId={Utils.getOrganisationIdFromUrl(match)}
-            />
-          </div>
-        )
-      }}
-    </OrganisationProvider>
+    <div className='app-container container'>
+      <ProjectManageWidget
+        organisationId={Utils.getOrganisationIdFromUrl(match)}
+      />
+    </div>
   )
 }
 

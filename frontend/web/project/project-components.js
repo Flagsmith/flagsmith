@@ -10,7 +10,6 @@ import CodeHelp from 'components/CodeHelp'
 import AccountStore from 'common/stores/account-store'
 import Tooltip from 'components/Tooltip'
 import AccountProvider from 'common/providers/AccountProvider'
-import OrganisationProvider from 'common/providers/OrganisationProvider'
 import Panel from 'components/base/grid/Panel'
 import { checkmarkCircle } from 'ionicons/icons'
 import { IonIcon } from '@ionic/react'
@@ -30,7 +29,6 @@ window.ES6Component = ES6Component
 window.AccountProvider = AccountProvider
 window.AccountStore = AccountStore
 window.FeatureListProvider = FeatureListProvider
-window.OrganisationProvider = OrganisationProvider
 
 window.Paging = Paging
 

@@ -18,7 +18,6 @@ import Project from 'common/project'
 import AccountStore from 'common/stores/account-store'
 import { Account } from 'common/types/responses'
 import CheckboxGroup from 'components/base/forms/CheckboxGroup'
-import OrganisationStore from 'common/stores/organisation-store'
 import { useUpdateOnboardingMutation } from 'common/services/useOnboarding'
 import { organisationService } from 'common/services/useOrganisation'
 import { getStore } from 'common/store'
@@ -73,8 +72,8 @@ const CreateOrganisationPage: React.FC = () => {
     AccountStore.on('change', onChangeAccountStore)
     AccountStore.on('saved', onSave)
     return () => {
-      OrganisationStore.off('change', onChangeAccountStore)
-      OrganisationStore.off('saved', onSave)
+      AccountStore.off('change', onChangeAccountStore)
+      AccountStore.off('saved', onSave)
     }
   }, [hosting, history, showHostingPreferences, updateTools])
 

@@ -36,7 +36,6 @@ const CurrentProjectGate: FC<CurrentProjectGateProps> = ({
   useEffect(() => {
     if (projectOrganisation && projectOrganisation !== organisation?.id) {
       AppActions.selectOrganisation(projectOrganisation)
-      AppActions.getOrganisation(projectOrganisation)
     }
   }, [projectOrganisation, organisation?.id])
 

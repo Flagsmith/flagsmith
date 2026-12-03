@@ -26,7 +26,6 @@ import { getCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import withCurrentOrganisation from 'common/hooks/withCurrentOrganisation'
 import { getCurrentUser } from 'common/hooks/useCurrentUser'
 import OrganisationLimit from './OrganisationLimit'
-import OrganisationStore from 'common/stores/organisation-store'
 import ScrollToTop from './ScrollToTop'
 import AnnouncementPerPage from './AnnouncementPerPage'
 import Announcement from './Announcement'
@@ -99,7 +98,6 @@ const App = class extends Component {
       amplitude.add(sessionReplayTracking)
     }
     getBuildVersion(getStore(), {})
-    this.listenTo(OrganisationStore, 'change', () => this.forceUpdate())
     if (AccountStore.model) {
       this.onLogin()
     }
@@ -231,7 +229,6 @@ const App = class extends Component {
               (org.id !== lastOrg.id && this.getEnvironmentId(this.props))
             ) {
               AppActions.selectOrganisation(lastOrg.id)
-              AppActions.getOrganisation(lastOrg.id)
             }
 
             this.props.history.replace(
@@ -301,9 +298,6 @@ const App = class extends Component {
     ) {
       return <Maintenance />
     }
-    const activeProject = OrganisationStore.getProject(projectId)
-    const projectNotLoaded =
-      document.location.href.includes('project/') && !activeProject
 
     if (this.props.isLoading) {
       return (
@@ -392,20 +386,13 @@ const App = class extends Component {
                     )}
                   </>
                 }
-                activeProject={activeProject}
                 projectId={projectId}
                 environmentId={environmentId}
               >
                 <div>
-                  {projectNotLoaded ? (
-                    <div className='text-center'>
-                      <Loader />
-                    </div>
-                  ) : (
-                    <CurrentProjectGate projectId={projectId || undefined}>
-                      {this.props.children}
-                    </CurrentProjectGate>
-                  )}
+                  <CurrentProjectGate projectId={projectId || undefined}>
+                    {this.props.children}
+                  </CurrentProjectGate>
                 </div>
               </Nav>
             )

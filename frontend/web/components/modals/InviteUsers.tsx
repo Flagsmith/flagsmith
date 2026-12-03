@@ -8,7 +8,6 @@ import Icon from 'components/icons/Icon'
 import { IonIcon } from '@ionic/react'
 import { getPlanBasedOption } from 'components/PlanBasedAccess'
 import InputGroup from 'components/base/forms/InputGroup'
-import OrganisationProvider from 'common/providers/OrganisationProvider'
 import Utils from 'common/utils/utils'
 import every from 'lodash/every'
 import map from 'lodash/map'
@@ -56,7 +55,7 @@ const CustomMultiValue = (props: MultiValueProps<GroupOption>) => {
 type GroupOption = { label: string; value: number }
 
 const InviteUsers: FC = () => {
-  const [createUserInvite, { isLoading }] = useCreateUserInviteMutation()
+  const [createUserInvite, { error, isLoading }] = useCreateUserInviteMutation()
 
   const [invites, setInvites] = useState<Invite[]>([
     { emailAddress: '', temporaryId: Utils.GUID() },
@@ -128,201 +127,189 @@ const InviteUsers: FC = () => {
   }
 
   return (
-    <OrganisationProvider>
-      {({ error, isSaving }: { error: string | null; isSaving: boolean }) => (
-        <div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (!orgId) return
-              createUserInvite(getPayload(invites, orgId))
-                .then(() => {
-                  toast('Invite sent successfully')
-                })
-                .catch((error) => {
-                  toast('Error sending invite', 'error')
-                  console.error(error)
-                })
-            }}
-          >
-            <div
-              className='modal-body px-4 pt-4'
-              style={{ overflowY: 'unset' }}
-            >
-              <Row>
-                <Flex>
-                  <label>Email</label>
-                </Flex>
-                <Flex>
-                  <label className='ml-3'>Built-in role</label>
-                </Flex>
-                <Flex>
-                  <label className='ml-3'>Groups</label>
-                </Flex>
-              </Row>
-              {invites.map((invite, index) => (
-                <Row
-                  className='mb-2 align-items-start '
-                  key={invite.temporaryId}
-                >
-                  <Flex>
-                    <InputGroup
-                      className='mb-2'
-                      inputProps={{
-                        className: 'full-width',
-                        name: 'inviteEmail',
-                        ref: index === 0 ? inputRef : undefined,
-                      }}
-                      onChange={(e) =>
-                        onChange(
-                          invite.temporaryId,
-                          'emailAddress',
-                          Utils.safeParseEventValue(e),
-                        )
-                      }
-                      value={invite.emailAddress}
-                      isValid={isValid}
-                      type='text'
-                      placeholder='Email'
-                    />
-                  </Flex>
-                  <Flex className='mb-2'>
-                    <Select
-                      data-test='select-role'
-                      placeholder='Select a role'
-                      value={invite.role}
-                      onChange={(role) =>
-                        onChange(invite.temporaryId, 'role', role)
-                      }
-                      className='pl-2 react-select'
-                      options={map(Constants.roles, (label, value) =>
-                        value === 'ADMIN'
-                          ? {
-                              label,
-                              value,
-                            }
-                          : getPlanBasedOption(
-                              {
-                                label,
-                                value,
-                              },
-                              'RBAC',
-                            ),
-                      )}
-                    />
-                  </Flex>
-                  <Flex className='mb-2 position-relative'>
-                    <Select
-                      data-test='select-group'
-                      placeholder='Select a group'
-                      value={invite?.groups?.map((inviteGroup) => {
-                        return groupOptions?.find(
-                          (g) => g.value === inviteGroup,
-                        )
-                      })}
-                      options={groupOptions}
-                      className='pl-2 react-select'
-                      isMulti={true}
-                      cropWithEllipsis={true}
-                      components={{
-                        ClearIndicator: () => null,
-                        MultiValue: CustomMultiValue,
-                        MultiValueContainer: () => null,
-                      }}
-                      onChange={(options: GroupOption[]) =>
-                        onChange(
-                          invite.temporaryId,
-                          'groups',
-                          options.map((o) => o.value),
-                        )
-                      }
-                      styles={{
-                        control: (base: any) => ({
-                          ...base,
-                          height: 'auto !important',
-                          minHeight: '44px',
-                        }),
-                        multiValue: (base: any) => ({
-                          ...base,
-                        }),
-                        valueContainer: (base: any) => ({
-                          ...base,
-                          gap: '4px',
-                          lineHeight: '22px',
-                          paddingBottom: '6px !important',
-                          paddingTop: '6px  !important',
-                        }),
-                      }}
-                    />
-                  </Flex>
-                  {invites.length > 1 ? (
-                    <div className='ml-2'>
-                      <IconButton
-                        variant='secondary'
-                        size='large'
-                        aria-label={`Remove invite ${index + 1}`}
-                        id='delete-invite'
-                        onClick={() => deleteInvite(invite.temporaryId)}
-                        className='mb-2'
-                      >
-                        <Icon width={20} name='trash-2' />
-                      </IconButton>
-                    </div>
-                  ) : (
-                    <div />
-                  )}
-                </Row>
-              ))}
-
-              <div className='text-right mt-4'>
-                <Button
-                  theme='outline'
-                  size='small'
-                  id='btn-add-invite'
-                  disabled={isSaving || isLoading || !isValid()}
-                  type='button'
-                  onClick={() =>
-                    setInvites([
-                      ...invites,
-                      { emailAddress: '', temporaryId: Utils.GUID() },
-                    ])
+    <div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!orgId) return
+          createUserInvite(getPayload(invites, orgId))
+            .then(() => {
+              toast('Invite sent successfully')
+            })
+            .catch((error) => {
+              toast('Error sending invite', 'error')
+              console.error(error)
+            })
+        }}
+      >
+        <div className='modal-body px-4 pt-4' style={{ overflowY: 'unset' }}>
+          <Row>
+            <Flex>
+              <label>Email</label>
+            </Flex>
+            <Flex>
+              <label className='ml-3'>Built-in role</label>
+            </Flex>
+            <Flex>
+              <label className='ml-3'>Groups</label>
+            </Flex>
+          </Row>
+          {invites.map((invite, index) => (
+            <Row className='mb-2 align-items-start ' key={invite.temporaryId}>
+              <Flex>
+                <InputGroup
+                  className='mb-2'
+                  inputProps={{
+                    className: 'full-width',
+                    name: 'inviteEmail',
+                    ref: index === 0 ? inputRef : undefined,
+                  }}
+                  onChange={(e) =>
+                    onChange(
+                      invite.temporaryId,
+                      'emailAddress',
+                      Utils.safeParseEventValue(e),
+                    )
                   }
-                >
-                  <Icon name='plus' width={16} />
-                  {isSaving ? 'Sending' : 'Invite additional member'}
-                </Button>
-              </div>
-
-              <div className='mt-5'>
-                Users without administrator privileges will need to be invited
-                to individual projects.
-                <div>
-                  <Button
-                    theme='text'
-                    target='_blank'
-                    href='https://docs.flagsmith.com/system-administration/rbac'
-                    className='fw-normal'
+                  value={invite.emailAddress}
+                  isValid={isValid}
+                  type='text'
+                  placeholder='Email'
+                />
+              </Flex>
+              <Flex className='mb-2'>
+                <Select
+                  data-test='select-role'
+                  placeholder='Select a role'
+                  value={invite.role}
+                  onChange={(role) =>
+                    onChange(invite.temporaryId, 'role', role)
+                  }
+                  className='pl-2 react-select'
+                  options={map(Constants.roles, (label, value) =>
+                    value === 'ADMIN'
+                      ? {
+                          label,
+                          value,
+                        }
+                      : getPlanBasedOption(
+                          {
+                            label,
+                            value,
+                          },
+                          'RBAC',
+                        ),
+                  )}
+                />
+              </Flex>
+              <Flex className='mb-2 position-relative'>
+                <Select
+                  data-test='select-group'
+                  placeholder='Select a group'
+                  value={invite?.groups?.map((inviteGroup) => {
+                    return groupOptions?.find((g) => g.value === inviteGroup)
+                  })}
+                  options={groupOptions}
+                  className='pl-2 react-select'
+                  isMulti={true}
+                  cropWithEllipsis={true}
+                  components={{
+                    ClearIndicator: () => null,
+                    MultiValue: CustomMultiValue,
+                    MultiValueContainer: () => null,
+                  }}
+                  onChange={(options: GroupOption[]) =>
+                    onChange(
+                      invite.temporaryId,
+                      'groups',
+                      options.map((o) => o.value),
+                    )
+                  }
+                  styles={{
+                    control: (base: any) => ({
+                      ...base,
+                      height: 'auto !important',
+                      minHeight: '44px',
+                    }),
+                    multiValue: (base: any) => ({
+                      ...base,
+                    }),
+                    valueContainer: (base: any) => ({
+                      ...base,
+                      gap: '4px',
+                      lineHeight: '22px',
+                      paddingBottom: '6px !important',
+                      paddingTop: '6px  !important',
+                    }),
+                  }}
+                />
+              </Flex>
+              {invites.length > 1 ? (
+                <div className='ml-2'>
+                  <IconButton
+                    variant='secondary'
+                    size='large'
+                    aria-label={`Remove invite ${index + 1}`}
+                    id='delete-invite'
+                    onClick={() => deleteInvite(invite.temporaryId)}
+                    className='mb-2'
                   >
-                    Learn about User Roles.
-                  </Button>
+                    <Icon width={20} name='trash-2' />
+                  </IconButton>
                 </div>
-              </div>
-              {error && <ErrorMessage error={error} />}
-            </div>
-            <div className='modal-footer pt-5'>
+              ) : (
+                <div />
+              )}
+            </Row>
+          ))}
+
+          <div className='text-right mt-4'>
+            <Button
+              theme='outline'
+              size='small'
+              id='btn-add-invite'
+              disabled={isLoading || !isValid()}
+              type='button'
+              onClick={() =>
+                setInvites([
+                  ...invites,
+                  { emailAddress: '', temporaryId: Utils.GUID() },
+                ])
+              }
+            >
+              <Icon name='plus' width={16} />
+              {isLoading ? 'Sending' : 'Invite additional member'}
+            </Button>
+          </div>
+
+          <div className='mt-5'>
+            Users without administrator privileges will need to be invited to
+            individual projects.
+            <div>
               <Button
-                id='btn-send-invite'
-                disabled={isSaving || !isValid()}
-                onClick={() => closeModal()}
-                type='submit'
+                theme='text'
+                target='_blank'
+                href='https://docs.flagsmith.com/system-administration/rbac'
+                className='fw-normal'
               >
-                {isSaving ? 'Sending' : 'Send Invitation'}
+                Learn about User Roles.
               </Button>
             </div>
-          </form>
+          </div>
+          {error && <ErrorMessage error={error} />}
         </div>
-      )}
-    </OrganisationProvider>
+        <div className='modal-footer pt-5'>
+          <Button
+            id='btn-send-invite'
+            disabled={isLoading || !isValid()}
+            onClick={() => closeModal()}
+            type='submit'
+          >
+            {isLoading ? 'Sending' : 'Send Invitation'}
+          </Button>
+        </div>
+      </form>
+    </div>
   )
 }
 

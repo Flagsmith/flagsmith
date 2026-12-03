@@ -1,3 +1,9 @@
+import {
+  useOrganisationInviteLinks,
+  useOrganisationSubscriptionMeta,
+  useOrganisationUsers,
+} from 'common/hooks/useOrganisationData'
+import { useRegenerateInviteLinkMutation } from 'common/services/useInviteLink'
 import React, { FC, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import JSONReference from 'components/JSONReference'
@@ -10,10 +16,8 @@ import Constants from 'common/constants'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import InviteUsersModal from 'components/modals/InviteUsers'
 import InfoMessage from 'components/InfoMessage'
-import OrganisationProvider from 'common/providers/OrganisationProvider'
 import AccountStore from 'common/stores/account-store'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import AccountProvider from 'common/providers/AccountProvider'
 import {
   Invite,
   InviteLink,
@@ -25,7 +29,6 @@ import {
 import CreateGroup from 'components/modals/CreateGroup'
 import UserGroupList from 'components/UserGroupList'
 import { useGetRolesQuery } from 'common/services/useRole'
-import AppActions from 'common/dispatcher/app-actions'
 import { RouterChildContext, useHistory } from 'react-router-dom'
 import Input from 'components/base/forms/Input'
 import ErrorMessage from 'components/ErrorMessage'
@@ -56,7 +59,7 @@ const noEmailProvider = `You must configure an email provider before using email
 type UsersAndPermissionsInnerType = {
   organisation: Organisation
   error: any
-  invalidateInviteLink: typeof AppActions.invalidateInviteLink
+  invalidateInviteLink: (link: InviteLink) => void
   inviteLinks: InviteLink[] | null
   isLoading: boolean
   users: User[]
@@ -384,11 +387,11 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
                                             openConfirm({
                                               body: 'This will generate a new invite link for the selected role, users will no longer be able to use the existing one. Are you sure?',
                                               onYes: () => {
-                                                invalidateInviteLink(
-                                                  inviteLinks.find(
-                                                    (f) => f.role === role,
-                                                  ),
+                                                const link = inviteLinks?.find(
+                                                  (f) => f.role === role,
                                                 )
+                                                if (link)
+                                                  invalidateInviteLink(link)
                                               },
                                               title: 'Regenerate Invite Link',
                                               yesText: 'Confirm',
@@ -605,41 +608,31 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
 const UsersAndPermissionsPage: FC<UsersAndPermissionsPageType> = ({
   router,
 }) => {
+  const organisation = useCurrentOrganisation()
+  const users = useOrganisationUsers()
+  const inviteLinks = useOrganisationInviteLinks()
+  const subscriptionMeta = useOrganisationSubscriptionMeta()
+  const [regenerateInviteLink, { error }] = useRegenerateInviteLinkMutation()
+  if (!organisation) {
+    return (
+      <div className='text-center'>
+        <Loader />
+      </div>
+    )
+  }
   return (
-    <AccountProvider>
-      {({ organisation }: { organisation: Organisation | null }) => (
-        <OrganisationProvider id={organisation?.id}>
-          {({
-            error,
-            invalidateInviteLink,
-            inviteLinks,
-            isLoading,
-            subscriptionMeta,
-            users,
-          }) => {
-            if (!organisation) {
-              return (
-                <div className='text-center'>
-                  <Loader />
-                </div>
-              )
-            }
-            return (
-              <UsersAndPermissionsInner
-                router={router}
-                organisation={organisation}
-                error={error}
-                invalidateInviteLink={invalidateInviteLink}
-                inviteLinks={inviteLinks}
-                isLoading={isLoading}
-                users={users}
-                subscriptionMeta={subscriptionMeta}
-              />
-            )
-          }}
-        </OrganisationProvider>
-      )}
-    </AccountProvider>
+    <UsersAndPermissionsInner
+      router={router}
+      organisation={organisation}
+      error={error}
+      invalidateInviteLink={(link) =>
+        regenerateInviteLink({ link, organisationId: organisation.id })
+      }
+      inviteLinks={inviteLinks.data ?? null}
+      isLoading={users.isLoading}
+      users={users.data ?? []}
+      subscriptionMeta={subscriptionMeta.data ?? null}
+    />
   )
 }
 

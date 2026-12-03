@@ -32,28 +32,10 @@ const AppActions = Object.assign({}, BaseAppActions, {
       targetingKey,
     })
   },
-  createProject(name) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.CREATE_PROJECT,
-      name,
-    })
-  },
 
   deleteOrganisation() {
     Dispatcher.handleViewAction({
       actionType: Actions.DELETE_ORGANISATION,
-    })
-  },
-  deleteProject(id) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.DELETE_PROJECT,
-      id,
-    })
-  },
-  deleteUser(id) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.DELETE_USER,
-      id,
     })
   },
   disableTwoFactor() {
@@ -135,18 +117,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
       actionType: Actions.ENABLE_TWO_FACTOR,
     })
   },
-  getOrganisation(organisationId) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.GET_ORGANISATION,
-      id: organisationId,
-    })
-  },
-  invalidateInviteLink(link) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.INVALIDATE_INVITE_LINK,
-      link,
-    })
-  },
   oauthLogin(oauthType, data) {
     Dispatcher.handleViewAction({
       actionType: Actions.OAUTH,
@@ -159,12 +129,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
       actionType: Actions.REFRESH_FEATURES,
       environmentId,
       projectId,
-    })
-  },
-  refreshOrganisation() {
-    Dispatcher.handleViewAction({
-      actionType: Actions.GET_ORGANISATION,
-      force: true,
     })
   },
   resetPassword(data) {
@@ -190,13 +154,6 @@ const AppActions = Object.assign({}, BaseAppActions, {
     Dispatcher.handleViewAction({
       actionType: Actions.UPDATE_SUBSCRIPTION,
       hostedPageId,
-    })
-  },
-  updateUserRole(id, role) {
-    Dispatcher.handleViewAction({
-      actionType: Actions.UPDATE_USER_ROLE,
-      id,
-      role,
     })
   },
 })

@@ -1,11 +1,9 @@
-import { FC, useEffect, useState } from 'react'
+import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
+import { FC, useState } from 'react'
 import moment from 'moment/moment'
 import { useGetScheduledChangeRequestsQuery } from 'common/services/useChangeRequest'
 import { RouterChildContext } from 'react-router'
-import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import { ChangeRequestSummary, User } from 'common/types/responses'
-import OrganisationStore from 'common/stores/organisation-store'
-import AppActions from 'common/dispatcher/app-actions'
+import { ChangeRequestSummary } from 'common/types/responses'
 import { Link } from 'react-router-dom'
 import Utils from 'common/utils/utils'
 import PageTitle from 'components/PageTitle'
@@ -29,13 +27,9 @@ type ScheduledChangesPageType = {
 }
 const ScheduledChangesPage: FC<ScheduledChangesPageType> = ({ match }) => {
   const { environmentId, projectId } = match.params
-  const organisationId = useCurrentOrganisation()?.id
-  const [_, setUpdate] = useState(Date.now())
   const [page, setPage] = useState(1)
 
-  // @ts-ignore
-  const organisation = OrganisationStore.model as any
-  const users = organisation?.users as User[]
+  const { data: users } = useOrganisationUsers()
 
   const { data: dataScheduled, isLoading } = useGetScheduledChangeRequestsQuery(
     {
@@ -46,20 +40,6 @@ const ScheduledChangesPage: FC<ScheduledChangesPageType> = ({ match }) => {
     // Same args on every visit, so refetch to drop changes that went live meanwhile
     { refetchOnMountOrArgChange: true },
   )
-  useEffect(() => {
-    AppActions.getOrganisation(organisationId)
-  }, [organisationId])
-
-  useEffect(() => {
-    const forceUpdate = () => {
-      setUpdate(Date.now())
-    }
-    OrganisationStore.on('change', forceUpdate)
-
-    return () => {
-      OrganisationStore.off('change', forceUpdate)
-    }
-  }, [])
   return (
     <div
       data-test='change-requests-page'
@@ -80,7 +60,7 @@ const ScheduledChangesPage: FC<ScheduledChangesPageType> = ({ match }) => {
                 id='users-list'
                 title=''
                 className='no-pad'
-                isLoading={isLoading || !dataScheduled || !organisation}
+                isLoading={isLoading || !dataScheduled || !users}
                 paging={dataScheduled}
                 items={dataScheduled?.results}
                 renderNoResults={

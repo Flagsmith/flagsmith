@@ -1,3 +1,4 @@
+import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import React, { FC, forwardRef, useCallback, useEffect, useState } from 'react'
 import { find } from 'lodash'
 import Icon from './icons/Icon'
@@ -57,7 +58,6 @@ import {
 import MyRoleSelect from './MyRoleSelect'
 import Panel from './base/grid/Panel'
 import classNames from 'classnames'
-import OrganisationProvider from 'common/providers/OrganisationProvider'
 import { useHasPermission } from 'common/providers/Permission'
 import PlanBasedAccess from './PlanBasedAccess'
 import { PermissionRow } from './PermissionRow'
@@ -993,6 +993,7 @@ export const EditPermissionsModal = ConfigProvider(
 const rolesWidths = [250, 600, 100]
 const EditPermissions: FC<EditPermissionsType> = (props) => {
   const currentUser = useCurrentUser()
+  const organisationUsers = useOrganisationUsers()
   const organisation = useCurrentOrganisation()
   const {
     envId,
@@ -1098,147 +1099,147 @@ const EditPermissions: FC<EditPermissionsType> = (props) => {
         history={history}
       >
         <TabItem tabLabel='Users'>
-          <OrganisationProvider>
-            {({ isLoading, users }) => {
-              const permissionsByUserId = new Map(
-                permissions?.map((p) => [p.user.id, p]),
-              )
-              const sortableUsers = decorateUsersForSort(users, (user) => {
-                if (isOrgAdmin(user)) return 'Organisation Administrator'
-                if (permissionsByUserId.get(user.id)?.admin) {
-                  return `${Format.camelCase(level)} Administrator`
-                }
-                return 'Regular User'
-              })
-              return (
-                <div className='mt-4'>
-                  {isLoading && !users?.length && (
-                    <div className='centered-container'>
-                      <Loader />
-                    </div>
-                  )}
-                  {!!users?.length && (
-                    <div>
-                      <FormGroup className='panel no-pad pl-2 pr-2 panel--nested'>
-                        <div className={tabClassName}>
-                          <PanelSearch
-                            id='org-members-list'
-                            title='Users'
-                            className='panel--transparent'
-                            items={sortableUsers}
-                            itemHeight={64}
-                            sorting={userTableSorting}
-                            header={
-                              <Row className='table-header'>
-                                <Flex className='table-column px-3'>User</Flex>
-                                <Flex className='table-column'>Role</Flex>
+          {(() => {
+            const users = organisationUsers.data ?? []
+            const isLoading = organisationUsers.isLoading
+            const permissionsByUserId = new Map(
+              permissions?.map((p) => [p.user.id, p]),
+            )
+            const sortableUsers = decorateUsersForSort(users, (user) => {
+              if (isOrgAdmin(user)) return 'Organisation Administrator'
+              if (permissionsByUserId.get(user.id)?.admin) {
+                return `${Format.camelCase(level)} Administrator`
+              }
+              return 'Regular User'
+            })
+            return (
+              <div className='mt-4'>
+                {isLoading && !users?.length && (
+                  <div className='centered-container'>
+                    <Loader />
+                  </div>
+                )}
+                {!!users?.length && (
+                  <div>
+                    <FormGroup className='panel no-pad pl-2 pr-2 panel--nested'>
+                      <div className={tabClassName}>
+                        <PanelSearch
+                          id='org-members-list'
+                          title='Users'
+                          className='panel--transparent'
+                          items={sortableUsers}
+                          itemHeight={64}
+                          sorting={userTableSorting}
+                          header={
+                            <Row className='table-header'>
+                              <Flex className='table-column px-3'>User</Flex>
+                              <Flex className='table-column'>Role</Flex>
+                              <div
+                                style={{ width: '80px' }}
+                                className='table-column text-center'
+                              >
+                                Action
+                              </div>
+                            </Row>
+                          }
+                          renderRow={(user) => {
+                            const { email, first_name, id, last_name } = user
+                            const orgAdmin = isOrgAdmin(user)
+                            const onClick = () => {
+                              if (!orgAdmin) {
+                                editUserPermissions(user)
+                              }
+                            }
+                            const matchingPermissions =
+                              permissionsByUserId.get(id)
+
+                            return (
+                              <Row
+                                onClick={onClick}
+                                space
+                                className={`list-item${
+                                  orgAdmin ? '' : ' clickable'
+                                }`}
+                                key={id}
+                              >
+                                <Flex className='table-column px-3'>
+                                  <div className='mb-1 font-weight-medium d-flex align-items-center gap-2'>
+                                    <span>
+                                      {`${first_name} ${last_name}`}{' '}
+                                      {String(id) === String(currentUser?.id) &&
+                                        '(You)'}
+                                    </span>
+                                    <InactiveMembershipChip user={user} />
+                                  </div>
+                                  <div className='list-item-subtitle'>
+                                    {email}
+                                  </div>
+                                </Flex>
+                                {orgAdmin ? (
+                                  <Flex className='table-column fs-small lh-sm'>
+                                    <Tooltip
+                                      title={'Organisation Administrator'}
+                                    >
+                                      {
+                                        'Organisation administrators have all permissions enabled.<br/>To change the role of this user, visit Organisation Settings.'
+                                      }
+                                    </Tooltip>
+                                  </Flex>
+                                ) : (
+                                  <Flex
+                                    onClick={onClick}
+                                    className='table-column fs-small lh-sm'
+                                  >
+                                    {matchingPermissions &&
+                                    matchingPermissions.admin
+                                      ? `${Format.camelCase(
+                                          level,
+                                        )} Administrator`
+                                      : 'Regular User'}
+                                  </Flex>
+                                )}
                                 <div
                                   style={{ width: '80px' }}
-                                  className='table-column text-center'
+                                  className='table-column d-flex justify-content-end'
                                 >
-                                  Action
+                                  {!orgAdmin && (
+                                    <UserAction
+                                      userName={email}
+                                      canEdit
+                                      canRemove={false}
+                                      canInspectPermissions={hasRbac}
+                                      onEdit={() => editUserPermissions(user)}
+                                      onRemove={() => {}}
+                                      onInspectPermissions={() =>
+                                        inspectUserPermissions(user)
+                                      }
+                                    />
+                                  )}
                                 </div>
                               </Row>
-                            }
-                            renderRow={(user) => {
-                              const { email, first_name, id, last_name } = user
-                              const orgAdmin = isOrgAdmin(user)
-                              const onClick = () => {
-                                if (!orgAdmin) {
-                                  editUserPermissions(user)
-                                }
-                              }
-                              const matchingPermissions =
-                                permissionsByUserId.get(id)
+                            )
+                          }}
+                          renderNoResults={
+                            <div>You have no users in this organisation.</div>
+                          }
+                          filterRow={(item: User, search: string) => {
+                            const strToSearch = `${item.first_name} ${item.last_name} ${item.email}`
+                            return (
+                              strToSearch
+                                .toLowerCase()
+                                .indexOf(search.toLowerCase()) !== -1
+                            )
+                          }}
+                        />
+                      </div>
 
-                              return (
-                                <Row
-                                  onClick={onClick}
-                                  space
-                                  className={`list-item${
-                                    orgAdmin ? '' : ' clickable'
-                                  }`}
-                                  key={id}
-                                >
-                                  <Flex className='table-column px-3'>
-                                    <div className='mb-1 font-weight-medium d-flex align-items-center gap-2'>
-                                      <span>
-                                        {`${first_name} ${last_name}`}{' '}
-                                        {String(id) ===
-                                          String(currentUser?.id) && '(You)'}
-                                      </span>
-                                      <InactiveMembershipChip user={user} />
-                                    </div>
-                                    <div className='list-item-subtitle'>
-                                      {email}
-                                    </div>
-                                  </Flex>
-                                  {orgAdmin ? (
-                                    <Flex className='table-column fs-small lh-sm'>
-                                      <Tooltip
-                                        title={'Organisation Administrator'}
-                                      >
-                                        {
-                                          'Organisation administrators have all permissions enabled.<br/>To change the role of this user, visit Organisation Settings.'
-                                        }
-                                      </Tooltip>
-                                    </Flex>
-                                  ) : (
-                                    <Flex
-                                      onClick={onClick}
-                                      className='table-column fs-small lh-sm'
-                                    >
-                                      {matchingPermissions &&
-                                      matchingPermissions.admin
-                                        ? `${Format.camelCase(
-                                            level,
-                                          )} Administrator`
-                                        : 'Regular User'}
-                                    </Flex>
-                                  )}
-                                  <div
-                                    style={{ width: '80px' }}
-                                    className='table-column d-flex justify-content-end'
-                                  >
-                                    {!orgAdmin && (
-                                      <UserAction
-                                        userName={email}
-                                        canEdit
-                                        canRemove={false}
-                                        canInspectPermissions={hasRbac}
-                                        onEdit={() => editUserPermissions(user)}
-                                        onRemove={() => {}}
-                                        onInspectPermissions={() =>
-                                          inspectUserPermissions(user)
-                                        }
-                                      />
-                                    )}
-                                  </div>
-                                </Row>
-                              )
-                            }}
-                            renderNoResults={
-                              <div>You have no users in this organisation.</div>
-                            }
-                            filterRow={(item: User, search: string) => {
-                              const strToSearch = `${item.first_name} ${item.last_name} ${item.email}`
-                              return (
-                                strToSearch
-                                  .toLowerCase()
-                                  .indexOf(search.toLowerCase()) !== -1
-                              )
-                            }}
-                          />
-                        </div>
-
-                        <div id='select-portal' />
-                      </FormGroup>
-                    </div>
-                  )}
-                </div>
-              )
-            }}
-          </OrganisationProvider>
+                      <div id='select-portal' />
+                    </FormGroup>
+                  </div>
+                )}
+              </div>
+            )
+          })()}
         </TabItem>
         <TabItem tabLabel='Groups'>
           <FormGroup className='panel no-pad pl-2 mt-4 pr-2 panel--nested'>

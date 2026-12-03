@@ -1,6 +1,6 @@
+import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import React, { FC, useMemo } from 'react'
 import { User } from 'common/types/responses'
-import OrganisationStore from 'common/stores/organisation-store'
 import TableFilterOptions from './TableFilterOptions'
 
 type TableFilterType = {
@@ -16,7 +16,7 @@ const TableOwnerFilter: FC<TableFilterType> = ({
   onChange,
   value,
 }) => {
-  const orgUsers = OrganisationStore.model && OrganisationStore.model.users
+  const { data: orgUsers } = useOrganisationUsers()
   const users = useMemo(() => {
     return (orgUsers || []).map((item: User) => ({
       label: `${item.first_name} ${item.last_name}`,

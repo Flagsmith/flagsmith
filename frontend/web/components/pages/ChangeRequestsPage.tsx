@@ -1,15 +1,11 @@
+import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import { FC, ReactNode, useEffect, useState } from 'react'
-import OrganisationStore from 'common/stores/organisation-store'
 import { RouterChildContext, useHistory } from 'react-router'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import AppActions from 'common/dispatcher/app-actions'
 import { useGetChangeRequestsQuery } from 'common/services/useChangeRequest'
 import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
-import {
-  ChangeRequestSummary,
-  PagedResponse,
-  User,
-} from 'common/types/responses'
+import { ChangeRequestSummary, PagedResponse } from 'common/types/responses'
 import Utils from 'common/utils/utils'
 import { Link } from 'react-router-dom'
 import PageTitle from 'components/PageTitle'
@@ -63,9 +59,6 @@ const ChangeRequestsPage: FC<ChangeRequestsPageType> = ({ match, router }) => {
     { refetchOnMountOrArgChange: true },
   )
 
-  useEffect(() => {
-    AppActions.getOrganisation(organisationId)
-  }, [organisationId])
 
   return (
     <ChangeRequestsInner
@@ -127,21 +120,7 @@ export const ChangeRequestsInner: FC<ChangeRequestsInnerType> = ({
   setPage,
   setPageCommitted,
 }) => {
-  const [_, setUpdate] = useState(Date.now())
-
-  // @ts-ignore
-  const organisation = OrganisationStore.model as any
-  const users = organisation?.users as User[]
-  useEffect(() => {
-    const forceUpdate = () => {
-      setUpdate(Date.now())
-    }
-    OrganisationStore.on('change', forceUpdate)
-
-    return () => {
-      OrganisationStore.off('change', forceUpdate)
-    }
-  }, [])
+  const { data: users } = useOrganisationUsers()
 
   return (
     <div

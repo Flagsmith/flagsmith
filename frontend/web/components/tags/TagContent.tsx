@@ -1,3 +1,4 @@
+import { getCurrentProject } from 'common/hooks/useCurrentProject'
 import React, { FC } from 'react'
 import { Tag as TTag } from 'common/types/responses'
 import Format from 'common/utils/format'
@@ -5,16 +6,16 @@ import { IonIcon } from '@ionic/react'
 import { alarmOutline, lockClosed, warning } from 'ionicons/icons'
 import Tooltip from 'components/Tooltip'
 import { getTagColor } from './Tag'
-import OrganisationStore from 'common/stores/organisation-store'
 import Utils from 'common/utils/utils'
 import classNames from 'classnames'
 import Icon from 'components/icons/Icon'
-import Color from 'color'
 type TagContent = {
   tag: Partial<TTag>
 }
 function escapeHTML(unsafe: string) {
   return unsafe.replace(
+    // Escapes every non-alphanumeric character, NUL included.
+    // eslint-disable-next-line no-control-regex
     /[\u0000-\u002F\u003A-\u0040\u005B-\u0060\u007B-\u00FF]/g,
     (c) => `&#${`000${c.charCodeAt(0)}`.slice(-4)};`,
   )
@@ -60,9 +61,10 @@ const getTooltip = (tag: TTag | undefined) => {
   if (!tag) {
     return null
   }
-  const stale_flags_limit_days = OrganisationStore.getProject(
-    tag.project,
-  )?.stale_flags_limit_days
+  // Tags are shown inside their own project.
+  const project = getCurrentProject()
+  const stale_flags_limit_days =
+    project?.id === tag.project ? project.stale_flags_limit_days : undefined
   const disabled = Utils.tagDisabled(tag)
   const truncated = Format.truncateText(tag.label, 12)
   const isTruncated = truncated !== tag.label ? tag.label : null

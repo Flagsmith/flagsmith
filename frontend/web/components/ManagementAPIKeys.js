@@ -1,8 +1,8 @@
+import { skipToken } from '@reduxjs/toolkit/query'
+import { useGetUsersQuery } from 'common/services/useUser'
 import React, { PureComponent } from 'react'
 import IconButton from './base/IconButton'
 import data from 'common/data/base/_data'
-import AppActions from 'common/dispatcher/app-actions'
-import OrganisationStore from 'common/stores/organisation-store'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
 import Token from './Token'
 import JSONReference from './JSONReference'
@@ -336,7 +336,7 @@ export class CreateAPIKey extends PureComponent {
   }
 }
 
-export default class ManagementAPIKeys extends PureComponent {
+class ManagementAPIKeysInner extends PureComponent {
   static displayName = 'TheComponent'
 
   state = {
@@ -348,23 +348,12 @@ export default class ManagementAPIKeys extends PureComponent {
 
   componentDidMount() {
     this.fetch()
-    AppActions.getOrganisation(this.props.organisationId)
-    OrganisationStore.on('change', this.onOrganisationChange)
-  }
-
-  componentWillUnmount() {
-    OrganisationStore.off('change', this.onOrganisationChange)
-  }
-
-  onOrganisationChange = () => {
-    this.forceUpdate()
   }
 
   componentDidUpdate() {
     if (this.props.organisationId === this.state.organisationId) return
 
     this.fetch()
-    AppActions.getOrganisation(this.props.organisationId)
     this.setState({ organisationId: this.props.organisationId })
   }
 
@@ -473,12 +462,12 @@ export default class ManagementAPIKeys extends PureComponent {
             </Button>
           </PageTitle>
         </div>
-        {(this.state.isLoading || !OrganisationStore.model?.users) && (
+        {(this.state.isLoading || !this.props.orgUsers) && (
           <div className='text-center'>
             <Loader />
           </div>
         )}
-        {!!apiKeys && !!apiKeys.length && !!OrganisationStore.model?.users && (
+        {!!apiKeys && !!apiKeys.length && !!this.props.orgUsers && (
           <PanelSearch
             className='no-pad'
             items={apiKeys}
@@ -508,7 +497,7 @@ export default class ManagementAPIKeys extends PureComponent {
               </Row>
             }
             renderRow={(v) => {
-              const orgUsers = OrganisationStore.model?.users
+              const orgUsers = this.props.orgUsers
               const createdByUser =
                 v.created_by && orgUsers?.find((u) => u.id === v.created_by)
               return (
@@ -580,3 +569,13 @@ export default class ManagementAPIKeys extends PureComponent {
     )
   }
 }
+
+// Owners are matched against the organisation's users from RTK.
+const ManagementAPIKeys = (props) => {
+  const { data: orgUsers } = useGetUsersQuery(
+    props.organisationId ? { organisationId: props.organisationId } : skipToken,
+  )
+  return <ManagementAPIKeysInner {...props} orgUsers={orgUsers} />
+}
+
+export default ManagementAPIKeys

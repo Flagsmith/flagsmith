@@ -1682,6 +1682,7 @@ export type Res = {
   createRolePermissionGroup: RolePermissionGroup
   rolePermissionGroup: PagedResponse<RolePermissionGroup>
   subscriptionMetadata: SubscriptionMeta
+  inviteLinks: InviteLink[]
   environment: Environment
   metadataModelFieldList: PagedResponse<MetadataModelField>
   metadataModelField: MetadataModelField

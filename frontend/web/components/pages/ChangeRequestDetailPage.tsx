@@ -1,6 +1,6 @@
+import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react'
 import Icon from 'components/icons/Icon'
-import OrganisationStore from 'common/stores/organisation-store'
 import FeatureListStore from 'common/stores/feature-list-store'
 import { useGetMyGroupsQuery } from 'common/services/useMyGroup'
 import CreateFeatureModal from 'components/modals/create-feature'
@@ -96,11 +96,9 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
       setUpdate(Date.now())
     }
     FeatureListStore.on('change', forceUpdate)
-    OrganisationStore.on('change', forceUpdate)
 
     return () => {
       FeatureListStore.off('change', forceUpdate)
-      OrganisationStore.off('change', forceUpdate)
     }
   }, [])
 
@@ -281,7 +279,7 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
       </div>
     )
   }
-  if (!changeRequest || OrganisationStore.isLoading) {
+  if (!changeRequest) {
     return (
       <div
         data-test='change-requests-page'
@@ -442,6 +440,7 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
   const currentUserId = useCurrentUser()?.id
   const organisation = useCurrentOrganisation()
   const organisationId = organisation?.id
+  const { data: orgUsers = [] } = useOrganisationUsers()
   const { data: myGroups } = useGetMyGroupsQuery(
     {
       orgId: `${organisationId}`,
@@ -456,11 +455,6 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
   const [showUsers, setShowUsers] = useState(false)
   const [showGroups, setShowGroups] = useState(false)
 
-  useEffect(() => {
-    if (organisationId) {
-      AppActions.getOrganisation(organisationId)
-    }
-  }, [organisationId])
 
   if (error && !changeRequest) {
     return (
@@ -474,7 +468,7 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
       </div>
     )
   }
-  if (!changeRequest || OrganisationStore.isLoading) {
+  if (!changeRequest) {
     return (
       <div
         data-test='change-requests-page'
@@ -496,7 +490,6 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
     approvals: ChangeRequest['group_assignments'],
   ) => groups.filter((v) => approvals.find((a) => a.group === v.id))
 
-  const orgUsers = (OrganisationStore as any).model.users as User[]
   const orgGroups = groups || []
   const ownerUsers =
     changeRequest &&

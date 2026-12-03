@@ -1,3 +1,4 @@
+import { getOrganisationProjects } from 'common/hooks/useOrganisationData'
 import {
   getCurrentEnvironment,
   getEnvironmentIdFromKeyAsync,
@@ -18,7 +19,6 @@ import {
   projectFlagService,
   updateProjectFlag,
 } from 'common/services/useProjectFlag'
-import OrganisationStore from './organisation-store'
 import { SortOrder } from 'common/types/requests'
 import {
   ChangeRequest,
@@ -108,8 +108,7 @@ const controller = {
       !flagsmith.getTrait('first_feature') &&
       AccountStore.model &&
       AccountStore.model.organisations.length === 1 &&
-      OrganisationStore.model &&
-      OrganisationStore.model.projects.length === 1 &&
+      getOrganisationProjects()?.length === 1 &&
       store.model &&
       (!store.model.features || !store.model.features.length)
 

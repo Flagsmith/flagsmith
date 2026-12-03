@@ -1,6 +1,6 @@
+import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import React, { FC, useCallback, useEffect, useState } from 'react'
 import IconButton from 'components/base/IconButton'
-import OrganisationProvider from 'common/providers/OrganisationProvider'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Switch from 'components/Switch'
 import {
@@ -42,6 +42,7 @@ type CreateGroupType = {
 
 const CreateGroup: FC<CreateGroupType> = ({ group, orgId, roles }) => {
   const user = useCurrentUser()
+  const { data: organisationUsers = [] } = useOrganisationUsers()
   const organisation = useCurrentOrganisation()
   const isAdmin = useIsOrganisationAdmin()
   const [edited, setEdited] = useState(false)
@@ -195,271 +196,258 @@ const CreateGroup: FC<CreateGroupType> = ({ group, orgId, roles }) => {
   }
 
   const isEdit = !!group
-  const editGroupEl = (
-    <OrganisationProvider>
-      {({ users: organisationUsers }) => {
-        const activeUsers = intersectionBy(organisationUsers, users, 'id')
-        const inactiveUsers = differenceBy(organisationUsers, users, 'id')
-        const yourEmail = user?.email
+  const editGroupEl = (() => {
+    const activeUsers = intersectionBy(organisationUsers, users, 'id')
+    const inactiveUsers = differenceBy(organisationUsers, users, 'id')
+    const yourEmail = user?.email
 
-        return isLoading ? (
-          <div className='text-center'>
-            <Loader />
-          </div>
-        ) : (
-          <>
-            <form
-              className='create-feature-tab'
-              onSubmit={(e) => {
-                Utils.preventDefault(e)
-                save()
+    return isLoading ? (
+      <div className='text-center'>
+        <Loader />
+      </div>
+    ) : (
+      <>
+        <form
+          className='create-feature-tab'
+          onSubmit={(e) => {
+            Utils.preventDefault(e)
+            save()
+          }}
+        >
+          <FormGroup className='m-4'>
+            <InputGroup
+              title='Group name*'
+              data-test='groupName'
+              id='groupName'
+              inputProps={{
+                className: 'full-width',
+                name: 'groupName',
               }}
-            >
-              <FormGroup className='m-4'>
-                <InputGroup
-                  title='Group name*'
-                  data-test='groupName'
-                  id='groupName'
-                  inputProps={{
-                    className: 'full-width',
-                    name: 'groupName',
-                  }}
-                  value={name}
-                  onChange={(e: InputEvent) => {
-                    setName(Utils.safeParseEventValue(e))
-                    setEdited(true)
-                  }}
-                  isValid={name && name.length}
-                  type='text'
-                  placeholder='E.g. Developers'
-                  className='mb-5'
-                />
-                <InputGroup
-                  title='External ID'
-                  tooltip={
-                    'The external ID of the group in your SSO provider, used for synchronising users.'
-                  }
-                  data-test='externalId'
-                  inputProps={{
-                    className: 'full-width',
-                    name: 'groupName',
-                  }}
-                  value={externalId}
-                  onChange={(e: InputEvent) => {
-                    setEdited(true)
-                    setExternalId(Utils.safeParseEventValue(e))
-                  }}
-                  isValid={name && name.length}
-                  type='text'
-                  placeholder='Add an optional external reference ID'
-                  className='mb-5'
-                />
+              value={name}
+              onChange={(e: InputEvent) => {
+                setName(Utils.safeParseEventValue(e))
+                setEdited(true)
+              }}
+              isValid={name && name.length}
+              type='text'
+              placeholder='E.g. Developers'
+              className='mb-5'
+            />
+            <InputGroup
+              title='External ID'
+              tooltip={
+                'The external ID of the group in your SSO provider, used for synchronising users.'
+              }
+              data-test='externalId'
+              inputProps={{
+                className: 'full-width',
+                name: 'groupName',
+              }}
+              value={externalId}
+              onChange={(e: InputEvent) => {
+                setEdited(true)
+                setExternalId(Utils.safeParseEventValue(e))
+              }}
+              isValid={name && name.length}
+              type='text'
+              placeholder='Add an optional external reference ID'
+              className='mb-5'
+            />
 
-                <Row className='mb-5'>
-                  <Tooltip
-                    title={
-                      <Row>
-                        <Switch
-                          onChange={(e: boolean) => {
-                            setIsDefault(Utils.safeParseEventValue(e))
-                            setEdited(true)
-                          }}
-                          checked={!!isDefault}
-                        />
-                        <label className='ms-2 me-2 mb-0'>
-                          Add new users by default
-                        </label>
-                        <Icon name='info-outlined' />
-                      </Row>
-                    }
-                  >
-                    New users that sign up to your organisation will be
-                    automatically added to this group with USER permissions
-                  </Tooltip>
-                </Row>
-
-                <div className='mb-5'>
-                  <label>Group members</label>
-                  <div>
-                    <Select
-                      disabled={!inactiveUsers?.length}
-                      data-test='add-user-select'
-                      components={{
-                        Option: (props: any) => {
-                          const { email, first_name, id, last_name } =
-                            props.data.user || {}
-                          return (
-                            <components.Option {...props}>
-                              <div className='d-flex align-items-center gap-2'>
-                                <span>
-                                  {`${first_name} ${last_name}`}{' '}
-                                  {id === user?.id && '(You)'}
-                                </span>
-                                <InactiveMembershipChip
-                                  user={props.data.user}
-                                />
-                              </div>
-                              <div className='list-item-footer faint'>
-                                {email}
-                              </div>
-                            </components.Option>
-                          )
-                        },
-                      }}
-                      value={{ label: 'Add a user' }}
-                      onChange={(v: { value: number }) => {
-                        toggleUser(v.value, false, false)
+            <Row className='mb-5'>
+              <Tooltip
+                title={
+                  <Row>
+                    <Switch
+                      onChange={(e: boolean) => {
+                        setIsDefault(Utils.safeParseEventValue(e))
                         setEdited(true)
                       }}
-                      options={inactiveUsers.map((user) => ({
-                        label: `${user.first_name || ''} ${
-                          user.last_name || ''
-                        } ${user.email} ${user.id}`,
-                        user,
-                        value: user.id,
-                      }))}
+                      checked={!!isDefault}
                     />
-                  </div>
+                    <label className='ms-2 me-2 mb-0'>
+                      Add new users by default
+                    </label>
+                    <Icon name='info-outlined' />
+                  </Row>
+                }
+              >
+                New users that sign up to your organisation will be
+                automatically added to this group with USER permissions
+              </Tooltip>
+            </Row>
 
-                  <PanelSearch
-                    noResultsText={(search) =>
-                      search ? (
-                        <Flex className='text-center'>
-                          No results found for <strong>{search}</strong>
-                        </Flex>
-                      ) : (
-                        <Flex className='text-center'>
-                          This group has no members
-                        </Flex>
-                      )
-                    }
-                    id='org-members-list'
-                    title='Members'
-                    className='mt-4 no-pad overflow-visible'
-                    renderSearchWithNoResults
-                    items={sortBy(activeUsers, 'first_name')}
-                    filterRow={(item, search) => {
-                      const strToSearch = `${item.first_name} ${item.last_name} ${item.email} ${item.id}`
-                      return (
-                        strToSearch
-                          .toLowerCase()
-                          .indexOf(search.toLowerCase()) !== -1
-                      )
-                    }}
-                    header={
-                      <>
-                        <Row className='table-header'>
-                          <Flex className='table-column px-3'>
-                            <div>User</div>
-                          </Flex>
-                          <div
-                            style={{ paddingLeft: 5, width: widths[0] }}
-                            className='table-column'
-                          >
-                            <Tooltip
-                              title={
-                                <Row>
-                                  Admin <IonIcon icon={informationCircle} />
-                                </Row>
-                              }
-                            >
-                              Allows inviting additional team members to the
-                              group
-                            </Tooltip>
-                          </div>
-                          <div
-                            className='table-column ml-1 text-center'
-                            style={{ width: widths[1] }}
-                          >
-                            Remove
-                          </div>
-                        </Row>
-                      </>
-                    }
-                    renderRow={(organisationUser) => {
+            <div className='mb-5'>
+              <label>Group members</label>
+              <div>
+                <Select
+                  disabled={!inactiveUsers?.length}
+                  data-test='add-user-select'
+                  components={{
+                    Option: (props: any) => {
                       const { email, first_name, id, last_name } =
-                        organisationUser
-                      const matchingUser = users.find((v) => v.id === id)
-                      const isGroupAdmin = matchingUser?.group_admin
-                      const userEdited = matchingUser?.edited
+                        props.data.user || {}
                       return (
-                        <Row className='list-item' key={id}>
-                          <Flex className='table-column px-3'>
-                            <div className='font-weight-medium d-flex align-items-center gap-2'>
-                              <span>
-                                {`${first_name} ${last_name}`}{' '}
-                                {id === user?.id && '(You)'}
-                              </span>
-                              <InactiveMembershipChip user={organisationUser} />
-                              {isEdit && userEdited && (
-                                <div className='unread'>Unsaved</div>
-                              )}
-                            </div>
-                            <div className='list-item-subtitle mt-1'>
-                              {email}
-                            </div>
-                          </Flex>
-                          <div style={{ width: widths[0] }}>
-                            <Switch
-                              onChange={(e: boolean) => {
-                                toggleUser(id, e, true)
-                                setEdited(true)
-                              }}
-                              checked={isGroupAdmin}
-                            />
+                        <components.Option {...props}>
+                          <div className='d-flex align-items-center gap-2'>
+                            <span>
+                              {`${first_name} ${last_name}`}{' '}
+                              {id === user?.id && '(You)'}
+                            </span>
+                            <InactiveMembershipChip user={props.data.user} />
                           </div>
-                          <div
-                            className='table-column text-center'
-                            style={{ width: widths[1] }}
-                          >
-                            <IconButton
-                              variant='secondary'
-                              size='large'
-                              aria-label={`Remove ${email} from group`}
-                              disabled={!(isAdmin || email !== yourEmail)}
-                              id='remove-feature'
-                              onClick={() => {
-                                toggleUser(id, false, false)
-                                setEdited(true)
-                              }}
-                            >
-                              <Icon width={20} name='trash-2' />
-                            </IconButton>
-                          </div>
-                        </Row>
+                          <div className='list-item-footer faint'>{email}</div>
+                        </components.Option>
                       )
-                    }}
-                  />
-                </div>
-                <div className='text-right'>
-                  {group ? (
-                    <>
-                      <Button
-                        type='submit'
-                        disabled={isSaving || !name}
-                        data-test='update-group-btn'
-                      >
-                        {isSaving ? 'Updating' : 'Update Group'}
-                      </Button>
-                    </>
+                    },
+                  }}
+                  value={{ label: 'Add a user' }}
+                  onChange={(v: { value: number }) => {
+                    toggleUser(v.value, false, false)
+                    setEdited(true)
+                  }}
+                  options={inactiveUsers.map((user) => ({
+                    label: `${user.first_name || ''} ${user.last_name || ''} ${
+                      user.email
+                    } ${user.id}`,
+                    user,
+                    value: user.id,
+                  }))}
+                />
+              </div>
+
+              <PanelSearch
+                noResultsText={(search) =>
+                  search ? (
+                    <Flex className='text-center'>
+                      No results found for <strong>{search}</strong>
+                    </Flex>
                   ) : (
-                    <Button
-                      type='submit'
-                      data-test='create-feature-btn'
-                      id='create-feature-btn'
-                      disabled={isSaving || !name}
-                    >
-                      {isSaving ? 'Creating' : 'Create Group'}
-                    </Button>
-                  )}
-                </div>
-              </FormGroup>
-            </form>
-          </>
-        )
-      }}
-    </OrganisationProvider>
-  )
+                    <Flex className='text-center'>
+                      This group has no members
+                    </Flex>
+                  )
+                }
+                id='org-members-list'
+                title='Members'
+                className='mt-4 no-pad overflow-visible'
+                renderSearchWithNoResults
+                items={sortBy(activeUsers, 'first_name')}
+                filterRow={(item, search) => {
+                  const strToSearch = `${item.first_name} ${item.last_name} ${item.email} ${item.id}`
+                  return (
+                    strToSearch.toLowerCase().indexOf(search.toLowerCase()) !==
+                    -1
+                  )
+                }}
+                header={
+                  <>
+                    <Row className='table-header'>
+                      <Flex className='table-column px-3'>
+                        <div>User</div>
+                      </Flex>
+                      <div
+                        style={{ paddingLeft: 5, width: widths[0] }}
+                        className='table-column'
+                      >
+                        <Tooltip
+                          title={
+                            <Row>
+                              Admin <IonIcon icon={informationCircle} />
+                            </Row>
+                          }
+                        >
+                          Allows inviting additional team members to the group
+                        </Tooltip>
+                      </div>
+                      <div
+                        className='table-column ml-1 text-center'
+                        style={{ width: widths[1] }}
+                      >
+                        Remove
+                      </div>
+                    </Row>
+                  </>
+                }
+                renderRow={(organisationUser) => {
+                  const { email, first_name, id, last_name } = organisationUser
+                  const matchingUser = users.find((v) => v.id === id)
+                  const isGroupAdmin = matchingUser?.group_admin
+                  const userEdited = matchingUser?.edited
+                  return (
+                    <Row className='list-item' key={id}>
+                      <Flex className='table-column px-3'>
+                        <div className='font-weight-medium d-flex align-items-center gap-2'>
+                          <span>
+                            {`${first_name} ${last_name}`}{' '}
+                            {id === user?.id && '(You)'}
+                          </span>
+                          <InactiveMembershipChip user={organisationUser} />
+                          {isEdit && userEdited && (
+                            <div className='unread'>Unsaved</div>
+                          )}
+                        </div>
+                        <div className='list-item-subtitle mt-1'>{email}</div>
+                      </Flex>
+                      <div style={{ width: widths[0] }}>
+                        <Switch
+                          onChange={(e: boolean) => {
+                            toggleUser(id, e, true)
+                            setEdited(true)
+                          }}
+                          checked={isGroupAdmin}
+                        />
+                      </div>
+                      <div
+                        className='table-column text-center'
+                        style={{ width: widths[1] }}
+                      >
+                        <IconButton
+                          variant='secondary'
+                          size='large'
+                          aria-label={`Remove ${email} from group`}
+                          disabled={!(isAdmin || email !== yourEmail)}
+                          id='remove-feature'
+                          onClick={() => {
+                            toggleUser(id, false, false)
+                            setEdited(true)
+                          }}
+                        >
+                          <Icon width={20} name='trash-2' />
+                        </IconButton>
+                      </div>
+                    </Row>
+                  )
+                }}
+              />
+            </div>
+            <div className='text-right'>
+              {group ? (
+                <>
+                  <Button
+                    type='submit'
+                    disabled={isSaving || !name}
+                    data-test='update-group-btn'
+                  >
+                    {isSaving ? 'Updating' : 'Update Group'}
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  type='submit'
+                  data-test='create-feature-btn'
+                  id='create-feature-btn'
+                  disabled={isSaving || !name}
+                >
+                  {isSaving ? 'Creating' : 'Create Group'}
+                </Button>
+              )}
+            </div>
+          </FormGroup>
+        </form>
+      </>
+    )
+  })()
   const editPermissionsEl = (
     <div className='mt-4'>
       {!!groupData && (

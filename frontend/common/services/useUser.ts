@@ -12,6 +12,28 @@ export const userService = service
           url: `organisations/${query.organisationId}/users/`,
         }),
       }),
+      removeOrganisationUser: builder.mutation<
+        void,
+        Req['removeOrganisationUser']
+      >({
+        invalidatesTags: [{ id: 'LIST', type: 'User' }],
+        query: ({ organisationId, userId }) => ({
+          body: [{ id: userId }],
+          method: 'POST',
+          url: `organisations/${organisationId}/remove-users/`,
+        }),
+      }),
+      updateOrganisationUserRole: builder.mutation<
+        void,
+        Req['updateOrganisationUserRole']
+      >({
+        invalidatesTags: [{ id: 'LIST', type: 'User' }],
+        query: ({ organisationId, role, userId }) => ({
+          body: { role },
+          method: 'POST',
+          url: `organisations/${organisationId}/users/${userId}/update-role/`,
+        }),
+      }),
       // END OF ENDPOINTS
     }),
   })
@@ -27,6 +49,8 @@ export async function getUsers(
 
 export const {
   useGetUsersQuery,
+  useRemoveOrganisationUserMutation,
+  useUpdateOrganisationUserRoleMutation,
   // END OF EXPORTS
 } = userService
 

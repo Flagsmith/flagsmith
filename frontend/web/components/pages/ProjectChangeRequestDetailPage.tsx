@@ -1,5 +1,4 @@
 import { FC } from 'react'
-import OrganisationStore from 'common/stores/organisation-store'
 import { RouterChildContext } from 'react-router'
 import { useHasPermission } from 'common/providers/Permission'
 import Constants from 'common/constants'
@@ -196,7 +195,7 @@ const ProjectChangeRequestDetailPage: FC<ProjectChangeRequestPageType> = ({
       </div>
     )
   }
-  if (!changeRequest || OrganisationStore.isLoading || !segment || !project) {
+  if (!changeRequest || !segment || !project) {
     return (
       <div
         data-test='change-requests-page'
