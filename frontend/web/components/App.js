@@ -3,7 +3,6 @@ import get from 'lodash/get'
 import find from 'lodash/find'
 import { matchPath, withRouter } from 'react-router-dom'
 import * as amplitude from '@amplitude/analytics-browser'
-import { sessionReplayPlugin } from '@amplitude/plugin-session-replay-browser'
 import TwoFactorPrompt from './SimpleTwoFactor/prompt'
 import Maintenance from './Maintenance'
 import Blocked from './Blocked'
@@ -17,7 +16,10 @@ import {
   resolveOnboardingVariant,
 } from 'common/utils/onboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
-import { shouldRecordReplay } from 'common/utils/sessionReplay'
+import {
+  amplitudeReplayDeps,
+  createSessionReplayController,
+} from 'common/utils/sessionReplayController'
 import { Provider } from 'react-redux'
 import { getStore } from 'common/store'
 import ConfigProvider from 'common/providers/ConfigProvider'
@@ -96,6 +98,11 @@ const App = class extends Component {
         },
         serverZone: 'EU',
       })
+      // debugMode logs replay start and stop outside production
+      this.updateReplay = createSessionReplayController(
+        Project.env !== 'prod',
+        amplitudeReplayDeps,
+      )
       this.updateSessionReplay()
     }
     getBuildVersion(getStore(), {})
@@ -127,44 +134,14 @@ const App = class extends Component {
   }
 
   updateSessionReplay = () => {
-    if (!Project.amplitude) {
+    if (!this.updateReplay) {
       return
     }
-    const shouldRecord = shouldRecordReplay({
+    this.updateReplay({
       dateJoined: AccountStore.getUser()?.date_joined,
       hasToken: !!API.getCookie('t'),
       pathname: this.props.location.pathname,
     })
-    if (shouldRecord === this.isRecordingReplay) {
-      return
-    }
-    this.isRecordingReplay = shouldRecord
-    if (!this.sessionReplay) {
-      // Added on first need, so sessions that never qualify record nothing.
-      if (shouldRecord) {
-        this.sessionReplay = sessionReplayPlugin({
-          // Replays would otherwise capture customer data on screen (flag values, segment rules, identities)
-          // Logs start/stop to the console outside production
-          debugMode: Project.env !== 'prod',
-          privacyConfig: { defaultMaskLevel: 'conservative' },
-          sampleRate: 1,
-          serverZone: 'EU',
-        })
-        // Setup is async and starts recording when done, so a stop() that
-        // landed in the meantime is applied again here.
-        amplitude.add(this.sessionReplay).promise.then(() => {
-          if (!this.isRecordingReplay) {
-            this.sessionReplay.stop()
-          }
-        })
-      }
-      return
-    }
-    if (shouldRecord) {
-      this.sessionReplay.start()
-    } else {
-      this.sessionReplay.stop()
-    }
   }
 
   toggleAside = () => {

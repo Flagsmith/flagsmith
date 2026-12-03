@@ -14,7 +14,7 @@ const ENTRY_ROUTES = [
   /^\/activate\//,
 ]
 
-type ReplayContext = {
+export type ReplayContext = {
   pathname: string
   dateJoined: string | undefined
   // A stored token with no user yet means a returning user is loading, and
