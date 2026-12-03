@@ -1,11 +1,11 @@
 import React, { FC, useCallback, useEffect, useMemo } from 'react'
-import cloneDeep from 'lodash/cloneDeep'
 import { useHistory } from 'react-router-dom'
 import CreateFlagModal from 'components/modals/create-feature'
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
-import AppActions from 'common/dispatcher/app-actions'
-import FeatureListStore from 'common/stores/feature-list-store'
+import { useDispatch } from 'react-redux'
+import { featureListLoaded } from 'common/featureListSlice'
+import { useOnFeatureSaved } from 'common/hooks/useFeatureList'
 import { FEATURES_PAGE_SIZE } from 'common/services/useProjectFlag'
 import { useRouteContext } from 'components/providers/RouteContext'
 import { usePageTracking } from 'common/hooks/usePageTracking'
@@ -95,36 +95,23 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
     useFeatureListWithApiKey(effectiveFilters, page, environmentId, projectId)
   const isDataStale = !!data && !currentData
 
+  const dispatch = useDispatch()
   useEffect(() => {
     if (data && environmentId) {
-      // TODO: Remove this when CreateFlag is migrated to RTK Query
-      // This currently avoids duplicate api calls
-      FeatureListStore.envId = environmentId
-      FeatureListStore.projectId = projectId
-      FeatureListStore.environmentId = environmentId
-      FeatureListStore.model = {
-        features: cloneDeep(data.results),
-        keyedEnvironmentFeatures: cloneDeep(data.environmentStates),
-      }
-      FeatureListStore.paging = { ...data.pagination }
-      FeatureListStore.loaded()
+      // The feature modal reads the loaded list to save against it.
+      dispatch(
+        featureListLoaded({
+          environmentFlags: data.environmentStates,
+          environmentId,
+          features: data.results,
+          projectId,
+        }),
+      )
     }
-  }, [data, environmentId, projectId])
+  }, [data, dispatch, environmentId, projectId])
 
-  // Force re-fetch when legacy Flux store updates features
-  // TODO: Remove when all feature mutations use RTK Query
-  useEffect(() => {
-    const onFeatureListChange = () => {
-      // Refetch RTK Query data when Flux store changes
-      refetch()
-    }
-    FeatureListStore.on('saved', onFeatureListChange)
-    FeatureListStore.on('removed', onFeatureListChange)
-    return () => {
-      FeatureListStore.off('saved', onFeatureListChange)
-      FeatureListStore.off('removed', onFeatureListChange)
-    }
-  }, [refetch])
+  // Not every feature save goes through RTK Query.
+  useOnFeatureSaved(() => refetch())
 
   const currentEnvironment = getEnvironment(environmentId)
   const minimumChangeRequestApprovals =

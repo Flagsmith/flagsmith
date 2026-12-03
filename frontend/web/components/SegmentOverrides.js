@@ -13,7 +13,7 @@ import {
 import ValueEditor from './ValueEditor'
 import ControlWeightChip from './mv/ControlWeightChip'
 import { VariationOptions } from './mv/VariationOptions'
-import FeatureListStore from 'common/stores/feature-list-store'
+import { useFeatureList } from 'common/hooks/useFeatureList'
 import CreateSegmentModal from './modals/CreateSegment'
 import SegmentSelect from './SegmentSelect'
 import JSONReference from './JSONReference'
@@ -40,17 +40,16 @@ import SystemSegmentOverrideLink from './segments/SystemSegmentOverrideLink'
 const getSegmentId = (segment) =>
   typeof segment === 'object' && segment !== null ? segment.id : segment
 
-const SegmentOverrideInner = class Override extends React.Component {
+const SegmentOverrideBase = class Override extends React.Component {
   constructor(props) {
     super(props)
     this.state = {}
-    ES6Component(this)
   }
 
-  componentDidMount() {
-    this.listenTo(FeatureListStore, 'saved', () => {
+  componentDidUpdate(prevProps) {
+    if (prevProps.featureSavedCount !== this.props.featureSavedCount) {
       this.setState({ changed: false })
-    })
+    }
   }
 
   render() {
@@ -395,6 +394,12 @@ const SegmentOverrideInner = class Override extends React.Component {
       </div>
     )
   }
+}
+
+// Clears the unsaved marker after each feature save.
+const SegmentOverrideInner = (props) => {
+  const { savedCount } = useFeatureList()
+  return <SegmentOverrideBase {...props} featureSavedCount={savedCount} />
 }
 
 const SortableSegmentOverride = (props) => {

@@ -7,8 +7,8 @@ import Icon from './icons/Icon'
 import Utils from 'common/utils/utils'
 import { Environment, FeatureImport, Res } from 'common/types/responses'
 import { useGetFeatureImportsQuery } from 'common/services/useFeatureImport'
-import AppActions from 'common/dispatcher/app-actions'
 import Constants from 'common/constants'
+import { invalidateFeatureLists } from 'common/features/save/shared'
 
 interface ButterBarProps {
   billingStatus?: string
@@ -46,10 +46,10 @@ const ButterBar: React.FC<ButterBarProps> = ({ billingStatus, projectId }) => {
       }
 
       if (!processing && processingRef.current && environment) {
-        AppActions.refreshFeatures(projectId, environment)
+        invalidateFeatureLists()
       }
     },
-    [environment, refetch, projectId],
+    [environment, refetch],
   )
   const processingImport = useMemo(() => {
     const processing = featureImports?.results?.find(

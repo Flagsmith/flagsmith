@@ -7,7 +7,7 @@ import Icon from 'components/icons/Icon'
 import Panel from 'components/base/grid/Panel'
 import Button from 'components/base/forms/Button'
 import CreateFlagModal from 'components/modals/create-feature'
-import FeatureListStore from 'common/stores/feature-list-store'
+import { useOnFeatureSaved } from 'common/hooks/useFeatureList'
 import { FeaturesTableFilters } from 'components/pages/features/components'
 import Utils from 'common/utils/utils'
 import type { FilterState } from 'common/types/featureFilters'
@@ -98,16 +98,8 @@ const CompareEnvironments: FC<CompareEnvironmentsProps> = ({
     setExpandedRows(new Set())
   }, [changes])
 
-  // The edit modal saves through the legacy Flux store, which RTK Query
-  // can't observe — refetch when it reports a change
-  useEffect(() => {
-    FeatureListStore.on('saved', refresh)
-    FeatureListStore.on('removed', refresh)
-    return () => {
-      FeatureListStore.off('saved', refresh)
-      FeatureListStore.off('removed', refresh)
-    }
-  }, [refresh])
+  // The edit modal's saves don't all go through RTK Query.
+  useOnFeatureSaved(() => refresh())
 
   const editFeature: EditFeatureHandler = useCallback(
     (projectFlag, environmentFlag, environmentKey, environmentName) => {

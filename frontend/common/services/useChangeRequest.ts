@@ -16,20 +16,26 @@ import {
 } from './useFeatureState'
 
 export const changeRequestService = service
-  .enhanceEndpoints({ addTagTypes: ['ChangeRequest'] })
+  .enhanceEndpoints({
+    addTagTypes: ['ChangeRequest', 'FeatureList', 'ProjectFlag'],
+  })
   .injectEndpoints({
     endpoints: (builder) => ({
       actionChangeRequest: builder.mutation<
         Res['actionChangeRequest'],
         Req['actionChangeRequest']
       >({
-        invalidatesTags: (_, error, { id }) =>
-          error
-            ? []
-            : [
-                { id, type: 'ChangeRequest' },
-                { id: 'LIST', type: 'ChangeRequest' },
-              ],
+        invalidatesTags: (_, error, { actionType, id }) => {
+          if (error) return []
+          const tags = [
+            { id, type: 'ChangeRequest' as const },
+            { id: 'LIST', type: 'ChangeRequest' as const },
+          ]
+          // Committing changes the features it holds.
+          return actionType === 'commit'
+            ? [...tags, 'FeatureList' as const, 'ProjectFlag' as const]
+            : tags
+        },
         onQueryStarted: async (_, { dispatch, queryFulfilled }) => {
           try {
             await queryFulfilled

@@ -3,7 +3,7 @@ import each from 'lodash/each'
 import findIndex from 'lodash/findIndex'
 import data from 'common/data/base/_data'
 import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
-import FeatureListStore from 'common/stores/feature-list-store'
+import { useFeatureList } from 'common/hooks/useFeatureList'
 import { mergeChangeSets } from 'common/services/useChangeRequest'
 
 export default (WrappedComponent) => {
@@ -12,10 +12,6 @@ export default (WrappedComponent) => {
 
     constructor(props) {
       super(props)
-      ES6Component(this)
-      this.listenTo(FeatureListStore, 'saved', () => {
-        this.getOverrides()
-      })
       this.state = {}
     }
 
@@ -24,7 +20,10 @@ export default (WrappedComponent) => {
     }
 
     componentDidUpdate(prevProps, prevState, snapshot) {
-      if (prevProps.environmentId !== this.props.environmentId) {
+      if (
+        prevProps.environmentId !== this.props.environmentId ||
+        prevProps.featureSavedCount !== this.props.featureSavedCount
+      ) {
         this.getOverrides()
       }
     }
@@ -236,5 +235,11 @@ export default (WrappedComponent) => {
     }
   }
 
-  return HOC
+  // Reloads the overrides after each feature save.
+  const WithFeatureSaves = (props) => {
+    const { savedCount } = useFeatureList()
+    return <HOC {...props} featureSavedCount={savedCount} />
+  }
+
+  return WithFeatureSaves
 }

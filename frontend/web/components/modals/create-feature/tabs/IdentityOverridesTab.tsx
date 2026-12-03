@@ -1,7 +1,7 @@
 import React, { FC, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import Constants from 'common/constants'
-import FeatureListStore from 'common/stores/feature-list-store'
+import { finishSaving } from 'common/features/save/shared'
 import { useGetProjectQuery } from 'common/services/useProject'
 import Icon from 'components/icons/Icon'
 import Button from 'components/base/forms/Button'
@@ -80,7 +80,7 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
     }).then(() => {
       setSelectedIdentity(null)
       refetch()
-      FeatureListStore.trigger('saved', {})
+      finishSaving()
     })
   }
 
@@ -248,7 +248,7 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
                           identifier: identity.identifier,
                           onConfirm: () =>
                             reset(identity.id, identityFlag).then(() =>
-                              FeatureListStore.trigger('saved', {}),
+                              finishSaving(),
                             ),
                           projectFlag,
                         })

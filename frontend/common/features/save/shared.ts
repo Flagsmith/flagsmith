@@ -1,0 +1,117 @@
+import { getStore } from 'common/store'
+import {
+  FeatureListState,
+  featureSaveFailed,
+  featureSaveStarted,
+  featureSaved,
+  FeatureSavedPayload,
+} from 'common/featureListSlice'
+import { projectFlagService } from 'common/services/useProjectFlag'
+import { toFetchError } from 'common/utils/fetchError'
+import { sortMultivariateOptions } from 'common/utils/multivariate'
+import { Req } from 'common/types/requests'
+import { FeatureState, ProjectFlag } from 'common/types/responses'
+
+// What the feature modal saves: a project flag carrying this environment's
+// enabled state and value, as the API took it before versioning.
+export type FeatureDraft = Partial<ProjectFlag> & {
+  live_from?: string
+  skipSaveProjectFeature?: boolean
+}
+
+// A segment override as the modal edits it, before it is saved.
+export type SegmentOverrideDraft = {
+  created?: boolean
+  enabled: boolean
+  feature: number
+  feature_segment_value?: any
+  id?: number
+  is_system_segment?: boolean
+  multivariate_options?: any[]
+  originalPriority?: number
+  priority?: number
+  segment: number
+  segment_name?: string
+  toRemove?: boolean
+  uuid?: string
+  value: any
+}
+
+export const startSaving = () => {
+  getStore().dispatch(featureSaveStarted())
+}
+
+export const finishSaving = (payload: FeatureSavedPayload = {}) => {
+  getStore().dispatch(featureSaved(payload))
+}
+
+export const failSaving = async (e: unknown) => {
+  getStore().dispatch(featureSaveFailed(await toFetchError(e)))
+}
+
+export const getFeatureList = (): FeatureListState =>
+  getStore().getState().featureList
+
+export const invalidateFeatureLists = () => {
+  getStore().dispatch(
+    projectFlagService.util.invalidateTags(['ProjectFlag', 'FeatureList']),
+  )
+}
+
+export const parseFlag = (flag: any) => ({
+  ...flag,
+  feature_segments: flag.feature_segments?.map((fs: any) => ({
+    ...fs,
+    segment: fs.segment.id,
+  })),
+  multivariate_options:
+    flag.multivariate_options &&
+    sortMultivariateOptions(flag.multivariate_options),
+})
+
+export const convertSegmentOverrideToFeatureState = (
+  override: SegmentOverrideDraft,
+  i: number,
+  changeRequest?: Req['createChangeRequest'],
+): any => ({
+  enabled: override.enabled,
+  feature: override.feature,
+  feature_segment: {
+    id: override.id,
+    priority: override.priority ?? i,
+    segment: override.segment,
+    uuid: override.uuid,
+  },
+  feature_state_value: override.value,
+  id: override.id,
+  live_from: changeRequest?.live_from,
+  multivariate_feature_state_values: changeRequest
+    ? override.multivariate_options?.map((v) => ({
+        id: v.id,
+        multivariate_feature_option: v.multivariate_feature_option ?? v.id,
+        percentage_allocation:
+          v.percentage_allocation ?? v.default_percentage_allocation,
+      }))
+    : override.multivariate_options?.map((v) => ({
+        multivariate_feature_option: v.multivariate_feature_option ?? v.id,
+        percentage_allocation:
+          v.percentage_allocation ?? v.default_percentage_allocation,
+      })),
+  toRemove: override.toRemove,
+})
+
+// Matches the stored variation states to the weights being saved.
+export const withStoredVariationIds = (
+  storedStates: FeatureState['multivariate_feature_state_values'] | undefined,
+  environmentFlag: { multivariate_feature_state_values?: any[] },
+) =>
+  storedStates?.map((v) => {
+    const matching =
+      environmentFlag.multivariate_feature_state_values?.find(
+        (m) => m.id === v.multivariate_feature_option,
+      ) || {}
+    return {
+      ...v,
+      percentage_allocation: matching.default_percentage_allocation,
+    }
+  })

@@ -20,7 +20,7 @@ import { getBuildVersion } from 'common/services/useBuildVersion'
 import { createOnboardingSupportOptIn } from 'common/services/useOnboardingSupportOptIn'
 import isFreeEmailDomain from 'common/utils/isFreeEmailDomain'
 import { accountActions, SessionUser } from 'common/accountSlice'
-import { toAccountError } from './accountError'
+import { toFetchError } from 'common/utils/fetchError'
 import { Organisation } from 'common/types/responses'
 import { OAuthType } from 'common/types/requests'
 
@@ -31,7 +31,7 @@ import { OAuthType } from 'common/types/requests'
 const account = () => getStore().getState().account
 
 const fail = async (e: unknown) => {
-  getStore().dispatch(accountActions.accountFailed(await toAccountError(e)))
+  getStore().dispatch(accountActions.accountFailed(await toFetchError(e)))
 }
 
 let organisationsSubscription: { unsubscribe: () => void } | null = null

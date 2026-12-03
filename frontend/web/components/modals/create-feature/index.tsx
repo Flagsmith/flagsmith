@@ -12,9 +12,11 @@ import { useProjectEnvironments } from 'common/hooks/useProjectEnvironments'
 import { useHasGithubIntegration } from 'common/hooks/useHasGithubIntegration'
 import { useHasGitLabIntegration } from 'common/hooks/useHasGitLabIntegration'
 import { useFeatureExperimentFreeze } from 'common/hooks/useFeatureExperimentFreeze'
-import FeatureListStore from 'common/stores/feature-list-store'
+import {
+  featureSaveErrorCleared,
+  featureSaveStarted,
+} from 'common/featureListSlice'
 import FeatureListProvider from 'common/providers/FeatureListProvider'
-import AppActions from 'common/dispatcher/app-actions'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 import ChangeRequestModal from 'components/modals/ChangeRequestModal'
@@ -322,43 +324,41 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
   }
 
   const save = (func: (...args: any[]) => void, isSaving: boolean) => {
-    FeatureListStore.isSaving = true
-    FeatureListStore.trigger('change')
-    !isSaving &&
-      projectFlag.name &&
-      func(
-        projectId,
-        environmentId,
-        {
-          default_enabled: environmentFlag.enabled,
-          description: projectFlag.description,
-          ...(ownerIds.length ? { owners: ownerIds } : {}),
-          ...(groupOwnerIds.length ? { group_owners: groupOwnerIds } : {}),
-          initial_value: cleanInputValue(environmentFlag.feature_state_value),
-          is_archived: projectFlag.is_archived,
-          is_server_key_only: projectFlag.is_server_key_only,
-          metadata:
-            !props.projectFlag?.metadata ||
-            (props.projectFlag.metadata !== projectFlag.metadata &&
-              projectFlag.metadata.length)
-              ? projectFlag.metadata
-              : props.projectFlag.metadata,
-          multivariate_options: projectFlag.multivariate_options,
-          name: projectFlag.name,
-          tags: projectFlag.tags,
-        },
-        {
-          skipSaveProjectFeature,
-          ...props.projectFlag,
-        },
-        {
-          ...props.environmentFlag,
-          multivariate_feature_state_values:
-            environmentVariations ||
-            props.environmentFlag?.multivariate_feature_state_values,
-        },
-        segmentOverrides,
-      )
+    if (isSaving || !projectFlag.name) return
+    getStore().dispatch(featureSaveStarted())
+    func(
+      projectId,
+      environmentId,
+      {
+        default_enabled: environmentFlag.enabled,
+        description: projectFlag.description,
+        ...(ownerIds.length ? { owners: ownerIds } : {}),
+        ...(groupOwnerIds.length ? { group_owners: groupOwnerIds } : {}),
+        initial_value: cleanInputValue(environmentFlag.feature_state_value),
+        is_archived: projectFlag.is_archived,
+        is_server_key_only: projectFlag.is_server_key_only,
+        metadata:
+          !props.projectFlag?.metadata ||
+          (props.projectFlag.metadata !== projectFlag.metadata &&
+            projectFlag.metadata.length)
+            ? projectFlag.metadata
+            : props.projectFlag.metadata,
+        multivariate_options: projectFlag.multivariate_options,
+        name: projectFlag.name,
+        tags: projectFlag.tags,
+      },
+      {
+        skipSaveProjectFeature,
+        ...props.projectFlag,
+      },
+      {
+        ...props.environmentFlag,
+        multivariate_feature_state_values:
+          environmentVariations ||
+          props.environmentFlag?.multivariate_feature_state_values,
+      },
+      segmentOverrides,
+    )
   }
 
   const { getEnvironment, project } = useProjectEnvironments(projectId)
@@ -423,10 +423,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     setTabKey((k) => k + 1)
     // A save error belongs to the tab it occurred on — the
     // other tabs cannot render its shape meaningfully.
-    if (FeatureListStore.error) {
-      FeatureListStore.error = null
-      FeatureListStore.trigger('change')
-    }
+    getStore().dispatch(featureSaveErrorCleared())
   }
 
   // Shows the Dependencies tab, as `Tabs` does when it's clicked.
@@ -503,7 +500,6 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
             cloneDeep(projectFlag.multivariate_options || []),
           )
         }
-        AppActions.refreshFeatures(projectId, environmentId)
 
         if (is4Eyes) {
           fetchChangeRequests(true)
@@ -548,40 +544,39 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
                 projectId,
                 projectFlag,
                 props.projectFlag,
-                (savedProjectFlag: any) => {
-                  // Only the response carries ids for variations created
-                  // here, but it zeroes every weight, so keep the edited ones.
-                  const persisted = savedProjectFlag?.multivariate_options
-                  if (!persisted?.length) {
-                    return
-                  }
-                  const merged = persisted.map((option: any, i: number) => ({
-                    ...option,
-                    default_percentage_allocation:
-                      projectFlag.multivariate_options?.[i]
-                        ?.default_percentage_allocation ??
-                      option.default_percentage_allocation,
-                  }))
-                  setProjectFlag((prev: any) => ({
-                    ...prev,
-                    multivariate_options: merged,
-                  }))
-                  // Weights are not part of this save, so the baseline keeps
-                  // the ones it had and an edited weight stays dirty. A new
-                  // variation has none, and the server starts it at 0.
-                  setSavedMultivariateOptions(
-                    cloneDeep(
-                      merged.map((option: any) => ({
-                        ...option,
-                        default_percentage_allocation:
-                          originalMultivariateOptions?.find(
-                            (stored: any) => stored.id === option.id,
-                          )?.default_percentage_allocation ?? 0,
-                      })),
-                    ),
-                  )
-                },
-              )
+              ).then((savedProjectFlag: any) => {
+                // Only the response carries ids for variations created
+                // here, but it zeroes every weight, so keep the edited ones.
+                const persisted = savedProjectFlag?.multivariate_options
+                if (!persisted?.length) {
+                  return
+                }
+                const merged = persisted.map((option: any, i: number) => ({
+                  ...option,
+                  default_percentage_allocation:
+                    projectFlag.multivariate_options?.[i]
+                      ?.default_percentage_allocation ??
+                    option.default_percentage_allocation,
+                }))
+                setProjectFlag((prev: any) => ({
+                  ...prev,
+                  multivariate_options: merged,
+                }))
+                // Weights are not part of this save, so the baseline keeps
+                // the ones it had and an edited weight stays dirty. A new
+                // variation has none, and the server starts it at 0.
+                setSavedMultivariateOptions(
+                  cloneDeep(
+                    merged.map((option: any) => ({
+                      ...option,
+                      default_percentage_allocation:
+                        originalMultivariateOptions?.find(
+                          (stored: any) => stored.id === option.id,
+                        )?.default_percentage_allocation ?? 0,
+                    })),
+                  ),
+                )
+              })
             },
             title: 'Save variation values',
             yesText: 'Save for all environments',

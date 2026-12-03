@@ -1,8 +1,7 @@
 import React, { FC, useState } from 'react'
 import Constants from 'common/constants'
-import GitHubResourcesSelect from 'components/GitHubResourcesSelect'
+import GitHubResourcesSelect from './GitHubResourcesSelect'
 import { useCreateExternalResourceMutation } from 'common/services/useExternalResource'
-import AppActions from 'common/dispatcher/app-actions'
 import type { ExternalResource, GithubResource } from 'common/types/responses'
 
 type GitHubLinkSectionProps = {
@@ -52,7 +51,6 @@ const GitHubLinkSection: FC<GitHubLinkSectionProps> = ({
       project_id: projectId,
     }).then(() => {
       toast('External Resource Added')
-      AppActions.refreshFeatures(projectId, environmentId)
     })
   }
 

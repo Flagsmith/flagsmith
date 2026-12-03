@@ -1,5 +1,4 @@
 import React, { FC, useState } from 'react'
-import AppActions from 'common/dispatcher/app-actions'
 import ErrorMessage from './ErrorMessage'
 import GitLabProjectSelect from './GitLabProjectSelect'
 import GitLabSearchSelect from './GitLabSearchSelect'
@@ -69,7 +68,6 @@ const GitLabLinkSection: FC<GitLabLinkSectionProps> = ({
       }).unwrap()
       toast(`GitLab ${linkTypeLabel} linked to "${featureName}"`)
       setSelectedItem(null)
-      AppActions.refreshFeatures(projectId, environmentId)
     } catch (error) {
       toast(`Could not link GitLab ${linkTypeLabel}.`, 'danger')
     }

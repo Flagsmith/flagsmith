@@ -3,14 +3,21 @@ import { Req } from 'common/types/requests'
 import { service } from 'common/service'
 
 export const healthService = service
-  .enhanceEndpoints({ addTagTypes: ['HealthEvents'] })
+  .enhanceEndpoints({
+    addTagTypes: ['HealthEvents', 'FeatureList', 'ProjectFlag'],
+  })
   .injectEndpoints({
     endpoints: (builder) => ({
       dismissHealthEvent: builder.mutation<
         Res['healthEvents'],
         Req['dismissHealthEvent']
       >({
-        invalidatesTags: [{ id: 'LIST', type: 'HealthEvents' }],
+        // The feature list shows each feature's health.
+        invalidatesTags: [
+          { id: 'LIST', type: 'HealthEvents' },
+          'FeatureList',
+          'ProjectFlag',
+        ],
         query: (query: Req['dismissHealthEvent']) => ({
           method: 'POST',
           url: `projects/${query.projectId}/feature-health/events/${query.eventId}/dismiss/`,

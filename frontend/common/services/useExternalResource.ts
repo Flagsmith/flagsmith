@@ -3,14 +3,21 @@ import { Req } from 'common/types/requests'
 import { service } from 'common/service'
 
 export const externalResourceService = service
-  .enhanceEndpoints({ addTagTypes: ['ExternalResource'] })
+  .enhanceEndpoints({
+    addTagTypes: ['ExternalResource', 'FeatureList', 'ProjectFlag'],
+  })
   .injectEndpoints({
     endpoints: (builder) => ({
       createExternalResource: builder.mutation<
         Res['externalResource'],
         Req['createExternalResource']
       >({
-        invalidatesTags: [{ id: 'LIST', type: 'ExternalResource' }],
+        // The feature list shows each feature's linked resources.
+        invalidatesTags: [
+          { id: 'LIST', type: 'ExternalResource' },
+          'FeatureList',
+          'ProjectFlag',
+        ],
         query: (query: Req['createExternalResource']) => ({
           body: query.body,
           method: 'POST',

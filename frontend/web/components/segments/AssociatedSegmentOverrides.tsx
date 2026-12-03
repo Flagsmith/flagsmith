@@ -11,7 +11,6 @@ import Utils from 'common/utils/utils'
 import PanelSearch from 'components/PanelSearch'
 import JSONReference from 'components/JSONReference'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import FeatureListStore from 'common/stores/feature-list-store'
 import FeatureOverrideRow from 'components/feature-override/FeatureOverrideRow'
 import { useHistory } from 'react-router-dom'
 import { Environment } from 'common/types/responses'
@@ -177,7 +176,6 @@ const AssociatedSegmentOverrides: FC<AssociatedSegmentOverridesType> = ({
                 orgId={organisation?.id}
                 isLoading={projectFlagsLoading}
                 onChange={(next) => {
-                  FeatureListStore.isLoading = true
                   history.replace(
                     `${document.location.pathname}?${Utils.toParam(
                       getURLParamsFromFilters(next),

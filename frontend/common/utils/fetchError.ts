@@ -1,5 +1,5 @@
-// Turns a failed request into what ErrorMessage shows, mirroring API.ajaxHandler.
-export const toAccountError = async (e: unknown): Promise<unknown> => {
+// Turns a failed fetch into what an error message shows, as API.ajaxHandler did.
+export const toFetchError = async (e: unknown): Promise<unknown> => {
   if (typeof e === 'string') return e
   if (e instanceof Error) return e.message
   if (e && typeof e === 'object') {

@@ -1,12 +1,10 @@
 import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
-import { FC, ReactNode, useEffect, useMemo, useState } from 'react'
+import { FC, ReactNode, useMemo, useState } from 'react'
 import Icon from 'components/icons/Icon'
-import FeatureListStore from 'common/stores/feature-list-store'
 import { useGetMyGroupsQuery } from 'common/services/useMyGroup'
 import CreateFeatureModal from 'components/modals/create-feature'
 import { useCurrentUser } from 'common/hooks/useCurrentUser'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import AppActions from 'common/dispatcher/app-actions'
 import {
   mergeChangeSets,
   useUpdateChangeRequestMutation,
@@ -59,7 +57,6 @@ type ChangeRequestPageType = {
 const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
   const history = useHistory()
   const { environmentId, id, projectId } = match.params
-  const [_, setUpdate] = useState(Date.now())
   const [updateChangeRequest] = useUpdateChangeRequestMutation()
   const {
     changeRequest,
@@ -90,17 +87,6 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
     level: 'environment',
     permission: EnvironmentPermission.ADMIN,
   })
-
-  useEffect(() => {
-    const forceUpdate = () => {
-      setUpdate(Date.now())
-    }
-    FeatureListStore.on('change', forceUpdate)
-
-    return () => {
-      FeatureListStore.off('change', forceUpdate)
-    }
-  }, [])
 
   const updateOwner = (id: number, isUser: boolean, add: boolean) => {
     // The PUT sends the full lists, so only build them from a fresh load
@@ -232,21 +218,13 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
       environmentId: environment.id,
       isScheduled,
       onYes: (ignore_conflicts) => {
-        const commitChangeRequest = async () => {
-          if (await commit()) {
-            AppActions.refreshFeatures(projectId, environmentId)
-          }
-        }
-
         if (ignore_conflicts) {
           updateChangeRequest({
             ...changeRequest,
             ignore_conflicts: true,
-          }).then(() => {
-            commitChangeRequest()
-          })
+          }).then(() => commit())
         } else {
-          commitChangeRequest()
+          commit()
         }
       },
       projectId,
@@ -454,7 +432,6 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
   }, [myGroups])
   const [showUsers, setShowUsers] = useState(false)
   const [showGroups, setShowGroups] = useState(false)
-
 
   if (error && !changeRequest) {
     return (

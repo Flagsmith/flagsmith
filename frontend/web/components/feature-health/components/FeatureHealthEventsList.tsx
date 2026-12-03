@@ -7,7 +7,6 @@ import moment from 'moment'
 import { IonIcon } from '@ionic/react'
 import { warning } from 'ionicons/icons'
 import { HealthEvent } from 'common/types/responses'
-import AppActions from 'common/dispatcher/app-actions'
 import EventTextBlocks from './EventTextBlocks'
 import EventURLBlocks from './EventUrlsBlock'
 
@@ -36,7 +35,6 @@ const FeatureHealthEventsList: React.FC<FeatureHealthEventsListProps> = ({
   useEffect(() => {
     if (isDismissed) {
       toast('Event dismissed')
-      AppActions.refreshFeatures(projectId, environmentId)
     }
   }, [isDismissed, projectId, environmentId, featureId])
 

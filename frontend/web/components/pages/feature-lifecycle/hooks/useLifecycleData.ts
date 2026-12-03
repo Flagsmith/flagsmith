@@ -1,10 +1,10 @@
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { skipToken } from '@reduxjs/toolkit/query'
 import {
   useGetLifecycleStatusCountsQuery,
   useGetProjectFlagsQuery,
 } from 'common/services/useProjectFlag'
-import FeatureListStore from 'common/stores/feature-list-store'
+import { useOnFeatureSaved } from 'common/hooks/useFeatureList'
 import type { Req } from 'common/types/requests'
 import type { FilterState } from 'common/types/featureFilters'
 import { SECTION_TO_STAGE } from 'components/pages/feature-lifecycle/constants'
@@ -60,14 +60,7 @@ export function useLifecycleCounts({
   )
 
   const { refetch } = query
-  useEffect(() => {
-    FeatureListStore.on('saved', refetch)
-    FeatureListStore.on('removed', refetch)
-    return () => {
-      FeatureListStore.off('saved', refetch)
-      FeatureListStore.off('removed', refetch)
-    }
-  }, [refetch])
+  useOnFeatureSaved(() => refetch())
 
   const counts: LifecycleCounts = useMemo(() => {
     const data = query.data
@@ -115,14 +108,7 @@ export function useLifecycleSectionFlags({
   })
 
   const { refetch } = query
-  useEffect(() => {
-    FeatureListStore.on('saved', refetch)
-    FeatureListStore.on('removed', refetch)
-    return () => {
-      FeatureListStore.off('saved', refetch)
-      FeatureListStore.off('removed', refetch)
-    }
-  }, [refetch])
+  useOnFeatureSaved(() => refetch())
 
   return {
     error: query.error,
