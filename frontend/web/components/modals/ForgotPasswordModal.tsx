@@ -1,8 +1,8 @@
-import data from 'common/data/base/_data'
+import { useCreateForgotPasswordMutation } from 'common/services/useAuth'
+import { toFetchError } from 'common/utils/fetchError'
 import { FC, FormEvent, useState } from 'react'
 import InputGroup from 'components/base/forms/InputGroup'
 import Utils from 'common/utils/utils'
-import Project from 'common/project'
 import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
 import ModalHR from './ModalHR'
@@ -18,19 +18,19 @@ const ForgotPasswordModal: FC<ForgotPasswordModalType> = ({
 }) => {
   const [email, setEmail] = useState(initialValue)
   const [error, setError] = useState('')
+  const [requestReset] = useCreateForgotPasswordMutation()
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
-    if (Utils.isValidEmail(email)) {
-      // data.post(`${Project.api}auth/password/reset/`, { email })
-      data
-        .post(`${Project.api}auth/users/reset_password/`, { email })
+    if (email && Utils.isValidEmail(email)) {
+      requestReset({ email })
+        .unwrap()
         .then(() => {
           onComplete?.()
           closeModal()
         })
-        .catch((error) => {
-          setError(error)
+        .catch(async (e) => {
+          setError(`${await toFetchError(e)}`)
         })
     }
   }

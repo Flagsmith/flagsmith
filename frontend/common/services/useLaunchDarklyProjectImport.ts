@@ -26,6 +26,16 @@ export const launchDarklyService = service
           url: `projects/${query.project_id}/imports/launch-darkly/${query.import_id}/`,
         }),
       }),
+      // LaunchDarkly's own API, with the key the user gave.
+      getLaunchDarklyProjects: builder.query<
+        Res['launchDarklyProjects'],
+        Req['getLaunchDarklyProjects']
+      >({
+        query: ({ apiKey }) => ({
+          headers: { Authorization: apiKey },
+          url: `https://app.launchdarkly.com/api/v2/projects`,
+        }),
+      }),
       getLaunchDarklyProjectsImport: builder.query<
         Res['launchDarklyProjectsImport'],
         Req['getLaunchDarklyProjectsImport']
@@ -87,6 +97,7 @@ export const {
   useCreateLaunchDarklyProjectImportMutation,
   useGetLaunchDarklyProjectImportQuery,
   useGetLaunchDarklyProjectsImportQuery,
+  useLazyGetLaunchDarklyProjectsQuery,
   // END OF EXPORTS
 } = launchDarklyService
 

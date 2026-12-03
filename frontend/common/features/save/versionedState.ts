@@ -1,6 +1,5 @@
-import Project from 'common/project'
 import Utils from 'common/utils/utils'
-import data from 'common/data/base/_data'
+import { getStoredState, saveState } from './requests'
 import { getStore } from 'common/store'
 import { environmentFlagSaved } from 'common/featureListSlice'
 import { getEnvironmentIdFromKeyAsync } from 'common/hooks/useCurrentProject'
@@ -63,9 +62,7 @@ const saveVersionedValue = async (
   featureId: number,
   environmentFlag: any,
 ) => {
-  const stored = await data.get(
-    `${Project.api}environments/${environmentId}/featurestates/${environmentFlag.id}/`,
-  )
+  const stored = await getStoredState(environmentId, environmentFlag.id)
   const id = await getEnvironmentIdFromKeyAsync(projectId, environmentId)
   const version = await createAndSetFeatureVersion(getStore(), {
     environmentId: id,
@@ -137,13 +134,10 @@ export const saveVersionedState = async (
       environmentFlag,
     )
   }
-  return data.post(
-    `${Project.api}environments/${environmentId}/featurestates/`,
-    {
-      ...flag,
-      enabled: false,
-      environment: environmentId,
-      feature: projectFlag,
-    },
-  )
+  return saveState(environmentId, {
+    ...flag,
+    enabled: false,
+    environment: environmentId,
+    feature: projectFlag,
+  })
 }

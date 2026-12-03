@@ -213,6 +213,76 @@ export type CompleteExperimentBody = {
 export type UsageGroupBy = 'project' | 'environment'
 
 export type Req = {
+  login: { email: string; password: string }
+  oauthLogin: { type: OAuthType; body: Record<string, unknown> }
+  loginWithCode: { code: string; ephemeral_token: string | null }
+  confirmTwoFactor: { code: string }
+  confirmPasswordReset: {
+    new_password: string
+    re_new_password: string
+    token: string
+    uid: string
+  }
+  registerUser: { body: Record<string, unknown>; isE2E: boolean }
+  joinOrganisation: { id: string; viaLink: boolean }
+  updateSubscription: { organisationId: number; hosted_page_id: string }
+  createOrganisation: { name: string; targeting_key?: string }
+  createForgotPassword: { email: string }
+  updatePassword: {
+    current_password: string
+    new_password: string
+    re_new_password: string
+  }
+  createSamlLoginRequest: { name: string }
+  createHostedPage: { organisationId: number; plan_id: string }
+  createEvent: { event: string; tag?: string }
+  getLaunchDarklyProjects: { apiKey: string }
+  getIntegrationSignature: {
+    integrationId: string
+    environmentApiKey?: string
+    projectId?: string
+    organisationId?: string
+    redirect_url: string
+  }
+  getSlackChannels: { environmentApiKey: string }
+  getEntityPermissions: {
+    level: PermissionLevel
+    id: number | string
+    isGroup: boolean
+  }
+  saveEntityPermissions: {
+    level: PermissionLevel
+    id: number | string
+    isGroup: boolean
+    // The existing permission set, when updating one.
+    entityId?: number | string
+    body: { permissions: string[]; admin?: boolean; [key: string]: unknown }
+  }
+  getMasterApiKeys: { organisationId: number }
+  createMasterApiKey: {
+    organisationId: number
+    body: {
+      expiry_date: string | null
+      is_admin: boolean
+      name: string
+      organisation: number
+    }
+  }
+  deleteMasterApiKey: { organisationId: number; prefix: string }
+  getFeatureSegments: { environment: number; feature: number }
+  getEnvironmentFeatureStateById: { environmentId: string; id: number }
+  // The older save paths send the whole state they edited.
+  saveEnvironmentFeatureState: {
+    environmentId: string
+    id?: number
+    body: Record<string, unknown>
+  }
+  updateSegmentFeatureState: { id: number; body: Record<string, unknown> }
+  saveChangeRequest: {
+    environmentId: string
+    id?: number
+    body: Record<string, unknown>
+  }
   getFeatureCodeReferences: {
     projectId: number
     featureId: number
@@ -645,6 +715,16 @@ export type Req = {
     role_id: number
   }
   getRolesMasterAPIKeyWithMasterAPIKeyRoles: { org_id: number; prefix: string }
+  updateMasterAPIKeyWithMasterAPIKeyRoles: {
+    org_id: number
+    prefix: string
+    body: {
+      expiry_date: string | null
+      is_admin: boolean
+      name: string
+      revoked: boolean
+    }
+  }
   getTrustRelationships: { organisation_id: number }
   createTrustRelationship: {
     organisation_id: number
@@ -1238,6 +1318,7 @@ export type Req = {
   }
   getIntegration: {
     integrationId: string
+    organisationId?: string
     projectId?: string
     environmentApiKey?: string
   }
@@ -1247,6 +1328,13 @@ export type Req = {
     environmentApiKey?: string
     organisationId?: string
     body: Record<string, any>
+  }
+  deleteIntegration: {
+    integrationId: string
+    id: string
+    projectId?: string
+    environmentApiKey?: string
+    organisationId?: string
   }
   updateIntegration: {
     integrationId: string

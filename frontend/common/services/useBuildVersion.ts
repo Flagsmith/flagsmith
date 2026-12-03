@@ -3,8 +3,14 @@ import { service } from 'common/service'
 import { Version } from 'common/types/responses'
 import Project from 'common/project'
 import { StoreStateType } from 'common/store'
-import data from 'common/data/base/_data'
 export const defaultVersionTag = 'Unknown'
+
+const isObject = (data: unknown): data is Record<string, unknown> =>
+  typeof data === 'object' && data !== null
+
+// The API's version endpoint always answers with this shape.
+const isBackendVersion = (data: unknown): data is Version['backend'] =>
+  isObject(data) && 'is_saas' in data
 export const buildVersionService = service
   .enhanceEndpoints({ addTagTypes: ['BuildVersion'] })
   .injectEndpoints({
@@ -14,16 +20,26 @@ export const buildVersionService = service
         queryFn: async (args, _, _2, baseQuery) => {
           try {
             const backendVersionUrl = Project.apiProxyEnabled
-              ? '/_backend_version'
+              ? `${document.location.origin}/_backend_version`
               : `${Project.api.replace('api/v1/', '')}version/`
             const [frontendRes, backendRes] = await Promise.all([
-              data.get(`/version`).catch(() => ({})),
-              data.get(backendVersionUrl),
+              baseQuery(`${document.location.origin}/version`),
+              baseQuery(backendVersionUrl),
             ])
+            if (backendRes.error) throw backendRes.error
 
-            const frontend = (frontendRes || {}) as Version['frontend']
-            const backend =
-              (backendRes as Version['backend']) || ({} as Version['backend'])
+            const frontendData = frontendRes.data
+            const frontend: Version['frontend'] = isObject(frontendData)
+              ? {
+                  ci_commit_sha:
+                    `${frontendData.ci_commit_sha ?? ''}` || undefined,
+                  image_tag: `${frontendData.image_tag ?? ''}` || undefined,
+                }
+              : {}
+            if (!isBackendVersion(backendRes.data)) {
+              throw new Error('Unexpected version response')
+            }
+            const backend = backendRes.data
 
             const tag = backend?.image_tag || defaultVersionTag
             const backend_sha = backend?.ci_commit_sha || defaultVersionTag

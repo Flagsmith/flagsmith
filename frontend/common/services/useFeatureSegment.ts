@@ -32,6 +32,13 @@ export const featureSegmentService = service
           url: `features/feature-segments/${query.id}/`,
         }),
       }),
+      getFeatureSegments: builder.query<
+        Res['featureSegments'],
+        Req['getFeatureSegments']
+      >({
+        providesTags: [{ id: 'LIST', type: 'FeatureSegment' }],
+        query: (params) => ({ params, url: `features/feature-segments/` }),
+      }),
       // END OF ENDPOINTS
     }),
   })
@@ -66,6 +73,7 @@ export async function getFeatureSegment(
 export const {
   useDeleteFeatureSegmentMutation,
   useGetFeatureSegmentQuery,
+  useGetFeatureSegmentsQuery,
   // END OF EXPORTS
 } = featureSegmentService
 

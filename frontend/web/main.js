@@ -14,7 +14,7 @@ import routes from './routes'
 import Utils from 'common/utils/utils'
 import Project from 'common/project'
 import { getCurrentUser } from 'common/hooks/useCurrentUser'
-import data from 'common/data/base/_data'
+import { postEvent } from 'common/services/useEvent'
 import { isPendingAuthorisation } from 'common/utils/pendingAuthorisation'
 import {
   openModal,
@@ -42,8 +42,7 @@ const res = API.getCookie('t')
 const event = API.getEvent()
 if (event) {
   try {
-    data
-      .post('/api/event', JSON.parse(event))
+    postEvent(getStore(), JSON.parse(event))
       .catch(() => {})
       .finally(() => {
         API.setEvent('')

@@ -33,7 +33,7 @@ import Project from 'common/project'
 import API from 'project/api'
 import Utils from 'common/utils/utils'
 // @ts-ignore
-import data from 'common/data/base/_data'
+import { useCreateSamlLoginRequestMutation } from 'common/services/useAuth'
 import GoogleButton from 'components/GoogleButton'
 import SamlForm from 'components/SamlForm'
 import { useCurrentUser } from 'common/hooks/useCurrentUser'
@@ -121,6 +121,7 @@ const HomePage: React.FC = () => {
   const errorDetail = formError?.detail
   const location = useLocation()
   const [googleReady, setGoogleReady] = useState(false)
+  const [requestSamlLogin] = useCreateSamlLoginRequestMutation()
   const [allRequirementsMet, setAllRequirementsMet] = useState(false)
   const [email, setEmail] = useState('')
   const [firstName, setFirstName] = useState('')
@@ -372,13 +373,11 @@ const HomePage: React.FC = () => {
               if (!Utils.getFlagsmithValue('sso_idp')) {
                 openModal('Single Sign-On', <SamlForm />, 'p-0 modal-sm')
               } else {
-                data
-                  .post(
-                    `${Project.api}auth/saml/${Utils.getFlagsmithValue(
-                      'sso_idp',
-                    )}/request/`,
-                  )
-                  .then((res: any) => {
+                requestSamlLogin({
+                  name: `${Utils.getFlagsmithValue('sso_idp')}`,
+                })
+                  .unwrap()
+                  .then((res) => {
                     if (res.headers && res.headers.Location) {
                       document.location.href = res.headers.Location
                     } else {

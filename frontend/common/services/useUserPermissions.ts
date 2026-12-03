@@ -31,6 +31,18 @@ export const userPermissionsService = service
           url: `projects/${projectId}/user-permissions/`,
         }),
       }),
+      // The user's or group's permissions on one entity.
+      getEntityPermissions: builder.query<
+        Res['entityPermissions'],
+        Req['getEntityPermissions']
+      >({
+        providesTags: [{ id: 'LIST', type: 'UserPermissions' }],
+        query: ({ id, isGroup, level }) => ({
+          url: `${level}s/${id}/${
+            isGroup ? 'user-group-permissions' : 'user-permissions'
+          }/`,
+        }),
+      }),
       getUserPermissions: builder.query<
         Res['userPermissions'],
         Req['getUserPermissions']
@@ -38,6 +50,19 @@ export const userPermissionsService = service
         providesTags: [{ id: 'LIST', type: 'UserPermissions' }],
         query: (query: Req['getUserPermissions']) => ({
           url: `${query.level}s/${query.id}/user-detailed-permissions/${query.userId}/`,
+        }),
+      }),
+      saveEntityPermissions: builder.mutation<
+        Res['savedEntityPermissions'],
+        Req['saveEntityPermissions']
+      >({
+        invalidatesTags: [{ id: 'LIST', type: 'UserPermissions' }],
+        query: ({ body, entityId, id, isGroup, level }) => ({
+          body,
+          method: entityId ? 'PUT' : 'POST',
+          url: `${level}s/${id}/${
+            isGroup ? 'user-group-permissions' : 'user-permissions'
+          }/${entityId ? `${entityId}/` : ''}`,
         }),
       }),
       // END OF ENDPOINTS
@@ -61,6 +86,7 @@ export const {
   useCreateEnvironmentUserPermissionMutation,
   useCreateProjectUserPermissionMutation,
   useGetUserPermissionsQuery,
+  useSaveEntityPermissionsMutation,
   // END OF EXPORTS
 } = userPermissionsService
 

@@ -1,9 +1,7 @@
 import cloneDeep from 'lodash/cloneDeep'
 import API from 'project/api'
 import Constants from 'common/constants'
-import Project from 'common/project'
 import Utils from 'common/utils/utils'
-import data from 'common/data/base/_data'
 import { getStore } from 'common/store'
 import { environmentFlagSaved } from 'common/featureListSlice'
 import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
@@ -13,19 +11,19 @@ import {
   failSaving,
   FeatureDraft,
   finishSaving,
-  invalidateFeatureLists,
   SegmentOverrideDraft,
   startSaving,
   withStoredVariationIds,
 } from './shared'
 import { saveVersionedState } from './versionedState'
+import {
+  deleteSegmentOverride,
+  getStoredState,
+  saveState,
+  updateSegmentState,
+} from './requests'
 
 export type SaveMode = 'VALUE' | 'SEGMENT'
-
-const featureStateUrl = (environmentId: string, id?: number) =>
-  `${Project.api}environments/${environmentId}/featurestates/${
-    id === undefined ? '' : `${id}/`
-  }`
 
 // Creates new overrides and deletes removed ones, one at a time, and returns
 // the list with the created ones filled in from the API.
@@ -38,7 +36,7 @@ const syncSegmentOverrides = async (
     const v = overrides[i]
     if (v.toRemove) {
       if (v.id) {
-        await data.delete(`${Project.api}features/feature-segments/${v.id}/`)
+        await deleteSegmentOverride(v.id)
       }
       continue
     }
@@ -96,30 +94,32 @@ const saveValue = async (
   environmentFlag: any,
 ) => {
   if (!environmentFlag) {
-    return data.post(featureStateUrl(environmentId), {
+    return saveState(environmentId, {
       ...flag,
       enabled: false,
       environment: environmentId,
       feature: projectFlag,
     })
   }
-  const stored = await data.get(
-    featureStateUrl(environmentId, environmentFlag.id),
-  )
+  const stored = await getStoredState(environmentId, environmentFlag.id)
   const typedValue = Utils.getTypedValue(
     flag.initial_value ?? null,
     undefined,
     true,
   )
-  return data.put(featureStateUrl(environmentId, environmentFlag.id), {
-    ...environmentFlag,
-    enabled: flag.default_enabled,
-    feature_state_value: typedValue === '' ? null : typedValue,
-    multivariate_feature_state_values: withStoredVariationIds(
-      stored.multivariate_feature_state_values,
-      environmentFlag,
-    ),
-  })
+  return saveState(
+    environmentId,
+    {
+      ...environmentFlag,
+      enabled: flag.default_enabled,
+      feature_state_value: typedValue === '' ? null : typedValue,
+      multivariate_feature_state_values: withStoredVariationIds(
+        stored.multivariate_feature_state_values,
+        environmentFlag,
+      ),
+    },
+    environmentFlag.id,
+  )
 }
 
 const saveSegmentValues = async (
@@ -143,26 +143,23 @@ const saveSegmentValues = async (
     overrides.map((override) =>
       // System segment overrides can't be changed directly.
       !override.created && !override.is_system_segment
-        ? data.put(
-            `${Project.api}features/featurestates/${override.feature_segment_value.id}/`,
-            {
-              ...override.feature_segment_value,
-              enabled: override.enabled,
-              feature_state_value: Utils.valueToFeatureState(override.value),
-              multivariate_feature_state_values:
-                override.multivariate_options?.map((o) =>
-                  o.multivariate_feature_option
-                    ? o
-                    : {
-                        multivariate_feature_option:
-                          environmentFlag.multivariate_feature_state_values[
-                            o.multivariate_feature_option_index
-                          ].multivariate_feature_option,
-                        percentage_allocation: o.percentage_allocation,
-                      },
-                ),
-            },
-          )
+        ? updateSegmentState(override.feature_segment_value.id, {
+            ...override.feature_segment_value,
+            enabled: override.enabled,
+            feature_state_value: Utils.valueToFeatureState(override.value),
+            multivariate_feature_state_values:
+              override.multivariate_options?.map((o) =>
+                o.multivariate_feature_option
+                  ? o
+                  : {
+                      multivariate_feature_option:
+                        environmentFlag.multivariate_feature_state_values[
+                          o.multivariate_feature_option_index
+                        ].multivariate_feature_option,
+                      percentage_allocation: o.percentage_allocation,
+                    },
+              ),
+          })
         : Promise.resolve(override),
     ),
   )
@@ -216,7 +213,6 @@ export const saveEnvironmentState = async (
         environmentFlagSaved({ featureId: projectFlag.id, featureState: res }),
       )
     }
-    invalidateFeatureLists()
     finishSaving()
     return true
   } catch (e) {

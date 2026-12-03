@@ -1,8 +1,8 @@
 import React, { FC, useEffect, useState } from 'react'
-import _data from 'common/data/base/_data'
 import {
   useCreateLaunchDarklyProjectImportMutation,
   useGetLaunchDarklyProjectImportQuery,
+  useLazyGetLaunchDarklyProjectsQuery,
 } from 'common/services/useLaunchDarklyProjectImport'
 import AppLoader from 'components/AppLoader'
 import InfoMessage from 'components/InfoMessage'
@@ -32,6 +32,7 @@ const ImportPage: FC<ImportPageType> = ({ projectId, projectName }) => {
       permission: ProjectPermission.ADMIN,
     })
   const [LDKey, setLDKey] = useState<string>('')
+  const [getLaunchDarklyProjects] = useLazyGetLaunchDarklyProjectsQuery()
   const [importId, setImportId] = useState<number>()
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [projects, setProjects] = useState<{ key: string; name: string }[]>([])
@@ -78,11 +79,9 @@ const ImportPage: FC<ImportPageType> = ({ projectId, projectName }) => {
 
   const getProjectList = (LDKey: string) => {
     setIsLoading(true)
-    _data
-      .get(`https://app.launchdarkly.com/api/v2/projects`, '', {
-        'Authorization': LDKey,
-      })
-      .then((res: { items: { key: string; name: string }[] }) => {
+    getLaunchDarklyProjects({ apiKey: LDKey })
+      .unwrap()
+      .then((res) => {
         setIsLoading(false)
         setProjects(res.items)
       })

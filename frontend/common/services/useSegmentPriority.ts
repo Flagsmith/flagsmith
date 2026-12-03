@@ -3,14 +3,21 @@ import { Req } from 'common/types/requests'
 import { service } from 'common/service'
 
 export const segmentPriorityService = service
-  .enhanceEndpoints({ addTagTypes: ['SegmentPriority'] })
+  .enhanceEndpoints({
+    addTagTypes: ['SegmentPriority', 'FeatureList', 'ProjectFlag'],
+  })
   .injectEndpoints({
     endpoints: (builder) => ({
       updateSegmentPriorities: builder.mutation<
         Res['segmentPriorities'],
         Req['updateSegmentPriorities']
       >({
-        invalidatesTags: [{ id: 'LIST', type: 'SegmentPriority' }],
+        // The feature list shows overrides in priority order.
+        invalidatesTags: [
+          { id: 'LIST', type: 'SegmentPriority' },
+          'FeatureList',
+          'ProjectFlag',
+        ],
         query: (query: Req['updateSegmentPriorities']) => ({
           body: query,
           method: 'POST',

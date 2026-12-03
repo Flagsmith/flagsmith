@@ -1097,6 +1097,18 @@ export type Account = {
   auth_type: AuthType
   is_superuser: boolean
 }
+export type MasterApiKey = {
+  id: string
+  prefix: string
+  name: string
+  created: string
+  created_by: number | null
+  expiry_date: string | null
+  has_expired: boolean
+  is_admin: boolean
+  revoked: boolean
+}
+
 export type Role = {
   id: number
   name: string
@@ -1596,6 +1608,29 @@ export type TrustRelationship = {
 }
 
 export type Res = {
+  authToken: {
+    key: string
+    // Set when the account has 2FA, in place of the key.
+    ephemeral_token?: string
+    is_new_user?: boolean
+  }
+  registeredUser: { key: string; is_active: boolean }
+  samlLoginRequest: { headers?: { Location?: string } }
+  launchDarklyProjects: { items: { key: string; name: string }[] }
+  integrationSignature: { signature: string }
+  slackChannels: { channels: { channel_name: string; channel_id: string }[] }
+  entityPermissions: (UserPermission & GroupPermission)[]
+  savedEntityPermissions: {
+    id: number
+    admin: boolean
+    permissions: string[]
+  }
+  masterApiKeys: PagedResponse<MasterApiKey>
+  createdMasterApiKey: MasterApiKey & { key: string }
+  featureSegments: PagedResponse<FeatureSegment>
+  mfaActiveMethods: { name: string; is_primary: boolean }[]
+  twoFactorSetup: { secret: string; qr_link: string }
+  twoFactorConfirmation: { backup_codes: string[] }
   segments: PagedResponse<Segment>
   segment: Segment
   cohort: Cohort
@@ -1695,9 +1730,7 @@ export type Res = {
   roleMasterApiKey: { id: number; master_api_key: string; role: number }
   trustRelationship: TrustRelationship
   trustRelationships: PagedResponse<TrustRelationship>
-  masterAPIKeyWithMasterAPIKeyRoles: {
-    id: string
-    prefix: string
+  masterAPIKeyWithMasterAPIKeyRoles: MasterApiKey & {
     roles: RolePermissionUser[]
   }
   rolesMasterAPIKeyWithMasterAPIKeyRoles: PagedResponse<Role>

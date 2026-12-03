@@ -66,3 +66,4 @@ export const getStore = function (): StoreType {
 }
 
 export type StoreStateType = ReturnType<StoreType['getState']>
+export type AppDispatch = StoreType['dispatch']

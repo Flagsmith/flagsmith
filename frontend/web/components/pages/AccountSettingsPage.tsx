@@ -4,7 +4,10 @@ import React, { FC, useEffect, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import ErrorMessage from 'components/ErrorMessage'
 // @ts-ignore
-import _data from 'common/data/base/_data'
+import {
+  useDeleteAuthTokenMutation,
+  useUpdatePasswordMutation,
+} from 'common/services/useAuth'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import TwoFactor from 'components/TwoFactor'
 import Token from 'components/Token'
@@ -23,13 +26,14 @@ import DarkModeSwitch from 'components/DarkModeSwitch'
 import SettingTitle from 'components/SettingTitle'
 import InputGroup from 'components/base/forms/InputGroup'
 // @ts-ignore
-import Project from 'common/project'
 import { PASSWORD_CHANGED_SESSION_KEY } from 'common/constants'
 import flagsmith from '@flagsmith/flagsmith'
 import { AuthType } from 'common/types/responses'
 
 const AccountSettingsPage: FC = () => {
   const account = useAccount()
+  const [deleteAuthToken] = useDeleteAuthTokenMutation()
+  const [updatePassword] = useUpdatePasswordMutation()
   const user = useCurrentUser()
   const [firstName, setFirstName] = useState<string>(user?.first_name || '')
   const [lastName, setLastName] = useState<string>(user?.last_name || '')
@@ -112,9 +116,11 @@ const AccountSettingsPage: FC = () => {
       ),
       destructive: true,
       onYes: () => {
-        _data.delete(`${Project.api}auth/token/`).then(() => {
-          logout()
-        })
+        deleteAuthToken()
+          .unwrap()
+          .then(() => {
+            logout()
+          })
       },
       title: 'Invalidate Token',
       yesText: 'Confirm',
@@ -155,12 +161,12 @@ const AccountSettingsPage: FC = () => {
       onYes: () => {
         setIsSaving(true)
         setPasswordError(null)
-        _data
-          .post(`${Project.api}auth/users/set_password/`, {
-            current_password: currentPassword,
-            new_password: newPassword1,
-            re_new_password: newPassword2,
-          })
+        updatePassword({
+          current_password: currentPassword,
+          new_password: newPassword1,
+          re_new_password: newPassword2,
+        })
+          .unwrap()
           .then(() => {
             setIsSaving(false)
             // Changing the password revokes the auth token on every device,
@@ -349,7 +355,7 @@ const AccountSettingsPage: FC = () => {
               <p className='fs-small lh-sm'></p>
             </div>
             <div className='col-md-6'>
-              <Token className='full-width' token={_data.token} />
+              <Token className='full-width' token={account.token} />
               <div className='text-right'>
                 <Button
                   onClick={invalidateToken}

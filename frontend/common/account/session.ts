@@ -2,12 +2,12 @@ import { matchPath } from 'react-router-dom'
 import sortBy from 'lodash/sortBy'
 import flagsmith from '@flagsmith/flagsmith'
 import dataRelay from 'data-relay'
-import data from 'common/data/base/_data'
 import Project from 'common/project'
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
 import { getStore } from 'common/store'
-import { service } from 'common/service'
+import { service, setUnauthorisedHandler } from 'common/service'
+import { authService } from 'common/services/useAuth'
 import { storageGet, storageSet } from 'common/safeLocalStorage'
 import {
   clearOnboardingEntry,
@@ -29,6 +29,12 @@ import { OAuthType } from 'common/types/requests'
 // current-organisation facade reads.
 
 const account = () => getStore().getState().account
+const auth = authService.endpoints
+const run = getStore().dispatch
+
+const setToken = (token: string | null) => {
+  getStore().dispatch(accountActions.setToken(token))
+}
 
 const fail = async (e: unknown) => {
   getStore().dispatch(accountActions.accountFailed(await toFetchError(e)))
@@ -98,10 +104,13 @@ const setSessionUser = (user: SessionUser, hasTwoFactor: boolean) => {
 
 export const loadSession = async (isGettingStarted?: boolean) => {
   try {
+    const once = { forceRefetch: true, subscribe: false }
     const [organisations, user, methods] = await Promise.all([
-      data.get(`${Project.api}organisations/`),
-      data.get(`${Project.api}auth/users/me/`),
-      data.get(`${Project.api}auth/mfa/user-active-methods/`),
+      run(
+        organisationService.endpoints.getOrganisations.initiate({}, once),
+      ).unwrap(),
+      run(auth.getCurrentAccount.initiate(undefined, once)).unwrap(),
+      run(auth.getMfaActiveMethods.initiate(undefined, once)).unwrap(),
     ])
     setSessionUser(
       { ...user, isGettingStarted, organisations: organisations.results },
@@ -113,8 +122,9 @@ export const loadSession = async (isGettingStarted?: boolean) => {
 }
 
 const startSession = (key: string, isGettingStarted?: boolean) => {
-  data.setToken(Project.cookieAuthEnabled ? 'true' : key)
-  API.setCookie('t', Project.cookieAuthEnabled ? 'true' : data.token)
+  const token = Project.cookieAuthEnabled ? 'true' : key
+  setToken(token)
+  API.setCookie('t', token)
   return loadSession(isGettingStarted)
 }
 
@@ -136,10 +146,7 @@ export const login = async ({
   getStore().dispatch(accountActions.setLastLoginEmail(email))
   getStore().dispatch(accountActions.accountLoading())
   try {
-    const res = await data.post(`${Project.api}auth/login/`, {
-      email,
-      password,
-    })
+    const res = await run(auth.login.initiate({ email, password })).unwrap()
     API.trackEvent(Constants.events.LOGIN)
     if (res.ephemeral_token) {
       getStore().dispatch(
@@ -164,17 +171,17 @@ export const oauthLogin = async (
   getStore().dispatch(accountActions.accountLoading())
   API.trackEvent(Constants.events.OAUTH(type))
   try {
-    const res = await data.post(
-      type === 'saml'
-        ? `${Project.api}auth/saml/login/`
-        : `${Project.api}auth/oauth/${type}/`,
-      {
-        ...(body || {}),
-        hubspotutk: API.getCookie('hubspotutk'),
-        invite_hash: API.getInvite() || undefined,
-        sign_up_type: API.getInviteType(),
-      },
-    )
+    const res = await run(
+      auth.oauthLogin.initiate({
+        body: {
+          ...(body || {}),
+          hubspotutk: API.getCookie('hubspotutk'),
+          invite_hash: API.getInvite() || undefined,
+          sign_up_type: API.getInviteType(),
+        },
+        type,
+      }),
+    ).unwrap()
     if (res.ephemeral_token) {
       getStore().dispatch(
         accountActions.awaitingTwoFactor({
@@ -204,10 +211,12 @@ export const oauthLogin = async (
 export const twoFactorLogin = async (pin: string, onError?: () => void) => {
   getStore().dispatch(accountActions.accountSaving())
   try {
-    const res = await data.post(`${Project.api}auth/login/code/`, {
-      code: pin,
-      ephemeral_token: account().ephemeralToken,
-    })
+    const res = await run(
+      auth.loginWithCode.initiate({
+        code: pin,
+        ephemeral_token: account().ephemeralToken,
+      }),
+    ).unwrap()
     API.trackEvent(Constants.events.LOGIN)
     await startSession(res.key)
   } catch (e) {
@@ -219,7 +228,7 @@ export const twoFactorLogin = async (pin: string, onError?: () => void) => {
 export const enableTwoFactor = async () => {
   getStore().dispatch(accountActions.accountSaving())
   try {
-    const res = await data.post(`${Project.api}auth/app/activate/`)
+    const res = await run(auth.enableTwoFactor.initiate()).unwrap()
     getStore().dispatch(accountActions.twoFactorSetupStarted(res))
   } catch (e) {
     await fail(e)
@@ -233,9 +242,9 @@ export const confirmTwoFactor = async (
 ) => {
   getStore().dispatch(accountActions.accountSaving())
   try {
-    const res = await data.post(`${Project.api}auth/app/activate/confirm/`, {
-      code: pin,
-    })
+    const res = await run(
+      auth.confirmTwoFactor.initiate({ code: pin }),
+    ).unwrap()
     getStore().dispatch(accountActions.twoFactorConfirmed(res.backup_codes))
     if (isLoginPage) {
       window.location.href = `/organisations`
@@ -249,7 +258,7 @@ export const confirmTwoFactor = async (
 export const disableTwoFactor = async () => {
   getStore().dispatch(accountActions.accountSaving())
   try {
-    await data.post(`${Project.api}auth/app/deactivate/`)
+    await run(auth.disableTwoFactor.initiate()).unwrap()
     getStore().dispatch(accountActions.twoFactorDisabled())
   } catch (e) {
     await fail(e)
@@ -264,12 +273,14 @@ export const resetPassword = async (
 ) => {
   getStore().dispatch(accountActions.accountSaving())
   try {
-    await data.post(`${Project.api}auth/users/reset_password_confirm/`, {
-      new_password: newPassword,
-      re_new_password: newPasswordConfirm,
-      token,
-      uid,
-    })
+    await run(
+      auth.confirmPasswordReset.initiate({
+        new_password: newPassword,
+        re_new_password: newPasswordConfirm,
+        token,
+        uid,
+      }),
+    ).unwrap()
     getStore().dispatch(accountActions.accountSaved(null))
     return true
   } catch (e) {
@@ -299,18 +310,18 @@ export const register = async ({
   getStore().dispatch(accountActions.setPendingEmailVerification(null))
   getStore().dispatch(accountActions.accountSaving())
   try {
-    const res = await data.post(
-      `${Project.api}auth/users/`,
-      {
-        ...user,
-        hubspotutk: API.getCookie('hubspotutk'),
-        invite_hash: API.getInvite() || undefined,
-        referrer: API.getReferrer() || '',
-        sign_up_type: API.getInviteType(),
-      },
-      // Lets the API activate E2E signups inline: there is no mailbox.
-      E2E ? { 'X-E2E-Test-Auth-Token': Project.e2eToken } : {},
-    )
+    const res = await run(
+      auth.register.initiate({
+        body: {
+          ...user,
+          hubspotutk: API.getCookie('hubspotutk'),
+          invite_hash: API.getInvite() || undefined,
+          referrer: API.getReferrer() || '',
+          sign_up_type: API.getInviteType(),
+        },
+        isE2E: !!E2E,
+      }),
+    ).unwrap()
     API.trackEvent(Constants.events.REGISTER)
     const freeEmailDomain = isFreeEmailDomain(user.email)
     try {
@@ -337,7 +348,7 @@ export const register = async ({
       )
       return
     }
-    data.setToken(Project.cookieAuthEnabled ? 'true' : res.key)
+    setToken(Project.cookieAuthEnabled ? 'true' : res.key)
     if (organisation_name) {
       await createOrganisation(organisation_name)
     }
@@ -373,10 +384,12 @@ export const createOrganisation = async (
     API.postEvent(`${name}`)
   }
   try {
-    const res: Organisation = await data.post(`${Project.api}organisations/`, {
-      name,
-      ...(targetingKey ? { targeting_key: targetingKey } : {}),
-    })
+    const res = await run(
+      auth.createOrganisation.initiate({
+        name,
+        ...(targetingKey ? { targeting_key: targetingKey } : {}),
+      }),
+    ).unwrap()
     // Any membership spends the onboarding entry decision.
     clearOnboardingTargetingKey()
     if (account().user) {
@@ -411,16 +424,18 @@ export const acceptInvite = async (id: string) => {
   API.setInvite('')
   API.setInviteType('')
   try {
-    const res: Organisation = await data
-      .post(`${Project.api}users/join/link/${id}/`)
-      .catch((error: { status?: number }) => {
+    const res = await run(auth.joinOrganisation.initiate({ id, viaLink: true }))
+      .unwrap()
+      .catch((error: { status?: number | string }) => {
         if (
           Utils.getFlagsmithHasFeature('verify_seats_limit_for_invite_links') &&
           error.status === 400
         ) {
           throw error
         }
-        return data.post(`${Project.api}users/join/${id}/`)
+        return run(
+          auth.joinOrganisation.initiate({ id, viaLink: false }),
+        ).unwrap()
       })
     // Any membership spends the onboarding entry decision.
     clearOnboardingTargetingKey()
@@ -477,10 +492,12 @@ export const updateSubscription = async (hostedPageId: string) => {
   const organisationId = getStore().getState().selectedOrganisation.id
   if (!organisationId) return
   try {
-    const res = await data.post(
-      `${Project.api}organisations/${organisationId}/update-subscription/`,
-      { hosted_page_id: hostedPageId },
-    )
+    const res = await run(
+      auth.updateSubscription.initiate({
+        hosted_page_id: hostedPageId,
+        organisationId,
+      }),
+    ).unwrap()
     const plan = res?.subscription?.plan
     if (plan) {
       API.trackEvent(Constants.events.UPGRADE(plan))
@@ -493,6 +510,9 @@ export const updateSubscription = async (hostedPageId: string) => {
   }
 }
 
+// A 401 from the logout request would otherwise log out again.
+let loggingOut = false
+
 export const logout = async () => {
   const darkMode = storageGet('dark_mode')
   AsyncStorage.clear()
@@ -501,16 +521,18 @@ export const logout = async () => {
   }
   // Before the token check: a 401 clears the token, then lands here.
   clearOnboardingEntry()
-  if (!data.token) {
+  if (!account().token || loggingOut) {
     return
   }
+  loggingOut = true
   try {
     if (Project.cookieAuthEnabled && !E2E) {
-      await data.post(`${Project.api}auth/logout/`, {})
+      await run(auth.logout.initiate()).unwrap()
     }
   } finally {
+    loggingOut = false
     API.setCookie('t', '')
-    data.setToken(null)
+    setToken(null)
     hideChat()
     await API.reset()
     organisationsSubscription?.unsubscribe()
@@ -521,6 +543,6 @@ export const logout = async () => {
 }
 
 // A 401 on any request ends the session.
-data.onUnauthorised = () => {
+setUnauthorisedHandler(() => {
   logout()
-}
+})

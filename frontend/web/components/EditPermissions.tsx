@@ -3,7 +3,11 @@ import React, { FC, forwardRef, useCallback, useEffect, useState } from 'react'
 import { find } from 'lodash'
 import Icon from './icons/Icon'
 import FieldLabel from './base/forms/FieldLabel'
-import _data from 'common/data/base/_data'
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
+import {
+  userPermissionsService,
+  useSaveEntityPermissionsMutation,
+} from 'common/services/useUserPermissions'
 import {
   AvailablePermission,
   GroupPermission,
@@ -74,8 +78,6 @@ import {
 import { isOrgAdmin } from './users-permissions/isOrgAdmin'
 import InactiveMembershipChip from './users-permissions/InactiveMembershipChip'
 
-import Project from 'common/project'
-
 type EditPermissionModalType = {
   group?: UserGroupSummary
   id: number | string
@@ -86,7 +88,7 @@ type EditPermissionModalType = {
   onSave?: () => void
   envId?: number | string | undefined
   parentId?: string
-  parentLevel?: string
+  parentLevel?: PermissionLevel
   parentSettingsLink?: string
   roleTabTitle?: string
   permissions?: UserPermission[]
@@ -149,6 +151,18 @@ const withAdminPermissions = (InnerComponent: any) => {
 
 const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
   forwardRef((props: EditPermissionModalType) => {
+    const dispatch = useAppDispatch()
+    const [saveEntityPermissions] = useSaveEntityPermissionsMutation()
+    const loadEntityPermissions = (
+      level: PermissionLevel,
+      entityId: number | string,
+    ) =>
+      dispatch(
+        userPermissionsService.endpoints.getEntityPermissions.initiate(
+          { id: entityId, isGroup: !!isGroup, level },
+          { forceRefetch: true, subscribe: false },
+        ),
+      ).unwrap()
     const {
       className,
       envId,
@@ -431,14 +445,10 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
     }, [envPermissions, envIsLoading])
 
     useEffect(() => {
-      let parentGet = Promise.resolve()
-      if (!role && parentLevel) {
-        const parentUrl = isGroup
-          ? `${parentLevel}s/${parentId}/user-group-permissions/`
-          : `${parentLevel}s/${parentId}/user-permissions/`
-        parentGet = _data
-          .get(`${Project.api}${parentUrl}`)
-          .then((results: (UserPermission & GroupPermission)[]) => {
+      let parentGet: Promise<unknown> = Promise.resolve()
+      if (!role && parentLevel && parentId) {
+        parentGet = loadEntityPermissions(parentLevel, parentId)
+          .then((results) => {
             const entityPermissions = processResults(results)
             if (
               !entityPermissions.admin &&
@@ -460,16 +470,10 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
       if (!role) {
         parentGet
           .then(() => {
-            const url = isGroup
-              ? `${level}s/${id}/user-group-permissions/`
-              : `${level}s/${id}/user-permissions/`
-            _data
-              .get(`${Project.api}${url}`)
-              .then((results: (UserPermission & GroupPermission)[]) => {
-                // @ts-ignore
-                const entityPermissions = processResults(results)
-                setEntityPermissions(entityPermissions)
-              })
+            loadEntityPermissions(level, id).then((results) => {
+              const entityPermissions = processResults(results)
+              setEntityPermissions(entityPermissions)
+            })
           })
           .catch(() => {
             setParentError(true)
@@ -491,10 +495,6 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
       const entityId = entityPermissions.id ?? ''
       setValueChanged(false)
       if (!role) {
-        const url = isGroup
-          ? `${level}s/${id}/user-group-permissions/${entityId}`
-          : `${level}s/${id}/user-permissions/${entityId}`
-
         const permissions = entityPermissions.permissions.map(
           (v) => v.permission_key,
         )
@@ -504,25 +504,25 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
         }
 
         setSaving(true)
-        const action = entityId ? 'put' : 'post'
-        _data[action](`${Project.api}${url}${entityId && '/'}`, payload)
-          .then(
-            (
-              res: Omit<EntityPermissions, 'permissions'> & {
-                permissions: string[]
-              },
-            ) => {
-              setEntityPermissions({
-                ...res,
-                permissions: (res.permissions || []).map((v) => ({
-                  permission_key: v,
-                  tags: [],
-                })),
-              })
-              toast(`${Utils.capitalize(level)} Permissions Saved`)
-              onSave?.()
-            },
-          )
+        saveEntityPermissions({
+          body: payload,
+          entityId,
+          id,
+          isGroup: !!isGroup,
+          level,
+        })
+          .unwrap()
+          .then((res) => {
+            setEntityPermissions({
+              ...res,
+              permissions: (res.permissions || []).map((v) => ({
+                permission_key: v,
+                tags: [],
+              })),
+            })
+            toast(`${Utils.capitalize(level)} Permissions Saved`)
+            onSave?.()
+          })
           .catch(() => {
             toast(`Error Saving Permissions`, 'danger')
           })
@@ -569,6 +569,7 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
       }
     }, [
       createRolePermissions,
+      saveEntityPermissions,
       entityPermissions,
       envId,
       id,

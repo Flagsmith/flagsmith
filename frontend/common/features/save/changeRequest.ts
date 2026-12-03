@@ -1,9 +1,8 @@
 import cloneDeep from 'lodash/cloneDeep'
 import API from 'project/api'
 import Constants from 'common/constants'
-import Project from 'common/project'
 import Utils from 'common/utils/utils'
-import data from 'common/data/base/_data'
+import { getStoredState, saveChangeRequestBody } from './requests'
 import { getStore } from 'common/store'
 import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import { getFeatureStateCrud } from 'common/services/useFeatureVersion'
@@ -186,9 +185,7 @@ export const saveChangeRequest = async (
         )
       : undefined
     // Fails when the feature state is gone, before a request is made for it.
-    await data.get(
-      `${Project.api}environments/${environmentId}/featurestates/${environmentFlag.id}/`,
-    )
+    await getStoredState(environmentId, environmentFlag.id)
     const {
       approvals,
       featureStateId,
@@ -217,15 +214,11 @@ export const saveChangeRequest = async (
       ),
       ...changeRequestData,
     }
-    const saved: ChangeRequest = req.id
-      ? await data.put(
-          `${Project.api}features/workflows/change-requests/${req.id}/`,
-          req,
-        )
-      : await data.post(
-          `${Project.api}environments/${environmentId}/create-change-request/`,
-          req,
-        )
+    const saved = await saveChangeRequestBody({
+      body: req,
+      environmentId,
+      id: req.id,
+    })
     const shouldUpdateMv = !!multivariate_options && !!saved.feature_states?.[0]
     const updated = shouldUpdateMv
       ? withEditedWeights(saved, multivariate_options)

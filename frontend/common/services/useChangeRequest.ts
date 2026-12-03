@@ -85,6 +85,7 @@ export const changeRequestService = service
           url: `environments/${environmentId}/create-change-request/`,
         }),
       }),
+
       deleteChangeRequest: builder.mutation<void, Req['deleteChangeRequest']>({
         invalidatesTags: [{ id: 'LIST', type: 'ChangeRequest' }],
         query: ({ id }) => ({
@@ -92,6 +93,7 @@ export const changeRequestService = service
           url: `features/workflows/change-requests/${id}/`,
         }),
       }),
+
       getChangeRequest: builder.query<
         Res['changeRequest'],
         Req['getChangeRequest']
@@ -115,6 +117,7 @@ export const changeRequestService = service
           }
         },
       }),
+
       getChangeRequests: builder.query<
         Res['changeRequests'],
         Req['getChangeRequests']
@@ -127,6 +130,7 @@ export const changeRequestService = service
         }),
         transformResponse: (res, _, req) => transformCorePaging(req, res),
       }),
+
       getScheduledChangeRequests: builder.query<
         Res['changeRequests'],
         Req['getScheduledChangeRequests']
@@ -143,6 +147,20 @@ export const changeRequestService = service
           )}`,
         }),
         transformResponse: (res, _, req) => transformCorePaging(req, res),
+      }),
+      // The feature modal's request, with its states built by the caller.
+      saveChangeRequest: builder.mutation<
+        ChangeRequest,
+        Req['saveChangeRequest']
+      >({
+        invalidatesTags: [{ id: 'LIST', type: 'ChangeRequest' }],
+        query: ({ body, environmentId, id }) => ({
+          body,
+          method: id ? 'PUT' : 'POST',
+          url: id
+            ? `features/workflows/change-requests/${id}/`
+            : `environments/${environmentId}/create-change-request/`,
+        }),
       }),
       updateChangeRequest: builder.mutation<
         Res['updateChangeRequest'],

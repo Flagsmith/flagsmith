@@ -1,5 +1,5 @@
-// @ts-ignore
-import data from 'common/data/base/_data'
+import { postEvent } from 'common/services/useEvent'
+import { getStore } from 'common/store'
 // @ts-ignore
 import { loadReoScript, ReoInstance } from 'reodotdev'
 import * as amplitude from '@amplitude/analytics-browser'
@@ -247,7 +247,7 @@ const API = {
     if (!currentUser) return
     const organisation = getCurrentOrganisation()
     const name = organisation?.name ? ` - ${organisation.name}` : ''
-    return data.post('/api/event', {
+    return postEvent(getStore(), {
       event: `${event}(${currentUser.email} ${currentUser.first_name} ${currentUser.last_name})${name}`,
       tag,
     })

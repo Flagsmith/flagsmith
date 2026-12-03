@@ -6,7 +6,13 @@ import { getStore } from 'common/store'
 
 export const segmentOverrideService = service
   .enhanceEndpoints({
-    addTagTypes: ['SegmentOverride', 'FeatureState', 'CreateSegmentOverride'],
+    addTagTypes: [
+      'SegmentOverride',
+      'FeatureState',
+      'CreateSegmentOverride',
+      'FeatureList',
+      'ProjectFlag',
+    ],
   })
   .injectEndpoints({
     endpoints: (builder) => ({
@@ -17,6 +23,9 @@ export const segmentOverrideService = service
         invalidatesTags: [
           { id: 'LIST', type: 'CreateSegmentOverride' },
           { id: 'LIST', type: 'FeatureState' },
+          // The feature list counts each feature's overrides.
+          'FeatureList',
+          'ProjectFlag',
         ],
         query: (query: Req['createSegmentOverride']) => ({
           body: query,

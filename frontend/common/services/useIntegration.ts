@@ -55,9 +55,34 @@ export const integrationService = service
           url: integrationListUrl(args),
         }),
       }),
+      deleteIntegration: builder.mutation<void, Req['deleteIntegration']>({
+        invalidatesTags: (_res, err, args) =>
+          err ? [] : [integrationTag(args)],
+        query: ({ id, ...args }) => ({
+          method: 'DELETE',
+          url: `${integrationListUrl(args)}${id}/`,
+        }),
+      }),
       getIntegration: builder.query<Res['integration'], Req['getIntegration']>({
         providesTags: (_res, _err, args) => [integrationTag(args)],
         query: (args) => ({ url: integrationListUrl(args) }),
+      }),
+      getIntegrationSignature: builder.query<
+        Res['integrationSignature'],
+        Req['getIntegrationSignature']
+      >({
+        query: ({ redirect_url, ...args }) => ({
+          params: { redirect_url },
+          url: `${integrationListUrl(args)}signature/`,
+        }),
+      }),
+      getSlackChannels: builder.query<
+        Res['slackChannels'],
+        Req['getSlackChannels']
+      >({
+        query: ({ environmentApiKey }) => ({
+          url: `environments/${environmentApiKey}/integrations/slack-channels?limit=1000`,
+        }),
       }),
       updateIntegration: builder.mutation<
         Res['integration'][number],
@@ -77,7 +102,10 @@ export const integrationService = service
 
 export const {
   useCreateIntegrationMutation,
+  useDeleteIntegrationMutation,
   useGetIntegrationQuery,
+  useLazyGetIntegrationSignatureQuery,
+  useLazyGetSlackChannelsQuery,
   useUpdateIntegrationMutation,
   // END OF EXPORTS
 } = integrationService

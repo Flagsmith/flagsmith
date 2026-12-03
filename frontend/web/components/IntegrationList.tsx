@@ -1,11 +1,14 @@
 import React, { FC, useEffect, useState } from 'react'
-import _data from 'common/data/base/_data'
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
+import {
+  integrationService,
+  useDeleteIntegrationMutation,
+} from 'common/services/useIntegration'
 import {
   getCurrentEnvironment,
   getCurrentEnvironments,
 } from 'common/hooks/useCurrentProject'
 import ConfigProvider from 'common/providers/ConfigProvider'
-import { getStore } from 'common/store'
 import { getGithubIntegration } from 'common/services/useGithubIntegration'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import CreateEditIntegration from './modals/CreateEditIntegrationModal'
@@ -66,6 +69,7 @@ type IntegrationProps = {
 }
 
 const Integration: FC<IntegrationProps> = (props) => {
+  const dispatch = useAppDispatch()
   const organisation = useCurrentOrganisation()
   const history = useHistory()
   const [reFetchgithubId, setReFetchgithubId] = useState<string>('')
@@ -119,7 +123,7 @@ const Integration: FC<IntegrationProps> = (props) => {
         childWindow?.close()
         if (!organisation) return
         getGithubIntegration(
-          getStore(),
+          { dispatch },
           {
             organisation_id: organisation.id,
           },
@@ -387,6 +391,22 @@ interface IntegrationListProps {
   isOrgAdmin?: boolean
 }
 const IntegrationList: FC<IntegrationListProps> = (props) => {
+  const dispatch = useAppDispatch()
+  const [deleteIntegration] = useDeleteIntegrationMutation()
+  const loadIntegration = (args: {
+    integrationId: string
+    organisationId?: string
+    projectId?: string
+    environmentApiKey?: string
+  }) =>
+    dispatch(
+      integrationService.endpoints.getIntegration.initiate(args, {
+        forceRefetch: true,
+        subscribe: false,
+      }),
+    )
+      .unwrap()
+      .catch(() => undefined)
   const organisation = useCurrentOrganisation()
   const [githubId, setGithubId] = useState<number>(0)
   const [hasIntegrationWithGithub, setHasIntegrationWithGithub] =
@@ -410,7 +430,7 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
   const fetchGithubIntegration = () => {
     if (!organisation) return
     getGithubIntegration(
-      getStore(),
+      { dispatch },
       {
         organisation_id: organisation.id,
       },
@@ -430,19 +450,17 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
         const integration = integrationList[key]
         if (integration) {
           if (props.organisationId) {
-            return _data
-              .get(
-                `${Project.api}organisations/${organisationId}/integrations/${key}/`,
-              )
-              .catch(() => {})
+            return loadIntegration({
+              integrationId: key,
+              organisationId: `${organisationId}`,
+            })
           } else if (integration.perEnvironment) {
             return Promise.all(
               (getCurrentEnvironments() || []).map((env) =>
-                _data
-                  .get(
-                    `${Project.api}environments/${env.api_key}/integrations/${key}/`,
-                  )
-                  .catch(() => {}),
+                loadIntegration({
+                  environmentApiKey: env.api_key,
+                  integrationId: key,
+                }),
               ),
             ).then((res) => {
               let allItems: any[] = []
@@ -461,11 +479,10 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
             })
           }
           if (key !== 'github') {
-            return _data
-              .get(
-                `${Project.api}projects/${props.projectId}/integrations/${key}/`,
-              )
-              .catch(() => {})
+            return loadIntegration({
+              integrationId: key,
+              projectId: `${props.projectId}`,
+            })
           }
         }
       }),
@@ -504,25 +521,17 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
       ),
       destructive: true,
       onYes: () => {
-        if (organisationId) {
-          _data
-            .delete(
-              `${Project.api}organisations/${organisationId}/integrations/${id}/${integration.id}/`,
-            )
-            .then(fetch)
-        } else if (integration.flagsmithEnvironment) {
-          _data
-            .delete(
-              `${Project.api}environments/${integration.flagsmithEnvironment}/integrations/${id}/${integration.id}/`,
-            )
-            .then(fetch)
-        } else {
-          _data
-            .delete(
-              `${Project.api}projects/${props.projectId}/integrations/${id}/${integration.id}/`,
-            )
-            .then(fetch)
-        }
+        deleteIntegration({
+          environmentApiKey: organisationId
+            ? undefined
+            : integration.flagsmithEnvironment || undefined,
+          id: integration.id,
+          integrationId: id,
+          organisationId: organisationId ? `${organisationId}` : undefined,
+          projectId: `${props.projectId}`,
+        })
+          .unwrap()
+          .then(fetch)
       },
       title: 'Delete integration',
       yesText: 'Confirm',

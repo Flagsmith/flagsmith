@@ -75,10 +75,9 @@ const TrustRelationshipPermissionsFields: FC<
             </Button>
             <div className='px-4'>
               <MyRoleSelect
-                isRoleApiKey
                 orgId={organisationId}
                 value={roles.map((role) => role.id)}
-                onAdd={(role) => onAddRole(role as unknown as SelectedRole)}
+                onAdd={(_id, role) => onAddRole(role)}
                 onRemove={onRemoveRole}
                 isOpen={showRoles}
                 onToggle={() => setShowRoles(!showRoles)}

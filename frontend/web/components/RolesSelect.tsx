@@ -10,15 +10,13 @@ export type RoleSelectType = {
   roles: Role[] | undefined
   value: number[] | undefined
   isOpen?: boolean
-  isRoleApiKey?: boolean
-  onAdd: (id: number, isUser?: boolean) => void
+  onAdd: (id: number, role: Role) => void
   onRemove: (id: number, isUser?: boolean) => void
   onToggle: () => void
 }
 const RoleSelect: FC<RoleSelectType> = ({
   disabled,
   isOpen,
-  isRoleApiKey,
   onAdd,
   onRemove,
   onToggle,
@@ -59,7 +57,7 @@ const RoleSelect: FC<RoleSelectType> = ({
                   if (isRemove && onRemove) {
                     onRemove(v.id)
                   } else if (!isRemove && onAdd) {
-                    onAdd((isRoleApiKey ? v : v.id) as number)
+                    onAdd(v.id, v)
                   }
                 }}
                 space

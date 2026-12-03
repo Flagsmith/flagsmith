@@ -1,7 +1,6 @@
 import React, { FC, FormEvent, useEffect, useRef, useState } from 'react'
 import EnvironmentSelect from 'components/EnvironmentSelect'
 import MyGitHubRepositoriesComponent from 'components/MyGitHubRepositoriesComponent'
-import _data from 'common/data/base/_data'
 import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
 import classNames from 'classnames'
@@ -24,6 +23,8 @@ import ProjectSelect from 'components/ProjectSelect'
 import {
   useCreateIntegrationMutation,
   useGetIntegrationQuery,
+  useLazyGetIntegrationSignatureQuery,
+  useLazyGetSlackChannelsQuery,
   useUpdateIntegrationMutation,
 } from 'common/services/useIntegration'
 import { useGetEnvironmentQuery } from 'common/services/useEnvironment'
@@ -103,6 +104,8 @@ const CreateEditIntegration: FC<CreateEditIntegrationProps> = (props) => {
     requiresProjectSelection,
   } = props
   const [fields, setFields] = useState(cloneDeep(integration.fields || []))
+  const [getSlackChannels] = useLazyGetSlackChannelsQuery()
+  const [getSignature] = useLazyGetIntegrationSignatureQuery()
 
   const buildDefaultFormData = (): Record<string, any> => {
     const initial: Record<string, any> = { fields }
@@ -199,31 +202,23 @@ const CreateEditIntegration: FC<CreateEditIntegrationProps> = (props) => {
 
   useEffect(() => {
     if (id === 'slack' && formData.flagsmithEnvironment) {
-      _data
-        .get(
-          `${Project.api}environments/${formData.flagsmithEnvironment}/integrations/${id}-channels?limit=1000`,
-        )
-        .then(
-          (
-            res: {
-              channels: { channel_name: string; channel_id: string }[]
-            } | null,
-          ) => {
-            setFields(
-              fields.concat([
-                {
-                  key: 'channel_id',
-                  label: 'Channel',
-                  options: ((res && res.channels) || []).map((v) => ({
-                    label: v.channel_name,
-                    value: v.channel_id,
-                  })),
-                },
-              ]),
-            )
-            setAuthorised(true)
-          },
-        )
+      getSlackChannels({ environmentApiKey: formData.flagsmithEnvironment })
+        .unwrap()
+        .then((res) => {
+          setFields(
+            fields.concat([
+              {
+                key: 'channel_id',
+                label: 'Channel',
+                options: ((res && res.channels) || []).map((v) => ({
+                  label: v.channel_name,
+                  value: v.channel_id,
+                })),
+              },
+            ]),
+          )
+          setAuthorised(true)
+        })
     }
     // Intentionally runs only on mount — Slack channel setup is a one-time fetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -271,18 +266,16 @@ const CreateEditIntegration: FC<CreateEditIntegrationProps> = (props) => {
 
     setIsLoading(true)
 
-    if (isOauth) {
-      const baseUrl = constructBaseUrl({
+    if (isOauth && id) {
+      getSignature({
         environmentApiKey: formData.flagsmithEnvironment,
         integrationId: id,
         organisationId,
         projectId,
+        redirect_url: document.location.href,
       })
-      _data
-        .get(`${baseUrl}/signature/`, {
-          redirect_url: document.location.href,
-        })
-        .then((res: any) => handleOauthSignature(res))
+        .unwrap()
+        .then(handleOauthSignature)
       return
     }
 

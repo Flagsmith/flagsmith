@@ -2,8 +2,7 @@ import flagsmith from '@flagsmith/flagsmith'
 import keyBy from 'lodash/keyBy'
 import API from 'project/api'
 import Constants from 'common/constants'
-import Project from 'common/project'
-import data from 'common/data/base/_data'
+import { getNewestFeatures } from './requests'
 import { getStore } from 'common/store'
 import { featureListLoaded, projectFlagSaved } from 'common/featureListSlice'
 import { getOrganisationList } from 'common/hooks/useCurrentOrganisation'
@@ -98,18 +97,18 @@ export const createFeature = async (
       })
       if (mvRes.error) throw mvRes.error
     }
-    const list = await data.get(
-      `${Project.api}projects/${projectId}/features/?environment=${
-        getCurrentEnvironment(environmentId)?.id
-      }&sort_field=created_date&sort_direction=DESC`,
+    const list = await getNewestFeatures(
+      projectId,
+      getCurrentEnvironment(environmentId)?.id,
     )
     getStore().dispatch(
       featureListLoaded({
         environmentFlags: keyBy(
-          list.results.map((v: any) => ({
-            ...v.environment_feature_state,
-            feature: v.id,
-          })),
+          list.results.flatMap((v) =>
+            v.environment_feature_state
+              ? [{ ...v.environment_feature_state, feature: v.id }]
+              : [],
+          ),
           'feature',
         ),
         environmentId,

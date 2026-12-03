@@ -35,6 +35,8 @@ export type AccountState = {
   // Bumped on every completed login / logout, so the shell can react once.
   loginCount: number
   logoutCount: number
+  // The API token, or 'true' when the API authenticates by cookie.
+  token: string | null
 }
 
 const initialState: AccountState = {
@@ -48,6 +50,7 @@ const initialState: AccountState = {
   samlOrOauth: false,
   savedId: null,
   status: 'idle',
+  token: null,
   twoFactorConfirmed: false,
   twoFactorEnabled: false,
   twoFactorPrompt: false,
@@ -117,6 +120,9 @@ const accountSlice = createSlice({
       state.pendingEmailVerification = action.payload
       state.error = null
       state.status = 'idle'
+    },
+    setToken(state, action: PayloadAction<string | null>) {
+      state.token = action.payload
     },
     setUserOrganisations(
       state,

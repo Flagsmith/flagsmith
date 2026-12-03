@@ -17,6 +17,13 @@ export const addFeatureSegmentsToFeatureStates = async (v) => {
     feature_segment: featureSegmentData.data,
   }
 }
+const featureStateSaveTags = [
+  { id: 'LIST', type: 'FeatureList' as const },
+  { id: 'LIST', type: 'FeatureState' as const },
+  { id: 'METRICS', type: 'Environment' as const },
+  'ProjectFlag' as const,
+]
+
 export const featureStateService = service
   .enhanceEndpoints({
     addTagTypes: ['FeatureState', 'FeatureList', 'Environment', 'ProjectFlag'],
@@ -46,6 +53,15 @@ export const featureStateService = service
         transformResponse: (res: PagedResponse<FeatureState>) =>
           res.results[0] ?? null,
       }),
+      getEnvironmentFeatureStateById: builder.query<
+        FeatureState,
+        Req['getEnvironmentFeatureStateById']
+      >({
+        providesTags: [{ id: 'LIST', type: 'FeatureState' }],
+        query: ({ environmentId, id }) => ({
+          url: `environments/${environmentId}/featurestates/${id}/`,
+        }),
+      }),
       getFeatureStates: builder.query<
         Res['featureStates'],
         Req['getFeatureStates']
@@ -74,6 +90,19 @@ export const featureStateService = service
           }
         },
       }),
+      saveEnvironmentFeatureState: builder.mutation<
+        FeatureState,
+        Req['saveEnvironmentFeatureState']
+      >({
+        invalidatesTags: featureStateSaveTags,
+        query: ({ body, environmentId, id }) => ({
+          body,
+          method: id ? 'PUT' : 'POST',
+          url: `environments/${environmentId}/featurestates/${
+            id ? `${id}/` : ''
+          }`,
+        }),
+      }),
       updateFeatureState: builder.mutation<
         Res['featureState'],
         Req['updateFeatureState']
@@ -88,6 +117,17 @@ export const featureStateService = service
           body: query.body,
           method: 'PUT',
           url: `environments/${query.environmentId}/featurestates/${query.environmentFlagId}/`,
+        }),
+      }),
+      updateSegmentFeatureState: builder.mutation<
+        FeatureState,
+        Req['updateSegmentFeatureState']
+      >({
+        invalidatesTags: featureStateSaveTags,
+        query: ({ body, id }) => ({
+          body,
+          method: 'PUT',
+          url: `features/featurestates/${id}/`,
         }),
       }),
     }),
