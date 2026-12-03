@@ -8,6 +8,9 @@ on:
       - frontend/**
       - .github/**
 
+permissions:
+  contents: read
+
 jobs:
   notify-production-deploy-started:
     name: Notify Production Deploy Started

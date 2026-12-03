@@ -2,6 +2,9 @@ name: Staging E2E Tests
 
 on: workflow_dispatch
 
+permissions:
+  contents: read
+
 jobs:
   run-staging-e2e-tests:
     runs-on: depot-ubuntu-latest

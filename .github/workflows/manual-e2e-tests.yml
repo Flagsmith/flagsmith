@@ -10,6 +10,9 @@ on:
         description: An API URL to run the E2E tests against
         default: 'https://api.flagsmith.com/api/v1/'
         
+permissions:
+  contents: read
+
 jobs:
   run-e2e-tests:
     runs-on: depot-ubuntu-latest
