@@ -195,7 +195,9 @@ const PlanBasedBanner: FC<PlanBasedBannerType> = ({ children, ...props }) => {
         <IonIcon className='me-1' icon={lockClosed} />
         {force
           ? Utils.getNextPlan()
-          : Utils.getPlanName(requiredPlan ?? Utils.getRequiredPlan(feature))}
+          : Utils.getPlanName(
+              requiredPlan ?? Utils.getRequiredPlan(feature) ?? '',
+            )}
       </>
     )
     return (

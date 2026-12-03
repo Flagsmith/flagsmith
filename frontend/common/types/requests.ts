@@ -39,6 +39,9 @@ import {
   LifecycleStage,
   TrustRelationshipClaimRule,
   InviteLink,
+  TypedFeatureState,
+  User,
+  UserGroupSummary,
 } from './responses'
 import { UtmsType } from './utms'
 
@@ -211,6 +214,14 @@ export type CompleteExperimentBody = {
 }
 
 export type UsageGroupBy = 'project' | 'environment'
+
+// A feature state as the versions endpoint takes it: a typed value and no ids.
+export type FeatureVersionFeatureState = Omit<
+  TypedFeatureState,
+  'id' | 'multivariate_feature_state_values'
+> & {
+  multivariate_feature_state_values: Omit<MultivariateFeatureStateValue, 'id'>[]
+}
 
 export type Req = {
   login: { email: string; password: string }
@@ -792,8 +803,8 @@ export type Req = {
     environmentId: number // Numeric ID for URL
     featureId: number
     live_from?: string
-    feature_states_to_create: Omit<FeatureState, 'id'>[]
-    feature_states_to_update: Omit<FeatureState, 'id'>[]
+    feature_states_to_create: FeatureVersionFeatureState[]
+    feature_states_to_update: FeatureVersionFeatureState[]
     publish_immediately: boolean
     segment_ids_to_delete_overrides: number[]
   }
@@ -958,11 +969,15 @@ export type Req = {
   updateProjectFlag: {
     project_id: number
     feature_id: number
-    body: ProjectFlag
+    body: Omit<Partial<ProjectFlag>, 'owners' | 'group_owners'> & {
+      // Read-only on update, so the API ignores whichever shape is sent.
+      owners?: number[] | User[]
+      group_owners?: number[] | UserGroupSummary[]
+    }
   }
   createProjectFlag: {
     project_id: number
-    body: ProjectFlag & {
+    body: Omit<Partial<ProjectFlag>, 'owners' | 'group_owners'> & {
       owners?: number[]
       group_owners?: number[]
     }
@@ -1248,7 +1263,8 @@ export type Req = {
     page_size?: number
     search?: string | null
     tags?: string
-    is_archived?: boolean
+    // A query param, so the text form is sent as is.
+    is_archived?: boolean | 'true' | 'false'
     is_enabled?: boolean | null
     owners?: string
     group_owners?: string

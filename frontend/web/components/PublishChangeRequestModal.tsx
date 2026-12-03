@@ -1,6 +1,6 @@
 import { openConfirm } from './modals/base/Modal'
 import React, { FC, ReactNode, useState } from 'react'
-import { ChangeRequest, ProjectChangeRequest } from 'common/types/responses'
+import { ChangeRequest } from 'common/types/responses'
 import ChangeRequestConflictCheck from './ChangeRequestConflictCheck'
 import { getChangeRequestLiveDate } from 'common/utils/getChangeRequestLiveDate'
 
@@ -70,7 +70,7 @@ export const PublishChangeRequestContent: FC<
 }
 
 interface OpenPublishChangeRequestConfirmParams {
-  changeRequest: ChangeRequest | ProjectChangeRequest
+  changeRequest: ChangeRequest
   projectId: string
   environmentId: number
   isScheduled?: boolean

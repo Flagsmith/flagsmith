@@ -52,26 +52,20 @@ export const identityOverrideService = service
             : `environments/${environmentId}/${Utils.getFeatureStatesEndpoint()}/?anyIdentity=1&feature=${featureId}&page=${page}`,
         }),
         transformResponse(
-          res:
-            | PagedResponse<EdgeIdentityOverrideItem>
-            | PagedResponse<FeatureState>,
-          _,
-          { isEdge },
+          res: PagedResponse<EdgeIdentityOverrideItem | IdentityOverride>,
         ): Res['identityOverrides'] {
-          if (isEdge) {
-            const edgeRes = res as PagedResponse<EdgeIdentityOverrideItem>
-            return {
-              ...edgeRes,
-              results: edgeRes.results.map((v) => ({
-                ...v.feature_state,
-                identity: {
-                  id: v.identity_uuid,
-                  identifier: v.identifier,
-                },
-              })) as IdentityOverride[],
-            }
+          return {
+            ...res,
+            results: res.results.map((v) =>
+              // Edge nests the feature state beside the identity it is for.
+              'feature_state' in v
+                ? {
+                    ...v.feature_state,
+                    identity: { id: v.identity_uuid, identifier: v.identifier },
+                  }
+                : v,
+            ),
           }
-          return res as PagedResponse<FeatureState>
         },
       }),
       // END OF ENDPOINTS

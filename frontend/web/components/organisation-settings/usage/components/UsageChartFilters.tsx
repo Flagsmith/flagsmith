@@ -51,7 +51,7 @@ const UsageChartFilters: FC<UsageChartFiltersProps> = ({
           <label>Environment</label>
           <EnvironmentFilter
             showAll
-            projectId={project}
+            projectId={Number(project)}
             onChange={setEnvironment}
             value={environment}
           />

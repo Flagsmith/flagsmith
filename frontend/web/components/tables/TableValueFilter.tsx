@@ -1,3 +1,4 @@
+import { CSSObjectWithLabel } from 'react-select'
 import Select from 'components/Select'
 import Row from 'components/base/grid/Row'
 import React, { FC, useEffect } from 'react'
@@ -71,7 +72,7 @@ const TableTagFilter: FC<TableFilterType> = ({
                 <Select
                   size='select-xxsm'
                   styles={{
-                    control: (base) => ({
+                    control: (base: CSSObjectWithLabel) => ({
                       ...base,
                       height: 18,
                     }),

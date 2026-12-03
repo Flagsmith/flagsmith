@@ -27,13 +27,13 @@ const MyGitHubRepositoriesComponent: FC<MyGitHubRepositoriesComponentType> = ({
   const { data: reposFromGithub, isLoading: fetchingReposGH } =
     useGetGithubReposQuery({
       installation_id: installationId,
-      organisation_id: organisationId,
+      organisation_id: Number(organisationId),
     })
 
   const { data: GithubReposFromFlagsmith, isLoading: fetchingReposFlagsmith } =
     useGetGithubRepositoriesQuery({
-      github_id: githubId,
-      organisation_id: organisationId,
+      github_id: Number(githubId),
+      organisation_id: Number(organisationId),
     })
 
   useEffect(() => {

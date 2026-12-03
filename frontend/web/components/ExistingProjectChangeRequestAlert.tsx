@@ -13,8 +13,8 @@ const ExistingProjectChangeRequestAlert: FC<
 > = ({ className, projectId, segmentId }) => {
   const { data } = useGetProjectChangeRequestsQuery({
     committed: false,
-    project_id: projectId,
-    segment_id: segmentId,
+    project_id: Number(projectId),
+    segment_id: Number(segmentId),
   })
 
   if (data?.results?.length) {

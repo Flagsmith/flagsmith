@@ -20,7 +20,7 @@ const TableGroupsFilter: FC<TableFilterType> = ({
   value,
 }) => {
   const { data } = useGetGroupSummariesQuery(
-    { orgId: orgId || '' },
+    { orgId: Number(orgId) },
     { skip: !orgId },
   )
   const groups = useMemo(() => {
@@ -49,7 +49,7 @@ const TableGroupsFilter: FC<TableFilterType> = ({
       multiple
       showSearch
       options={groups}
-      onChange={onChange as any}
+      onChange={onChange}
       value={value}
     />
   )

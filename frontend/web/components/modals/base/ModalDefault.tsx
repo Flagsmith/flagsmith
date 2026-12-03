@@ -6,6 +6,7 @@ interface ModalDefault {
   title: ReactNode
   isOpen: boolean
   onDismiss: () => void
+  onClosed?: () => void
   toggle: () => void
   zIndex?: number
   children: ReactNode

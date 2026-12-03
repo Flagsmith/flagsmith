@@ -700,7 +700,7 @@ export type FeatureStateValue = {
   boolean_value: boolean | null
   float_value?: number | null
   integer_value?: number | null
-  string_value: string
+  string_value: string | null
   type: 'int' | 'unicode' | 'bool' | 'float'
 }
 
@@ -943,7 +943,7 @@ export type EdgeIdentityOverrideItem = {
   identifier: string
 }
 
-export type IdentityOverride = FeatureState & {
+export type IdentityOverride = Omit<FeatureState, 'identity'> & {
   identity: { id: string; identifier: string }
   segment?: null
   overridden_by?: string | null
@@ -1814,11 +1814,8 @@ export type Res = {
   pipelineStages: PagedResponse<PipelineStage>
   featureCodeReferences: FeatureCodeReferences[]
   featureAnalytics: {
-    chartData: ({
-      day: string
-    } & {
-      [environmentId: string]: number
-    })[]
+    // Each environment id maps to its count, beside the day label.
+    chartData: { day: string; [environmentId: string]: string | number }[]
     rawEntries: Res['environmentAnalytics']
   }
   environmentAnalytics: {

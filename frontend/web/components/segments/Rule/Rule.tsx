@@ -3,6 +3,7 @@ import Constants from 'common/constants'
 import cloneDeep from 'lodash/cloneDeep'
 import Utils from 'common/utils/utils'
 import {
+  FlagsmithValue,
   Operator,
   SegmentCondition,
   SegmentConditionsError,
@@ -149,7 +150,7 @@ const Rule: React.FC<RuleProps> = ({
   const setRuleProperty = (
     i: number,
     prop: string,
-    { value }: { value: string | boolean | number },
+    { value }: { value: FlagsmithValue },
   ) => {
     switch (prop) {
       case 'property':

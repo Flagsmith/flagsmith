@@ -23,7 +23,7 @@ const ProjectFilter: FC<ProjectFilterType> = ({
   value,
 }) => {
   const { data } = useGetProjectsQuery(
-    { organisationId: `${organisationId}` },
+    { organisationId },
     { skip: isNaN(organisationId) },
   )
 

@@ -19,7 +19,7 @@ const EnvironmentSelectDropdown: React.FC<EnvironmentSelectDropdownProps> = ({
   value,
 }) => {
   const [localCurrentValue, setLocalCurrentValue] = useState(value || '')
-  const { data } = useGetEnvironmentsQuery({ projectId: projectId?.toString() })
+  const { data } = useGetEnvironmentsQuery({ projectId })
   const environments = data?.results
 
   useEffect(() => {

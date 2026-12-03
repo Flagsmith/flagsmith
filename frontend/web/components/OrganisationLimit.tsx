@@ -27,11 +27,14 @@ const OrganisationLimit: FC<OrganisationLimitType> = ({
     skip: !id,
   })
   const { data: maxApiCalls } = useGetSubscriptionMetadataQuery({ id })
-  const maxApiCallsPercentage = Utils.calculateRemainingLimitsPercentage(
+  const maxApiCallsLimit = Utils.calculateRemainingLimitsPercentage(
     totalApiCalls?.totals?.total,
     maxApiCalls?.max_api_calls,
     70,
-  ).percentage
+  )
+  const maxApiCallsPercentage = maxApiCallsLimit
+    ? maxApiCallsLimit.percentage
+    : undefined
 
   const apiUsageMessageText = `${Format.shortenNumber(
     totalApiCalls?.totals?.total,
@@ -80,14 +83,14 @@ const OrganisationLimit: FC<OrganisationLimitType> = ({
     <Row className='justify-content-center'>
       {Utils.getFlagsmithHasFeature('payments_enabled') &&
         Utils.getFlagsmithHasFeature('max_api_calls_alert') &&
+        maxApiCallsPercentage !== undefined &&
         (maxApiCallsPercentage < 100 ? (
           <WarningMessage
             warningMessage={alertMaxApiCallsText}
             warningMessageClass={'announcement'}
-            enabledButton
           />
         ) : (
-          maxApiCallsPercentage >= 100 && <QuotaExceededMessage />
+          <QuotaExceededMessage />
         ))}
     </Row>
   )

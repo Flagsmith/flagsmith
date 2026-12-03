@@ -14,6 +14,12 @@ export type AnnouncementValueType = {
 
 type AnnouncementType = {}
 
+// The flag value is parsed JSON, so only trust it when it is an object.
+export const isAnnouncementValue = (
+  value: unknown,
+): value is AnnouncementValueType =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
 const Announcement: FC<AnnouncementType> = () => {
   const closeAnnouncement = (id: string) => {
     flagsmith.setTrait(`dismissed_announcement`, id)
@@ -21,12 +27,12 @@ const Announcement: FC<AnnouncementType> = () => {
 
   const announcementValue = Utils.getFlagsmithJSONValue('announcement', null)
 
-  if (!announcementValue) {
+  if (!isAnnouncementValue(announcementValue)) {
     return null
   }
 
   const { buttonText, description, id, isClosable, title, url } =
-    announcementValue as AnnouncementValueType
+    announcementValue
   const dismissed = flagsmith.getTrait('dismissed_announcement')
 
   const showBanner =

@@ -1,11 +1,10 @@
 import Utils from 'common/utils/utils'
 import { Operator, SegmentCondition } from 'common/types/responses'
-import { OperatorValue } from 'common/types/rules.types'
 
 type UseRuleOperatorResult = {
   displayValue: string | number | boolean | null
-  operator: OperatorValue
-  operatorObj: Operator
+  operator: Operator['value'] | undefined
+  operatorObj: Operator | undefined
   valuePlaceholder: string
 }
 

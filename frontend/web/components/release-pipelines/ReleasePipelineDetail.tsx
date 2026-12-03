@@ -44,7 +44,7 @@ function ReleasePipelineDetail() {
     useGetReleasePipelineQuery(
       {
         pipelineId: Number(id),
-        projectId: Number(projectId),
+        projectId: projectId ?? 0,
       },
       {
         skip: !id || !projectId,
@@ -54,7 +54,7 @@ function ReleasePipelineDetail() {
   const { data: environmentsData, isLoading: isLoadingEnvironments } =
     useGetEnvironmentsQuery(
       {
-        projectId: projectId?.toString() || '',
+        projectId: projectId ?? 0,
       },
       {
         skip: !projectId,

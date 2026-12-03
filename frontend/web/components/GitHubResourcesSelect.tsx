@@ -49,7 +49,7 @@ const GitHubResourcesSelect: FC<GitHubResourcesSelectType> = ({
     useGetGithubResourcesQuery,
     {
       github_resource: resourceType,
-      organisation_id: orgId,
+      organisation_id: Number(orgId),
       page_size: 100,
       repo_name: `${repoName}`,
       repo_owner: `${repoOwner}`,

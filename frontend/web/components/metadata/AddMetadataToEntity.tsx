@@ -197,10 +197,9 @@ type MetadataRowProps = {
 }
 
 const MetadataRow: FC<MetadataRowProps> = ({ metadata, onFieldChange }) => {
+  const textValue = metadata.field_value || ''
   const displayValue =
-    metadata.type === 'bool'
-      ? metadata.field_value === 'true'
-      : metadata.field_value || ''
+    metadata.type === 'bool' ? metadata.field_value === 'true' : textValue
 
   const handleChange = (newValue: string | boolean) => {
     onFieldChange(metadata.id, `${newValue}`)
@@ -230,7 +229,7 @@ const MetadataRow: FC<MetadataRowProps> = ({ metadata, onFieldChange }) => {
         <Flex className='flex-row mt-1' style={{ minWidth: '300px' }}>
           <InputGroup
             textarea={metadata.type === 'multiline_str'}
-            value={displayValue}
+            value={textValue}
             inputProps={{
               style: {
                 height: metadata.type === 'multiline_str' ? '65px' : '44px',

@@ -47,14 +47,10 @@ const GettingStartedPage: FC = () => {
     },
   )
   const { data: environments } = useGetEnvironmentsQuery(
-    { projectId: `${project}` },
-    {
-      skip: !project,
-    },
+    project ? { projectId: project } : skipToken,
   )
   const { data: segments } = useGetSegmentsQuery(
-    { projectId: `${project}` },
-    { skip: !project },
+    project ? { projectId: project } : skipToken,
   )
   const environment = environments?.results?.[0]?.api_key
   const items: GettingStartedItemType[] = [

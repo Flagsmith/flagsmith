@@ -37,8 +37,6 @@ export const OrganisationInformation = ({
             <InputGroup
               title='Organisation Name'
               value={name}
-              inputClassName='input--wide'
-              name='organisation-name'
               data-test='organisation-name'
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setName(Utils.safeParseEventValue(e))

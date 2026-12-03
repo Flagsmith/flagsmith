@@ -7,6 +7,7 @@ import { closeModal, openConfirm } from './base/Modal'
 import { toast } from 'project/toast'
 import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import React, { FC, useCallback, useEffect, useState } from 'react'
+import { skipToken } from '@reduxjs/toolkit/query'
 import IconButton from 'components/base/IconButton'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Switch from 'components/Switch'
@@ -70,8 +71,7 @@ const CreateGroup: FC<CreateGroupType> = ({ group, orgId, roles }) => {
   >([])
 
   const { data: groupData } = useGetGroupQuery(
-    { id: `${group?.id}`, orgId },
-    { skip: !group || !orgId },
+    group && orgId ? { id: group.id, orgId: Number(orgId) } : skipToken,
   )
   const onClosing = useCallback(() => {
     if (edited) {
@@ -159,14 +159,13 @@ const CreateGroup: FC<CreateGroupType> = ({ group, orgId, roles }) => {
       }
       updateGroup({
         data,
-        orgId,
+        orgId: Number(orgId),
         usersToAdd: getUsersToAdd(groupData!.users).map((v) => v.id),
         usersToAddAdmin: (usersToAddAdmin || []).map((user) => user.id),
         usersToRemove: getUsersToRemove(groupData!.users).map((v) => v.id),
         usersToRemoveAdmin: (usersToRemoveAdmin || []).map((user) => user.id),
       }).then((data) => {
-        // @ts-ignore
-        if (!data.error) {
+        if (!('error' in data)) {
           toast('Updated Group')
           closeModal()
         }
@@ -179,12 +178,11 @@ const CreateGroup: FC<CreateGroupType> = ({ group, orgId, roles }) => {
       }
       createGroup({
         data,
-        orgId,
+        orgId: Number(orgId),
         users: users as any,
         usersToAddAdmin: (usersToAddAdmin || []).map((user) => user.id),
       }).then((data) => {
-        // @ts-ignore
-        if (!data.error) {
+        if (!('error' in data)) {
           toast('Created Group')
           closeModal()
         }

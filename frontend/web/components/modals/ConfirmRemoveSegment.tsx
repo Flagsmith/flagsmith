@@ -33,7 +33,10 @@ export const handleRemoveSegment = (
               projectId: Number(projectId),
             },
           )
-        : await deleteSegment({ dispatch }, { id: segment.id, projectId })
+        : await deleteSegment(
+            { dispatch },
+            { id: segment.id, projectId: Number(projectId) },
+          )
       if (res.error) throw new Error(res.error)
       toast(
         <div>

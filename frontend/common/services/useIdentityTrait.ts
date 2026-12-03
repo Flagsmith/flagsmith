@@ -1,4 +1,9 @@
-import { IdentityTrait, Res } from 'common/types/responses'
+import {
+  IdentityTrait,
+  PagedResponse,
+  Res,
+  TraitValue,
+} from 'common/types/responses'
 import { Req } from 'common/types/requests'
 import { service } from 'common/service'
 import Utils from 'common/utils/utils'
@@ -119,15 +124,17 @@ export const identityTraitService = service
             query.identity,
           ),
         }),
-        transformResponse: (res) => {
-          // Core API returns paginated were as edge doesn't
-          if (res?.results) {
-            return res?.results.map((v) => ({
-              ...v,
-              trait_value: Utils.featureStateToValue(v),
-            }))
+        transformResponse: (
+          res: PagedResponse<IdentityTrait & TraitValue> | IdentityTrait[],
+        ) => {
+          // Edge returns a plain list, core a paginated one.
+          if (Array.isArray(res)) {
+            return res
           }
-          return res
+          return (res?.results ?? []).map((v) => ({
+            ...v,
+            trait_value: Utils.featureStateToValue(v),
+          }))
         },
       }),
       updateIdentityTrait: builder.mutation<

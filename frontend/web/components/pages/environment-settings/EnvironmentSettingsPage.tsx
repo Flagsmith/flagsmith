@@ -586,7 +586,7 @@ const EnvironmentSettingsPage: React.FC = () => {
                   <ChangeRequestsSetting
                     feature='4_EYES'
                     isLoading={saveDisabled}
-                    value={currentEnv?.minimum_change_request_approvals}
+                    value={currentEnv?.minimum_change_request_approvals ?? null}
                     onSave={saveEnv}
                     onToggle={(v) =>
                       updateCurrentEnv(
@@ -598,9 +598,7 @@ const EnvironmentSettingsPage: React.FC = () => {
                     }
                     onChange={(value) => {
                       updateCurrentEnv({
-                        minimum_change_request_approvals: value
-                          ? parseInt(value)
-                          : undefined,
+                        minimum_change_request_approvals: value || undefined,
                       })
                     }}
                   />
@@ -913,35 +911,38 @@ const EnvironmentSettingsPage: React.FC = () => {
                 </div>
               </TabItem>
             )}
-            {metadataEnable && environmentContentType?.id && organisation && (
-              <TabItem tabLabel='Custom Fields'>
-                <FormGroup className='mt-5 setting'>
-                  <div className='form-group'>
-                    <FieldLabel
-                      tooltip={`${Constants.strings.TOOLTIP_METADATA_DESCRIPTION(
-                        'environments',
-                      )}`}
-                      tooltipPlace='right'
-                    >
-                      Custom fields
-                    </FieldLabel>
-                    <AddMetadataToEntity
-                      organisationId={organisation.id}
-                      projectId={projectId}
-                      entityId={currentEnv?.api_key ?? ''}
-                      envName={currentEnv?.name}
-                      entityContentType={environmentContentType?.id}
-                      entity={environmentContentType.model}
-                      onMetadataSave={(metadata) => {
-                        setCurrentEnv((prev) =>
-                          prev ? { ...prev, metadata } : null,
-                        )
-                      }}
-                    />
-                  </div>
-                </FormGroup>
-              </TabItem>
-            )}
+            {metadataEnable &&
+              environmentContentType?.id &&
+              organisation &&
+              !!projectId && (
+                <TabItem tabLabel='Custom Fields'>
+                  <FormGroup className='mt-5 setting'>
+                    <div className='form-group'>
+                      <FieldLabel
+                        tooltip={`${Constants.strings.TOOLTIP_METADATA_DESCRIPTION(
+                          'environments',
+                        )}`}
+                        tooltipPlace='right'
+                      >
+                        Custom fields
+                      </FieldLabel>
+                      <AddMetadataToEntity
+                        organisationId={organisation.id}
+                        projectId={projectId}
+                        entityId={currentEnv?.api_key ?? ''}
+                        envName={currentEnv?.name}
+                        entityContentType={environmentContentType?.id}
+                        entity={environmentContentType.model}
+                        onMetadataSave={(metadata) => {
+                          setCurrentEnv((prev) =>
+                            prev ? { ...prev, metadata } : null,
+                          )
+                        }}
+                      />
+                    </div>
+                  </FormGroup>
+                </TabItem>
+              )}
           </Tabs>
         )}
       </>

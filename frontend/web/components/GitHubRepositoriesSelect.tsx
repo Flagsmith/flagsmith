@@ -44,12 +44,12 @@ const GitHubRepositoriesSelect: FC<GitHubRepositoriesSelectType> = ({
           const repoData = r.value.split('/')
           createGithubRepository({
             body: {
-              project: projectId,
+              project: Number(projectId),
               repository_name: repoData[1],
               repository_owner: repoData[0],
             },
-            github_id: githubId,
-            organisation_id: organisationId,
+            github_id: Number(githubId),
+            organisation_id: Number(organisationId),
           })
         }}
         options={repositories?.map((r: Repository) => {

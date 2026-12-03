@@ -72,10 +72,7 @@ const EnvironmentDocumentCodeHelp: FC<EnvironmentDocumentCodeHelpType> = ({
           <Tabs uncontrolled theme='pill' history={history}>
             <TabItem tabLabel={'Client-side'}>
               <div className='mt-3'>
-                <InfoMessage
-                  collapseId={'server-side-only-flags'}
-                  className='mb-2'
-                >
+                <InfoMessage collapseId={'server-side-only-flags'}>
                   <div>
                     This will not return any features marked as{' '}
                     <a

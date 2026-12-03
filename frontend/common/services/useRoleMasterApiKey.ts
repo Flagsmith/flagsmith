@@ -41,7 +41,7 @@ export const roleMasterApiKeyService = service
       >({
         providesTags: (res) => [{ id: res?.id, type: 'RoleMasterApiKey' }],
         query: (query: Req['getRoleMasterApiKey']) => ({
-          url: `organisations/${query.org_id}/roles/${query.role_id}/master-api-keys/${query.prefix}/`,
+          url: `organisations/${query.org_id}/roles/${query.role_id}/master-api-keys/${query.id}/`,
         }),
       }),
       updateRoleMasterApiKey: builder.mutation<
@@ -55,7 +55,7 @@ export const roleMasterApiKeyService = service
         query: (query: Req['updateRoleMasterApiKey']) => ({
           body: query,
           method: 'PUT',
-          url: `organisations/${query.org_id}/roles/${query.role_id}/master-api-keys/${id}/`,
+          url: `organisations/${query.org_id}/roles/${query.role_id}/master-api-keys/${query.id}/`,
         }),
       }),
       // END OF ENDPOINTS

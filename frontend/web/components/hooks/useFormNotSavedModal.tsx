@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useHistory } from 'react-router-dom'
+import type { Location } from 'history'
 import { Modal, ModalHeader, ModalBody } from 'reactstrap'
 import Button from 'components/base/forms/Button'
 

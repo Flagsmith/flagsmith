@@ -25,7 +25,7 @@ const JSONUpload: FC<DropAreaType> = ({ onChange, value }) => {
         () => {
           let json
           try {
-            json = JSON.parse(reader.result)
+            json = JSON.parse(`${reader.result}`)
             onChange(acceptedFiles[0], json)
           } catch (e) {
             setError('File is not valid JSON')

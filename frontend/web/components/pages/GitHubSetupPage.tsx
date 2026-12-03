@@ -58,7 +58,7 @@ const GitHubSetupPage: FC<GitHubSetupPageType> = ({ location }) => {
   const { data: repos, isSuccess: reposLoaded } = useGetGithubReposQuery(
     {
       installation_id: installationId,
-      organisation_id: organisation,
+      organisation_id: parseInt(organisation),
     },
     { skip: !installationId || !organisation },
   )
@@ -256,7 +256,7 @@ const GitHubSetupPage: FC<GitHubSetupPageType> = ({ location }) => {
                 body: {
                   installation_id: installationId,
                 },
-                organisation_id: organisation,
+                organisation_id: parseInt(organisation),
               }).then(async (res) => {
                 try {
                   if (!githubIntegrationSetupFromFlagsmithValue) {
@@ -264,13 +264,13 @@ const GitHubSetupPage: FC<GitHubSetupPageType> = ({ location }) => {
                       projects.map(async (project) => {
                         await createGithubRepository({
                           body: {
-                            project: project.id,
+                            project: parseInt(project.id),
                             repository_name: project.repo,
                             repository_owner: repositoryOwner,
                           },
                           // @ts-ignore
                           github_id: res?.data?.id,
-                          organisation_id: organisation,
+                          organisation_id: parseInt(organisation),
                         })
                       }),
                     )

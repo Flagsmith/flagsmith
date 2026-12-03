@@ -2,6 +2,7 @@ import Select from 'components/Select'
 import { closeModal } from './base/Modal'
 import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC, useEffect, useState } from 'react'
+import { skipToken } from '@reduxjs/toolkit/query'
 import Utils from 'common/utils/utils'
 import InputGroup from 'components/base/forms/InputGroup'
 import Button from 'components/base/forms/Button'
@@ -85,8 +86,7 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
     { id: 5, label: 'multiline string', value: 'multiline_str' },
   ]
   const { data, isLoading } = useGetMetadataFieldQuery(
-    { organisation_id: id! },
-    { skip: !id },
+    id ? { organisation_id: Number(id) } : skipToken,
   )
 
   const { data: supportedContentTypes } = useGetSupportedContentTypeQuery({
@@ -100,7 +100,7 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
   const [updateMetadataModelField] = useUpdateMetadataModelFieldMutation()
 
   const [deleteMetadataModelField] = useDeleteMetadataModelFieldMutation()
-  const metadataContentType: ContentType =
+  const metadataContentType: ContentType | null | undefined =
     supportedContentTypes &&
     Utils.getContentType(
       supportedContentTypes,
@@ -146,14 +146,15 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
       body: {
         content_type: contentType,
         field: field,
-        is_required_for: isRequiredFor
-          ? ([
-              {
-                content_type: metadataContentType.id,
-                object_id: projectId ?? organisationId,
-              } as isRequiredFor,
-            ] as isRequiredFor[])
-          : [],
+        is_required_for:
+          isRequiredFor && metadataContentType
+            ? [
+                {
+                  content_type: metadataContentType.id,
+                  object_id: projectId ?? organisationId,
+                },
+              ]
+            : [],
       },
       id: id,
       organisation_id: organisationId,
@@ -180,7 +181,7 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
             type: `${typeValue?.value}`,
             ...(projectId ? { project: projectId } : {}),
           },
-          id: id!,
+          id: Number(id),
         }).unwrap()
         if (metadataFieldSelectList.length) {
           await Promise.all(
@@ -208,7 +209,10 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
                   m.new,
                 )
                 if (!m.removed && !m.new) {
-                  await updateMetadataModelField(query).unwrap()
+                  await updateMetadataModelField({
+                    ...query,
+                    id: m.id,
+                  }).unwrap()
                 } else if (m.removed) {
                   await deleteMetadataModelField({
                     id: m.id,

@@ -35,7 +35,7 @@ export const useHasFeatureStateChanges = ({
     {
       include_feature_specific: true,
       page_size: 1000,
-      projectId: String(projectId),
+      projectId: Number(projectId),
     },
     {
       skip: shouldUseChangeSets || !projectId,

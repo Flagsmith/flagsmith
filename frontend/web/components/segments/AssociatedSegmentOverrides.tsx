@@ -38,7 +38,7 @@ const AssociatedSegmentOverrides: FC<AssociatedSegmentOverridesType> = ({
   const { data: segment } = useGetSegmentQuery(
     {
       id: segmentId!,
-      projectId: projectId!,
+      projectId,
     },
     {
       skip: !projectId || !segmentId,
@@ -64,7 +64,7 @@ const AssociatedSegmentOverrides: FC<AssociatedSegmentOverridesType> = ({
 
   const { data: environments } = useGetEnvironmentsQuery(
     {
-      projectId: `${projectId}`,
+      projectId,
     },
     {
       skip: !projectId,
@@ -173,7 +173,7 @@ const AssociatedSegmentOverrides: FC<AssociatedSegmentOverridesType> = ({
             header={
               <FeatureFilters
                 value={filter}
-                projectId={projectId!}
+                projectId={projectId}
                 orgId={organisation?.id}
                 isLoading={projectFlagsLoading}
                 onChange={(next) => {

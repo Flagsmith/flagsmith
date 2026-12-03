@@ -48,7 +48,7 @@ describe('getCurrentOrganisation', () => {
         {
           arg: {},
           endpointName: 'getOrganisations',
-          value: { count: results.length, next: null, previous: null, results },
+          value: { count: results.length, results },
         },
       ]),
     )

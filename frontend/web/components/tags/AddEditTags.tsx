@@ -36,8 +36,9 @@ const AddEditTags: FC<AddEditTagsType> = ({
   readOnly,
   value,
 }) => {
+  const numericProjectId = Number(projectId)
   const { data, isLoading: tagsLoading } = useGetTagsQuery({
-    projectId,
+    projectId: numericProjectId,
   })
 
   const isFeatureHealthEnabled = Utils.getFlagsmithHasFeature('feature_health')
@@ -100,7 +101,7 @@ const AddEditTags: FC<AddEditTagsType> = ({
             <Tag tag={tag} />
           </div>
           ? This action cannot be undone.
-          <TagUsage projectId={projectId} tag={tag.id} />
+          <TagUsage projectId={projectId} tag={String(tag.id)} />
         </div>
       ),
       destructive: true,
@@ -108,7 +109,7 @@ const AddEditTags: FC<AddEditTagsType> = ({
         onChange(loFilter(value || [], (id) => id !== tag.id))
         deleteTag({
           id: tag.id,
-          projectId,
+          projectId: numericProjectId,
         })
         setIsOpen(true)
       },
@@ -141,8 +142,8 @@ const AddEditTags: FC<AddEditTagsType> = ({
     Constants.tagColors[projectTags?.length || 0] || Constants.tagColors[0]
   const submit = () => {
     createTag({
-      projectId,
-      tag: { color, description: '', label: filter, project: projectId },
+      projectId: numericProjectId,
+      tag: { color, description: '', label: filter },
     }).then((res) => {
       if (!res?.error && res.data) {
         selectTag(res.data)
@@ -281,7 +282,7 @@ const AddEditTags: FC<AddEditTagsType> = ({
         <CreateEditTag
           onClose={toggle}
           isOpen={isOpen}
-          projectId={projectId}
+          projectId={numericProjectId}
           title='Create tag'
           onBack={() => setTab('SELECT')}
           onComplete={(tag: TTag) => {
@@ -296,7 +297,7 @@ const AddEditTags: FC<AddEditTagsType> = ({
           onClose={toggle}
           onBack={() => setTab('SELECT')}
           isOpen={isOpen}
-          projectId={projectId}
+          projectId={numericProjectId}
           tag={tag}
           onComplete={(tag: TTag) => {
             selectTag(tag)

@@ -42,6 +42,7 @@ import JSONReference from 'components/JSONReference'
 import ErrorMessage from 'components/ErrorMessage'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { useHistory } from 'react-router-dom'
+import { skipToken } from '@reduxjs/toolkit/query'
 import { openPublishChangeRequestConfirm } from 'components/PublishChangeRequestModal'
 import { getChangeRequestLiveDate } from 'common/utils/getChangeRequestLiveDate'
 import { EnvironmentPermission } from 'common/types/permissions.types'
@@ -374,6 +375,7 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
                 isVersioned={isVersioned}
                 changeRequest={changeRequest}
                 feature={projectFlag.id}
+                identity={null}
                 projectId={projectId}
               />
             ) : null}
@@ -428,12 +430,7 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
   const organisationId = organisation?.id
   const { data: orgUsers = [] } = useOrganisationUsers()
   const { data: myGroups } = useGetMyGroupsQuery(
-    {
-      orgId: `${organisationId}`,
-    },
-    {
-      skip: !organisationId,
-    },
+    organisationId ? { orgId: organisationId } : skipToken,
   )
   const groups = useMemo(() => {
     return myGroups?.results
@@ -693,7 +690,7 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
                   <Flex />
                   {!isYourChangeRequest &&
                     Utils.renderWithPermission(
-                      approvePermission,
+                      !!approvePermission,
                       Constants.environmentPermissions(
                         EnvironmentPermission.APPROVE_CHANGE_REQUEST,
                       ),
@@ -709,7 +706,7 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
                       </Button>,
                     )}
                   {Utils.renderWithPermission(
-                    publishPermission,
+                    !!publishPermission,
                     publishPermissionDescription,
                     <Button
                       data-test='publish-change-request-btn'

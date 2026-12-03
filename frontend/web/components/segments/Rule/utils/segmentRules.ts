@@ -2,7 +2,7 @@ import { RuleContextValues, RuleContextLabels } from 'common/types/rules.types'
 import { OptionType } from 'components/base/select/SearchableSelect'
 
 export const getAllowedContextValuesForDropdown = (
-  operator: string,
+  operator: string | null | undefined,
 ): OptionType[] => {
   const baseValues: OptionType[] = [
     {

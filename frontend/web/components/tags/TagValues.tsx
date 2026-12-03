@@ -31,7 +31,7 @@ const TagValues: FC<TagValuesType> = ({
   projectId,
   value,
 }) => {
-  const { data } = useGetTagsQuery({ projectId })
+  const { data } = useGetTagsQuery({ projectId: Number(projectId) })
   const Wrapper = inline ? Fragment : Row
 
   const tags = data?.filter((tag) => !hideTags?.includes(tag.id))

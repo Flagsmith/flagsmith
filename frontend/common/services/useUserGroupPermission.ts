@@ -10,7 +10,7 @@ export const userGroupPermissionService = service
         Res['userGroupPermissions'],
         Req['getUserGroupPermission']
       >({
-        providesTags: (res) => [{ id: res?.id, type: 'UserGroupPermission' }],
+        providesTags: ['UserGroupPermission'],
         query: (query: Req['getUserGroupPermission']) => ({
           url: `projects/${query.project_id}/user-group-permissions/`,
         }),

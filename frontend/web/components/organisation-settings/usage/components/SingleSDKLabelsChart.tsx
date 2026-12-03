@@ -1,5 +1,6 @@
 import React, { FC } from 'react'
-import BarChart, { ChartDataPoint } from 'components/charts/BarChart'
+import BarChart from 'components/charts/BarChart'
+import { ChartDataPoint } from 'components/charts/types'
 import EmptyState from 'components/EmptyState'
 
 interface SingleSDKLabelsChartProps {

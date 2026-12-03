@@ -10,10 +10,7 @@ export const userEmailService = service
         Res['userEmail'],
         Req['updateUserEmail']
       >({
-        invalidatesTags: (res) => [
-          { id: 'LIST', type: 'UserEmail' },
-          { id: res?.id, type: 'UserEmail' },
-        ],
+        invalidatesTags: [{ id: 'LIST', type: 'UserEmail' }, 'UserEmail'],
         query: (query: Req['updateUserEmail']) => ({
           body: query,
           method: 'POST',

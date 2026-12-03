@@ -27,7 +27,7 @@ export const useServerSideKeys = ({
     closeModal()
   }
 
-  const handleRemove = (id: string, name: string) => {
+  const handleRemove = (id: number, name: string) => {
     openConfirm({
       body: (
         <div>
@@ -37,14 +37,15 @@ export const useServerSideKeys = ({
       ),
       destructive: true,
       onYes: () => {
-        deleteKey({ environmentId, id })
+        deleteKey({ environmentId, id: String(id) })
       },
       title: 'Delete Server-side Environment Keys',
       yesText: 'Confirm',
     })
   }
 
-  const isDeletingKey = (id: string) => isDeleting && deleteArgs?.id === id
+  const isDeletingKey = (id: number) =>
+    isDeleting && deleteArgs?.id === String(id)
 
   return {
     handleCreateKey,

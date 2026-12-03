@@ -11,9 +11,11 @@ import {
   ContentType,
   DiffValue,
   FeatureState,
+  FeatureStateValue,
   FlagsmithValue,
   MultivariateFeatureStateValue,
   MultivariateOption,
+  Operator,
   Organisation,
   Project as ProjectType,
   ProjectFlag,
@@ -74,6 +76,9 @@ export type { Plan } from './plans'
 import { Plan, planNames } from './plans'
 import BaseUtils from './base/_utils'
 import { copyToClipboard } from './copyToClipboard'
+const isOperatorList = (value: unknown): value is Operator[] =>
+  Array.isArray(value)
+
 const Utils = Object.assign({}, BaseUtils, {
   calculateControl(
     multivariateOptions: MultivariateOption[],
@@ -104,7 +109,7 @@ const Utils = Object.assign({}, BaseUtils, {
     max: number | undefined,
     threshold = 90,
   ) {
-    if (total === 0) {
+    if (total === 0 || total === undefined || max === undefined) {
       return 0
     }
     const percentage = (total / max) * 100
@@ -139,7 +144,8 @@ const Utils = Object.assign({}, BaseUtils, {
   ): InstanceType<typeof Color> {
     let res: Color
     try {
-      res = Color(c)
+      // Color throws on null, which the catch turned into the fallback.
+      res = Color(c === null ? fallback : c)
     } catch (_) {
       res = Color(fallback)
     }
@@ -151,7 +157,7 @@ const Utils = Object.assign({}, BaseUtils, {
   displayLimitAlert(type: string, percentage: number | undefined) {
     const envOrProject =
       type === 'segment overrides' ? 'environment' : 'project'
-    if (percentage >= 100) {
+    if (percentage !== undefined && percentage >= 100) {
       return (
         <ErrorMessage
           error={`Your ${envOrProject} reached the limit of ${type}, please contact support to discuss increasing this limit.`}
@@ -170,12 +176,12 @@ const Utils = Object.assign({}, BaseUtils, {
   featureStateToValue,
   findOperator(
     operator: SegmentCondition['operator'],
-    value: string,
-    conditions: SegmentCondition[],
-  ) {
+    value: SegmentCondition['value'],
+    conditions: Operator[],
+  ): Operator | undefined {
     const findAppended = `${value}`.includes(':')
       ? (conditions || []).find((v) => {
-          const split = value.split(':')
+          const split = `${value}`.split(':')
           const targetKey = `:${split[split.length - 1]}`
           return v.value === operator + targetKey
         })
@@ -546,11 +552,15 @@ const Utils = Object.assign({}, BaseUtils, {
     return Project.api
   },
 
-  getSegmentOperators() {
-    return Utils.getFlagsmithJSONValue(
+  getSegmentOperators(): Operator[] {
+    const operators = Utils.getFlagsmithJSONValue(
       'segment_operators',
       defaultFlags.segment_operators,
     )
+    // The flag value is parsed JSON, so check it is a list before trusting it.
+    return isOperatorList(operators)
+      ? operators
+      : defaultFlags.segment_operators
   },
 
   getShouldHideIdentityOverridesTab(_project: ProjectType) {
@@ -681,7 +691,7 @@ const Utils = Object.assign({}, BaseUtils, {
   mapMvOptionsToStateValues(
     mvOptions: MultivariateOption[],
     existingMvFeatureStateValues: MultivariateFeatureStateValue[],
-  ): MultivariateFeatureStateValue[] {
+  ): (Omit<MultivariateFeatureStateValue, 'id'> & { id?: number })[] {
     return mvOptions?.map((mvOption) => {
       const existing = existingMvFeatureStateValues?.find(
         (e) => e.multivariate_feature_option === mvOption.id,
@@ -783,7 +793,7 @@ const Utils = Object.assign({}, BaseUtils, {
 
     switch (rule.operator) {
       case 'PERCENTAGE_SPLIT': {
-        const value = parseFloat(rule.value)
+        const value = parseFloat(`${rule.value}`)
         return !isNaN(value) && value >= 0 && value <= 100
       }
       case 'REGEX': {
@@ -824,7 +834,10 @@ const Utils = Object.assign({}, BaseUtils, {
     }
   },
 
-  valueToFeatureState(value: FlagsmithValue, trimSpaces = true) {
+  valueToFeatureState(
+    value: FlagsmithValue,
+    trimSpaces = true,
+  ): FeatureStateValue {
     const val = Utils.getTypedValue(value, undefined, trimSpaces)
 
     if (typeof val === 'boolean') {

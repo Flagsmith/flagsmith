@@ -8,11 +8,11 @@ import Token from 'components/Token'
 import Utils from 'common/utils/utils'
 
 type ServerSideKeyRowProps = {
-  id: string
+  id: number
   keyValue: string
   name: string
   isDeleting: boolean
-  onRemove: (id: string, name: string) => void
+  onRemove: (id: number, name: string) => void
 }
 
 const ServerSideKeyRow: FC<ServerSideKeyRowProps> = ({

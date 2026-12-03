@@ -13,14 +13,14 @@ const ProjectChangeRequestsLink: FC<ProjectChangeRequestsLinkType> = ({
   projectId,
 }) => {
   const { data: project } = useGetProjectQuery(
-    { id: projectId },
+    { id: Number(projectId) },
     { skip: !projectId },
   )
   const { data: changeRequestsData } = useGetProjectChangeRequestsQuery(
     {
       committed: false,
       page_size: 1,
-      project_id: projectId,
+      project_id: Number(projectId),
     },
     { skip: !projectId },
   )

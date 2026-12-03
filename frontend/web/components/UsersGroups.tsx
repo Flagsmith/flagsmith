@@ -8,7 +8,7 @@ import {
   useUpdateGroupMutation,
 } from 'common/services/useGroup'
 import { sortBy } from 'lodash'
-import { GroupUser, UserGroupSummary } from 'common/types/responses'
+import { GroupUser, UserGroup } from 'common/types/responses'
 import Switch from './Switch'
 import PanelSearch from './PanelSearch'
 import ErrorMessage from './ErrorMessage'
@@ -39,7 +39,7 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
     <>
       <ErrorMessage error={error} />
       <PanelSearch
-        noResultsText={(search: string) =>
+        noResultsText={(search?: string) =>
           search ? (
             <Flex className='text-center'>
               No results found for <strong>{search}</strong>
@@ -53,7 +53,7 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
         className='no-pad overflow-visible'
         renderSearchWithNoResults
         items={sortBy(data?.results, 'name')}
-        filterRow={(item: UserGroupSummary, search: string) => {
+        filterRow={(item: UserGroup, search: string) => {
           const strToSearch = `${item.name} ${item.external_id}`
           return strToSearch.toLowerCase().indexOf(search.toLowerCase()) !== -1
         }}
@@ -91,7 +91,8 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
                     if (v) {
                       updateGroup({
                         data: { ...group, users: group.users.concat([user]) },
-                        orgId: `${orgId}`,
+                        orgId,
+                        users: group.users.concat([user]),
                         usersToAdd: [user.id],
                         usersToAddAdmin: null,
                         usersToRemove: null,
@@ -100,7 +101,8 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
                     } else {
                       updateGroup({
                         data: group,
-                        orgId: `${orgId}`,
+                        orgId,
+                        users: group.users,
                         usersToAdd: null,
                         usersToAddAdmin: null,
                         usersToRemove: [user.id],
@@ -118,7 +120,8 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
                     if (v) {
                       updateGroup({
                         data: { ...group, users: group.users.concat([user]) },
-                        orgId: `${orgId}`,
+                        orgId,
+                        users: group.users.concat([user]),
                         usersToAdd: isInGroup ? null : [user.id],
                         usersToAddAdmin: [user.id],
                         usersToRemove: null,
@@ -127,7 +130,8 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
                     } else {
                       updateGroup({
                         data: group,
-                        orgId: `${orgId}`,
+                        orgId,
+                        users: group.users,
                         usersToAdd: null,
                         usersToAddAdmin: null,
                         usersToRemove: null,

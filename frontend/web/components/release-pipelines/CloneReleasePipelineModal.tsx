@@ -59,7 +59,6 @@ const CloneReleasePipelineModal = ({
         }}
         isValid={name && name.length}
         type='text'
-        name='name'
         id='name'
         placeholder='E.g. Beta Release'
       />

@@ -1,16 +1,13 @@
 import Loader from 'components/Loader'
 import Select from 'components/Select'
 import React, { FC, useEffect, useState } from 'react'
-import {
-  FeatureConflict,
-  FeatureStateWithConflict,
-  StagedDependencyChange,
-} from 'common/types/responses'
-import Tabs from 'components/navigation/TabMenu/Tabs'
+import { FeatureConflict, StagedDependencyChange } from 'common/types/responses'
+import Tabs, { TabsTheme } from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 import { useGetProjectFlagQuery } from 'common/services/useProjectFlag'
 import { useGetSegmentsQuery } from 'common/services/useSegment'
 import {
+  DiffableFeatureState,
   getFeatureStateDiff,
   getSegmentOverrideDiff,
   getVariationDiff,
@@ -27,13 +24,13 @@ import Banner from 'components/base/Banner'
 import DependencyChangesTable from 'components/feature-dependencies/DependencyChangesTable'
 
 type FeatureDiffType = {
-  oldState: FeatureStateWithConflict[]
-  newState: FeatureStateWithConflict[]
+  oldState: DiffableFeatureState[]
+  newState: DiffableFeatureState[]
   noChangesMessage?: string
   featureId: number
   projectId: string
   environmentId: string
-  tabTheme?: string
+  tabTheme?: TabsTheme
   conflicts?: FeatureConflict[] | undefined
   disableSegments?: boolean
   oldEnvName?: string
@@ -59,16 +56,17 @@ const DiffFeature: FC<FeatureDiffType> = ({
   projectId,
   tabTheme,
 }) => {
+  const numericProjectId = Number(projectId)
   const { data: projectFlag } = useGetProjectFlagQuery({
     id: featureId,
-    project: projectId,
+    project: numericProjectId,
   })
 
   const oldEnv = oldState?.find((v) => !v.feature_segment)
   const newEnv = newState?.find((v) => !v.feature_segment)
   const { data: feature } = useGetProjectFlagQuery({
-    id: `${featureId}`,
-    project: projectId,
+    id: featureId,
+    project: numericProjectId,
   })
 
   const diff = getFeatureStateDiff(oldEnv, newEnv)
@@ -79,7 +77,7 @@ const DiffFeature: FC<FeatureDiffType> = ({
   const { data: segments } = useGetSegmentsQuery({
     include_feature_specific: true,
     page_size: 1000,
-    projectId,
+    projectId: numericProjectId,
   })
 
   // Dependency segments get their own tab once loaded.
@@ -87,7 +85,7 @@ const DiffFeature: FC<FeatureDiffType> = ({
     ? segments?.results.filter((segment) => segment.managed_by !== 'dependency')
     : segments?.results
   const segmentDiffs = disableSegments
-    ? { diffs: [], totalChanges: 0 }
+    ? { diffs: [], totalChanges: 0, totalConflicts: 0 }
     : getSegmentOverrideDiff(oldState, newState, overrideSegments, conflicts)
   const variationDiffs = getVariationDiff(oldEnv, newEnv)
   const totalSegmentChanges = segmentDiffs?.totalChanges

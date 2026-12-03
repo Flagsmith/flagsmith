@@ -2,7 +2,7 @@ import Flex from 'components/base/grid/Flex'
 import Row from 'components/base/grid/Row'
 import { closeModal } from 'components/modals/base/Modal'
 import { toast } from 'project/toast'
-import React, { FC, useId, useMemo, useState } from 'react'
+import React, { ChangeEvent, FC, useId, useMemo, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import Button from 'components/base/forms/Button'
 import ErrorMessage from 'components/ErrorMessage'
@@ -138,21 +138,27 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
         title='Name'
         inputProps={{ className: 'full-width', error: fieldErrors.name }}
         value={name}
-        onChange={(e: InputEvent) => setName(Utils.safeParseEventValue(e))}
+        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+          setName(Utils.safeParseEventValue(e))
+        }
         placeholder='e.g. GitHub Actions'
       />
       <InputGroup
         title='Trusted issuer URL'
         inputProps={{ className: 'full-width', error: fieldErrors.issuer }}
         value={issuer}
-        onChange={(e: InputEvent) => setIssuer(Utils.safeParseEventValue(e))}
+        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+          setIssuer(Utils.safeParseEventValue(e))
+        }
         placeholder='e.g. https://token.actions.githubusercontent.com'
       />
       <InputGroup
         title='Expected audience'
         inputProps={{ className: 'full-width', error: fieldErrors.audience }}
         value={audience}
-        onChange={(e: InputEvent) => setAudience(Utils.safeParseEventValue(e))}
+        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+          setAudience(Utils.safeParseEventValue(e))
+        }
         placeholder='e.g. https://github.com/YourOrg'
       />
       <FieldLabel id={claimRulesLabelId}>Claim matching rules</FieldLabel>
@@ -164,7 +170,7 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
                 aria-label={`Claim for rule ${index + 1}`}
                 value={rule.claim}
                 className='full-width'
-                onChange={(e: InputEvent) =>
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   setClaimRules((rules) =>
                     rules.map((r, i) =>
                       i === index
@@ -181,7 +187,7 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
                 aria-label={`Values for rule ${index + 1}`}
                 value={rule.values}
                 className='full-width'
-                onChange={(e: InputEvent) =>
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   setClaimRules((rules) =>
                     rules.map((r, i) =>
                       i === index

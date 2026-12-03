@@ -20,7 +20,7 @@ export const EdgeAPIMigration = ({ project }: EdgeAPIMigrationProps) => {
     openConfirm({
       body: 'This will migrate your project to the Global Edge API.',
       onYes: async () => {
-        await migrateProject({ id: String(project.id) })
+        await migrateProject({ id: project.id })
       },
       title: 'Migrate to Global Edge API',
     })

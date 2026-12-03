@@ -118,8 +118,8 @@ const ExternalResourceRow: FC<ExternalResourceRowType> = ({
                     onClick={() => {
                       deleteExternalResource({
                         external_resource_id: `${externalResource?.id}`,
-                        feature_id: featureId,
-                        project_id: projectId,
+                        feature_id: Number(featureId),
+                        project_id: Number(projectId),
                       }).then(() => {
                         closeModal2()
                       })
@@ -145,8 +145,8 @@ const ExternalResourcesTable: FC<ExternalResourcesTableType> = ({
   setSelectedResources,
 }) => {
   const { data } = useGetExternalResourcesQuery({
-    feature_id: featureId,
-    project_id: projectId,
+    feature_id: Number(featureId),
+    project_id: Number(projectId),
   })
 
   useEffect(() => {

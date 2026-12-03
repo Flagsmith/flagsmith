@@ -22,12 +22,12 @@ const ProjectChangeRequestsPage: FC<ProjectChangeRequestsPageType> = ({
   match,
   router,
 }) => {
-  const { environmentId, projectId } = match.params
+  const { environmentId } = match.params
+  const projectId = Number(match.params.projectId)
   const [page, setPage] = useState(1)
   const [pageCommitted, setPageCommitted] = useState(1)
   const organisationId = useCurrentOrganisation()?.id
   const { data: project } = useGetProjectQuery({ id: projectId })
-  // @ts-ignore
 
   const { data: committed, isLoading: committedLoading } =
     useGetProjectChangeRequestsQuery({

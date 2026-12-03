@@ -1,6 +1,7 @@
 import { Res } from 'common/types/responses'
 import { Req } from 'common/types/requests'
 import { service } from 'common/service'
+import type { AppDispatch } from 'common/store'
 
 export const segmentPriorityService = service
   .enhanceEndpoints({
@@ -35,7 +36,7 @@ export const segmentPriorityService = service
   })
 
 export async function updateSegmentPriorities(
-  store: StoreType,
+  store: { dispatch: AppDispatch },
   data: Req['updateSegmentPriorities'],
   options?: Parameters<
     typeof segmentPriorityService.endpoints.updateSegmentPriorities.initiate

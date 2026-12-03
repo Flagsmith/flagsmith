@@ -3,6 +3,7 @@ import Flex from 'components/base/grid/Flex'
 import Row from 'components/base/grid/Row'
 import { toast } from 'project/toast'
 import React, { FC, useEffect, useRef, useState } from 'react'
+import { skipToken } from '@reduxjs/toolkit/query'
 import EnvironmentSelect from 'components/EnvironmentSelect'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import Tooltip from 'components/Tooltip'
@@ -16,7 +17,6 @@ import {
   getCurrentEnvironment,
   getCurrentEnvironments,
 } from 'common/hooks/useCurrentProject'
-import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
 import {
   useCreateFeatureExportMutation,
@@ -32,19 +32,20 @@ type FeatureExportType = {
 }
 
 const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
+  const numericProjectId = parseInt(projectId)
   const [environment, setEnvironment] = useState<string>(
     getCurrentEnvironments()?.[0]?.api_key ?? '',
   )
   const [tags, setTags] = useState<(number | string)[]>([])
-  const [search, setSearch] = useState()
+  const [search, setSearch] = useState<string>()
   const [page, setPage] = useState(1)
-  const [tagStrategy, setTagStrategy] = useState<TagStrategy>('UNION')
+  const [tagStrategy] = useState<TagStrategy>(TagStrategy.UNION)
 
   const {
     environments,
     getEnvironmentIdFromKey,
     isLoading: isLoadingEnvs,
-  } = useProjectEnvironments(parseInt(projectId))
+  } = useProjectEnvironments(numericProjectId)
 
   const environmentId = environment
     ? getEnvironmentIdFromKey(environment)
@@ -56,15 +57,14 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
         ? {
             environmentId: String(environmentId),
             page,
-            projectId: parseInt(projectId),
+            projectId: numericProjectId,
             search: search || undefined,
             sort_direction: 'ASC',
             sort_field: 'name',
             tag_strategy: tagStrategy,
             tags: tags?.length ? tags.join(',') : undefined,
           }
-        : ({} as any),
-      { skip: !environmentId },
+        : skipToken,
     )
 
   const projectFlags = featureListData?.results
@@ -74,13 +74,15 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
   const [createFeatureExport, { isLoading: isCreating, isSuccess }] =
     useCreateFeatureExportMutation({})
 
-  const { data: exports, refetch } = useGetFeatureExportsQuery({ projectId })
+  const { data: exports, refetch } = useGetFeatureExportsQuery({
+    projectId: numericProjectId,
+  })
   const onSubmit = () => {
     const env = getCurrentEnvironment(environment)
     if (!env) return
     createFeatureExport({
       environment_id: env.id,
-      tag_ids: tags,
+      tag_ids: tags.filter((tag): tag is number => typeof tag === 'number'),
     }).then((res) => {
       if (res?.data) {
         toast('Your export is processing')
@@ -89,7 +91,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
       }
     })
   }
-  const timerRef = useRef<NodeJS.Timer>()
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => {
     if (
       exports?.results.find(
@@ -119,7 +121,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
         <div className='my-2 col-6 col-lg-4'>
           <EnvironmentSelect
             inputId='export-environment'
-            projectId={projectId}
+            projectId={numericProjectId}
             onChange={setEnvironment}
             value={environment}
           />
@@ -140,7 +142,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
         </Tooltip>
       </div>
       <TagFilter
-        hideTagStrategy
+        tagStrategy={tagStrategy}
         showClearAll={!!tags?.length}
         onClearAll={() => setTags([])}
         projectId={`${projectId}`}
@@ -166,9 +168,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
               renderSearchWithNoResults
               search={search}
               items={projectFlags}
-              onChange={(e: InputEvent) => {
-                setSearch(Utils.safeParseEventValue(e))
-              }}
+              onChange={setSearch}
               isLoading={isLoadingFeatures}
               paging={paging}
               nextPage={() => setPage(page + 1)}
@@ -179,7 +179,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
                   hideAudit
                   environmentFlags={environmentFlags}
                   environmentId={environment}
-                  projectId={projectId}
+                  projectId={numericProjectId}
                   index={i}
                   projectFlag={projectFlag}
                 />

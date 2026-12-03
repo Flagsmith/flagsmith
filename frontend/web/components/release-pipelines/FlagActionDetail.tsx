@@ -77,8 +77,8 @@ const FlagActionDetail = ({
     actionType === StageActionType.TOGGLE_FEATURE_FOR_SEGMENT
   const { data: segmentData } = useGetSegmentQuery(
     {
-      id: `${actionBody.segment_id}`,
-      projectId: `${projectId}`,
+      id: Number(actionBody.segment_id),
+      projectId,
     },
     {
       skip: !actionBody.segment_id || !isSegmentAction,

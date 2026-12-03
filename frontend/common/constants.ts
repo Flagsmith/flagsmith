@@ -77,6 +77,25 @@ import { keywords, keywordsReactNative } from './code-help/keywords'
 // Set before logging out after a password change, so the login page can say why.
 export const PASSWORD_CHANGED_SESSION_KEY = 'password_changed'
 
+const integrationCategoryDescriptions: Partial<
+  Record<(typeof integrationCategories)[number] | 'All', string>
+> = {
+  'All': 'Send data on what flags served to each identity.',
+  'Analytics': 'Send data on what flags served to each identity.',
+  'Authentication':
+    'Use the Flagsmith Dashboard with your authentication provider.',
+  'CI/CD': 'View your Flagsmith Flags inside your Issues and Pull Request.',
+  'Developer tools': 'Interact with feature flags from your developer tools.',
+  'Infrastructure':
+    'Manage and evaluate your features within your infrastructure tooling.',
+  'Messaging':
+    'Send messages when features are created, updated and removed. Logs are tagged with the environment they came from e.g. production.',
+  'Monitoring':
+    'Send events when features are created, updated and removed. Logs are tagged with the environment they came from e.g. production.',
+  'Webhooks':
+    'Receive webhooks when your features change or when audit logs occur.',
+}
+
 const Constants = {
   archivedTag: { color: '#8f8f8f', label: 'Archived' },
   codeHelp: {
@@ -483,22 +502,7 @@ const Constants = {
     githubIssue: 'GitHub Issue',
     githubPR: 'Github PR',
   },
-  integrationCategoryDescriptions: {
-    'All': 'Send data on what flags served to each identity.',
-    'Analytics': 'Send data on what flags served to each identity.',
-    'Authentication':
-      'Use the Flagsmith Dashboard with your authentication provider.',
-    'CI/CD': 'View your Flagsmith Flags inside your Issues and Pull Request.',
-    'Developer tools': 'Interact with feature flags from your developer tools.',
-    'Infrastructure':
-      'Manage and evaluate your features within your infrastructure tooling.',
-    'Messaging':
-      'Send messages when features are created, updated and removed. Logs are tagged with the environment they came from e.g. production.',
-    'Monitoring':
-      'Send events when features are created, updated and removed. Logs are tagged with the environment they came from e.g. production.',
-    'Webhooks':
-      'Receive webhooks when your features change or when audit logs occur.',
-  } as Record<(typeof integrationCategories)[number], string>,
+  integrationCategoryDescriptions,
   integrationSummaries: [
     {
       categories: ['Analytics'],

@@ -3,7 +3,8 @@ import React, { FC, useMemo } from 'react'
 import moment from 'moment'
 import { AggregateUsageDataItem } from 'common/types/responses'
 import EmptyState from 'components/EmptyState'
-import BarChart, { ChartDataPoint } from 'components/charts/BarChart'
+import BarChart from 'components/charts/BarChart'
+import { ChartDataPoint } from 'components/charts/types'
 import UsageAPIDefinitions from './components/UsageAPIDefinitions'
 
 type OrganisationUsageProps = {

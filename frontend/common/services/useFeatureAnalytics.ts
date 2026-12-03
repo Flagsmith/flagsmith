@@ -3,7 +3,9 @@ import { Req } from 'common/types/requests'
 import { service } from 'common/service'
 import moment from 'moment'
 
-export const featureAnalyticsService = service
+// Split in two so getFeatureAnalytics can dispatch getEnvironmentAnalytics
+// without the service referencing itself while it is being typed.
+const environmentAnalyticsService = service
   .enhanceEndpoints({ addTagTypes: ['FeatureAnalytics'] })
   .injectEndpoints({
     endpoints: (builder) => ({
@@ -21,6 +23,12 @@ export const featureAnalyticsService = service
           url: `projects/${query.project_id}/features/${query.feature_id}/evaluation-data/?period=${query.period}&environment_id=${query.environment_id}`,
         }),
       }),
+    }),
+  })
+
+export const featureAnalyticsService =
+  environmentAnalyticsService.injectEndpoints({
+    endpoints: (builder) => ({
       getFeatureAnalytics: builder.query<
         Res['featureAnalytics'],
         Req['getFeatureAnalytics']
@@ -30,7 +38,7 @@ export const featureAnalyticsService = service
           const responses = await Promise.all(
             query.environment_ids.map((environment_id) => {
               return baseQueryApi.dispatch(
-                featureAnalyticsService.endpoints.getEnvironmentAnalytics.initiate(
+                environmentAnalyticsService.endpoints.getEnvironmentAnalytics.initiate(
                   {
                     environment_id,
                     feature_id: query.feature_id,
@@ -50,7 +58,7 @@ export const featureAnalyticsService = service
           // keep a `day → bucket` map so per-entry lookups below are O(1)
           // instead of O(days) via Array.find (matters for long periods and
           // high entry counts).
-          type DayBucket = { day: string } & { [envId: string]: number }
+          type DayBucket = Res['featureAnalytics']['chartData'][number]
           const preBuiltData: DayBucket[] = []
           const bucketByDay = new Map<string, DayBucket>()
           for (

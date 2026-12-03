@@ -1,7 +1,6 @@
 import Loader from 'components/Loader'
 import React, { FC } from 'react'
 import { useGetFeatureStatesQuery } from 'common/services/useFeatureState'
-import { FeatureStateWithConflict } from 'common/types/responses'
 import DiffFeature from 'components/diff/DiffFeature'
 import { FeatureChange } from './types'
 
@@ -62,12 +61,8 @@ const ExpandedRow: FC<ExpandedRowProps> = ({
         featureId={item.projectFlagLeft.id}
         projectId={projectId}
         environmentId={String(environmentRightId)}
-        oldState={
-          (leftStates?.results || []) as unknown as FeatureStateWithConflict[]
-        }
-        newState={
-          (rightStates?.results || []) as unknown as FeatureStateWithConflict[]
-        }
+        oldState={leftStates?.results || []}
+        newState={rightStates?.results || []}
         oldEnvName={oldEnvName}
         newEnvName={newEnvName}
         noChangesMessage='No differences between environments'

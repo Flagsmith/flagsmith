@@ -23,7 +23,9 @@ const SegmentOverrideLimit: FC<SegmentOverrideLimitType> = ({
     <Row>
       {Utils.displayLimitAlert(
         'segment overrides',
-        segmentOverrideLimitAlert.percentage,
+        segmentOverrideLimitAlert
+          ? segmentOverrideLimitAlert.percentage
+          : undefined,
       )}
     </Row>
   )

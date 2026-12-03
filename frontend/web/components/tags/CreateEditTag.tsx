@@ -23,7 +23,7 @@ import Icon from 'components/icons/Icon'
 import { ProjectPermission } from 'common/types/permissions.types'
 
 type CreateEditTagType = {
-  projectId: string
+  projectId: number
   onComplete?: (tag: TTag) => void
   tag?: TTag
   isOpen: boolean
@@ -87,7 +87,7 @@ const CreateEditTag: FC<CreateEditTagType> = ({
     }, 500)
   }, [])
 
-  const update = (index: keyof TTag, e: InputEvent | string) => {
+  const update = (index: keyof TTag, e: InputEvent | string | boolean) => {
     setTag({
       ...(tag || {}),
       [index]: Utils.safeParseEventValue(e),
@@ -179,7 +179,7 @@ const CreateEditTag: FC<CreateEditTagType> = ({
               <Switch
                 defaultChecked={tag?.is_permanent}
                 checked={tag?.is_permanent}
-                onChange={(e: InputEvent) => update('is_permanent', e)}
+                onChange={(checked: boolean) => update('is_permanent', checked)}
               />
               <div className='label-switch ml-3'>
                 Is permanent? <Icon className='ms-1' name={'info-outlined'} />

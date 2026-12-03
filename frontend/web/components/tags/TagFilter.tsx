@@ -1,3 +1,4 @@
+import { CSSObjectWithLabel } from 'react-select'
 import Select from 'components/Select'
 import Flex from 'components/base/grid/Flex'
 import Row from 'components/base/grid/Row'
@@ -32,7 +33,7 @@ const TagFilter: FC<TagFilterType> = ({
   value: _value,
 }) => {
   const { data: projectTags } = useGetTagsQuery({
-    projectId,
+    projectId: Number(projectId),
   })
 
   const isSelected = (tag: TTag) => _value?.includes(tag?.id)
@@ -60,13 +61,13 @@ const TagFilter: FC<TagFilterType> = ({
                   <Select
                     size='select-xxsm'
                     styles={{
-                      control: (base) => ({
+                      control: (base: CSSObjectWithLabel) => ({
                         ...base,
                         height: 18,
                       }),
                     }}
                     onChange={(v) => {
-                      onChangeStrategy(v!.value)
+                      if (v) onChangeStrategy(v.value)
                     }}
                     value={{
                       label:

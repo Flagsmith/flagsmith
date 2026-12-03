@@ -16,8 +16,8 @@ const MyRepositoriesSelect: FC<MyRepositoriesSelectType> = ({
   value,
 }) => {
   const { data } = useGetGithubRepositoriesQuery({
-    github_id: githubId,
-    organisation_id: orgId,
+    github_id: Number(githubId),
+    organisation_id: Number(orgId),
   })
 
   useEffect(() => {

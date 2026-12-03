@@ -13,7 +13,7 @@ import Format from 'common/utils/format'
 import Utils from 'common/utils/utils'
 import Constants from 'common/constants'
 import JSONReference from 'components/JSONReference'
-import { Segment } from 'common/types/responses'
+import { Approval, Segment } from 'common/types/responses'
 import ChangeRequestModal from './ChangeRequestModal'
 import { ProjectPermission } from 'common/types/permissions.types'
 
@@ -26,12 +26,13 @@ type DefaultSegmentType = Omit<Segment, 'id' | 'project' | 'uuid'> & {
 interface CreateSegmentRulesTabFormProps {
   save: (e: React.FormEvent<HTMLFormElement>) => void
   condensed?: boolean
-  segmentsLimitAlert: { percentage: number }
+  segmentsLimitAlert?: { percentage: number }
   name: string
   is4Eyes?: boolean
   onCreateChangeRequest: (changeRequestData: {
-    approvals: []
+    approvals: Approval[]
     description: string
+    ignore_conflicts?: boolean
     title: string
   }) => void
   setName: (name: string) => void
@@ -101,7 +102,6 @@ const CreateSegmentRulesTabForm: React.FC<CreateSegmentRulesTabFormProps> = ({
             'New Change Request',
             <ChangeRequestModal
               showAssignees={is4Eyes}
-              hideSchedule
               onSave={onCreateChangeRequest}
             />,
           )
@@ -131,7 +131,7 @@ const CreateSegmentRulesTabForm: React.FC<CreateSegmentRulesTabFormProps> = ({
 
   return (
     <form id='create-segment-modal' onSubmit={save}>
-      {!condensed && segmentsLimitAlert.percentage && (
+      {!condensed && segmentsLimitAlert?.percentage && (
         <div className='mt-3'>
           {Utils.displayLimitAlert('segments', segmentsLimitAlert.percentage)}
         </div>

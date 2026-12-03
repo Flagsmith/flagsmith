@@ -1,6 +1,6 @@
 import { E2E } from 'common/utils/e2e'
 import Tooltip from 'components/Tooltip'
-import React, { ComponentProps, FC } from 'react'
+import React, { FC } from 'react'
 import {
   findEnvironmentById,
   findEnvironmentByKey,
@@ -13,11 +13,12 @@ import Permission from 'common/providers/Permission'
 import { Link, useHistory, withRouter } from 'react-router-dom'
 import { IonIcon } from '@ionic/react'
 import { checkmarkCircle, createOutline, menu, warning } from 'ionicons/icons'
-// @ts-ignore
 import AsyncStorage from 'common/utils/asyncStorage'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import EnvironmentSelect from 'components/EnvironmentSelect'
-import { components } from 'react-select'
+import EnvironmentSelect, {
+  EnvironmentSelectOption,
+} from 'components/EnvironmentSelect'
+import { components, OptionProps, SingleValueProps } from 'react-select'
 import BuildVersion from 'components/BuildVersion'
 import { useGetHealthEventsQuery } from 'common/services/useHealthEvents'
 import Constants from 'common/constants'
@@ -30,11 +31,14 @@ type HomeAsideType = {
   projectId: number
 }
 
-type CustomOptionProps = ComponentProps<typeof components.Option> & {
+type CustomOptionProps = OptionProps<EnvironmentSelectOption, false> & {
   hasWarning?: boolean
 }
 
-type CustomSingleValueProps = ComponentProps<typeof components.SingleValue> & {
+type CustomSingleValueProps = SingleValueProps<
+  EnvironmentSelectOption,
+  false
+> & {
   hasWarning?: boolean
 }
 

@@ -16,11 +16,22 @@ import API from 'project/api'
 import { getStoredOnboardingTargetingKey } from 'common/utils/onboardingEntry'
 import { isPendingAuthorisation } from 'common/utils/pendingAuthorisation'
 import Utils from 'common/utils/utils'
-// @ts-ignore
 import Project from 'common/project'
 import CheckboxGroup from 'components/base/forms/CheckboxGroup'
 import { useUpdateOnboardingMutation } from 'common/services/useOnboarding'
 import { organisationService } from 'common/services/useOrganisation'
+import { Onboarding } from 'common/types/responses'
+
+type HostingPreference = Onboarding['hosting_preferences'][number]
+
+const HOSTING_PREFERENCES: string[] = [
+  'public_saas',
+  'private_saas',
+  'self_hosted',
+] satisfies HostingPreference[]
+
+const isHostingPreference = (value: string): value is HostingPreference =>
+  HOSTING_PREFERENCES.includes(value)
 
 const CreateOrganisationPage: React.FC = () => {
   const dispatch = useAppDispatch()
@@ -30,7 +41,7 @@ const CreateOrganisationPage: React.FC = () => {
   const focusTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const history = useHistory()
   const currentUser = useCurrentUser()
-  const [hosting, setHosting] = useState(['public_saas'])
+  const [hosting, setHosting] = useState<HostingPreference[]>(['public_saas'])
   const isSaving = useAccount().status === 'saving'
   const [updateTools] = useUpdateOnboardingMutation({})
   const showHostingPreferences =
@@ -135,7 +146,9 @@ const CreateOrganisationPage: React.FC = () => {
                 </Link>
               </FieldLabel>
               <CheckboxGroup
-                onChange={setHosting}
+                onChange={(selected) =>
+                  setHosting(selected.filter(isHostingPreference))
+                }
                 selectedValues={hosting}
                 items={[
                   {

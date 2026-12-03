@@ -9,6 +9,7 @@ import { getTagColor } from './Tag'
 import Utils from 'common/utils/utils'
 import classNames from 'classnames'
 import Icon from 'components/icons/Icon'
+import Color from 'color'
 type TagContent = {
   tag: Partial<TTag>
 }
@@ -22,10 +23,10 @@ function escapeHTML(unsafe: string) {
 }
 
 const renderIcon = (
-  tagType: string,
-  tagColor: string,
-  tagLabel: string,
-  isPermanent: boolean,
+  tagType: string | undefined,
+  tagColor: Color,
+  tagLabel: string | undefined,
+  isPermanent?: boolean,
 ) => {
   const darkened = tagColor.darken(0.1).string()
   switch (tagType) {
@@ -57,14 +58,16 @@ const renderIcon = (
   }
 }
 
-const getTooltip = (tag: TTag | undefined) => {
+const getTooltip = (tag: Partial<TTag> | undefined) => {
   if (!tag) {
     return null
   }
   // Tags are shown inside their own project.
   const project = getCurrentProject()
   const stale_flags_limit_days =
-    project?.id === tag.project ? project.stale_flags_limit_days : undefined
+    project && project.id === tag.project
+      ? project.stale_flags_limit_days
+      : undefined
   const disabled = Utils.tagDisabled(tag)
   const truncated = Format.truncateText(tag.label, 12)
   const isTruncated = truncated !== tag.label ? tag.label : null
@@ -97,7 +100,7 @@ const getTooltip = (tag: TTag | undefined) => {
             disabled ? ' disabled' : ''
           }"
         >
-          ${`${escapeHTML(tag.label)}`}
+          ${`${escapeHTML(tag.label ?? '')}`}
         </span>
           ${tooltip ?? ''}
       </div>`
@@ -123,7 +126,7 @@ const TagContent: FC<TagContent> = ({ tag }) => {
           })}
         >
           {tagLabel}
-          {renderIcon(tag.type!, Utils.colour(tag.color), tag.label!)}
+          {renderIcon(tag.type, Utils.colour(tag.color), tag.label)}
         </span>
       }
     >

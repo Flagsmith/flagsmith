@@ -177,7 +177,6 @@ const InviteUsers: FC = () => {
                     )
                   }
                   value={invite.emailAddress}
-                  isValid={isValid}
                   type='text'
                   placeholder='Email'
                 />

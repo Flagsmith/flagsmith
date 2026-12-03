@@ -3,7 +3,7 @@ import moment from 'moment'
 import { Res } from 'common/types/responses'
 import SingleSDKLabelsChart from './components/SingleSDKLabelsChart'
 import { MultiSelect } from 'components/base/select/multi-select'
-import { ChartDataPoint } from 'components/charts/BarChart'
+import { ChartDataPoint } from 'components/charts/types'
 
 interface OrganisationUsageMetricsProps {
   data?: Res['organisationUsage']
@@ -63,8 +63,7 @@ const OrganisationUsageMetrics: React.FC<OrganisationUsageMetricsProps> = ({
           userAgents.push(userAgent)
         }
 
-        if (!aggregateGrouped[date])
-          aggregateGrouped[date] = { day: date } as ChartDataPoint
+        if (!aggregateGrouped[date]) aggregateGrouped[date] = { day: date }
 
         let totalForUserAgent = 0
         if (selectedMetrics.includes('Flags'))
@@ -76,8 +75,9 @@ const OrganisationUsageMetrics: React.FC<OrganisationUsageMetricsProps> = ({
         if (selectedMetrics.includes('Traits'))
           totalForUserAgent += event.traits || 0
 
+        const current = aggregateGrouped[date][userAgent]
         aggregateGrouped[date][userAgent] =
-          (aggregateGrouped[date][userAgent] || 0) + totalForUserAgent
+          (typeof current === 'number' ? current : 0) + totalForUserAgent
       })
 
       const colorMap: Record<string, string> = {}

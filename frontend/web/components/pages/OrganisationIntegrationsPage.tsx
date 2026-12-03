@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react'
+import React, { FC, useEffect } from 'react'
+import { RouteComponentProps } from 'react-router-dom'
 import IntegrationList from 'components/IntegrationList'
 import Constants from 'common/constants'
 import PageTitle from 'components/PageTitle'
@@ -8,7 +9,9 @@ import { OrganisationPermission } from 'common/types/permissions.types'
 import { useHasPermission } from 'common/providers/Permission'
 import API from 'project/api'
 
-const OrganisationIntegrationsPage = ({ match }) => {
+const OrganisationIntegrationsPage: FC<
+  RouteComponentProps<{ organisationId: string }>
+> = ({ match }) => {
   useEffect(() => {
     API.trackPage(Constants.pages.INTEGRATIONS)
   }, [])

@@ -24,10 +24,7 @@ export const groupWithRoleService = service
         Res['groupWithRole'],
         Req['getGroupWithRole']
       >({
-        providesTags: (result, error, group) => {
-          const tags = result ? [{ id: group.id, type: 'GroupWithRole' }] : []
-          return tags
-        },
+        providesTags: (result) => (result ? ['GroupWithRole'] : []),
         query: (query: Req['getGroupWithRole']) => ({
           url: `organisations/${query.org_id}/groups/${query.group_id}/roles/`,
         }),

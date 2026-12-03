@@ -78,6 +78,9 @@ const SegmentsPage: FC = () => {
     getCurrentProject()?.total_segments,
     getCurrentProject()?.max_segments_allowed ?? undefined,
   )
+  const segmentsLimitPercentage = segmentsLimitAlert
+    ? segmentsLimitAlert.percentage
+    : undefined
 
   useEffect(() => {
     API.trackPage(Constants.pages.FEATURES)
@@ -191,7 +194,7 @@ const SegmentsPage: FC = () => {
               <Button
                 disabled={
                   !manageSegmentsPermission ||
-                  segmentsLimitAlert.percentage >= 100
+                  (segmentsLimitPercentage ?? 0) >= 100
                 }
                 id='show-create-segment-btn'
                 data-test='show-create-segment-btn'
@@ -231,7 +234,7 @@ const SegmentsPage: FC = () => {
         )}
         {(!isLoading || segments || searchInput) && (
           <div>
-            {Utils.displayLimitAlert('segments', segmentsLimitAlert.percentage)}
+            {Utils.displayLimitAlert('segments', segmentsLimitPercentage)}
             <div>
               <FormGroup className={classNames({ 'opacity-50': isRemoving })}>
                 <PanelSearch

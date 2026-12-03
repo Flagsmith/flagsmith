@@ -36,7 +36,7 @@ const StageFeatureDetail = ({
           getProjectFlag(
             { dispatch },
             {
-              id: `${id}`,
+              id,
               project: projectId,
             },
           ),

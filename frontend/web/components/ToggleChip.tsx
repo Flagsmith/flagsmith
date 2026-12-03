@@ -25,9 +25,11 @@ const ToggleChip: FC<ToggleChipProps> = ({
       style={
         color
           ? {
-              backgroundColor: children ? colour.fade(0.92) : colour.fade(0.76),
+              backgroundColor: children
+                ? colour.fade(0.92).string()
+                : colour.fade(0.76).string(),
               border: `1px solid ${colour.fade(0.76)}`,
-              color: colour.darken(0.1),
+              color: colour.darken(0.1).string(),
             }
           : undefined
       }

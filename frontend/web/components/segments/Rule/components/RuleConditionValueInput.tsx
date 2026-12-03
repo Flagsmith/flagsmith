@@ -14,18 +14,18 @@ import { MultiSelect } from 'components/base/select/multi-select'
 import { safeParseArray } from 'components/segments/Rule/utils/arrayUtils'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
 import { useConditionInputType } from 'components/segments/Rule/hooks/useConditionInputType'
-import { OperatorValue } from 'common/types/rules.types'
+import { FlagsmithValue, Operator } from 'common/types/responses'
 
 type RuleConditionValueInputProps = {
   'data-test'?: string
   value: string | number | boolean
   style?: React.CSSProperties
   placeholder?: string
-  onChange?: (value: string) => void
+  onChange?: (value: FlagsmithValue) => void
   disabled?: boolean
   readOnly?: boolean
   projectId?: number
-  operator?: OperatorValue
+  operator?: Operator['value']
   property?: string
   className?: string
 }
@@ -40,7 +40,7 @@ const RuleConditionValueInput: React.FC<RuleConditionValueInputProps> = ({
   ...props
 }) => {
   const { data } = useGetEnvironmentsQuery(
-    { projectId: projectId?.toString() || '' },
+    { projectId: projectId ?? 0 },
     { skip: !projectId },
   )
   const environmentOptions = useMemo(
@@ -90,7 +90,7 @@ const RuleConditionValueInput: React.FC<RuleConditionValueInputProps> = ({
     )
   }
 
-  const whitespaceCheck = checkWhitespaceIssues(value, operator)
+  const whitespaceCheck = checkWhitespaceIssues(value, operator ?? undefined)
   const hasWarning = !!whitespaceCheck
   const isLongText = String(value).length >= 10
 
@@ -139,7 +139,7 @@ const RuleConditionValueInput: React.FC<RuleConditionValueInputProps> = ({
                     <TextAreaModal
                       value={value}
                       onChange={onChange}
-                      operator={operator}
+                      operator={operator ?? undefined}
                     />,
                   )
                 }}

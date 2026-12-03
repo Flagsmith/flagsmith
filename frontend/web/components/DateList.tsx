@@ -9,7 +9,7 @@ import classNames from 'classnames'
 type DateListType<T> = {
   items: PagedResponse<T> | undefined
   dateProperty?: keyof T
-  renderRow: (item: T, i: number) => JSX.Element
+  renderRow: (item: T, i: number) => React.JSX.Element
   dateFormat?: string
   isLoading: boolean
   nextPage: () => void

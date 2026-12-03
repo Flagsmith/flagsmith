@@ -16,7 +16,7 @@ type ProjectNavType = {
 }
 
 const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
-  const integrations = Object.keys(Utils.getIntegrationData())
+  const integrations = Object.keys(Utils.getIntegrationData() ?? {})
   const { permission: projectAdmin } = useHasPermission({
     id: projectId,
     level: 'project',
@@ -65,7 +65,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
       <Permission
         level='project'
         permission={ProjectPermission.VIEW_AUDIT_LOG}
-        id={projectId}
+        id={projectId ?? ''}
       >
         {({ permission }) =>
           permission && (
@@ -81,7 +81,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
         }
       </Permission>
       {Utils.getFlagsmithHasFeature('segment_change_requests') && (
-        <ProjectChangeRequestsLink projectId={projectId} />
+        <ProjectChangeRequestsLink projectId={String(projectId)} />
       )}
       {!!integrations.length && (
         <NavSubLink

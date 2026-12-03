@@ -10,7 +10,12 @@ import { projectFlagService } from 'common/services/useProjectFlag'
 import { toFetchError } from 'common/utils/fetchError'
 import { sortMultivariateOptions } from 'common/utils/multivariate'
 import { Req } from 'common/types/requests'
-import { FeatureState, ProjectFlag } from 'common/types/responses'
+import {
+  FeatureState,
+  ProjectFlag,
+  User,
+  UserGroupSummary,
+} from 'common/types/responses'
 
 // The store the save functions work against: a thunk's or useStore()'s.
 export type SaveContext = {
@@ -20,9 +25,21 @@ export type SaveContext = {
 
 // What the feature modal saves: a project flag carrying this environment's
 // enabled state and value, as the API took it before versioning.
-export type FeatureDraft = Partial<ProjectFlag> & {
+export type FeatureDraft = Omit<
+  Partial<ProjectFlag>,
+  'owners' | 'group_owners'
+> & {
+  // Ids from the modal, or the objects when it is a stored project flag.
+  owners?: number[] | User[]
+  group_owners?: number[] | UserGroupSummary[]
   live_from?: string
   skipSaveProjectFeature?: boolean
+}
+
+// A feature the modal is creating, which only ever carries owner ids.
+export type NewFeatureDraft = FeatureDraft & {
+  owners?: number[]
+  group_owners?: number[]
 }
 
 // A segment override as the modal edits it, before it is saved.

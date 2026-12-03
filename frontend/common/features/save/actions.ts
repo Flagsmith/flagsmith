@@ -11,6 +11,7 @@ import { ChangeRequestDraft, saveChangeRequest } from './changeRequest'
 import {
   FeatureDraft,
   finishSaving,
+  NewFeatureDraft,
   SegmentOverrideDraft,
   startSaving,
 } from './shared'
@@ -37,7 +38,7 @@ export const createFlag = (
   ctx: SaveContext,
   projectId: number,
   environmentId: string,
-  flag: FeatureDraft,
+  flag: NewFeatureDraft,
 ) =>
   createFeature(ctx, projectId, environmentId, {
     ...flag,

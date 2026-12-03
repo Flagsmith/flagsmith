@@ -1,17 +1,22 @@
 import {
   FeatureConflict,
   FeatureState,
-  FeatureStateWithConflict,
   Segment,
   SegmentCondition,
   SegmentRule,
+  TypedFeatureState,
 } from 'common/types/responses'
 import Utils from 'common/utils/utils'
 import { sortBy, uniqBy } from 'lodash'
 
+// Feature states arrive with either a flat or a nested value.
+export type DiffableFeatureState = (FeatureState | TypedFeatureState) & {
+  conflict?: FeatureConflict
+}
+
 export function getFeatureStateDiff(
-  oldFeatureState: FeatureState | undefined,
-  newFeatureState: FeatureStateWithConflict | undefined,
+  oldFeatureState: DiffableFeatureState | undefined,
+  newFeatureState: DiffableFeatureState | undefined,
 ) {
   const oldValue = Utils.getTypedValue(
     Utils.featureStateToValue(oldFeatureState?.feature_state_value),
@@ -65,9 +70,9 @@ type TDiffVariations = {
 }
 
 export const getSegmentOverrideDiff = (
-  oldFeatureStates: FeatureStateWithConflict[] | undefined,
-  newFeatureStates: FeatureStateWithConflict[] | undefined,
-  segments: Segment[] | undefined,
+  oldFeatureStates: DiffableFeatureState[] | undefined,
+  newFeatureStates: DiffableFeatureState[] | undefined,
+  segments: Segment[] | null | undefined,
   conflicts?: FeatureConflict[] | undefined,
 ) => {
   if (!oldFeatureStates || !newFeatureStates || !segments) {
@@ -161,14 +166,17 @@ export const getSegmentOverrideDiff = (
   }
 }
 
+type VariationSource = Pick<FeatureState, 'multivariate_feature_state_values'>
+
 export const getVariationDiff = (
-  oldFeatureState: FeatureState | undefined,
-  newFeatureState: FeatureState | undefined,
+  oldFeatureState: VariationSource | undefined,
+  newFeatureState: VariationSource | undefined,
 ) => {
   let totalChanges = 0
   const variationOptions = uniqBy(
     oldFeatureState?.multivariate_feature_state_values ||
-      [].concat(newFeatureState?.multivariate_feature_state_values || []),
+      newFeatureState?.multivariate_feature_state_values ||
+      [],
     (v) => v.multivariate_feature_option,
   )
   const diffs = variationOptions.map((variationOption) => {
@@ -254,7 +262,7 @@ function getConditionsDiff(
   level: number,
   currentString: string,
 ): string {
-  const operators = Utils.getFlagsmithJSONValue('segment_operators', [])
+  const operators = Utils.getSegmentOperators()
   const indent = '  '.repeat(level)
   let str = currentString
 

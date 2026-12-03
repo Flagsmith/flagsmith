@@ -40,7 +40,7 @@ const CreatePipelineStage = ({
   const { data: environmentsData, isLoading: isEnvironmentsLoading } =
     useGetEnvironmentsQuery(
       {
-        projectId: `${projectId}`,
+        projectId,
       },
       { skip: !projectId },
     )
@@ -191,9 +191,8 @@ const CreatePipelineStage = ({
                     : base.boxShadow,
                 }),
               }}
-              value={Utils.toSelectedValue(
-                stageData.environment,
-                environmentWithFeatureVersioningOptions,
+              value={environmentWithFeatureVersioningOptions?.find(
+                (option) => option.value === stageData.environment,
               )}
               isDisabled={isEnvironmentsLoading}
               isLoading={isEnvironmentsLoading}

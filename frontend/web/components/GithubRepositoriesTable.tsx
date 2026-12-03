@@ -101,9 +101,9 @@ const TableRow: FC<{
                 repository_owner: repo.repository_owner,
                 tagging_enabled: !repo.tagging_enabled || false,
               },
-              github_id: githubId,
-              id: `${repo.id}`,
-              organisation_id: organisationId,
+              github_id: Number(githubId),
+              id: repo.id,
+              organisation_id: Number(organisationId),
             }).then(() => {
               setTaggingEnabled(!taggingenEnabled)
             })
@@ -127,9 +127,9 @@ const TableRow: FC<{
               destructive: true,
               onYes: () => {
                 deleteGithubRepository({
-                  github_id: githubId,
-                  id: `${repo.id}`,
-                  organisation_id: organisationId,
+                  github_id: Number(githubId),
+                  id: repo.id,
+                  organisation_id: Number(organisationId),
                 })
               },
               title: 'Unlink Repository',

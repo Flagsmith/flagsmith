@@ -1,15 +1,7 @@
-import Flex from 'components/base/grid/Flex'
-import Row from 'components/base/grid/Row'
-import {
-  getSegmentDiff,
-  TSegmentConditionDiff,
-  TSegmentRuleDiff,
-} from './diff-utils'
-import React, { FC, Fragment, useMemo, useState } from 'react'
-import { Operator, Segment } from 'common/types/responses'
-import SegmentRuleDivider from 'components/SegmentRuleDivider'
+import { getSegmentDiff } from './diff-utils'
+import React, { FC, useMemo, useState } from 'react'
+import { Segment } from 'common/types/responses'
 import DiffString from './DiffString'
-import Utils from 'common/utils/utils'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 
@@ -18,10 +10,6 @@ type DiffSegmentType = {
   newSegment: Segment
 }
 
-type DiffRuleType = {
-  diff: TSegmentRuleDiff
-  index: number
-}
 const modes = {
   'Diff': 0,
   'New Value': 1,
@@ -62,56 +50,4 @@ const DiffSegment: FC<DiffSegmentType> = ({ newSegment, oldSegment }) => {
     </div>
   )
 }
-type DiffConditionType = {
-  diff: TSegmentConditionDiff
-  index: number
-}
-
-const DiffCondition: FC<DiffConditionType> = ({ diff, index }) => {
-  const operators: Operator[] | null = Utils.getSegmentOperators()
-  const oldOperator = operators?.find((v) => v.value === diff?.old?.operator)
-  const newOperator = operators?.find((v) => v.value === diff?.new?.operator)
-
-  return (
-    <div>
-      <DiffString
-        oldValue={`${diff.old?.property || ''} ${oldOperator?.label || ''} ${
-          diff?.old?.value || ''
-        }`}
-        newValue={`${diff.new?.property || ''} ${newOperator?.label || ''} ${
-          diff?.new?.value || ''
-        }`}
-      />
-    </div>
-  )
-}
-const DiffRule: FC<DiffRuleType> = ({ diff, index }) => {
-  const rule = (diff.newRule || diff.oldRule)!
-  return (
-    <>
-      <SegmentRuleDivider rule={rule} index={index} className='mt-0 mb-1' />
-      {diff?.rules?.map((v, i) => (
-        <div key={i} className='mb-2 p-2'>
-          <DiffRule diff={v} index={i} />
-        </div>
-      ))}
-      {diff?.conditions?.map((v, i) => (
-        <Fragment key={i}>
-          <DiffCondition diff={v} index={i} />
-          {i + 1 !== diff?.conditions?.length && (
-            <Row className='or-divider my-2'>
-              <Row>
-                <div className='or-divider__up' />
-                Or
-                <div className='or-divider__down' />
-              </Row>
-              <Flex className='or-divider__line' />
-            </Row>
-          )}
-        </Fragment>
-      ))}
-    </>
-  )
-}
-
 export default DiffSegment

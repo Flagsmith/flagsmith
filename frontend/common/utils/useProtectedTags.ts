@@ -3,7 +3,7 @@ import { useGetTagsQuery } from 'common/services/useTag'
 
 export const useProtectedTags = (
   projectFlag: ProjectFlag,
-  projectId: string,
+  projectId: number,
   skip?: boolean,
 ): Tag[] | undefined => {
   const { data: tags } = useGetTagsQuery(

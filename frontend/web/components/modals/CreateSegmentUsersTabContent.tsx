@@ -56,7 +56,7 @@ const UserRow: FC<UserRowType> = ({
 }) => {
   const { data: segments } = useGetIdentitySegmentsQuery({
     identity: id,
-    projectId,
+    projectId: Number(projectId),
   })
   let inSegment = false
   if (segments?.results.find((v) => v.name === segmentName)) {
@@ -154,7 +154,7 @@ const CreateSegmentUsersTabContent: React.FC<
             <FieldLabel htmlFor='segment-environment'>Environment</FieldLabel>
             <EnvironmentSelect
               inputId='segment-environment'
-              projectId={`${projectId}`}
+              projectId={Number(projectId)}
               value={environmentId}
               onChange={(environmentId: string) => {
                 setEnvironmentId(environmentId)

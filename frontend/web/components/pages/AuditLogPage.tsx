@@ -60,7 +60,7 @@ const AuditLogPage: FC = () => {
                     }}
                     pageSize={10}
                     environmentId={environment}
-                    projectId={projectId}
+                    projectId={String(projectId)}
                     searchPanel={
                       <EnvironmentTagSelect
                         allowEmpty

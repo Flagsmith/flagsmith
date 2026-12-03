@@ -7,7 +7,7 @@ import IconButton from './base/IconButton'
 import CreateGroup from './modals/CreateGroup'
 import Button from './base/forms/Button'
 import { useIsOrganisationAdmin } from 'common/hooks/useCurrentOrganisation'
-import { UserGroup, GroupPermission } from 'common/types/responses'
+import { GroupPermission, UserGroupSummary } from 'common/types/responses'
 import { useDeleteGroupMutation } from 'common/services/useGroup'
 import { useGetUserGroupPermissionQuery } from 'common/services/useUserGroupPermission'
 import PanelSearch from './PanelSearch'
@@ -23,8 +23,8 @@ type UserGroupListType = {
   orgId: string
   projectId?: number | string
   showRemove?: boolean
-  onClick: (group: UserGroup) => void
-  onEditPermissions?: (group: UserGroup) => void
+  onClick: (group: UserGroupSummary) => void
+  onEditPermissions?: (group: UserGroupSummary) => void
 }
 
 type UserGroupsRowType = {
@@ -32,11 +32,11 @@ type UserGroupsRowType = {
   index: number
   name: string
   permissionSummary?: ReactNode
-  group: UserGroup | GroupPermission
+  group: UserGroupSummary
   orgId: string
   showRemove?: boolean
-  onClick: (group: UserGroup) => void
-  onEditPermissions?: (group: UserGroup) => void
+  onClick: (group: UserGroupSummary) => void
+  onEditPermissions?: (group: UserGroupSummary) => void
 }
 const UserGroupsRow: FC<UserGroupsRowType> = ({
   group,
@@ -62,7 +62,7 @@ const UserGroupsRow: FC<UserGroupsRowType> = ({
         </div>
       ),
       destructive: true,
-      onYes: () => deleteGroup({ id, orgId }),
+      onYes: () => deleteGroup({ id, orgId: Number(orgId) }),
       title: 'Delete Group',
       yesText: 'Confirm',
     })
@@ -147,7 +147,7 @@ const UserGroupList: FC<UserGroupListType> = ({
   const [page, setPage] = useState(1)
   const { data: userGroups, isLoading } = useGetGroupSummariesQuery(
     {
-      orgId: `${orgId}`,
+      orgId: Number(orgId),
     },
     {
       skip: !orgId,
@@ -156,7 +156,7 @@ const UserGroupList: FC<UserGroupListType> = ({
   const { data: userGroupsPermission, isLoading: userGroupPermissionLoading } =
     useGetUserGroupPermissionQuery(
       {
-        project_id: `${projectId}`,
+        project_id: Number(projectId),
       },
       {
         skip: !projectId,
@@ -178,7 +178,6 @@ const UserGroupList: FC<UserGroupListType> = ({
         group: group,
         id: group.id,
         permissions: [],
-        tag_based_permissions: [],
       })
     }
   })
@@ -198,9 +197,9 @@ const UserGroupList: FC<UserGroupListType> = ({
         className='no-pad'
         itemHeight={64}
         items={
-          (userGroupsPermission
+          userGroupsPermission
             ? sortBy(mergeduserGroupsPermissionWithUserGroups, 'group.name')
-            : sortBy(userGroups, 'name')) as (UserGroup | GroupPermission)[]
+            : sortBy(userGroups, 'name')
         }
         paging={mergeduserGroupsPermissionWithUserGroups || userGroups}
         nextPage={() => setPage(page + 1)}
@@ -222,13 +221,12 @@ const UserGroupList: FC<UserGroupListType> = ({
             </Row>
           )
         }
-        renderRow={(group, index: number) => {
-          if (userGroupsPermission) {
-            const {
-              admin,
-              group: userPermissionGroup,
-              permissions,
-            } = group as GroupPermission
+        renderRow={(
+          group: GroupPermission | UserGroupSummary,
+          index: number,
+        ) => {
+          if ('group' in group) {
+            const { admin, group: userPermissionGroup, permissions } = group
             return (
               <UserGroupsRow
                 group={userPermissionGroup}
@@ -252,7 +250,7 @@ const UserGroupList: FC<UserGroupListType> = ({
               />
             )
           } else {
-            const { id, name } = group as UserGroup
+            const { id, name } = group
             return (
               <UserGroupsRow
                 group={group}

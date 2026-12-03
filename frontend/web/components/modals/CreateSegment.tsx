@@ -17,6 +17,7 @@ import React, {
 import Constants from 'common/constants'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import {
+  Approval,
   EdgePagedResponse,
   Identity,
   Metadata,
@@ -147,9 +148,10 @@ const CreateSegment: FC<CreateSegmentType> = ({
       },
     ],
   }
+  const numericProjectId = Number(projectId)
   const { data: segments } = useGetSegmentsQuery({
     include_feature_specific: true,
-    projectId,
+    projectId: numericProjectId,
   })
   const [segment, setSegment] = useState(_segment || defaultSegment)
   // A cohort owns its segment's rules, and the API rejects updating one.
@@ -177,7 +179,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
   }, [segment])
   const isEdit = !!segment.id
   const { data: project } = useGetProjectQuery(
-    { id: `${projectId}` },
+    { id: numericProjectId },
     { skip: !projectId },
   )
   const is4Eyes =
@@ -231,7 +233,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
     }
   }, [supportedContentTypes])
 
-  const addRule = (type = 'ANY') => {
+  const addRule = (type: SegmentRule['type'] = 'ANY') => {
     const newRules = cloneDeep(rules)
     newRules[0].rules = newRules[0].rules.concat({
       conditions: [{ ...Constants.defaultRule }],
@@ -287,7 +289,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
       if (name) {
         if (segment.id) {
           await editSegment({
-            projectId,
+            projectId: numericProjectId,
             segment: {
               ...segmentData,
               id: segment.id,
@@ -297,7 +299,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
           }).unwrap()
         } else {
           await createSegment({
-            projectId,
+            projectId: numericProjectId,
             segment: segmentData,
           }).unwrap()
           if (!segments?.results?.length) {
@@ -363,8 +365,9 @@ const CreateSegment: FC<CreateSegmentType> = ({
     })
   }, [onCancel, onClosing])
   const onCreateChangeRequest = async (changeRequestData: {
-    approvals: []
+    approvals: Approval[]
     description: string
+    ignore_conflicts?: boolean
     title: string
   }) => {
     closeModal2()
@@ -373,15 +376,16 @@ const CreateSegment: FC<CreateSegmentType> = ({
     try {
       await createChangeRequest({
         data: {
-          approvals: (changeRequestData.approvals || []).filter(
-            (v) => !!v.user,
+          approvals: changeRequestData.approvals.flatMap(({ user }) =>
+            user ? [{ user }] : [],
           ),
           committed_by: null,
           conflicts: [],
           description: changeRequestData.description,
-          group_assignments: (changeRequestData.approvals || []).filter(
-            (v) => !!v.group,
+          group_assignments: changeRequestData.approvals.flatMap(({ group }) =>
+            group ? [{ group }] : [],
           ),
+          ignore_conflicts: !!changeRequestData.ignore_conflicts,
           is_approved: false,
           is_committed: false,
           segments: [
@@ -397,7 +401,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
           ],
           title: changeRequestData.title,
         },
-        project_id: `${projectId}`,
+        project_id: numericProjectId,
       })
 
       toast('Created change request')
@@ -516,7 +520,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
                     errors={
                       error?.data?.rules?.[rulesIndex]?.rules?.[i]?.conditions
                     }
-                    projectId={projectId}
+                    projectId={numericProjectId}
                   />
                 </div>
               )
@@ -561,14 +565,14 @@ const CreateSegment: FC<CreateSegmentType> = ({
     </div>
   )
 
-  const MetadataTab = organisation && (
+  const MetadataTab = organisation && segmentContentType && (
     <FormGroup className='mt-5 setting'>
       <AddMetadataToEntity
         organisationId={organisation.id}
-        projectId={projectId}
+        projectId={numericProjectId}
         entityId={segment.id}
-        entityContentType={segmentContentType?.id}
-        entity={segmentContentType?.model}
+        entityContentType={segmentContentType.id}
+        entity={segmentContentType.model}
         onChange={(m) => {
           setMetadata(m as Metadata[])
           // Need to fix this to be more robust and handle post save
@@ -622,7 +626,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
                   onCreateChangeRequest={onCreateChangeRequest}
                   save={save}
                   condensed={condensed}
-                  segmentsLimitAlert={segmentsLimitAlert}
+                  segmentsLimitAlert={segmentsLimitAlert || undefined}
                   name={name}
                   setName={setName}
                   setValueChanged={setValueChanged}
@@ -712,7 +716,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
                   is4Eyes={is4Eyes}
                   onCreateChangeRequest={onCreateChangeRequest}
                   condensed={condensed}
-                  segmentsLimitAlert={segmentsLimitAlert}
+                  segmentsLimitAlert={segmentsLimitAlert || undefined}
                   name={name}
                   setName={setName}
                   setValueChanged={setValueChanged}
@@ -760,8 +764,9 @@ const CreateSegment: FC<CreateSegmentType> = ({
             ) : (
               <CreateSegmentRulesTabForm
                 save={save}
+                onCreateChangeRequest={onCreateChangeRequest}
                 condensed={condensed}
-                segmentsLimitAlert={segmentsLimitAlert}
+                segmentsLimitAlert={segmentsLimitAlert || undefined}
                 name={name}
                 setName={setName}
                 setValueChanged={setValueChanged}
@@ -805,14 +810,12 @@ const LoadingCreateSegment: FC<LoadingCreateSegmentType> = (props) => {
   const organisation = useCurrentOrganisation()
   const [environmentId, setEnvironmentId] = useState(props.environmentId)
   const { data: segmentData, isLoading: segmentLoading } = useGetSegmentQuery(
-    {
-      id: `${props.segment}`,
-      projectId: `${props.projectId}`,
-    },
-    { skip: !props.segment },
+    props.segment
+      ? { id: props.segment, projectId: Number(props.projectId) }
+      : skipToken,
   )
   const { isLoading: projectLoading } = useGetProjectQuery(
-    { id: `${props.projectId}` },
+    { id: Number(props.projectId) },
     { skip: !props.projectId },
   )
   const { isLoading: contentTypesLoading } = useGetSupportedContentTypeQuery(

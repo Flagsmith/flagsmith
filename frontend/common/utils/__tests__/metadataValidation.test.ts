@@ -10,8 +10,10 @@ const createField = (
   id: 1,
   isRequiredFor: false,
   metadataModelFieldId: 1,
+  model_fields: [],
   name: 'Test Field',
   organisation: 1,
+  project: null,
   type: 'str',
   ...partialField,
 })

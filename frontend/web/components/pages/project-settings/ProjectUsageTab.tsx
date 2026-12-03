@@ -8,7 +8,7 @@ import UsageBar from 'components/shared/UsageBar'
 import EnvironmentOverrideUsage from './EnvironmentOverrideUsage'
 
 type ProjectUsageTabProps = {
-  projectId: string
+  projectId: number
 }
 
 const ProjectUsageTab: FC<ProjectUsageTabProps> = ({ projectId }) => {

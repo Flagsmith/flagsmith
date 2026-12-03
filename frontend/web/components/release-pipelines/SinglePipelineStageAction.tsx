@@ -89,11 +89,11 @@ const SinglePipelineStageAction = ({
               <div className='w-100'>
                 <Select
                   maxMenuHeight={180}
-                  value={Utils.toSelectedValue(
-                    getActionType(action),
-                    actionOptions,
-                    { label: 'Select an action', value: '' },
-                  )}
+                  value={
+                    actionOptions.find(
+                      (option) => option.value === getActionType(action),
+                    ) ?? { label: 'Select an action', value: '' }
+                  }
                   options={actionOptions}
                   onChange={(option: { value: string; label: string }) => {
                     if (option.value.includes('TOGGLE_FEATURE')) {
@@ -142,11 +142,11 @@ const SinglePipelineStageAction = ({
                 maxMenuHeight={180}
                 isDisabled={isSegmentsLoading}
                 isLoading={isSegmentsLoading}
-                value={Utils.toSelectedValue(
-                  getSegment(action),
-                  segmentOptions,
-                  { label: 'Select a segment', value: '' },
-                )}
+                value={
+                  segmentOptions?.find(
+                    (option) => option.value === getSegment(action),
+                  ) ?? { label: 'Select a segment', value: '' }
+                }
                 options={segmentOptions}
                 onChange={(option: { value: number; label: string }) =>
                   onSegmentChange(option, actionIndex)

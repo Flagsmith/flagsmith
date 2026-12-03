@@ -103,7 +103,7 @@ const MetadataPage: FC<MetadataPageType> = ({ organisationId, projectId }) => {
     )
   }
 
-  const _deleteMetadata = (id: string, name: string) => {
+  const _deleteMetadata = (id: number, name: string) => {
     openConfirm({
       body: (
         <div>
@@ -153,7 +153,7 @@ const MetadataPage: FC<MetadataPageType> = ({ organisationId, projectId }) => {
               id='delete-invite'
               onClick={(e) => {
                 e.stopPropagation()
-                _deleteMetadata(`${metadata.id}`, metadata.name)
+                _deleteMetadata(metadata.id, metadata.name)
               }}
             >
               <Icon width={20} name='trash-2' />

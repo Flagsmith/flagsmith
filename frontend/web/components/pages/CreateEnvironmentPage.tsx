@@ -24,7 +24,7 @@ import { useHistory } from 'react-router-dom'
 import API from 'project/api'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import InputGroup from 'components/base/forms/InputGroup'
-import { Environment, Role, User } from 'common/types/responses'
+import { ContentType, Environment, Role, User } from 'common/types/responses'
 import Button from 'components/base/forms/Button'
 import UserSelect from 'components/UserSelect'
 import MyRoleSelect from 'components/MyRoleSelect'
@@ -39,7 +39,7 @@ import { ProjectPermission } from 'common/types/permissions.types'
 
 const CreateEnvironmentPage: React.FC = () => {
   const dispatch = useAppDispatch()
-  const [envContentType, setEnvContentType] = useState<Record<string, any>>({})
+  const [envContentType, setEnvContentType] = useState<ContentType | null>(null)
   const [metadata, setMetadata] = useState<any[]>([])
   const [name, setName] = useState<string>('')
   const [description, setDescription] = useState<string | undefined>()
@@ -399,7 +399,8 @@ const CreateEnvironmentPage: React.FC = () => {
               </div>
               {Utils.getPlansPermission('METADATA') &&
                 envContentType?.id &&
-                organisation && (
+                organisation &&
+                !!projectId && (
                   <CondensedRow>
                     <FormGroup className='mt-2 setting'>
                       <div className='form-group'>
@@ -424,7 +425,7 @@ const CreateEnvironmentPage: React.FC = () => {
                     </FormGroup>
                   </CondensedRow>
                 )}
-              {error && (
+              {!!error && (
                 <CondensedRow>
                   <ErrorMessage error={error} />
                 </CondensedRow>

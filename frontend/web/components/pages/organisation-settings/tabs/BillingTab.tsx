@@ -27,7 +27,8 @@ export const BillingTab = ({ organisation }: BillingTabProps) => {
     max_projects,
     max_seats,
   } = subscriptionMeta || {}
-  const planName = Utils.getPlanName(organisation.subscription?.plan) || 'Free'
+  const planName =
+    Utils.getPlanName(organisation.subscription?.plan ?? '') || 'Free'
 
   const formatLimit = (value: number | null | undefined): string => {
     if (value === null || value === undefined) return 'Unlimited'

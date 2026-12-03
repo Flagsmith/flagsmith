@@ -1,7 +1,8 @@
-import { OperatorValue, RuleContextValues } from 'common/types/rules.types'
+import { RuleContextValues } from 'common/types/rules.types'
+import { Operator } from 'common/types/responses'
 
 export const useConditionInputType = (
-  operator: OperatorValue | undefined,
+  operator: Operator['value'] | undefined,
   property: string | undefined,
 ) => {
   const showMultiEnvironmentSelect =

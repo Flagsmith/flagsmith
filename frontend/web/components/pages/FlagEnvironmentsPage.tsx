@@ -93,7 +93,6 @@ const EnvironmentRow: FC<EnvironmentRowProps> = ({
     <tr>
       <td>
         <div className='d-flex align-items-center gap-2'>
-          <Icon name='environment' width={16} fill='#9DA4AE' />
           <strong>{environment.name}</strong>
         </div>
       </td>
@@ -166,7 +165,7 @@ const FlagEnvironmentsPage: FC = () => {
 
   // Fetch project to get organisation
   const { data: project } = useGetProjectQuery(
-    { id: projectId },
+    { id: Number(projectId) },
     { skip: !projectId },
   )
 
@@ -174,7 +173,7 @@ const FlagEnvironmentsPage: FC = () => {
   const { data: flag, isLoading: flagLoading } = useGetProjectFlagQuery(
     {
       id: Number(flagId),
-      project: projectId,
+      project: Number(projectId),
     },
     { skip: !projectId || !flagId },
   )
@@ -273,7 +272,6 @@ const FlagEnvironmentsPage: FC = () => {
       <Panel
         title={
           <div className='d-flex align-items-center gap-2'>
-            <Icon name='flag' width={20} fill='#9DA4AE' />
             <span>Flag Details</span>
           </div>
         }

@@ -189,7 +189,7 @@ const CompareIdentities: FC<CompareIdentitiesType> = ({
       <div className='mb-2' style={{ width: selectWidth }}>
         <EnvironmentSelect
           value={environmentId}
-          projectId={projectId}
+          projectId={Number(projectId)}
           onChange={(v) => {
             setRightId(null)
             setLeftId(null)

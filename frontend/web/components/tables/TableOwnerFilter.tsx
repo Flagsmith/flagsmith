@@ -42,7 +42,7 @@ const TableOwnerFilter: FC<TableFilterType> = ({
       multiple
       showSearch
       options={users}
-      onChange={onChange as any}
+      onChange={onChange}
       value={value}
     />
   )

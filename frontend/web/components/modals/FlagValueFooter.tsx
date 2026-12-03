@@ -10,6 +10,7 @@ import AddToReleasePipelineModal from 'components/release-pipelines/AddToRelease
 import RemoveFromReleasePipelineModal from 'components/release-pipelines/RemoveFromReleasePipelineModal'
 import ButtonDropdown from 'components/base/forms/ButtonDropdown'
 import Button from 'components/base/forms/Button'
+import { ProjectPermission } from 'common/types/permissions.types'
 
 interface FlagValueFooterProps {
   is4Eyes: boolean
@@ -99,7 +100,11 @@ const FlagValueFooter = ({
   }
 
   return (
-    <Permission level='project' permission='ADMIN' id={projectId}>
+    <Permission
+      level='project'
+      permission={ProjectPermission.ADMIN}
+      id={projectId}
+    >
       {({ permission: projectAdmin }) => (
         <>
           <ModalHR className='mt-4' />

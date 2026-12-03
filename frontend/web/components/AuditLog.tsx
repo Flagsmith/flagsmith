@@ -34,7 +34,7 @@ type AuditLogType = {
 const widths = [210, 310, 150]
 const AuditLog: FC<AuditLogType> = (props) => {
   const organisation = useCurrentOrganisation()
-  const [page, setPage] = useState(Utils.fromParam().page ?? 1)
+  const [page, setPage] = useState(Number(Utils.fromParam().page ?? 1))
   const { search, searchInput, setSearchInput } = useDebouncedSearch(
     Utils.fromParam().search ?? '',
   )
@@ -73,10 +73,10 @@ const AuditLog: FC<AuditLogType> = (props) => {
     isFetching,
   } = useGetAuditLogsQuery(
     {
-      environments,
+      environments: environments ? Number(environments) : undefined,
       page,
       page_size: props.pageSize,
-      project: props.projectId,
+      project: Number(props.projectId),
       // The API rejects searches shorter than 3 characters.
       search: search?.trim().length >= 3 ? search.trim() : undefined,
     },

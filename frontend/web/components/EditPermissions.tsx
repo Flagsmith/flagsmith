@@ -26,7 +26,6 @@ import {
   Role,
   RolePermission,
   User,
-  UserGroup,
   UserGroupSummary,
   UserPermission,
 } from 'common/types/responses'
@@ -230,7 +229,7 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
     const { data: userWithRolesData, isSuccess: userWithRolesDataSuccesfull } =
       useGetUserWithRolesQuery(
         {
-          org_id: id,
+          org_id: Number(id),
           user_id: parseInt(`${user?.id}`),
         },
         { skip: level !== 'organisation' || !user?.id },
@@ -242,7 +241,7 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
     } = useGetGroupWithRoleQuery(
       {
         group_id: parseInt(`${group?.id}`),
-        org_id: id,
+        org_id: Number(id),
       },
       { skip: level !== 'organisation' || !group?.id },
     )
@@ -271,7 +270,9 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
       //eslint-disable-next-line
     }, [groupWithRolesDataSuccesfull])
 
-    const processResults = (results: (UserPermission | GroupPermission)[]) => {
+    const processResults = (
+      results: (UserPermission | GroupPermission | RolePermission)[],
+    ) => {
       const findPermissionByGroup = () => {
         return find(
           results || [],
@@ -550,7 +551,7 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
         } as Partial<Req['createRolePermission']['body']>
         if (level === 'project') {
           body.admin = entityPermissions.admin
-          body.project = id
+          body.project = Number(id)
         }
         if (level === 'environment') {
           body.admin = entityPermissions.admin
@@ -687,7 +688,7 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
             data: {
               user: user.id,
             },
-            organisation_id: id,
+            organisation_id: Number(id),
             role_id: roleId,
           })
         }
@@ -696,7 +697,7 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
             data: {
               group: group.id,
             },
-            organisation_id: id,
+            organisation_id: Number(id),
             role_id: roleId,
           })
         }
@@ -724,13 +725,13 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
         if (user) {
           if (isEditUserPermission) {
             deleteUserWithRoles({
-              org_id: id,
+              org_id: Number(id),
               role_id: roleId,
               user_id: user?.id,
             }).then(onRoleRemoved as any)
           } else {
             deleteRolePermissionUser({
-              organisation_id: id,
+              organisation_id: Number(id),
               role_id: roleId,
               user_id: roleSelected?.user_role_id ?? 0,
             }).then(onRoleRemoved as any)
@@ -740,13 +741,13 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
           if (isEditGroupPermission) {
             deleteGroupWithRoles({
               group_id: group?.id,
-              org_id: id,
+              org_id: Number(id),
               role_id: roleId,
             }).then(onRoleRemoved as any)
           } else if (roleSelected) {
             deleteRolePermissionGroup({
               group_id: roleSelected.group_role_id ?? 0,
-              organisation_id: id,
+              organisation_id: Number(id),
               role_id: roleId,
             }).then(onRoleRemoved as any)
           }
@@ -1024,7 +1025,7 @@ const EditPermissions: FC<EditPermissionsType> = (props) => {
     tabClassName,
   } = props
 
-  const [tab, setTab] = useState()
+  const [tab, setTab] = useState<number>()
   const hasRbac = !!Utils.getPlansPermission('RBAC')
   const inspectUserPermissions = (user: User) => {
     openModal(
@@ -1057,7 +1058,7 @@ const EditPermissions: FC<EditPermissionsType> = (props) => {
     )
   }
 
-  const editGroupPermissions = (group: UserGroup) => {
+  const editGroupPermissions = (group: UserGroupSummary) => {
     openModal(
       `Edit ${Format.camelCase(level)} Permissions`,
       <EditPermissionsModal
@@ -1261,7 +1262,9 @@ const EditPermissions: FC<EditPermissionsType> = (props) => {
                 noTitle
                 orgId={`${organisation?.id ?? ''}`}
                 projectId={level === 'project' ? id : undefined}
-                onClick={(group: UserGroup) => editGroupPermissions(group)}
+                onClick={(group: UserGroupSummary) =>
+                  editGroupPermissions(group)
+                }
               />
             </div>
           </FormGroup>

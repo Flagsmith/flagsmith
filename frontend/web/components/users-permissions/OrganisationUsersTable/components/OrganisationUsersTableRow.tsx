@@ -26,6 +26,14 @@ interface OrganisationUsersTableRowProps {
   organisation: Organisation
 }
 
+type Role = keyof typeof Constants.roles
+
+const isRole = (role: string): role is Role =>
+  Object.prototype.hasOwnProperty.call(Constants.roles, role)
+
+const getRoleLabel = (role: string) =>
+  isRole(role) ? Constants.roles[role] : undefined
+
 const OrganisationUsersTableRow: React.FC<OrganisationUsersTableRowProps> = ({
   inspectPermissions,
   onEditClick,
@@ -82,7 +90,7 @@ const OrganisationUsersTableRow: React.FC<OrganisationUsersTableRowProps> = ({
                 placeholder='Select a role'
                 value={
                   role && {
-                    label: Constants.roles[role],
+                    label: getRoleLabel(role),
                     value: role,
                   }
                 }
@@ -111,7 +119,7 @@ const OrganisationUsersTableRow: React.FC<OrganisationUsersTableRowProps> = ({
             </div>
           ) : (
             <div className='px-3 fs-small lh-sm'>
-              {Constants.roles[role] || ''}
+              {getRoleLabel(role) || ''}
             </div>
           )}
         </div>

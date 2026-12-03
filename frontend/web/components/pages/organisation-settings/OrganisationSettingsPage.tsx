@@ -109,7 +109,7 @@ const OrganisationSettingsPage: FC = () => {
     },
     {
       component: <LicensingTab organisationId={organisation.id} />,
-      isVisible: isEnterprise,
+      isVisible: !!isEnterprise,
       key: 'licensing',
       label: 'Licensing',
     },

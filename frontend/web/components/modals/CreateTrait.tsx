@@ -20,18 +20,19 @@ import {
   useCreateIdentityTraitMutation,
   useUpdateIdentityTraitMutation,
 } from 'common/services/useIdentityTrait'
-import { FlagsmithValue } from 'common/types/responses'
+import { FlagsmithValue, IdentityTrait } from 'common/types/responses'
 
 type CreateTraitProps = {
-  id?: number
   trait_key?: string
   trait_value?: FlagsmithValue
   identityName: string
   onSave?: () => void
   identity: string
-  isEdit: boolean
   environmentId: string
-}
+} & (
+  | { isEdit: true; id: IdentityTrait['id'] }
+  | { isEdit: false; id?: undefined }
+)
 
 const CreateTrait: FC<CreateTraitProps> = ({
   environmentId,

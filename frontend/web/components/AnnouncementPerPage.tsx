@@ -2,7 +2,7 @@ import React, { FC } from 'react'
 import InfoMessage from './InfoMessage'
 import flagsmith from '@flagsmith/flagsmith'
 import Utils from 'common/utils/utils'
-import { AnnouncementValueType } from './Announcement'
+import { AnnouncementValueType, isAnnouncementValue } from './Announcement'
 import { matchPath } from 'react-router-dom'
 import { routes } from 'web/routes'
 
@@ -11,6 +11,13 @@ type AnnouncementPerPageValueType = AnnouncementValueType & {
   projectId: number
   params: { [key: string]: string }
 }
+
+const isAnnouncementPerPageValue = (
+  value: unknown,
+): value is AnnouncementPerPageValueType => isAnnouncementValue(value)
+
+const isRouteKey = (page: string): page is keyof typeof routes =>
+  Object.keys(routes).includes(page)
 
 type AnnouncementPerPageType = {
   pathname: string
@@ -24,19 +31,24 @@ const AnnouncementPerPage: FC<AnnouncementPerPageType> = ({ pathname }) => {
   const announcementPerPageDismissed = flagsmith.getTrait(
     'dismissed_announcement_per_page',
   )
-  const announcementPerPageValue = Utils.getFlagsmithJSONValue(
+  const rawAnnouncementPerPageValue = Utils.getFlagsmithJSONValue(
     'announcement_per_page',
     null,
-  ) as AnnouncementPerPageValueType
+  )
+  const announcementPerPageValue = isAnnouncementPerPageValue(
+    rawAnnouncementPerPageValue,
+  )
+    ? rawAnnouncementPerPageValue
+    : null
 
   const showAnnouncementPerPage =
     (!announcementPerPageDismissed ||
-      announcementPerPageDismissed !== announcementPerPageValue.id) &&
+      announcementPerPageDismissed !== announcementPerPageValue?.id) &&
     Utils.getFlagsmithHasFeature('announcement_per_page') &&
-    announcementPerPageValue?.pages?.length > 0
+    !!announcementPerPageValue?.pages?.length
 
   const announcementInPage = announcementPerPageValue?.pages?.some((page) => {
-    if (Object.keys(routes).includes(page)) {
+    if (isRouteKey(page)) {
       const match = matchPath(pathname, {
         exact: false,
         path: routes[page],
@@ -74,21 +86,23 @@ const AnnouncementPerPage: FC<AnnouncementPerPageType> = ({ pathname }) => {
 
   return (
     <>
-      {showAnnouncementPerPage && announcementInPage && (
-        <div className='mt-4'>
-          <InfoMessage
-            title={announcementPerPageValue?.title}
-            isClosable={announcementPerPageValue?.isClosable}
-            close={() => closeAnnouncement(announcementPerPageValue?.id)}
-            buttonText={announcementPerPageValue?.buttonText}
-            url={announcementPerPageValue?.url}
-          >
-            <div>
-              <div>{announcementPerPageValue?.description}</div>
-            </div>
-          </InfoMessage>
-        </div>
-      )}
+      {showAnnouncementPerPage &&
+        announcementInPage &&
+        announcementPerPageValue && (
+          <div className='mt-4'>
+            <InfoMessage
+              title={announcementPerPageValue.title}
+              isClosable={announcementPerPageValue.isClosable}
+              close={() => closeAnnouncement(announcementPerPageValue.id)}
+              buttonText={announcementPerPageValue.buttonText}
+              url={announcementPerPageValue.url}
+            >
+              <div>
+                <div>{announcementPerPageValue.description}</div>
+              </div>
+            </InfoMessage>
+          </div>
+        )}
     </>
   )
 }

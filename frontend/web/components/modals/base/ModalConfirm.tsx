@@ -6,6 +6,7 @@ import ModalHR from 'components/modals/ModalHR'
 
 interface Confirm {
   title: ReactNode
+  children?: ReactNode
   isOpen: boolean
   isDanger?: boolean
   onYes?: () => void

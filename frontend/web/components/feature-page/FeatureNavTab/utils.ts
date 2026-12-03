@@ -62,7 +62,9 @@ export function aggregateByLabels(
     }
 
     if (grouped[day]) {
-      grouped[day][labelValue] = (grouped[day][labelValue] ?? 0) + entry.count
+      const current = grouped[day][labelValue]
+      grouped[day][labelValue] =
+        (typeof current === 'number' ? current : 0) + entry.count
     }
   })
 

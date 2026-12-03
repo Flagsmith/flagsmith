@@ -10,8 +10,15 @@ type BetaFlagType = {
 }
 
 const BetaFlag: FC<BetaFlagType> = ({ children, flagName, title = 'Beta' }) => {
-  const remoteConfig = flagName ? Utils.getFlagsmithJSONValue(flagName) : {}
-  const show = flagName ? !!remoteConfig?.beta : true
+  const remoteConfig = flagName
+    ? Utils.getFlagsmithJSONValue(flagName, undefined)
+    : {}
+  const show = flagName
+    ? typeof remoteConfig === 'object' &&
+      remoteConfig !== null &&
+      'beta' in remoteConfig &&
+      !!remoteConfig.beta
+    : true
   return (
     <div className='d-flex justify-content-center align-items-center gap-2'>
       {children}

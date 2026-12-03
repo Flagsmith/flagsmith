@@ -15,7 +15,9 @@ const ConnectedGroupSelect: FC<ConnectedGroupSelectType> = ({
   showValues,
   ...props
 }) => {
-  const { data } = useGetGroupSummariesQuery({ orgId })
+  const { data } = useGetGroupSummariesQuery({
+    orgId: Number(orgId),
+  })
   return (
     <>
       {!!showValues && (

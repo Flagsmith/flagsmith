@@ -29,7 +29,7 @@ const FeatureExportItem: FC<FeatureExportItemType> = ({
 
   const download = () => {
     setIsLoading(true)
-    getFeatureExport({ dispatch }, { id: data.id })
+    getFeatureExport({ dispatch }, { id: Number(data.id) })
       .then((res) => {
         if (res.data) {
           const blob = new Blob([JSON.stringify(res.data, null, 2)])

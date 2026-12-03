@@ -21,10 +21,10 @@ const ButterBar: React.FC<ButterBarProps> = ({ billingStatus, projectId }) => {
   const saveContext = useSaveContext()
   const matches = document.location.href.match(/\/environment\/([^/]*)/)
   const environment = matches && matches[1]
-  const timerRef = useRef<NodeJS.Timer>()
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const { data: featureImports, refetch } = useGetFeatureImportsQuery(
     {
-      projectId,
+      projectId: Number(projectId),
     },
     { skip: !projectId },
   )
@@ -93,7 +93,7 @@ const ButterBar: React.FC<ButterBarProps> = ({ billingStatus, projectId }) => {
           !Utils.getFlagsmithHasFeature('read_only_mode') &&
           (!billingStatus || billingStatus === 'ACTIVE') && (
             <ReactMarkdown className='butter-bar'>
-              {Utils.getFlagsmithValue('butter_bar')}
+              {`${Utils.getFlagsmithValue('butter_bar')}`}
             </ReactMarkdown>
           )}
         {Utils.getFlagsmithHasFeature('read_only_mode') && (

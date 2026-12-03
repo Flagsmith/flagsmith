@@ -19,9 +19,7 @@ const Token: FC<TokenProps> = ({ show, style, token }) => {
   return (
     <Row className='flex-nowrap'>
       <Input
-        inputProps={{
-          readOnly: true,
-        }}
+        readOnly
         value={token}
         style={style}
         className={`${showToken ? 'font-weight-bold' : ''} full-width`}

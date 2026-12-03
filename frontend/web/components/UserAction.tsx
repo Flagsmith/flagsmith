@@ -23,7 +23,7 @@ type ActionDropdownProps = {
   canEdit?: boolean
   canRemove?: boolean
   canInspectPermissions?: boolean
-  btnRef: React.RefObject<HTMLDivElement>
+  btnRef: React.RefObject<HTMLDivElement | null>
   onAction: (action: ActionType) => void
   onOutsideClick: () => void
 }

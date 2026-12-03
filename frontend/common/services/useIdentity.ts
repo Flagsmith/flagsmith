@@ -92,15 +92,10 @@ export const identityService = service
             // For edge, identities are cursor-paginated.
             return {
               ...transformCursorPaging(req, baseQueryReturnValue),
-              results: baseQueryReturnValue.results?.map((v) => {
-                if (v.id) {
-                  return v
-                }
-                return {
-                  ...v,
-                  id: v.identity_uuid,
-                }
-              }),
+              // Edge identities have no id, so their uuid stands in for it.
+              results: baseQueryReturnValue.results?.map((v) =>
+                v.id ? v : { ...v, id: v.identity_uuid ?? v.id },
+              ),
             }
           }
           return transformCorePaging(req, baseQueryReturnValue)

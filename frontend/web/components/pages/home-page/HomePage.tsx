@@ -180,7 +180,7 @@ const HomePage: React.FC = () => {
       API.setCookie('plan', plan)
     }
     if (document.location.href.includes('oauth')) {
-      const oAuthUtms = Utils.getUtmsFromUrl(document.location.href)
+      const oAuthUtms = Utils.getUtmsFromUrl()
       const parts = document.location.href.split('oauth/')
       const oauthParams = parts[1]
       if (oauthParams && oauthParams.includes('google')) {
@@ -327,7 +327,9 @@ const HomePage: React.FC = () => {
           <Button
             theme='secondary'
             className='w-100'
-            href={JSON.parse(Utils.getFlagsmithValue('oauth_github')).url}
+            href={
+              JSON.parse(String(Utils.getFlagsmithValue('oauth_github'))).url
+            }
           >
             <Icon name='github' />
             GitHub
@@ -341,7 +343,8 @@ const HomePage: React.FC = () => {
         <div className={oauthClasses} key='google'>
           <GoogleOAuthProvider
             clientId={
-              JSON.parse(Utils.getFlagsmithValue('oauth_google')).clientId
+              JSON.parse(String(Utils.getFlagsmithValue('oauth_google')))
+                .clientId
             }
             onScriptLoadSuccess={() => setGoogleReady(true)}
             onScriptLoadError={() => setGoogleReady(false)}

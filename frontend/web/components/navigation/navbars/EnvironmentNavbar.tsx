@@ -10,11 +10,12 @@ import {
   useGetScheduledChangeRequestsQuery,
 } from 'common/services/useChangeRequest'
 import { useExperimentationEnabled } from 'common/hooks/useExperimentationEnabled'
+import { EnvironmentPermission } from 'common/types/permissions.types'
 
 type EnvironmentNavType = {
   projectId: number
   environmentId: string
-  className: string
+  className?: string
   mobile?: boolean
 }
 
@@ -26,7 +27,7 @@ const EnvironmentNavbar: FC<EnvironmentNavType> = ({
 }) => {
   const { data: environments } = useGetEnvironmentsQuery(
     {
-      projectId: `${projectId}`,
+      projectId,
     },
     { skip: !projectId },
   )
@@ -63,8 +64,8 @@ const EnvironmentNavbar: FC<EnvironmentNavType> = ({
     >
       <Permission
         level='environment'
-        permission='ADMIN'
-        id={environment?.api_key}
+        permission={EnvironmentPermission.ADMIN}
+        id={environment?.api_key ?? ''}
       >
         {({ isLoading, permission: environmentAdmin }) =>
           isLoading || !environment ? (

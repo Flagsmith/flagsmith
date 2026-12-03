@@ -12,7 +12,7 @@ const TagUsage: FC<TagUsageType> = ({ projectId, tag }) => {
     {
       is_archived: false,
       project: projectId,
-      tags: [tag],
+      tags: tag,
     },
     { refetchOnMountOrArgChange: true },
   )

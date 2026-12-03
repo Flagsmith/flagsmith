@@ -23,10 +23,12 @@ import { useOverflowVisibleCount } from 'common/hooks/useOverflowVisibleCount'
 // Room for the "More tabs" button, with some spare
 const OVERFLOW_BUTTON_WIDTH = 48
 
+export type TabsTheme = 'tab' | 'pill'
+
 interface TabsProps {
   children: ReactNode | ReactNode[]
   onChange?: (index: number) => void
-  theme?: 'tab' | 'pill'
+  theme?: TabsTheme
   uncontrolled?: boolean
   value?: number
   className?: string

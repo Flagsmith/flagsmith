@@ -7,7 +7,7 @@ import TableOwnerFilter from 'components/tables/TableOwnerFilter'
 import TableGroupsFilter from 'components/tables/TableGroupsFilter'
 import TableFilterOptions from 'components/tables/TableFilterOptions'
 import TableSortFilter, { SortValue } from 'components/tables/TableSortFilter'
-import { getViewMode, setViewMode, ViewMode } from 'common/useViewMode'
+import { getViewMode, setViewMode } from 'common/useViewMode'
 import { isEqual } from 'lodash'
 import Utils from 'common/utils/utils'
 import { TagStrategy } from 'common/types/responses'
@@ -30,7 +30,7 @@ export type FiltersValue = {
 type FeatureFiltersProps = {
   value: FiltersValue
   onChange: (next: FiltersValue) => void
-  projectId: string | number
+  projectId: number
   orgId?: number
   isLoading?: boolean
 }
@@ -43,7 +43,7 @@ const DEFAULTS: FiltersValue = {
   page: 1,
   search: '',
   sort: { label: 'Name', sortBy: 'name', sortOrder: SortOrder.ASC },
-  tag_strategy: 'INTERSECTION',
+  tag_strategy: TagStrategy.INTERSECTION,
   tags: [],
   value_search: '',
 }
@@ -172,7 +172,7 @@ const FeatureFilters: React.FC<FeatureFiltersProps> = ({
           />
           <TableGroupsFilter
             className={'me-4'}
-            orgId={orgId}
+            orgId={orgId?.toString()}
             value={value.group_owners}
             onChange={(group_owners) => set({ group_owners })}
           />
@@ -180,10 +180,10 @@ const FeatureFilters: React.FC<FeatureFiltersProps> = ({
             title={'View'}
             className={'me-4'}
             value={getViewMode()}
-            onChange={setViewMode as any}
+            onChange={setViewMode}
             options={[
-              { label: 'Default', value: 'default' as ViewMode },
-              { label: 'Compact', value: 'compact' as ViewMode },
+              { label: 'Default', value: 'default' },
+              { label: 'Compact', value: 'compact' },
             ]}
           />
           <TableSortFilter

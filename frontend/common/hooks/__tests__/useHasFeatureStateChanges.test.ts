@@ -39,6 +39,7 @@ jest.mock('react', () => ({
 import { useHasFeatureStateChanges } from 'common/hooks/useHasFeatureStateChanges'
 import { useGetFeatureStatesQuery } from 'common/services/useFeatureState'
 import { useGetSegmentsQuery } from 'common/services/useSegment'
+import { FeatureState } from 'common/types/responses'
 
 const mockUseGetFeatureStatesQuery =
   useGetFeatureStatesQuery as jest.MockedFunction<
@@ -52,28 +53,37 @@ const FEATURE_ID = 10
 const SEGMENT_ID = 7
 
 // Feature state of the environment itself (no segment)
-const environmentFeatureState = {
+const environmentFeatureState: FeatureState = {
+  created_at: '2024-01-01T00:00:00Z',
   enabled: true,
+  environment: 1,
+  environment_feature_version: '',
   feature: FEATURE_ID,
-  feature_segment: null,
   feature_state_value: 'value',
   id: 100,
   multivariate_feature_state_values: [],
+  updated_at: '2024-01-01T00:00:00Z',
+  uuid: 'environment-feature-state',
 }
 
 // Existing segment override, as stored on the server
-const segmentOverrideFeatureState = {
+const segmentOverrideFeatureState: FeatureState = {
+  created_at: '2024-01-01T00:00:00Z',
   enabled: false,
+  environment: 1,
+  environment_feature_version: '',
   feature: FEATURE_ID,
   feature_segment: {
-    environment: 1,
     id: 200,
     priority: 0,
     segment: SEGMENT_ID,
+    uuid: 'feature-segment',
   },
   feature_state_value: 'override',
   id: 200,
   multivariate_feature_state_values: [],
+  updated_at: '2024-01-01T00:00:00Z',
+  uuid: 'segment-override-feature-state',
 }
 
 const storedFeatureStates = [

@@ -63,7 +63,7 @@ const constructBaseUrl = ({
   projectId,
 }: {
   environmentApiKey?: string
-  integrationId: string
+  integrationId?: string
   organisationId?: string
   projectId?: string
 }) => {
@@ -498,7 +498,7 @@ const CreateEditIntegration: FC<CreateEditIntegrationProps> = (props) => {
               Flagsmith Environment
             </label>
             <EnvironmentSelect
-              projectId={projectId}
+              projectId={Number(projectId)}
               readOnly={!!data?.id}
               value={formData.flagsmithEnvironment}
               onChange={(environment) =>

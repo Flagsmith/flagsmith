@@ -6,6 +6,7 @@ import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import Utils from 'common/utils/utils'
 import {
+  FlagsmithValue,
   Operator,
   SegmentCondition,
   SegmentConditionsError,
@@ -29,7 +30,7 @@ interface RuleConditionRowProps {
   setRuleProperty: (
     i: number,
     prop: string,
-    value: { value: string | boolean },
+    value: { value: FlagsmithValue },
   ) => void
   removeRule: (i: number) => void
   addRule: () => void
@@ -122,7 +123,7 @@ const RuleConditionRow: React.FC<RuleConditionRowProps> = ({
             projectId={projectId}
             operator={operator}
             property={rule.property}
-            onChange={(value: string) => {
+            onChange={(value: FlagsmithValue) => {
               setRuleProperty(ruleIndex, 'value', {
                 value:
                   operatorObj && operatorObj.append
@@ -130,7 +131,6 @@ const RuleConditionRow: React.FC<RuleConditionRowProps> = ({
                     : value,
               })
             }}
-            isValid={Utils.validateRule(rule) && !ruleErrors?.value}
             className='col-12 col-sm-4 col-md-4'
           />
         </div>

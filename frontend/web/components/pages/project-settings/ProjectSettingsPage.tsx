@@ -1,4 +1,5 @@
 import Loader from 'components/Loader'
+import { skipToken } from '@reduxjs/toolkit/query'
 import API from 'project/api'
 import React, { ReactNode, useEffect } from 'react'
 import PageTitle from 'components/PageTitle'
@@ -34,10 +35,9 @@ const ProjectSettingsPage = () => {
     error,
     isLoading,
     isUninitialized,
-  } = useGetProjectQuery({ id: projectId ?? '' }, { skip: !projectId })
+  } = useGetProjectQuery(projectId ? { id: projectId } : skipToken)
   const { data: environments } = useGetEnvironmentsQuery(
-    { projectId: projectId ?? '' },
-    { skip: !projectId },
+    projectId ? { projectId } : skipToken,
   )
 
   useEffect(() => {
@@ -87,7 +87,7 @@ const ProjectSettingsPage = () => {
       label: 'SDK Settings',
     },
     {
-      component: <ProjectUsageTab projectId={String(project.id)} />,
+      component: <ProjectUsageTab projectId={project.id} />,
       isVisible: true,
       key: 'usage',
       label: 'Usage',
@@ -125,10 +125,7 @@ const ProjectSettingsPage = () => {
     },
     {
       component: (
-        <ImportTab
-          projectId={String(project.id)}
-          projectName={project?.name || ''}
-        />
+        <ImportTab projectId={project.id} projectName={project?.name || ''} />
       ),
       isVisible: hasEnvironments,
       key: 'js-import-page',

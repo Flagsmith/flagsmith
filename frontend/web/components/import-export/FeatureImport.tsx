@@ -1,6 +1,7 @@
 import Row from 'components/base/grid/Row'
 import { toast } from 'project/toast'
 import React, { FC, useMemo, useState } from 'react'
+import { skipToken } from '@reduxjs/toolkit/query'
 import EnvironmentSelect from 'components/EnvironmentSelect'
 import Tooltip from 'components/Tooltip'
 import { IonIcon } from '@ionic/react'
@@ -8,7 +9,6 @@ import { informationCircle } from 'ionicons/icons'
 import {
   getCurrentEnvironment,
   getCurrentEnvironments,
-  getCurrentProject,
 } from 'common/hooks/useCurrentProject'
 import Radio from 'components/base/forms/Radio'
 import { ImportStrategy } from 'common/types/responses'
@@ -18,6 +18,7 @@ import PanelSearch from 'components/PanelSearch'
 import {
   FeatureImportItem,
   FeatureState,
+  ProjectFlag,
   TagStrategy,
 } from 'common/types/responses'
 import FeatureRow from 'components/feature-summary/FeatureRow'
@@ -41,7 +42,10 @@ type FeatureExportType = {
   projectId: string
 }
 
+type PreviewFlag = ProjectFlag & { isNew?: boolean }
+
 const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
+  const numericProjectId = parseInt(projectId)
   const [environment, setEnvironment] = useState<string>(
     getCurrentEnvironments()?.[0]?.api_key ?? '',
   )
@@ -49,7 +53,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
     getCurrentEnvironments()?.[0]?.api_key ?? '',
   )
   const { data: featureImports, refetch } = useGetFeatureImportsQuery({
-    projectId,
+    projectId: numericProjectId,
   })
   const [tags, setTags] = useState<(number | string)[]>([])
   const [search, setSearch] = useState('')
@@ -59,7 +63,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
   const [fileData, setFileData] = useState<FeatureImportItem[] | null>(null)
 
   const { getEnvironmentIdFromKey, isLoading: _isLoadingEnvs } =
-    useProjectEnvironments(parseInt(projectId))
+    useProjectEnvironments(numericProjectId)
 
   const previewEnvId = previewEnvironment
     ? getEnvironmentIdFromKey(previewEnvironment)
@@ -71,7 +75,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
 
   const [showArchived, setShowArchived] = useState(false)
 
-  const [tagStrategy, setTagStrategy] = useState<TagStrategy>('UNION')
+  const [tagStrategy, setTagStrategy] = useState<TagStrategy>(TagStrategy.UNION)
   const [sort, setSort] = useState<SortValue>({
     label: 'Name',
     sortBy: 'name',
@@ -85,15 +89,14 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
           environmentId: String(previewEnvId),
           is_archived: showArchived,
           page,
-          projectId: parseInt(projectId),
+          projectId: numericProjectId,
           search: search || undefined,
           sort_direction: sort.sortOrder,
           sort_field: sort.sortBy,
           tag_strategy: tagStrategy,
           tags: tags?.length ? tags.join(',') : undefined,
         }
-      : ({} as any),
-    { skip: !previewEnvId },
+      : skipToken,
   )
 
   // Fetch base environment features for comparison with import data
@@ -102,14 +105,13 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
       ? {
           environmentId: String(baseEnvId),
           page: 1,
-          projectId: parseInt(projectId),
+          projectId: numericProjectId,
           search: search || undefined,
           sort_direction: 'ASC',
           sort_field: 'name',
           tags: tags?.length ? tags.join(',') : undefined,
         }
-      : ({} as any),
-    { skip: !baseEnvId },
+      : skipToken,
   )
 
   const currentProjectflags = baseFeatureData?.results
@@ -144,42 +146,45 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
   const { featureStates, projectFlags } = useMemo(() => {
     if (fileData) {
       const createdDate = new Date().toISOString()
-      const existingFlags =
-        !!fileData &&
-        !!currentFeatureStates &&
-        currentProjectflags?.map((projectFlag, i) => {
-          const featureState = currentFeatureStates[projectFlag.id]
-          const importItem = fileData.find((v) => v.name === projectFlag.name)
-          let newValue = featureState.value
-          let newEnabled = featureState.enabled
+      const existingFlags: PreviewFlag[] =
+        currentFeatureStates && currentProjectflags
+          ? currentProjectflags.map((projectFlag, i) => {
+              const featureState = currentFeatureStates[projectFlag.id]
+              const importItem = fileData.find(
+                (v) => v.name === projectFlag.name,
+              )
+              let newValue = featureState.value
+              let newEnabled = featureState.enabled
 
-          // Overwrite destructive replaces existing feature values
-          if (strategy === 'OVERWRITE_DESTRUCTIVE' && importItem) {
-            // For the targeted environment it will use the imported feature values
-            if (environment === previewEnvironment) {
-              newEnabled = importItem.enabled
-              newValue = importItem.value
-            } else {
-              // For every other environment the features are overwritten with the imported default enabled state and value
-              newEnabled = importItem.default_enabled
-              newValue = importItem.initial_value
-            }
-          }
-          return {
-            ...projectFlag,
-            created_date: projectFlag.created_date,
-            default_enabled: newEnabled,
-            id: i,
-            initial_value: newValue,
-          }
-        })
+              // Overwrite destructive replaces existing feature values
+              if (strategy === 'OVERWRITE_DESTRUCTIVE' && importItem) {
+                // For the targeted environment it will use the imported feature values
+                if (environment === previewEnvironment) {
+                  newEnabled = importItem.enabled
+                  newValue = importItem.value
+                } else {
+                  // For every other environment the features are overwritten with the imported default enabled state and value
+                  newEnabled = importItem.default_enabled
+                  newValue = importItem.initial_value
+                }
+              }
+              return {
+                ...projectFlag,
+                created_date: projectFlag.created_date,
+                default_enabled: newEnabled,
+                id: i,
+                initial_value: newValue,
+              }
+            })
+          : []
 
       const fileFlags = fileData
         .filter((v) => {
           return !existingFlags.find((flag) => flag.name === v.name)
         })
-        .map(function (importItem, i) {
+        .map(function (importItem, i): PreviewFlag {
           return {
+            code_references_counts: [],
             created_date: createdDate,
             default_enabled: importItem.enabled,
             group_owners: [],
@@ -187,13 +192,15 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
             initial_value: importItem.value,
             isNew: true,
             is_archived: false,
+            is_num_identity_overrides_complete: true,
             is_server_key_only: importItem.is_server_key_only,
+            metadata: [],
             multivariate_options: importItem.multivariate,
             name: importItem.name,
             num_identity_overrides: 0,
             num_segment_overrides: 0,
             owners: [],
-            project: getCurrentProject()!.id,
+            project: numericProjectId,
             tags: [],
             type: importItem.multivariate?.length ? 'MULTIVARIATE' : 'STANDARD',
             uuid: `${i}`,
@@ -207,10 +214,13 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
             created_at: createdDate,
             enabled: projectFlag.default_enabled,
             environment: env!.id,
+            environment_feature_version: '',
             feature: i,
             feature_state_value: projectFlag.initial_value,
             id: i,
-            multivariate_feature_state_values: projectFlag.multivariate_options,
+            // The preview rows never read variant allocations
+            multivariate_feature_state_values: [],
+            updated_at: createdDate,
             uuid: `${i}`,
           }
         },
@@ -226,6 +236,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
     env,
     environment,
     previewEnvironment,
+    numericProjectId,
   ])
 
   const filteredProjectFlags = useMemo(() => {
@@ -295,7 +306,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
       <div className='row'>
         <div className='my-2 col-6 col-lg-4'>
           <EnvironmentSelect
-            projectId={projectId}
+            projectId={numericProjectId}
             onChange={(e) => {
               setEnvironment(e)
               setPreviewEnvironment(e)
@@ -343,7 +354,8 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
         value={file}
         onChange={(file, data) => {
           setFile(file)
-          setFileData(data)
+          // An import file is a JSON array of features
+          setFileData(Array.isArray(data) ? data : null)
         }}
       />
       {!!filteredProjectFlags && (
@@ -353,7 +365,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
           </div>
           <div className='my-2 col-6 col-lg-4'>
             <EnvironmentSelect
-              projectId={projectId}
+              projectId={numericProjectId}
               onChange={(e) => {
                 setPreviewEnvironment(e)
               }}
@@ -380,7 +392,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
                   <Row className='flex-fill justify-content-end'>
                     <TableTagFilter
                       isLoading={isLoadingPreview}
-                      projectId={projectId}
+                      projectId={numericProjectId}
                       className='me-4'
                       tagStrategy={tagStrategy}
                       onChangeStrategy={setTagStrategy}
@@ -405,7 +417,11 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
                       title={'View'}
                       className={'me-4'}
                       value={getViewMode()}
-                      onChange={setViewMode}
+                      onChange={(value) => {
+                        if (value === 'default' || value === 'compact') {
+                          setViewMode(value)
+                        }
+                      }}
                       options={[
                         {
                           label: 'Default',
@@ -442,7 +458,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
                 disableControls
                 environmentFlags={featureStates ?? undefined}
                 environmentId={previewEnvironment}
-                projectId={projectId}
+                projectId={numericProjectId}
                 index={projectFlag?.id || i}
                 projectFlag={projectFlag}
               />

@@ -1,4 +1,5 @@
 import Loader from 'components/Loader'
+import { skipToken } from '@reduxjs/toolkit/query'
 import React, { FC, useEffect } from 'react'
 import IntegrationList from 'components/IntegrationList'
 import { useHasPermission } from 'common/providers/Permission'
@@ -47,16 +48,16 @@ const IntegrationsPage: FC = () => {
   const { isLoading: permissionsLoading, permission } = useHasPermission({
     id: projectId,
     level: 'project',
-    permission: 'ADMIN',
+    permission: ProjectPermission.ADMIN,
   })
   const { permission: isOrgAdmin } = useHasPermission({
     id: organisationId,
     level: 'organisation',
     permission: OrganisationPermission.ADMIN,
   })
-  const { data: project } = useGetProjectQuery({
-    id: projectId?.toString() || '',
-  })
+  const { data: project } = useGetProjectQuery(
+    projectId ? { id: projectId } : skipToken,
+  )
   return (
     <div className='app-container container'>
       <PageTitle title={'Project Integrations'}>

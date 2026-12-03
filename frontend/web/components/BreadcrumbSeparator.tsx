@@ -1,4 +1,5 @@
 import Loader from './Loader'
+import { skipToken } from '@reduxjs/toolkit/query'
 import { openModal } from './modals/base/Modal'
 import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { useSession } from 'common/account/useSession'
@@ -192,12 +193,9 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
   }, [open])
 
   const { data: projects } = useGetProjectsQuery(
-    {
-      organisationId: `${hoveredOrganisation?.id}`,
-    },
-    {
-      skip: !hoveredOrganisation,
-    },
+    hoveredOrganisation
+      ? { organisationId: hoveredOrganisation.id }
+      : skipToken,
   )
 
   const navigateOrganisations = (
@@ -258,7 +256,7 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
     getEnvironments(
       { dispatch },
       {
-        projectId: `${project.id}`,
+        projectId: project.id,
       },
     ).then((_res: { data: PagedResponse<Environment> }) => {
       history.push(`/project/${project.id}`)

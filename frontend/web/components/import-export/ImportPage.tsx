@@ -5,6 +5,7 @@ import Row from 'components/base/grid/Row'
 import { openConfirm } from 'components/modals/base/Modal'
 import { toast } from 'project/toast'
 import React, { FC, useEffect, useState } from 'react'
+import { skipToken } from '@reduxjs/toolkit/query'
 import {
   useCreateLaunchDarklyProjectImportMutation,
   useGetLaunchDarklyProjectImportQuery,
@@ -46,13 +47,14 @@ const ImportPage: FC<ImportPageType> = ({ projectId, projectName }) => {
     useCreateLaunchDarklyProjectImportMutation()
 
   const { data: status } = useGetLaunchDarklyProjectImportQuery(
-    {
-      import_id: `${importId}`,
-      project_id: projectId,
-    },
+    importId
+      ? {
+          import_id: importId,
+          project_id: Number(projectId),
+        }
+      : skipToken,
     {
       pollingInterval: importId ? 1000 : 0,
-      skip: !importId,
     },
   )
 
@@ -100,7 +102,7 @@ const ImportPage: FC<ImportPageType> = ({ projectId, projectName }) => {
   ) => {
     createLaunchDarklyProjectImport({
       body: { project_key: key, token: LDKey },
-      project_id: projectId,
+      project_id: Number(projectId),
     })
   }
 

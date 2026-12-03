@@ -3,6 +3,7 @@ import Row from 'components/base/grid/Row'
 import { openConfirm } from 'components/modals/base/Modal'
 import { toast } from 'project/toast'
 import { FC } from 'react'
+import { skipToken } from '@reduxjs/toolkit/query'
 import { RouterChildContext } from 'react-router'
 import { useHasPermission } from 'common/providers/Permission'
 import Constants from 'common/constants'
@@ -36,7 +37,8 @@ type ProjectChangeRequestPageType = {
 const ProjectChangeRequestDetailPage: FC<ProjectChangeRequestPageType> = ({
   match,
 }) => {
-  const { id, projectId } = match.params
+  const { id } = match.params
+  const projectId = Number(match.params.projectId)
   const history = useHistory()
   const approvePermission = useHasPermission({
     id: projectId,
@@ -73,13 +75,7 @@ const ProjectChangeRequestDetailPage: FC<ProjectChangeRequestPageType> = ({
     useUpdateProjectChangeRequestMutation({})
   const segmentId = changeRequest?.segments?.[0]?.version_of
   const { data: segment } = useGetSegmentQuery(
-    {
-      id: `${segmentId}`,
-      projectId,
-    },
-    {
-      skip: !segmentId,
-    },
+    segmentId ? { id: segmentId, projectId } : skipToken,
   )
 
   const error = loadError || saveError
@@ -129,7 +125,7 @@ const ProjectChangeRequestDetailPage: FC<ProjectChangeRequestPageType> = ({
         if (!changeRequest) return
         deleteProjectChangeRequest({
           id: `${changeRequest.id}`,
-          project_id: Number(projectId),
+          project_id: projectId,
         }).then((res) => {
           // @ts-ignore
           if (!res.error) {
@@ -150,7 +146,7 @@ const ProjectChangeRequestDetailPage: FC<ProjectChangeRequestPageType> = ({
     actionChangeRequest({
       actionType: 'approve',
       id: `${changeRequest.id}`,
-      project_id: Number(projectId),
+      project_id: projectId,
     })
   }
 
@@ -180,7 +176,7 @@ const ProjectChangeRequestDetailPage: FC<ProjectChangeRequestPageType> = ({
         actionChangeRequest({
           actionType: 'commit',
           id: `${changeRequest.id}`,
-          project_id: Number(projectId),
+          project_id: projectId,
         })
       },
       title: `Publish Change Request`,

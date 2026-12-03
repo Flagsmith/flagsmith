@@ -32,8 +32,11 @@ const StaleFlagWarning: FC<StaleFlagWarningType> = ({ projectFlag }) => {
     return null
   }
   const created_date = projectFlag?.created_date
-  const daysAgo = created_date && moment().diff(moment(created_date), 'days')
+  const daysAgo = created_date
+    ? moment().diff(moment(created_date), 'days')
+    : undefined
   const suggestStale =
+    daysAgo !== undefined &&
     daysAgo >= (getCurrentProject()?.stale_flags_limit_days || 30)
   if (!suggestStale) {
     return null

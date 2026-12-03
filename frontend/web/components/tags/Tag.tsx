@@ -85,7 +85,10 @@ const Tag: FC<TagType> = ({
     return (
       <ToggleChip
         className={className}
-        color={shouldLighten(tagColor) ? tagColor.lighten(0.5) : tagColor}
+        color={(shouldLighten(tagColor)
+          ? tagColor.lighten(0.5)
+          : tagColor
+        ).string()}
         active={selected}
         onClick={() => {
           if (!disabled) {

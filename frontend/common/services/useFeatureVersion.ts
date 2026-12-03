@@ -19,7 +19,12 @@ import {
 import { getSegments } from './useSegment'
 import { getFeatureStates } from './useFeatureState'
 
-const transformFeatureStates = (featureStates: TypedFeatureState[]) =>
+// Feature states arrive with either a flat or a nested value.
+type AnyFeatureState = FeatureState | TypedFeatureState
+
+const transformFeatureStates = <T extends AnyFeatureState>(
+  featureStates: T[],
+) =>
   featureStates?.map((v) => ({
     ...v,
     feature_state_value: v.feature_state_value,
@@ -32,12 +37,12 @@ const transformFeatureStates = (featureStates: TypedFeatureState[]) =>
     ),
   }))
 
-export const getFeatureStateCrud = (
-  featureStates: TypedFeatureState[],
-  oldFeatureStates: TypedFeatureState[],
+export const getFeatureStateCrud = <T extends AnyFeatureState>(
+  featureStates: T[],
+  oldFeatureStates: AnyFeatureState[],
   segments?: Segment[] | null | undefined,
 ) => {
-  const excludeNotChanged = (featureStates: TypedFeatureState[]) => {
+  const excludeNotChanged = (featureStates: T[]) => {
     if (!oldFeatureStates) {
       return featureStates
     }
@@ -225,7 +230,10 @@ export const featureVersionService = service
           const res = currentFeatureStates.data
 
           const ret = {
-            error: res.find((v) => !!v.error)?.error,
+            error: res.find(
+              (v): v is FeatureState & { error: unknown } =>
+                'error' in v && !!v.error,
+            )?.error,
             feature_states: res.map((item) => ({
               data: item,
               version_sha: versionRes.data.uuid,

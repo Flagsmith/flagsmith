@@ -29,10 +29,9 @@ const AuditLogItemPage: FC = () => {
   const match = useRouteMatch<RouteParams>()
   const { projectId } = useRouteContext()
 
-  const { data, error, isLoading } = useGetAuditLogItemQuery({
-    id: match.params.id,
-    projectId: projectId?.toString() || '',
-  })
+  const { data, error, isLoading } = useGetAuditLogItemQuery(
+    projectId ? { id: match.params.id, projectId } : skipToken,
+  )
 
   const { data: environments } = useGetEnvironmentsQuery(
     projectId ? { projectId: Number(projectId) } : skipToken,

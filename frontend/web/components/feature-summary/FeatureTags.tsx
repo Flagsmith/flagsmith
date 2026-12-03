@@ -19,7 +19,7 @@ type FeatureTagsType = {
 
 const FeatureTags: FC<FeatureTagsType> = ({ editFeature, projectFlag }) => {
   const { data: healthEvents } = useGetHealthEventsQuery(
-    { projectId: String(projectFlag.project) },
+    { projectId: projectFlag.project },
     { skip: !projectFlag?.project },
   )
 

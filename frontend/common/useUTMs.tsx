@@ -6,7 +6,7 @@ export const useUTMs = () => {
   const [utms, setUtms] = React.useState<UtmsType | null>(null)
 
   useEffect(() => {
-    const utmsParams = Utils.getUtmsFromUrl(document.location.href)
+    const utmsParams = Utils.getUtmsFromUrl()
     if (Object.keys(utmsParams).length > 0) {
       setUtms(utmsParams)
     }

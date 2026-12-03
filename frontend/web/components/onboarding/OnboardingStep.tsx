@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import React, { CSSProperties, FC } from 'react'
 import Card from 'components/Card'
 import Icon from 'components/icons/Icon'
 import classNames from 'classnames'
@@ -22,7 +22,7 @@ const Step: FC<StepProps> = ({
 }) => {
   const isComplete = currentStep > step
   const isActive = currentStep === step
-  const numberStyle = {
+  const numberStyle: CSSProperties = {
     alignItems: 'center',
     borderRadius: '50%',
     display: 'flex',

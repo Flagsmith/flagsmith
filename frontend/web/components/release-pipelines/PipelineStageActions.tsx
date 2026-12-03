@@ -1,11 +1,11 @@
 import { useGetSegmentsQuery } from 'common/services/useSegment'
-import { StageActionBody, StageActionRequest } from 'common/types/requests'
+import { StageActionRequest } from 'common/types/requests'
 
 import { useMemo } from 'react'
 import SinglePipelineStageAction from './SinglePipelineStageAction'
 import Button from 'components/base/forms/Button'
 import { Icon } from 'components/icons'
-import { StageActionType } from 'common/types/responses'
+import { StageActionBody, StageActionType } from 'common/types/responses'
 
 interface PipelineStageActionsProps {
   actions: StageActionRequest[]

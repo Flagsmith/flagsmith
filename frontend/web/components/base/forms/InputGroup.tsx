@@ -51,7 +51,8 @@ interface InputGroupProps {
   // Loosely typed to tolerate the legacy grab-bag of props consumers pass.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   inputProps?: Record<string, any> & {
-    error?: string | string[]
+    // `true` marks the field invalid without a message.
+    error?: string | string[] | boolean
     name?: string
   }
   'data-test'?: string

@@ -37,7 +37,7 @@ const IntegrationSelect: FC<IntegrationSelectType> = ({ onComplete }) => {
       return [] as typeof Constants.integrationSummaries
     }
     const parsedCategories = uniqBy(
-      Object.values(JSON.parse(integrationsData)).concat(
+      Object.values(JSON.parse(`${integrationsData}`)).concat(
         Constants.integrationSummaries,
       ) as IntegrationSummary[],
       (v) => v.title.toLowerCase(),

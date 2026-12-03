@@ -15,19 +15,20 @@ const FeatureLimitAlert: FC<FeatureLimitAlertType> = ({
     id: typeof projectId === 'string' ? parseInt(projectId, 10) : projectId,
   })
 
+  const maxFeatures = project?.max_features_allowed ?? undefined
   const featureLimitAlert = Utils.calculateRemainingLimitsPercentage(
     project?.total_features,
-    project?.max_features_allowed,
+    maxFeatures,
   )
 
   useEffect(() => {
     if (onChange && featureLimitAlert) {
-      onChange(featureLimitAlert)
+      onChange({ ...featureLimitAlert, limit: maxFeatures ?? 0 })
     }
     //eslint-disable-next-line
   }, [project?.total_features, project?.max_features_allowed])
 
-  if (!featureLimitAlert.percentage) {
+  if (!featureLimitAlert || !featureLimitAlert.percentage) {
     return null
   }
 

@@ -373,6 +373,7 @@ const FeatureValueTab: FC<FeatureValueTabProps> = ({
           featureId={projectFlag.id}
           source={{
             enabled: default_enabled,
+            group: 'Environment Defaults',
             label: 'Environment Default',
             value: initial_value,
           }}

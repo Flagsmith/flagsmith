@@ -6,10 +6,11 @@ import Icon from 'components/icons/Icon'
 import Utils from 'common/utils/utils'
 import ModalHR from 'components/modals/ModalHR'
 import { checkWhitespaceIssues } from 'components/segments/Rule/utils'
+import { FlagsmithValue } from 'common/types/responses'
 
 type TextAreaModalProps = {
   value: string | number | boolean
-  onChange?: (value: string) => void
+  onChange?: (value: FlagsmithValue) => void
   operator?: string
 }
 
@@ -18,7 +19,9 @@ const TextAreaModal: FC<TextAreaModalProps> = ({
   operator,
   value,
 }) => {
-  const [textAreaValue, setTextAreaValue] = useState(value)
+  const [textAreaValue, setTextAreaValue] = useState(
+    typeof value === 'boolean' ? String(value) : value,
+  )
   const whitespaceCheck = checkWhitespaceIssues(textAreaValue, operator)
   const hasWarning = !!whitespaceCheck
 

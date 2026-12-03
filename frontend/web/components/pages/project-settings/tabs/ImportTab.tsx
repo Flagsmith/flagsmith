@@ -7,5 +7,5 @@ type ImportTabProps = {
 }
 
 export const ImportTab = ({ projectId, projectName }: ImportTabProps) => {
-  return <ImportPage projectId={projectId} projectName={projectName} />
+  return <ImportPage projectId={String(projectId)} projectName={projectName} />
 }

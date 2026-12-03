@@ -17,9 +17,11 @@ export const usageEvent = (
 ): UsageEventsList => ({
   day: '2026-08-01',
   environment_document: 0,
+  environment_id: null,
   flags: 0,
   identities: 0,
   labels: { user_agent: null },
+  project_id: null,
   traits: 0,
   ...values,
 })

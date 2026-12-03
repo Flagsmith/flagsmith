@@ -1,7 +1,7 @@
 import { FEATURES_PAGE_SIZE } from 'common/services/useProjectFlag'
 import Format from './format'
 import type { FilterState, UrlParams } from 'common/types/featureFilters'
-import { SortOrder } from 'common/types/requests'
+import { Req, SortOrder } from 'common/types/requests'
 import { TagStrategy } from 'common/types/responses'
 
 /**
@@ -137,8 +137,9 @@ export function buildApiFilterParams(
   const tags = joinArrayOrUndefined(filters.tags)
   const sortDirection = normalizeSortDirection(filters.sort.sortOrder)
 
-  const params: Record<string, string | number | boolean> = {
+  const params: Req['getFeatureList'] = {
     environmentId: String(environmentId),
+    is_archived: filters.showArchived ? 'true' : 'false',
     page,
     page_size: FEATURES_PAGE_SIZE,
     projectId,
@@ -147,7 +148,6 @@ export function buildApiFilterParams(
     tag_strategy: filters.tag_strategy,
   }
 
-  params.is_archived = filters.showArchived ? 'true' : 'false'
   if (groupOwners) params.group_owners = groupOwners
   if (filters.is_enabled !== null) params.is_enabled = filters.is_enabled
   if (owners) params.owners = owners

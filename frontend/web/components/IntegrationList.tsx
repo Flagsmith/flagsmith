@@ -44,6 +44,17 @@ type IntegrationAction = {
 
 const GITHUB_INSTALLATION_SETUP = 'install'
 
+// The flag value is parsed JSON, so only trust it when it is an object.
+const isIntegrationMap = (
+  value: unknown,
+): value is Record<string, IntegrationData> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const getIntegrationList = () => {
+  const data = Utils.getIntegrationData()
+  return isIntegrationMap(data) ? data : null
+}
+
 type IntegrationProps = {
   integration: IntegrationData
   activeIntegrations: ActiveIntegration[]
@@ -448,11 +459,11 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
   }
 
   const fetch = () => {
-    const integrationList = Utils.getIntegrationData()
+    const integrationList = getIntegrationList()
     setIsLoading(true)
     Promise.all(
       props.integrations.map((key) => {
-        const integration = integrationList[key]
+        const integration = integrationList?.[key]
         if (integration) {
           if (props.organisationId) {
             return loadIntegration({
@@ -499,7 +510,7 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
     })
     const params = Utils.fromParam()
     if (params?.configure && props.integrations.includes(params.configure)) {
-      const integrationList = Utils.getIntegrationData()
+      const integrationList = getIntegrationList()
 
       if (integrationList && integrationList[params.configure]) {
         setTimeout(() => {
@@ -611,6 +622,8 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
     )
   }
 
+  const integrationList = getIntegrationList()
+
   return (
     <div>
       <div
@@ -621,7 +634,7 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
         {props.integrations &&
         !isLoading &&
         activeIntegrations &&
-        Utils.getIntegrationData() ? (
+        integrationList ? (
           props.integrations.map((i, index) => (
             <Integration
               addIntegration={addIntegration}
@@ -638,7 +651,7 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
                 installationId: installationId,
               }}
               activeIntegrations={activeIntegrations[index]}
-              integration={Utils.getIntegrationData()[i]}
+              integration={integrationList[i]}
               lastSaved={lastSavedByIntegration[i]}
               onDismissLastSaved={() =>
                 setLastSavedByIntegration((prev) => {

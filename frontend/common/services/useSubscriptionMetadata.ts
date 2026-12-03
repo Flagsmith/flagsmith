@@ -10,9 +10,7 @@ export const getSubscriptionMetadataService = service
         Res['subscriptionMetadata'],
         Req['getSubscriptionMetadata']
       >({
-        providesTags: (res) => [
-          { id: res?.id, type: 'GetSubscriptionMetadata' },
-        ],
+        providesTags: ['GetSubscriptionMetadata'],
         query: (query: Req['getSubscriptionMetadata']) => ({
           url: `organisations/${query.id}/get-subscription-metadata/`,
         }),

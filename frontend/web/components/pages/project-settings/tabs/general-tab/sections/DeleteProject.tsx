@@ -28,7 +28,7 @@ export const DeleteProject = ({ project }: DeleteProjectProps) => {
       <ConfirmRemoveProject
         project={project}
         cb={async () => {
-          await deleteProject({ id: String(project.id) })
+          await deleteProject({ id: project.id })
           handleDelete()
         }}
       />,

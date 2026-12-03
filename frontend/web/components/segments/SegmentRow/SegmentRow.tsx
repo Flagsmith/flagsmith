@@ -45,7 +45,11 @@ const SegmentRow: FC<SegmentRowProps> = ({ index, projectId, segment }) => {
 
   const cloneSegmentCallback = async (name: string) => {
     try {
-      await cloneSegment({ name, projectId, segmentId: segment.id }).unwrap()
+      await cloneSegment({
+        name,
+        projectId: Number(projectId),
+        segmentId: segment.id,
+      }).unwrap()
       toast(
         <div>
           Cloned Segment: <strong>{segment.name}</strong> into{' '}

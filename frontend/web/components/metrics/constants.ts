@@ -1,7 +1,7 @@
 type ExtraMetrics = Record<string, { link?: string; tooltip?: string }>
 
 type GetExtraMetricsFunc = (
-  projectId: string,
+  projectId: number,
   environmentId: string,
 ) => ExtraMetrics
 

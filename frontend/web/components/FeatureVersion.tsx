@@ -22,22 +22,14 @@ const FeatureVersion: FC<VersionDiffType> = ({
   projectId,
 }) => {
   const { data: oldData } = useGetVersionFeatureStateQuery({
-    environmentId,
+    environmentId: Number(environmentId),
     featureId,
     sha: oldUUID,
   })
-  const { data: oldVersion } = useGetFeatureVersionQuery({
-    environmentId,
-    featureId: `${featureId}`,
-    uuid: oldUUID,
-  })
-  const { data: newVersion } = useGetFeatureVersionQuery({
-    environmentId,
-    featureId: `${featureId}`,
-    uuid: newUUID,
-  })
+  const { data: oldVersion } = useGetFeatureVersionQuery({ uuid: oldUUID })
+  const { data: newVersion } = useGetFeatureVersionQuery({ uuid: newUUID })
   const { data: newData } = useGetVersionFeatureStateQuery({
-    environmentId,
+    environmentId: Number(environmentId),
     featureId,
     sha: newUUID,
   })

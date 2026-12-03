@@ -33,7 +33,6 @@ const FeatureHistoryPage: FC = () => {
   const { projectId } = useRouteContext()
 
   const env = getCurrentEnvironment(match.params.environmentId)
-  // @ts-ignore
   const environmentId = `${env?.id}`
   const uuid = match.params.id
   const { data: users } = useGetUsersQuery(
@@ -48,22 +47,20 @@ const FeatureHistoryPage: FC = () => {
     error: versionsError,
     isLoading: versionsLoading,
   } = useGetFeatureVersionsQuery(
-    {
-      environmentId,
-      featureId: featureId as any,
-      is_live: true,
-    },
-    {
-      skip: !featureId,
-    },
+    featureId
+      ? {
+          environmentId,
+          featureId,
+          is_live: true,
+        }
+      : skipToken,
   )
   const user = users?.find((user) => data?.published_by === user.id)
   const live = versions?.results?.[0]
   const { data: feature } = useGetProjectFlagQuery(
-    { id: `${data?.feature}`, project: projectId?.toString() || '' },
-    {
-      skip: !data?.feature,
-    },
+    data?.feature && projectId
+      ? { id: data.feature, project: projectId }
+      : skipToken,
   )
   return (
     <div className='container app-container'>
@@ -76,7 +73,7 @@ const FeatureHistoryPage: FC = () => {
             }/features`,
           },
           {
-            title: feature?.name,
+            title: feature?.name ?? '',
             url: `/project/${projectId?.toString() || ''}/environment/${
               match.params.environmentId
             }/features?feature=${featureId}&tab=history`,
@@ -119,7 +116,7 @@ const FeatureHistoryPage: FC = () => {
                     <div className='mt-4'>
                       <FeatureVersion
                         projectId={`${projectId?.toString() || ''}`}
-                        featureId={parseInt(featureId)}
+                        featureId={Number(data.feature)}
                         environmentId={environmentId}
                         newUUID={data.uuid}
                         oldUUID={data.previous_version_uuid}
@@ -131,7 +128,7 @@ const FeatureHistoryPage: FC = () => {
                   <div className='mt-4'>
                     <FeatureVersion
                       projectId={`${projectId?.toString() || ''}`}
-                      featureId={parseInt(featureId)}
+                      featureId={Number(data.feature)}
                       environmentId={environmentId}
                       newUUID={live!.uuid}
                       oldUUID={data.uuid}

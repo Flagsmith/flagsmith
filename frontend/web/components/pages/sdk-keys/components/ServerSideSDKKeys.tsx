@@ -8,15 +8,12 @@ import Tooltip from 'components/Tooltip'
 import Constants from 'common/constants'
 import { useHasPermission } from 'common/providers/Permission'
 import { EnvironmentPermission } from 'common/types/permissions.types'
+import { APIKey } from 'common/types/responses'
 import CreateServerSideKeyModal from './CreateServerSideKeyModal'
 import ServerSideKeyRow from './ServerSideKeyRow'
 import { useServerSideKeys } from 'components/pages/sdk-keys/hooks/useServerSideKeys'
 
-type ServerSideKey = {
-  id: string
-  key: string
-  name: string
-}
+type ServerSideKey = Pick<APIKey, 'id' | 'key' | 'name'>
 
 type ServerSideSDKKeysProps = {
   environmentId: string

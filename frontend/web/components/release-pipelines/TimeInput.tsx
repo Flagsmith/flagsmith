@@ -73,10 +73,7 @@ const TimeIntervalInput: React.FC<TimeIntervalInputProps> = ({
           error: !amountOfTime,
           name: 'amount-of-time',
         }}
-        inputClassName='input'
-        name='amount-of-time'
         isValid={amountOfTime >= 1}
-        min={1}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           const value = Utils.safeParseEventValue(e)
           handleChange(Number(value), selectedTimeUnit)

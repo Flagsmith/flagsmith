@@ -24,7 +24,9 @@ const OrganisationsPage: FC = () => {
     openModal(
       'Create Organisation',
       <CreateOrganisationModal
-        onCreated={(id) => history.push(Utils.getOrganisationHomePage(id))}
+        onCreated={(id) =>
+          history.push(Utils.getOrganisationHomePage(String(id)))
+        }
       />,
       'side-modal',
     )

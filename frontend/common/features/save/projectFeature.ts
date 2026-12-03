@@ -23,6 +23,7 @@ import {
   FeatureDraft,
   finishSaving,
   getFeatureList,
+  NewFeatureDraft,
   parseFlag,
   startSaving,
 } from './shared'
@@ -63,7 +64,7 @@ export const createFeature = async (
   ctx: SaveContext,
   projectId: number,
   environmentId: string,
-  flag: FeatureDraft,
+  flag: NewFeatureDraft,
 ) => {
   startSaving(ctx)
   API.trackEvent(Constants.events.CREATE_FEATURE)

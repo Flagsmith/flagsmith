@@ -38,7 +38,7 @@ interface ChangeRequestModalProps {
   showIgnoreConflicts?: boolean
   showAssignees?: boolean
   projectId?: string | number
-  environmentId?: string | number
+  environmentId?: number
   featureId?: number
   featureStates?: TypedFeatureState[]
 }
@@ -283,7 +283,7 @@ const ChangeRequestModal: FC<ChangeRequestModalProps> = ({
           onRemove={removeOwner}
           isOpen={showGroups}
           onToggle={() => setShowGroups(!showGroups)}
-          size='-sm'
+          size='sm'
         />
       )}
       {!changeRequest && showIgnoreConflicts && (

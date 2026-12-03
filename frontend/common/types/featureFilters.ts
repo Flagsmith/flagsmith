@@ -11,7 +11,7 @@ export type FilterState = {
   tag_strategy: TagStrategy
   showArchived: boolean
   is_enabled: boolean | null
-  value_search: string
+  value_search: string | null
   owners: number[]
   group_owners: number[]
   sort: SortValue

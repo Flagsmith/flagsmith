@@ -79,7 +79,6 @@ const PhasedRolloutAction = ({
             Number(phasedRolloutState.initial_split) <= 100
           }
           type='number'
-          name='initialSplit'
           id='initialSplit'
           placeholder='E.g. 10'
           className='w-50'
@@ -103,7 +102,6 @@ const PhasedRolloutAction = ({
             Number(phasedRolloutState.increase_by) <= 100
           }
           type='number'
-          name='initialSplit'
           id='initialSplit'
           placeholder='E.g. 10'
           className='w-50'

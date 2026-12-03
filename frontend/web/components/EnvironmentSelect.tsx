@@ -10,7 +10,10 @@ export type EnvironmentSelectOption = {
   environment: Environment | null
 }
 
-type EnvironmentSelectType = Partial<Omit<Props, 'value'>> & {
+type EnvironmentSelectType = Partial<
+  Omit<Props<EnvironmentSelectOption, false>, 'value' | 'onChange'>
+> & {
+  'data-test'?: string
   projectId: number
   value?: string
   label?: string
@@ -36,7 +39,7 @@ const EnvironmentSelect: FC<EnvironmentSelectType> = ({
   value,
   ...rest
 }) => {
-  const { data } = useGetEnvironmentsQuery({ projectId: `${projectId}` })
+  const { data } = useGetEnvironmentsQuery({ projectId })
 
   const environments = useMemo(() => {
     return (data?.results || [])
@@ -60,6 +63,10 @@ const EnvironmentSelect: FC<EnvironmentSelectType> = ({
     [value, environments],
   )
 
+  const allOption: EnvironmentSelectOption[] = showAll
+    ? [{ environment: null, label: 'All Environments', value: '' }]
+    : []
+
   if (readOnly) {
     return <div className='mb-2'>{foundValue?.label}</div>
   }
@@ -78,10 +85,7 @@ const EnvironmentSelect: FC<EnvironmentSelectType> = ({
                 value: '',
               }
         }
-        options={(showAll
-          ? [{ environment: null, label: 'All Environments', value: '' }]
-          : []
-        ).concat(environments)}
+        options={allOption.concat(environments)}
         onChange={(value: EnvironmentSelectOption) =>
           onChange(value?.value || '', value?.environment)
         }

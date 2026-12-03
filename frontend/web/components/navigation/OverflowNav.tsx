@@ -1,4 +1,11 @@
-import React, { createContext, FC, ReactNode, useContext, useRef } from 'react'
+import React, {
+  createContext,
+  FC,
+  isValidElement,
+  ReactNode,
+  useContext,
+  useRef,
+} from 'react'
 import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import DropdownMenu from 'components/base/DropdownMenu'
@@ -32,9 +39,10 @@ const OverflowNav: FC<OverflowNavProps> = ({
   icon = <Icon name='more-vertical' width={18} />,
   label,
 }) => {
-  const items = React.Children.toArray(
-    (_children as React.ReactElement)?.props?.children || _children,
-  )
+  const innerChildren = isValidElement<{ children?: ReactNode }>(_children)
+    ? _children.props.children
+    : undefined
+  const items = React.Children.toArray(innerChildren || _children)
 
   const outerContainerRef = useRef<HTMLDivElement>(null)
   const itemsContainerRef = useRef<HTMLDivElement>(null)

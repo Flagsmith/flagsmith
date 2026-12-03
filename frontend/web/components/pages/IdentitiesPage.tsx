@@ -84,7 +84,7 @@ export const removeIdentity = (
   })
 }
 
-const IdentitiesPage: FC<{ props: any }> = (props) => {
+const IdentitiesPage: FC = () => {
   const dispatch = useAppDispatch()
   const { projectId } = useRouteContext()
   const match = useRouteMatch<RouteParams>()
@@ -262,7 +262,7 @@ const IdentitiesPage: FC<{ props: any }> = (props) => {
                 >
                   <Link
                     to={`/project/${projectId}/environment/${
-                      props.match.params.environmentId
+                      match.params.environmentId
                     }/identities/${encodeURIComponent(identifier)}/${id}`}
                     className='flex-row flex flex-1 table-column'
                   >

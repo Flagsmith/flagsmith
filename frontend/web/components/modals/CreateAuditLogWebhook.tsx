@@ -60,7 +60,10 @@ const CreateAuditLogWebhook: React.FC<Props> = ({
 
     const func = isEdit ? update : create
 
-    func({ data: auditWebhook as any, organisationId }).then((res: any) => {
+    func({
+      data: auditWebhook as any,
+      organisationId: Number(organisationId),
+    }).then((res: any) => {
       if (!res?.error) {
         closeModal()
         toast(`${isEdit ? 'Updated' : 'Created'} webhook`)

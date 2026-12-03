@@ -3,7 +3,7 @@ import Flex from 'components/base/grid/Flex'
 import Row from 'components/base/grid/Row'
 import { openConfirm } from 'components/modals/base/Modal'
 import { toast } from 'project/toast'
-import React, { FC, useEffect, useState } from 'react'
+import React, { ChangeEvent, FC, useEffect, useState } from 'react'
 import moment from 'moment'
 import { skipToken } from '@reduxjs/toolkit/query'
 import Utils from 'common/utils/utils'
@@ -185,7 +185,7 @@ const CreateAPIKey: FC<CreateAPIKeyProps> = ({
               </div>
               <Input
                 value={name}
-                onChange={(e: InputEvent) =>
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   setName(Utils.safeParseEventValue(e))
                 }
                 isValid={!!name}

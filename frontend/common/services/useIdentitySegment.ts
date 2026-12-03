@@ -13,7 +13,7 @@ export const identitySegmentService = service
         Res['identitySegments'],
         Req['getIdentitySegments']
       >({
-        providesTags: (res) => [{ id: res?.id, type: 'IdentitySegment' }],
+        providesTags: ['IdentitySegment'],
         query: ({ projectId, ...query }: Req['getIdentitySegments']) => ({
           url: `/projects/${projectId}/segments/?${Utils.toParam(query)}`,
         }),

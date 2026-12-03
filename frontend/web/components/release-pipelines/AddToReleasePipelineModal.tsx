@@ -7,7 +7,6 @@ import {
   useGetReleasePipelinesQuery,
 } from 'common/services/useReleasePipelines'
 import { ReleasePipeline } from 'common/types/responses'
-import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
 
@@ -83,11 +82,11 @@ const AddToReleasePipelineModal = ({
           <Select
             options={releasePipelinesOptions}
             onChange={handleSelect}
-            value={Utils.toSelectedValue(
-              selectedReleasePipeline,
-              releasePipelinesOptions,
-              { label: 'Select Release Pipeline', value: null },
-            )}
+            value={
+              releasePipelinesOptions?.find(
+                (option) => option.value === selectedReleasePipeline,
+              ) ?? { label: 'Select Release Pipeline', value: null }
+            }
           />
         }
       />
