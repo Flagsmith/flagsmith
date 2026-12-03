@@ -208,6 +208,16 @@ const OnboardingFlow: FC = () => {
       ...Constants.events.ONBOARDING_AI_CONNECT,
       extra: diagnosticIds,
     })
+  const handleSkip = () => {
+    API.trackEvent({
+      ...Constants.events.ONBOARDING_SKIPPED,
+      extra: {
+        ...diagnosticIds,
+        connected: connection.status === 'connected',
+      },
+    })
+    skipToApp()
+  }
   const trackedConnection = useRef(false)
   useEffect(() => {
     if (connection.status !== 'connected' || trackedConnection.current) return
@@ -299,7 +309,7 @@ const OnboardingFlow: FC = () => {
         onSelect={goToNextStep}
       />
       <div className='d-flex justify-content-end'>
-        <Button theme='text' onClick={skipToApp}>
+        <Button theme='text' onClick={handleSkip}>
           <span className='d-inline-flex align-items-center gap-1'>
             Skip onboarding, I’m a pro
             <Icon name='arrow-right' width={14} />

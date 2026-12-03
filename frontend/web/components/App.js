@@ -17,6 +17,7 @@ import {
   resolveOnboardingVariant,
 } from 'common/utils/onboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
+import { shouldRecordReplay } from 'common/utils/sessionReplay'
 import { Provider } from 'react-redux'
 import { getStore } from 'common/store'
 import ConfigProvider from 'common/providers/ConfigProvider'
@@ -84,16 +85,18 @@ const App = class extends Component {
   componentDidMount = () => {
     if (Project.amplitude) {
       amplitude.init(Project.amplitude, {
-        defaultTracking: true,
+        autocapture: {
+          attribution: true,
+          fileDownloads: true,
+          formInteractions: true,
+          // Rage and dead clicks, so replays can be filtered by frustration.
+          frustrationInteractions: true,
+          pageViews: true,
+          sessions: true,
+        },
         serverZone: 'EU',
       })
-      const sessionReplayTracking = sessionReplayPlugin({
-        // Replays would otherwise capture customer data on screen (flag values, segment rules, identities)
-        privacyConfig: { defaultMaskLevel: 'conservative' },
-        sampleRate: 0.5,
-        serverZone: 'EU',
-      })
-      amplitude.add(sessionReplayTracking)
+      this.updateSessionReplay()
     }
     getBuildVersion(getStore(), {})
     this.state.projectId = this.getProjectId(this.props)
@@ -110,6 +113,7 @@ const App = class extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.location.pathname !== this.props.location.pathname) {
+      this.updateSessionReplay()
       const newProjectId = this.getProjectId(this.props)
       if (this.state.projectId !== newProjectId && !!newProjectId) {
         this.state.projectId = newProjectId
@@ -122,11 +126,53 @@ const App = class extends Component {
     }
   }
 
+  updateSessionReplay = () => {
+    if (!Project.amplitude) {
+      return
+    }
+    const shouldRecord = shouldRecordReplay({
+      dateJoined: AccountStore.getUser()?.date_joined,
+      hasToken: !!API.getCookie('t'),
+      pathname: this.props.location.pathname,
+    })
+    if (shouldRecord === this.isRecordingReplay) {
+      return
+    }
+    this.isRecordingReplay = shouldRecord
+    if (!this.sessionReplay) {
+      // Added on first need, so sessions that never qualify record nothing.
+      if (shouldRecord) {
+        this.sessionReplay = sessionReplayPlugin({
+          // Replays would otherwise capture customer data on screen (flag values, segment rules, identities)
+          // Logs start/stop to the console outside production
+          debugMode: Project.env !== 'prod',
+          privacyConfig: { defaultMaskLevel: 'conservative' },
+          sampleRate: 1,
+          serverZone: 'EU',
+        })
+        // Setup is async and starts recording when done, so a stop() that
+        // landed in the meantime is applied again here.
+        amplitude.add(this.sessionReplay).promise.then(() => {
+          if (!this.isRecordingReplay) {
+            this.sessionReplay.stop()
+          }
+        })
+      }
+      return
+    }
+    if (shouldRecord) {
+      this.sessionReplay.start()
+    } else {
+      this.sessionReplay.stop()
+    }
+  }
+
   toggleAside = () => {
     this.setState({ asideIsVisible: !this.state.asideIsVisible })
   }
 
   onLogin = () => {
+    this.updateSessionReplay()
     let redirect = API.getRedirect()
     const invite = API.getInvite()
     if (invite) {
@@ -271,6 +317,7 @@ const App = class extends Component {
   }
 
   onLogout = () => {
+    this.updateSessionReplay()
     if (document.location.href.includes('saml?')) {
       return
     }
