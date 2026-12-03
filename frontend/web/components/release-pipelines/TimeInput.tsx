@@ -1,6 +1,6 @@
 import Select from 'components/Select'
 import Row from 'components/base/grid/Row'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import Utils from 'common/utils/utils'
 import { TIME_UNIT_OPTIONS, TimeUnit } from './constants'
@@ -55,12 +55,12 @@ const TimeIntervalInput: React.FC<TimeIntervalInputProps> = ({
     onIntervalChange(formatted)
   }
 
+  // Defaults to one day, only when the interval is cleared.
+  const handleChangeRef = useRef(handleChange)
+  handleChangeRef.current = handleChange
   useEffect(() => {
     if (!interval) {
-      const time = 1
-      const unit = TimeUnit.DAY
-
-      return handleChange(time, unit)
+      handleChangeRef.current(1, TimeUnit.DAY)
     }
   }, [interval])
 

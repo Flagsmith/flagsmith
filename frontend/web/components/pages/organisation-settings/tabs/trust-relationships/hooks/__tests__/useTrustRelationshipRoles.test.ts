@@ -40,8 +40,7 @@ const mutations = () => ({
   detachRole: jest.fn().mockResolvedValue({}),
 })
 
-beforeEach(() => {
-})
+beforeEach(() => {})
 
 describe('addRole', () => {
   it('warns and leaves the selection alone when the API call fails', async () => {

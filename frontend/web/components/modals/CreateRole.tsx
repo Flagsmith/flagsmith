@@ -69,6 +69,7 @@ const CreateRole: FC<CreateRoleType> = ({
 }) => {
   const organisation = useCurrentOrganisation()
   const buttonText = isEdit ? 'Update Role' : 'Create Role'
+  const savingText = isEdit ? 'Updating' : 'Creating'
   const [tab, setTab] = useState<number>(0)
   const [userGroupTab, setUserGroupTab] = useState<number>(0)
   const [showUserSelect, setShowUserSelect] = useState<boolean>(false)
@@ -379,11 +380,7 @@ const CreateRole: FC<CreateRoleType> = ({
             data-test='save-role'
             disabled={isSaving || !roleName}
           >
-            {isSaving && isEdit
-              ? 'Updating'
-              : isSaving && !isEdit
-              ? 'Creating'
-              : buttonText}
+            {isSaving ? savingText : buttonText}
           </Button>
         </div>
       </div>

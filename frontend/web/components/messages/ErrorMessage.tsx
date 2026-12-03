@@ -11,6 +11,24 @@ interface ErrorMessageProps {
   enabledButton?: boolean
 }
 
+// An Error shows its message, an API body each field's errors, else the value.
+const renderErrorContent = (error: any) => {
+  if (error instanceof Error) return error.message
+  if (typeof error !== 'object') return error
+  return (
+    <div
+      dangerouslySetInnerHTML={{
+        __html: Object.keys(error)
+          .map(
+            (v) =>
+              `${Format.camelCase(Format.enumeration.get(v))}: ${error[v]}`,
+          )
+          .join('<br/>'),
+      }}
+    />
+  )
+}
+
 const ErrorMessage: React.FC<ErrorMessageProps> = ({
   enabledButton,
   error,
@@ -42,24 +60,7 @@ const ErrorMessage: React.FC<ErrorMessageProps> = ({
       <span className='icon-alert'>
         <Icon name='close-circle' />
       </span>
-      {resolvedError instanceof Error ? (
-        resolvedError.message
-      ) : typeof resolvedError === 'object' ? (
-        <div
-          dangerouslySetInnerHTML={{
-            __html: Object.keys(resolvedError)
-              .map(
-                (v) =>
-                  `${Format.camelCase(Format.enumeration.get(v))}: ${
-                    resolvedError[v]
-                  }`,
-              )
-              .join('<br/>'),
-          }}
-        />
-      ) : (
-        resolvedError
-      )}
+      {renderErrorContent(resolvedError)}
       {enabledButton && (
         <Button
           className='btn ml-3'

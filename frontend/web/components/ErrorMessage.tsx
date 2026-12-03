@@ -11,6 +11,24 @@ type ErrorMessageProps = {
   errorStyles?: React.CSSProperties
 }
 
+// An Error shows its message, an API body each field's errors, else the value.
+const renderErrorContent = (error: any) => {
+  if (error instanceof Error) return error.message
+  if (typeof error !== 'object') return error
+  return (
+    <div
+      dangerouslySetInnerHTML={{
+        __html: Object.keys(error)
+          .map(
+            (v) =>
+              `${Format.camelCase(Format.enumeration.get(v))}: ${error[v]}`,
+          )
+          .join('<br/>'),
+      }}
+    />
+  )
+}
+
 const ErrorMessage: FC<ErrorMessageProps> = ({
   enabledButton,
   error: errorProp,
@@ -42,24 +60,7 @@ const ErrorMessage: FC<ErrorMessageProps> = ({
       <span className='icon-alert'>
         <Icon name='close-circle' />
       </span>
-      {error instanceof Error ? (
-        error.message
-      ) : typeof error === 'object' ? (
-        <div
-          dangerouslySetInnerHTML={{
-            __html: Object.keys(error)
-              .map(
-                (v) =>
-                  `${Format.camelCase(Format.enumeration.get(v))}: ${
-                    error[v]
-                  }`,
-              )
-              .join('<br/>'),
-          }}
-        />
-      ) : (
-        error
-      )}
+      {renderErrorContent(error)}
       {enabledButton && (
         <Button
           className='btn ml-3'

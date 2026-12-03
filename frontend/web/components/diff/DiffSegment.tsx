@@ -5,7 +5,7 @@ import {
   TSegmentConditionDiff,
   TSegmentRuleDiff,
 } from './diff-utils'
-import React, { FC, useEffect, useMemo, useState } from 'react'
+import React, { FC, Fragment, useMemo, useState } from 'react'
 import { Operator, Segment } from 'common/types/responses'
 import SegmentRuleDivider from 'components/SegmentRuleDivider'
 import DiffString from './DiffString'
@@ -28,30 +28,19 @@ const modes = {
   'Old Value': 2,
 }
 const DiffSegment: FC<DiffSegmentType> = ({ newSegment, oldSegment }) => {
-  const [a, setA] = useState(oldSegment)
-  const [b, setB] = useState(newSegment)
   const [mode, setMode] = useState(0)
+  // Diff compares old with new; the other modes show one side against itself.
+  const a = mode === modes['New Value'] ? newSegment : oldSegment
+  const b = mode === modes['Old Value'] ? oldSegment : newSegment
 
   const diff = useMemo(() => {
     return getSegmentDiff(a, b)
   }, [a, b])
-  useEffect(() => {
-    if (mode === modes.Diff) {
-      setA(oldSegment)
-      setB(newSegment)
-    } else if (mode === modes['New Value']) {
-      setA(newSegment)
-      setB(newSegment)
-    } else {
-      setA(oldSegment)
-      setB(oldSegment)
-    }
-  }, [mode])
   return (
     <div>
       <Tabs onChange={setMode} className='mb-2' theme='pill' value={mode}>
-        {Object.keys(modes).map((key, i) => (
-          <TabItem tabLabel={key} />
+        {Object.keys(modes).map((key) => (
+          <TabItem key={key} tabLabel={key} />
         ))}
       </Tabs>
       <div className='d-flex flex-column ml-0 me-0 gap-3'>
@@ -102,13 +91,13 @@ const DiffRule: FC<DiffRuleType> = ({ diff, index }) => {
     <>
       <SegmentRuleDivider rule={rule} index={index} className='mt-0 mb-1' />
       {diff?.rules?.map((v, i) => (
-        <div className='mb-2 p-2'>
-          <DiffRule key={i} diff={v} index={i} />
+        <div key={i} className='mb-2 p-2'>
+          <DiffRule diff={v} index={i} />
         </div>
       ))}
       {diff?.conditions?.map((v, i) => (
-        <>
-          <DiffCondition key={i} diff={v} index={i} />
+        <Fragment key={i}>
+          <DiffCondition diff={v} index={i} />
           {i + 1 !== diff?.conditions?.length && (
             <Row className='or-divider my-2'>
               <Row>
@@ -119,7 +108,7 @@ const DiffRule: FC<DiffRuleType> = ({ diff, index }) => {
               <Flex className='or-divider__line' />
             </Row>
           )}
-        </>
+        </Fragment>
       ))}
     </>
   )

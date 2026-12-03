@@ -56,8 +56,7 @@ export function getURLParamsFromFilters(f: FiltersValue) {
     ...existing,
     group_owners: f.group_owners?.length ? f.group_owners.join(',') : undefined,
     is_archived: f.is_archived ? 'true' : undefined,
-    is_enabled:
-      f.is_enabled === null ? undefined : f.is_enabled ? 'true' : 'false',
+    is_enabled: f.is_enabled === null ? undefined : String(f.is_enabled),
     owners: f.owners?.length ? f.owners.join(',') : undefined,
     page: f.page !== DEFAULTS.page ? String(f.page) : undefined,
     search: f.search || undefined,
@@ -82,10 +81,8 @@ export const parseFiltersFromUrlParams = (
         : [],
     is_archived: params.is_archived === 'true',
     is_enabled:
-      params.is_enabled === 'true'
-        ? true
-        : params.is_enabled === 'false'
-        ? false
+      params.is_enabled === 'true' || params.is_enabled === 'false'
+        ? params.is_enabled === 'true'
         : null,
     owners:
       typeof params.owners === 'string'
