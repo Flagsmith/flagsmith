@@ -8,23 +8,24 @@ on:
         type: string
         description: Source image to publish
         required: true
-      target-images:
+      target-image:
         type: string
-        description: Target image names
+        description: Target image name within the environment's registry namespace, e.g. `flagsmith-api`
         required: true
-      target-registry-url:
+      environment:
         type: string
-        description: URL of the target docker registry
-        required: false
-        default: docker.io
+        description: >-
+          GitHub environment to publish from: `dockerhub` or `quay`. Its variables set the registry
+          (`REGISTRY`, `REGISTRY_NAMESPACE`, `REGISTRY_USERNAME`), and its OIDC subject is what the registry trusts.
+        required: true
 
 jobs:
   publish:
-    name: Publish ${{ inputs.source-images }} to ${{ inputs.target-images }}
+    name: Publish ${{ inputs.source-images }} to ${{ inputs.environment }}/${{ inputs.target-image }}
     runs-on: depot-ubuntu-latest
-    # Each registry's OIDC trust matches this environment's subject (quay or dockerhub);
+    # The registry's OIDC trust matches this environment's subject;
     # the environment's deployment rules limit which refs can publish.
-    environment: ${{ inputs.target-registry-url == 'quay.io' && 'quay' || 'dockerhub' }}
+    environment: ${{ inputs.environment }}
 
     permissions:
       contents: read
@@ -46,18 +47,18 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to Docker Hub
-        if: inputs.target-registry-url == 'docker.io'
+        if: vars.REGISTRY == 'docker.io'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         env:
           DOCKERHUB_OIDC_CONNECTIONID: ${{ vars.DOCKERHUB_OIDC_CONNECTIONID }}
         with:
-          username: flagsmith
+          username: ${{ vars.REGISTRY_USERNAME }}
 
       - name: Get a short-lived Quay robot token
         id: quay
-        if: inputs.target-registry-url == 'quay.io'
+        if: vars.REGISTRY == 'quay.io'
         env:
-          QUAY_ROBOT: ${{ vars.QUAY_PUBLISH_USERNAME }}
+          QUAY_ROBOT: ${{ vars.REGISTRY_USERNAME }}
         run: |
           set -euo pipefail
           oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=quay" | jq -r .value)
@@ -68,17 +69,17 @@ jobs:
 
       - name: Login to Quay
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
-        if: inputs.target-registry-url == 'quay.io'
+        if: vars.REGISTRY == 'quay.io'
         with:
           registry: quay.io
-          username: ${{ vars.QUAY_PUBLISH_USERNAME }}
+          username: ${{ vars.REGISTRY_USERNAME }}
           password: ${{ steps.quay.outputs.token }}
 
       - name: Docker metadata
         id: meta
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
-          images: ${{ inputs.target-images }}
+          images: ${{ vars.REGISTRY }}/${{ vars.REGISTRY_NAMESPACE }}/${{ inputs.target-image }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

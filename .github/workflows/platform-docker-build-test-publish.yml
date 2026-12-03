@@ -163,8 +163,9 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
+      environment: dockerhub
       source-images: ${{ needs.docker-build-api.outputs.image }}
-      target-images: flagsmith/flagsmith-api
+      target-image: flagsmith-api
     secrets: inherit
 
   docker-publish-frontend:
@@ -176,8 +177,9 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
+      environment: dockerhub
       source-images: ${{ needs.docker-build-frontend.outputs.image }}
-      target-images: flagsmith/flagsmith-frontend
+      target-image: flagsmith-frontend
     secrets: inherit
 
   docker-publish-unified:
@@ -189,8 +191,9 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
+      environment: dockerhub
       source-images: ${{ needs.docker-build-unified.outputs.image }}
-      target-images: flagsmith/flagsmith
+      target-image: flagsmith
     secrets: inherit
 
   docker-publish-private-cloud-api:
@@ -202,8 +205,9 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
+      environment: dockerhub
       source-images: ${{ needs.docker-build-private-cloud-api.outputs.image }}
-      target-images: flagsmith/flagsmith-private-cloud-api
+      target-image: flagsmith-private-cloud-api
     secrets: inherit
 
   docker-publish-private-cloud:
@@ -215,8 +219,9 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
+      environment: dockerhub
       source-images: ${{ needs.docker-build-private-cloud.outputs.image }}
-      target-images: flagsmith/flagsmith-private-cloud
+      target-image: flagsmith-private-cloud
     secrets: inherit
 
   # Publish to Quay.io
@@ -230,9 +235,9 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
-      target-registry-url: quay.io
+      environment: quay
       source-images: ${{ needs.docker-build-private-cloud.outputs.image }}
-      target-images: quay.io/${{ vars.QUAY_ORGANISATION_NAME }}/flagsmith-enterprise
+      target-image: flagsmith-enterprise
     secrets: inherit
 
   docker-publish-quay-enterprise-api:
@@ -244,9 +249,9 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
-      target-registry-url: quay.io
+      environment: quay
       source-images: ${{ needs.docker-build-private-cloud-api.outputs.image }}
-      target-images: quay.io/${{ vars.QUAY_ORGANISATION_NAME }}/flagsmith-enterprise-api
+      target-image: flagsmith-enterprise-api
     secrets: inherit
 
   docker-publish-quay-frontend:
@@ -258,7 +263,7 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
-      target-registry-url: quay.io
+      environment: quay
       source-images: ${{ needs.docker-build-frontend.outputs.image }}
-      target-images: quay.io/${{ vars.QUAY_ORGANISATION_NAME }}/flagsmith-frontend
+      target-image: flagsmith-frontend
     secrets: inherit

@@ -51,8 +51,9 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
+      environment: dockerhub
       source-images: ${{ needs.docker-build-mcp.outputs.image }}
-      target-images: flagsmith/flagsmith-mcp
+      target-image: flagsmith-mcp
     secrets: inherit
 
   # Publish to Quay.io
@@ -66,9 +67,9 @@ jobs:
     uses: ./.github/workflows/.reusable-docker-publish.yml
     if: github.event_name == 'release'
     with:
-      target-registry-url: quay.io
+      environment: quay
       source-images: ${{ needs.docker-build-mcp.outputs.image }}
-      target-images: quay.io/${{ vars.QUAY_ORGANISATION_NAME }}/flagsmith-mcp
+      target-image: flagsmith-mcp
     secrets: inherit
 
   # Publish to staging Amazon ECR on every push to main
