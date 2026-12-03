@@ -52,7 +52,11 @@ export const buildSegmentOverrides = ({
     if (index === -1) return
     results[index].value = Utils.featureStateToValue(f.feature_state_value)
     results[index].enabled = f.enabled
-    results[index].feature_segment_value = f
+    // Saved back as it is, and the API takes the feature segment's id there.
+    results[index].feature_segment_value = {
+      ...f,
+      feature_segment: segmentId,
+    }
     results[index].multivariate_feature_state_values =
       f.multivariate_feature_state_values || []
     results[index].multivariate_options = f.multivariate_feature_state_values
