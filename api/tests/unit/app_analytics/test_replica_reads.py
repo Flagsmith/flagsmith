@@ -104,11 +104,11 @@ def _get_features_in_use(environment: Environment, **_: Any) -> Any:
 
 
 @pytest.mark.parametrize(
-    "read_report, expected_manager, expected_result",
+    "read_report, expected_manager",
     [
-        (_get_usage_data, APIUsageBucket.objects, "non-empty"),
-        (_get_feature_evaluation_data, FeatureEvaluationBucket.objects, "non-empty"),
-        (_get_features_in_use, FeatureEvaluationBucket.objects, "non-empty"),
+        (_get_usage_data, APIUsageBucket.objects),
+        (_get_feature_evaluation_data, FeatureEvaluationBucket.objects),
+        (_get_features_in_use, FeatureEvaluationBucket.objects),
     ],
 )
 @pytest.mark.usefixtures("shared_analytics_database")
@@ -121,7 +121,6 @@ def test_report_read__shared_main_database__reads_buckets_through_replica(
     mocker: MockerFixture,
     read_report: Callable[..., Any],
     expected_manager: "Manager[Model]",
-    expected_result: Any,
 ) -> None:
     # Given
     settings.USE_POSTGRES_FOR_ANALYTICS = True
@@ -148,10 +147,7 @@ def test_report_read__shared_main_database__reads_buckets_through_replica(
 
     # Then
     using_database_replica_mock.assert_any_call(expected_manager)
-    if expected_result == "non-empty":
-        assert result
-    else:
-        assert result == expected_result
+    assert result
 
 
 @pytest.mark.parametrize(
