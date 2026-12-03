@@ -7,7 +7,7 @@ import ConnectWithAiPanel from './ConnectWithAiPanel'
 import ConnectYourCodePanel from './ConnectYourCodePanel'
 import './OnboardingConnectPanel.scss'
 
-type ConnectTab = 'manual' | 'ai'
+export type ConnectTab = 'manual' | 'ai'
 
 const CONNECT_TABS: OnboardingTab<ConnectTab>[] = [
   { id: 'manual', label: 'Connect your code' },
@@ -28,9 +28,11 @@ const CONNECT_TABS: OnboardingTab<ConnectTab>[] = [
 export type OnboardingConnectPanelProps = {
   environmentKey: string
   featureName: string
-  onCopyInstall?: () => void
-  onCopyWire?: () => void
+  onCopyInstall?: (sdk: string) => void
+  onCopyWire?: (sdk: string) => void
   onCopyPrompt?: () => void
+  onSelectSdk?: (sdk: string) => void
+  onSelectTab?: (tab: ConnectTab) => void
 }
 
 // Two ways to connect an app to the pre-created flag: paste an agent-agnostic
@@ -43,6 +45,8 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
   onCopyInstall,
   onCopyPrompt,
   onCopyWire,
+  onSelectSdk,
+  onSelectTab,
 }) => {
   const [tab, setTab] = useState<ConnectTab>('manual')
 
@@ -52,7 +56,10 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
         aria-label='Connect your app'
         tabs={CONNECT_TABS}
         activeId={tab}
-        onChange={setTab}
+        onChange={(next) => {
+          setTab(next)
+          onSelectTab?.(next)
+        }}
       />
 
       <OnboardingTabPanel
@@ -77,6 +84,7 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
           featureName={featureName}
           onCopyInstall={onCopyInstall}
           onCopyWire={onCopyWire}
+          onSelectSdk={onSelectSdk}
         />
       </OnboardingTabPanel>
     </div>

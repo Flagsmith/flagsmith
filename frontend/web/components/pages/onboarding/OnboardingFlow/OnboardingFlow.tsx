@@ -4,7 +4,9 @@ import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
 import ThemeToggle from 'components/ThemeToggle'
-import OnboardingConnectPanel from 'components/pages/onboarding/OnboardingConnectPanel'
+import OnboardingConnectPanel, {
+  ConnectTab,
+} from 'components/pages/onboarding/OnboardingConnectPanel'
 import OnboardingTerminal from 'components/pages/onboarding/OnboardingTerminal'
 import OnboardingFlagsTable from 'components/pages/onboarding/OnboardingFlagsTable'
 import OnboardingNextSteps, {
@@ -63,13 +65,6 @@ const OnboardingFlow: FC = () => {
     }
   }, [status, history])
 
-  // Chromeless flow, so it owns its only exit.
-  const skipToApp = () =>
-    history.push(
-      organisationId !== null
-        ? `/organisation/${organisationId}/projects`
-        : '/',
-    )
   // Inline renames are optimistic, reverting on failure. featureName drives the
   // snippets, so it defaults to the bootstrapped flag.
   const [renamedOrganisation, setRenamedOrganisation] = useState<string | null>(
@@ -92,6 +87,7 @@ const OnboardingFlow: FC = () => {
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)
   const [snippetCopied, setSnippetCopied] = useState(false)
+  const [promptCopied, setPromptCopied] = useState(false)
   const {
     enabled: flagEnabled,
     flagId,
@@ -190,23 +186,53 @@ const OnboardingFlow: FC = () => {
           who: { email: profile?.email, organisation: organisationDisplayName },
         })
       : goToFlagConfig(step)
-  const trackSnippetCopied = (snippet: OnboardingSnippet) =>
+  // Chromeless flow, so it owns its only exit.
+  const skipToApp = () => {
+    API.trackEvent({
+      ...Constants.events.ONBOARDING_SKIPPED,
+      extra: {
+        ...diagnosticIds,
+        connected: connection.status === 'connected',
+        install_copied: installCopied,
+        prompt_copied: promptCopied,
+        snippet_copied: snippetCopied,
+      },
+    })
+    history.push(
+      organisationId !== null
+        ? `/organisation/${organisationId}/projects`
+        : '/',
+    )
+  }
+  const trackSnippetCopied = (snippet: OnboardingSnippet, sdk: string) =>
     API.trackEvent({
       ...Constants.events.ONBOARDING_SNIPPET_COPIED,
-      extra: { ...diagnosticIds, snippet },
+      extra: { ...diagnosticIds, sdk, snippet },
     })
-  const handleCopyInstall = () => {
-    trackSnippetCopied('install')
+  const handleCopyInstall = (sdk: string) => {
+    trackSnippetCopied('install', sdk)
     setInstallCopied(true)
   }
-  const handleCopyWire = () => {
-    trackSnippetCopied('wire')
+  const handleCopyWire = (sdk: string) => {
+    trackSnippetCopied('wire', sdk)
     setSnippetCopied(true)
   }
-  const handleCopyPrompt = () =>
+  const handleCopyPrompt = () => {
     API.trackEvent({
       ...Constants.events.ONBOARDING_AI_CONNECT,
       extra: diagnosticIds,
+    })
+    setPromptCopied(true)
+  }
+  const handleSelectSdk = (sdk: string) =>
+    API.trackEvent({
+      ...Constants.events.ONBOARDING_SDK_SELECTED,
+      extra: { ...diagnosticIds, sdk },
+    })
+  const handleSelectTab = (tab: ConnectTab) =>
+    API.trackEvent({
+      ...Constants.events.ONBOARDING_CONNECT_TAB_SELECTED,
+      extra: { ...diagnosticIds, tab },
     })
   const trackedConnection = useRef(false)
   useEffect(() => {
@@ -272,6 +298,8 @@ const OnboardingFlow: FC = () => {
         onCopyInstall={handleCopyInstall}
         onCopyWire={handleCopyWire}
         onCopyPrompt={handleCopyPrompt}
+        onSelectSdk={handleSelectSdk}
+        onSelectTab={handleSelectTab}
       />
       <OnboardingTerminal
         featureName={featureName}

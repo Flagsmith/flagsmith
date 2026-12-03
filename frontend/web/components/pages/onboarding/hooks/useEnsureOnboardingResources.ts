@@ -6,6 +6,8 @@ import { useGetProfileQuery } from 'common/services/useProfile'
 import { Environment } from 'common/types/responses'
 import { useSmartDefaults } from './useSmartDefaults'
 import { bootstrapOnboarding } from './bootstrapOnboarding'
+import API from 'project/api'
+import Constants from 'common/constants'
 
 export type OnboardingResourcesStatus = 'creating' | 'ready' | 'error'
 
@@ -53,6 +55,9 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
   const [caseSensitive, setCaseSensitive] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const ranRef = useRef(false)
+  // The wait the user sees starts on page load, before the profile and
+  // organisations arrive, not when setup starts.
+  const openedAt = useRef(performance.now())
 
   useEffect(() => {
     // Run once, and only after the profile + organisations have loaded so the
@@ -69,8 +74,19 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
       ? { id: existing.id, name: existing.name }
       : undefined
 
+    const durationMs = () => Math.round(performance.now() - openedAt.current)
     bootstrapOnboarding(getStore(), { defaults, existingOrg })
       .then((res) => {
+        API.trackEvent({
+          ...Constants.events.ONBOARDING_SETUP_FINISHED,
+          extra: {
+            duration_ms: durationMs(),
+            environment_id: res.environment.id,
+            new_organisation: !existingOrg,
+            organisation_id: res.organisationId,
+            project_id: res.project.id,
+          },
+        })
         setOrganisationId(res.organisationId)
         setOrganisationName(res.organisationName)
         setProjectName(res.project.name)
@@ -82,6 +98,10 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
         setStatus('ready')
       })
       .catch((e) => {
+        API.trackEvent({
+          ...Constants.events.ONBOARDING_SETUP_FAILED,
+          extra: { duration_ms: durationMs(), new_organisation: !existingOrg },
+        })
         setError(e)
         setStatus('error')
       })

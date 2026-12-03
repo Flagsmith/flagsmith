@@ -286,6 +286,11 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding AI connect used',
     },
+    // tab: 'manual' | 'ai'.
+    'ONBOARDING_CONNECT_TAB_SELECTED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding connect tab selected',
+    },
     // A new user fell back to the legacy page without an arm: the entry
     // decision timed out or failed. reason: 'timeout' | 'error'.
     'ONBOARDING_ENTRY_FALLBACK': {
@@ -324,6 +329,25 @@ const Constants = {
     'ONBOARDING_SDK_CONNECTED': {
       'category': 'Onboarding',
       'event': 'Onboarding SDK connected',
+    },
+    'ONBOARDING_SDK_SELECTED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding SDK selected',
+    },
+    // duration_ms: from opening the page until it is ready (or fails).
+    'ONBOARDING_SETUP_FAILED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding setup failed',
+    },
+    'ONBOARDING_SETUP_FINISHED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding setup finished',
+    },
+    // Carries what the user had done, to tell an early skip from one after
+    // trying to connect.
+    'ONBOARDING_SKIPPED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding skipped',
     },
     'ONBOARDING_SNIPPET_COPIED': {
       'category': 'Onboarding',
