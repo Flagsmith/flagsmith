@@ -3,7 +3,9 @@ import cn from 'classnames'
 
 type SkeletonVariant = 'text' | 'badge' | 'circle'
 
-type SkeletonProps = HTMLAttributes<HTMLDivElement> & {
+type SkeletonProps = HTMLAttributes<HTMLElement> & {
+  // span for placeholders inside phrasing content, e.g. a sentence in a <p>
+  as?: 'div' | 'span'
   width?: number | string
   height?: number | string
   variant?: SkeletonVariant
@@ -16,13 +18,14 @@ const variantClassNames: Record<SkeletonVariant, string> = {
 }
 
 const Skeleton: FC<SkeletonProps> = ({
+  as: Tag = 'div',
   className,
   height,
   variant = 'text',
   width,
   ...rest
 }) => (
-  <div
+  <Tag
     className={cn('skeleton', variantClassNames[variant], className)}
     style={{ height, width }}
     {...rest}
