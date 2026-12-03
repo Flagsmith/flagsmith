@@ -32,6 +32,8 @@ jobs:
   publish:
     name: Publish ${{ inputs.source-images }} to ${{ inputs.target-images }}
     runs-on: depot-ubuntu-latest
+    # The registry's OIDC trust matches this environment's subject; its deployment rules limit which refs can publish.
+    environment: ${{ inputs.target-registry-url == 'docker.io' && 'dockerhub' || '' }}
 
     permissions:
       contents: read
