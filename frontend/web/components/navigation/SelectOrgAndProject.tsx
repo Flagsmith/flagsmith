@@ -4,7 +4,7 @@ import BreadcrumbSeparator from 'components/BreadcrumbSeparator'
 import classNames from 'classnames'
 import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
-import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
+import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import { appLevelPaths } from './constants'
 
 type SelectOrgAndProjectType = {
@@ -17,7 +17,7 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
   projectId,
 }) => {
   const isAppLevelPage = appLevelPaths.includes(document.location.pathname)
-  const organisation = useSelectedOrganisation()
+  const organisation = useCurrentOrganisation()
 
   return (
     <Row className='gap-2'>

@@ -16,12 +16,41 @@ import { sortBy } from 'lodash'
 import Project from 'common/project'
 import { getStore } from 'common/store'
 import { setSelectedOrganisationId } from 'common/selectedOrganisationSlice'
+import { organisationService } from 'common/services/useOrganisation'
 import { hideChat, identifyChatUser } from 'common/loadChat'
 import { service } from 'common/service'
 import { getBuildVersion } from 'common/services/useBuildVersion'
 import { createOnboardingSupportOptIn } from 'common/services/useOnboardingSupportOptIn'
 import flagsmith from '@flagsmith/flagsmith'
 import isFreeEmailDomain from 'common/utils/isFreeEmailDomain'
+
+// Bridge: the current organisation facade reads the RTK Query cache, so every
+// change this store makes to the organisations is mirrored there. Remove it
+// with this store.
+let organisationsSubscription = null
+const syncOrganisationsToRtk = () => {
+  const organisations = store.model?.organisations
+  if (!organisations) return
+  const reduxStore = getStore()
+  reduxStore.dispatch(
+    organisationService.util.upsertQueryEntries([
+      {
+        arg: {},
+        endpointName: 'getOrganisations',
+        value: { results: organisations },
+      },
+    ]),
+  )
+  // Keeps the entry from being dropped while no component reads it.
+  if (!organisationsSubscription) {
+    organisationsSubscription = reduxStore.dispatch(
+      organisationService.endpoints.getOrganisations.initiate({}),
+    )
+  }
+  if (store.organisation?.id) {
+    reduxStore.dispatch(setSelectedOrganisationId(store.organisation.id))
+  }
+}
 
 const controller = {
   acceptInvite: (id) => {
@@ -46,6 +75,7 @@ const controller = {
         clearOnboardingTargetingKey()
         store.savedId = res.id
         store.model.organisations.push(res)
+        syncOrganisationsToRtk()
         const ev = Constants.events.ACCEPT_INVITE(res.name)
         API.postEvent(
           ev.event + (ev.extra ? ` ${ev.extra}` : ''),
@@ -118,6 +148,7 @@ const controller = {
           ])
           store.organisation =
             store.model.organisations[store.model.organisations.length - 1]
+          syncOrganisationsToRtk()
           AsyncStorage.setItem('user', JSON.stringify(store.model))
           store.savedId = res.id
           store.saved()
@@ -142,6 +173,7 @@ const controller = {
         store.organisation = store.model.organisations.length
           ? store.model.organisations[0]
           : null
+        syncOrganisationsToRtk()
         store.trigger('removed')
         AsyncStorage.setItem('user', JSON.stringify(store.model))
       })
@@ -165,6 +197,7 @@ const controller = {
         if (idx !== -1) {
           store.model.organisations[idx] = res
           store.organisation = res
+          syncOrganisationsToRtk()
         }
         store.saved()
       })
@@ -417,9 +450,7 @@ const controller = {
             AppActions.getOrganisation(orgId)
           }
         }
-        if (store.organisation?.id) {
-          getStore().dispatch(setSelectedOrganisationId(store.organisation.id))
-        }
+        syncOrganisationsToRtk()
       }
 
       AsyncStorage.setItem('user', JSON.stringify(store.model))
@@ -448,6 +479,7 @@ const controller = {
         API.reset().finally(() => {
           store.model = user
           store.organisation = null
+          organisationsSubscription = null
           getStore().dispatch(service.util.resetApiState())
           store.trigger('logout')
         })

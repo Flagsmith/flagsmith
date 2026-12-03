@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getStore } from 'common/store'
 import { useGetOrganisationsQuery } from 'common/services/useOrganisation'
-import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
+import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import { useGetProfileQuery } from 'common/services/useProfile'
 import { Environment } from 'common/types/responses'
 import { useSmartDefaults } from './useSmartDefaults'
@@ -38,7 +38,7 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
     profile?.email ?? '',
     profile?.first_name ?? '',
   )
-  const selectedOrganisation = useSelectedOrganisation()
+  const selectedOrganisation = useCurrentOrganisation()
 
   const [status, setStatus] = useState<OnboardingResourcesStatus>('creating')
   const [environment, setEnvironment] = useState<Environment | null>(null)
