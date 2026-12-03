@@ -1,5 +1,5 @@
 const helmet = require('helmet')
-const googleDomains = require('./google-domains')
+const googleSources = require('./google-domains')
 
 const sentrySecurityReportUri = (sentryDsn) => {
   const { host, pathname, protocol, username } = new URL(sentryDsn)
@@ -27,7 +27,7 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'api-eu1.hubspot.com', // HubSpot support chat
         'cta-eu1.hubspot.com', // HubSpot calls-to-action
         'flagsmith.chargebeestaticv2.com', // Chargebee.js static assets
-        ...googleDomains, // Google Analytics and Ads
+        ...googleSources.connectSrc, // Google Analytics, Ads and sign-in
         '*.ads.linkedin.com', // LinkedIn Insight Tag
       ],
       defaultSrc: ["'self'"],
@@ -39,6 +39,7 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'flagsmith.chargebee.com', // Chargebee checkout and billing portal
         '*.hcaptcha.com', // Chargebee checkout bot detection
         'app.howdygo.com', // HowdyGo interactive product demo
+        ...googleSources.frameSrc, // Google Analytics, Ads and sign-in
       ],
       imgSrc: [
         "'self'",
@@ -47,7 +48,7 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'perf-eu1.hsforms.com', // HubSpot forms
         'cb-invoice-logos-prod.s3.us-east-1.amazonaws.com', // Chargebee logos
         '*.hcaptcha.com', // Chargebee checkout bot detection
-        ...googleDomains, // Google Analytics and Ads
+        ...googleSources.imgSrc, // Google Analytics and Ads
         '*.ads.linkedin.com', // LinkedIn Insight Tag
         'www.linkedin.com', // LinkedIn Insight Tag
         'cdn.prod.website-files.com', // Onboarding article thumbnails
@@ -69,15 +70,13 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'js.chargebee.com', // Chargebee.js checkout and billing portal
         'cdn.firstpromoter.com', // FirstPromoter referral tracking
         'js.howdygo.com', // HowdyGo interactive product demo
-        'accounts.google.com', // Google sign-in
-        'www.google-analytics.com', // Google Analytics
-        'www.googletagmanager.com/gtag/', // Google Ads tag
-        'googleads.g.doubleclick.net', // Google Ads conversions
+        ...googleSources.scriptSrc, // Google Analytics, Ads and sign-in
         'snap.licdn.com', // LinkedIn Insight Tag
       ],
       styleSrc: [
         "'self'",
         'js.chargebee.com', // Chargebee.js checkout and billing portal
+        ...googleSources.styleSrc, // Google sign-in
         "'unsafe-inline'",
       ],
       workerSrc: [
