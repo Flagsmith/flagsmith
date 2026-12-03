@@ -305,7 +305,7 @@ const OnboardingFlow: FC = () => {
         onSelect={goToNextStep}
       />
       <div className='d-flex justify-content-end'>
-        <Button theme='text' onClick={skipToApp}>
+        <Button theme='text' disabled={loading} onClick={skipToApp}>
           <span className='d-inline-flex align-items-center gap-1'>
             Skip onboarding, I’m a pro
             <Icon name='arrow-right' width={14} />

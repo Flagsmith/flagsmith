@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/browser'
 import AppActions from 'common/dispatcher/app-actions'
 import { getStore } from 'common/store'
 import { organisationService } from 'common/services/useOrganisation'
@@ -158,9 +159,10 @@ async function setUpNewProject(
   })
   API.trackEvent(Constants.events.CREATE_FIRST_FEATURE)
   // Not awaited: the page only needs Development.
-  createEnvironment(store, project.id, PROD_ENVIRONMENT_NAME).catch(() => {
-    // A missing Production environment doesn't block onboarding.
-  })
+  // A missing Production environment doesn't block onboarding, but is reported.
+  createEnvironment(store, project.id, PROD_ENVIRONMENT_NAME).catch((error) =>
+    Sentry.captureException(error),
+  )
   return { environment, flag, project }
 }
 

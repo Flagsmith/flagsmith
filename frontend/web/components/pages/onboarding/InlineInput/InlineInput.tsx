@@ -64,6 +64,8 @@ const InlineInput: FC<InlineInputProps> = ({
   if (loading) {
     return (
       <Skeleton
+        as='span'
+        role='status'
         variant='badge'
         width={110}
         height={24}
