@@ -1,3 +1,4 @@
+import { restoreSession } from 'common/account/session'
 import './project/polyfil'
 import './project/libs'
 import './project/api'
@@ -55,7 +56,7 @@ const isOauth =
   document.location.href.includes('/oauth') &&
   !document.location.pathname.startsWith('/oauth/authorize')
 if (res && !isInvite && !isOauth) {
-  AppActions.setToken(res)
+  restoreSession(res)
 }
 
 function isPublicURL() {

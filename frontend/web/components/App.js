@@ -1,3 +1,7 @@
+import withAccount from 'common/hooks/withAccount'
+import { needsForcedTwoFactor } from 'common/hooks/useAccount'
+import { twoFactorLogin } from 'common/account/session'
+import { selectOrganisation } from 'common/account/session'
 import React, { Component } from 'react'
 import get from 'lodash/get'
 import find from 'lodash/find'
@@ -21,7 +25,6 @@ import { Provider } from 'react-redux'
 import { getStore } from 'common/store'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Constants from 'common/constants'
-import AccountStore from 'common/stores/account-store'
 import { getCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import withCurrentOrganisation from 'common/hooks/withCurrentOrganisation'
 import { getCurrentUser } from 'common/hooks/useCurrentUser'
@@ -30,7 +33,6 @@ import ScrollToTop from './ScrollToTop'
 import AnnouncementPerPage from './AnnouncementPerPage'
 import Announcement from './Announcement'
 import { getBuildVersion } from 'common/services/useBuildVersion'
-import AccountProvider from 'common/providers/AccountProvider'
 import Nav from './navigation/Nav'
 import { isAllowedWhileBlocked, isOrganisationUsage } from 'web/routePaths'
 import 'project/darkMode'
@@ -98,13 +100,20 @@ const App = class extends Component {
       amplitude.add(sessionReplayTracking)
     }
     getBuildVersion(getStore(), {})
-    if (AccountStore.model) {
+    if (this.props.account.user) {
       this.onLogin()
     }
     window.addEventListener('scroll', this.handleScroll)
   }
 
   componentDidUpdate(prevProps) {
+    const { account } = this.props
+    if (account.loginCount !== prevProps.account.loginCount) {
+      this.onLogin()
+    }
+    if (account.logoutCount !== prevProps.account.logoutCount) {
+      this.onLogout()
+    }
     if (prevProps.location.pathname !== this.props.location.pathname) {
       if (isMobile) {
         this.setState({ asideIsVisible: false })
@@ -129,8 +138,7 @@ const App = class extends Component {
       query = `?${Utils.toParam(referrer)}`
     }
 
-    if (AccountStore.ephemeral_token) {
-      this.forceUpdate()
+    if (this.props.account.ephemeralToken) {
       return
     }
 
@@ -228,7 +236,7 @@ const App = class extends Component {
               !org ||
               (org.id !== lastOrg.id && this.getEnvironmentId(this.props))
             ) {
-              AppActions.selectOrganisation(lastOrg.id)
+              selectOrganisation(lastOrg.id)
             }
 
             this.props.history.replace(
@@ -299,22 +307,15 @@ const App = class extends Component {
       return <Maintenance />
     }
 
-    if (this.props.isLoading) {
+    const { account } = this.props
+    if (this.props.isLoading || account.status === 'loading') {
       return (
-        <AccountProvider
-          onNoUser={this.onNoUser}
-          onLogout={this.onLogout}
-          onLogin={this.onLogin}
-        >
-          {() => (
-            <div id='login-page'>
-              <AppLoader />
-            </div>
-          )}
-        </AccountProvider>
+        <div id='login-page'>
+          <AppLoader />
+        </div>
       )
     }
-    if (AccountStore.forced2Factor()) {
+    if (needsForcedTwoFactor(account)) {
       return <AccountSettingsPage isLoginPage={true} />
     }
     if (document.location.pathname.includes('widget')) {
@@ -322,82 +323,76 @@ const App = class extends Component {
     }
     return (
       <Provider store={getStore()}>
-        <AccountProvider
-          onNoUser={this.onNoUser}
-          onLogout={this.onLogout}
-          onLogin={this.onLogin}
-        >
-          {({ isSaving, user }, { twoFactorLogin }) => {
-            if (user && user.twoFactorPrompt) {
-              return (
-                <div className='col-md-6 push-md-3 mt-5'>
-                  <TwoFactorPrompt
-                    pin={this.state.pin}
-                    error={this.state.error}
-                    onSubmit={() => {
-                      this.setState({ error: false })
-                      twoFactorLogin(this.state.pin, () => {
-                        this.setState({ error: true })
-                      })
-                    }}
-                    isLoading={isSaving}
-                    onChange={(e) =>
-                      this.setState({ pin: Utils.safeParseEventValue(e) })
+        {(() => {
+          if (account.twoFactorPrompt) {
+            return (
+              <div className='col-md-6 push-md-3 mt-5'>
+                <TwoFactorPrompt
+                  pin={this.state.pin}
+                  error={this.state.error}
+                  onSubmit={() => {
+                    this.setState({ error: false })
+                    twoFactorLogin(this.state.pin, () => {
+                      this.setState({ error: true })
+                    })
+                  }}
+                  isLoading={account.status === 'saving'}
+                  onChange={(e) =>
+                    this.setState({ pin: Utils.safeParseEventValue(e) })
+                  }
+                />
+              </div>
+            )
+          }
+
+          // Chromeless onboarding: render only the flow - no nav, sidebar or
+          // header links - so the user can't navigate away mid-flow. The flow
+          // provides its own Skip escape.
+          if (isOnboardingFlow) {
+            return <div>{this.props.children}</div>
+          }
+
+          return (
+            <Nav
+              header={
+                <>
+                  <ButterBar
+                    projectId={projectId}
+                    billingStatus={
+                      this.props.organisation?.subscription.billing_status
                     }
                   />
-                </div>
-              )
-            }
-
-            // Chromeless onboarding: render only the flow - no nav, sidebar or
-            // header links - so the user can't navigate away mid-flow. The flow
-            // provides its own Skip escape.
-            if (isOnboardingFlow) {
-              return <div>{this.props.children}</div>
-            }
-
-            return (
-              <Nav
-                header={
-                  <>
-                    <ButterBar
-                      projectId={projectId}
-                      billingStatus={
-                        this.props.organisation?.subscription.billing_status
-                      }
-                    />
-                    {user && (
-                      <>
-                        {!hasOwnQuotaBanner && (
-                          <OrganisationLimit
-                            id={this.props.organisation?.id}
-                            organisationPlan={
-                              this.props.organisation?.subscription.plan
-                            }
-                          />
-                        )}
-                        <div className='container announcement-container'>
-                          <div>
-                            <Announcement />
-                            <AnnouncementPerPage pathname={pathname} />
-                          </div>
+                  {account.user && (
+                    <>
+                      {!hasOwnQuotaBanner && (
+                        <OrganisationLimit
+                          id={this.props.organisation?.id}
+                          organisationPlan={
+                            this.props.organisation?.subscription.plan
+                          }
+                        />
+                      )}
+                      <div className='container announcement-container'>
+                        <div>
+                          <Announcement />
+                          <AnnouncementPerPage pathname={pathname} />
                         </div>
-                      </>
-                    )}
-                  </>
-                }
-                projectId={projectId}
-                environmentId={environmentId}
-              >
-                <div>
-                  <CurrentProjectGate projectId={projectId || undefined}>
-                    {this.props.children}
-                  </CurrentProjectGate>
-                </div>
-              </Nav>
-            )
-          }}
-        </AccountProvider>
+                      </div>
+                    </>
+                  )}
+                </>
+              }
+              projectId={projectId}
+              environmentId={environmentId}
+            >
+              <div>
+                <CurrentProjectGate projectId={projectId || undefined}>
+                  {this.props.children}
+                </CurrentProjectGate>
+              </div>
+            </Nav>
+          )
+        })()}
         <ScrollToTop />
       </Provider>
     )
@@ -411,4 +406,6 @@ App.propTypes = {
   organisation: OptionalObject,
 }
 
-export default withRouter(ConfigProvider(withCurrentOrganisation(App)))
+export default withRouter(
+  ConfigProvider(withCurrentOrganisation(withAccount(App))),
+)

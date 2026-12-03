@@ -85,7 +85,7 @@ declare global {
   interface Window {
     E2E: boolean
     // LinkedIn Insight tag, loaded only where partner tracking is on.
-    lintrk?: (action: string, data: { conversion_id: number }) => void
+    lintrk?: (action: string, data: { conversion_id: number | string }) => void
   }
 }
 

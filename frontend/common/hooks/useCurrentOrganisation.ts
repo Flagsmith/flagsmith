@@ -24,3 +24,19 @@ export const useCurrentOrganisation = (): Organisation | undefined =>
 
 export const useIsOrganisationAdmin = (): boolean =>
   isOrganisationAdmin(useCurrentOrganisation())
+
+const selectOrganisationList = (state: StoreStateType): Organisation[] =>
+  selectOrganisations(state).data?.results ?? []
+
+export const getOrganisationList = (): Organisation[] =>
+  selectOrganisationList(getStore().getState())
+
+// The plan of the organisation on screen.
+export const getActiveOrganisationPlan = (): string | null | undefined =>
+  getCurrentOrganisation()?.subscription?.plan
+
+// Every plan across the user's organisations.
+export const getOrganisationPlans = (): string[] =>
+  getOrganisationList().flatMap((org) =>
+    org.subscription?.plan ? [org.subscription.plan] : [],
+  )

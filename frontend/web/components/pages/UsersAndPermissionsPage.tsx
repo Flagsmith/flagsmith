@@ -16,7 +16,6 @@ import Constants from 'common/constants'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import InviteUsersModal from 'components/modals/InviteUsers'
 import InfoMessage from 'components/InfoMessage'
-import AccountStore from 'common/stores/account-store'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import {
   Invite,
@@ -127,7 +126,8 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
   }
   const meta = subscriptionMeta || organisation.subscription || { max_seats: 1 }
   const max_seats = meta.max_seats || 1
-  const isAWS = AccountStore.getPaymentMethod() === 'AWS_MARKETPLACE'
+  const isAWS =
+    currentOrganisation?.subscription?.payment_method === 'AWS_MARKETPLACE'
   const autoSeats =
     Utils.isSaas() && !isAWS && Utils.getPlansPermission('AUTO_SEATS')
   const isSaasOrEnterprise = Utils.isSaas() || Utils.isEnterpriseImage()

@@ -1,9 +1,12 @@
+import {
+  removeSessionOrganisation,
+  selectOrganisation,
+} from 'common/account/session'
 import { useCallback } from 'react'
 import {
   useDeleteOrganisationMutation,
   useGetOrganisationsQuery,
 } from 'common/services/useOrganisation'
-import AppActions from 'common/dispatcher/app-actions'
 
 type DeleteOrganisationOptions = {
   successMessage?: string
@@ -27,7 +30,8 @@ export const useDeleteOrganisationWithToast = () => {
           (org) => org.id !== organisationId,
         )?.[0]?.id
 
-        AppActions.selectOrganisation(nextOrgId)
+        removeSessionOrganisation(organisationId)
+        if (nextOrgId) selectOrganisation(nextOrgId)
 
         toast(options?.successMessage || 'Your organisation has been removed')
         options?.onSuccess?.(nextOrgId)

@@ -1,5 +1,4 @@
 import React, { FC, useEffect, useState } from 'react'
-import AccountProvider from 'common/providers/AccountProvider'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { useUpdateUserEmailMutation } from 'common/services/useUserEmail'
 import Utils from 'common/utils/utils'
@@ -41,81 +40,70 @@ const ChangeEmailAddress: FC<ChangeEmailAddressType> = ({ onComplete }) => {
     // eslint-disable-next-line
   }, [updateSuccess])
 
-  const close = () => {
-    closeModal()
-  }
-
   return (
-    <AccountProvider onSave={close}>
-      {({ error }: { error?: Record<string, string> }) => (
-        <form
-          onSubmit={(e) => {
-            Utils.preventDefault(e)
-            setUserEmail({
-              current_password: password,
-              new_email: email,
-            })
+    <form
+      onSubmit={(e) => {
+        Utils.preventDefault(e)
+        setUserEmail({
+          current_password: password,
+          new_email: email,
+        })
+      }}
+    >
+      <div className='modal-body'>
+        <InputGroup
+          title='New Email Address'
+          inputProps={{
+            className: 'full-width',
+            name: 'EmailAddress',
           }}
+          value={email}
+          onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+            setEmail(Utils.safeParseEventValue(event))
+          }}
+          isValid={email && email.length}
+          type='email'
+          id='email'
+          placeholder='E.g. email123@email.com'
+        />
+        <InputGroup
+          title='Confirm Password'
+          className='mb-0'
+          inputProps={{
+            className: 'full-width',
+            name: 'newPassword',
+          }}
+          value={password}
+          onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+            setPassword(Utils.safeParseEventValue(event))
+          }}
+          type='password'
+        />
+        {isError && (
+          <ErrorMessage
+            error={
+              updateError.data.current_password
+                ? updateError.data.current_password[0]
+                : 'An error occurred attempting to update your email address. Please verify that the email address you have provided is not already being used.'
+            }
+          />
+        )}
+      </div>
+      <ModalHR />
+      <div className='modal-footer'>
+        <Button theme='secondary' className='mr-2' onClick={closeModal}>
+          Cancel
+        </Button>
+        <Button
+          type='submit'
+          id='save-changes'
+          data-tests='save-changes'
+          disabled={updating || (password.length === 0 && email.length === 0)}
         >
-          <div className='modal-body'>
-            <InputGroup
-              title='New Email Address'
-              inputProps={{
-                className: 'full-width',
-                error: error && error.email,
-                name: 'EmailAddress',
-              }}
-              value={email}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                setEmail(Utils.safeParseEventValue(event))
-              }}
-              isValid={email && email.length}
-              type='email'
-              id='email'
-              placeholder='E.g. email123@email.com'
-            />
-            <InputGroup
-              title='Confirm Password'
-              className='mb-0'
-              inputProps={{
-                className: 'full-width',
-                name: 'newPassword',
-              }}
-              value={password}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                setPassword(Utils.safeParseEventValue(event))
-              }}
-              type='password'
-            />
-            {isError && (
-              <ErrorMessage
-                error={
-                  updateError.data.current_password
-                    ? updateError.data.current_password[0]
-                    : 'An error occurred attempting to update your email address. Please verify that the email address you have provided is not already being used.'
-                }
-              />
-            )}
-          </div>
-          <ModalHR />
-          <div className='modal-footer'>
-            <Button theme='secondary' className='mr-2' onClick={closeModal}>
-              Cancel
-            </Button>
-            <Button
-              type='submit'
-              id='save-changes'
-              data-tests='save-changes'
-              disabled={
-                updating || (password.length === 0 && email.length === 0)
-              }
-            >
-              {updating ? 'Saving' : 'Save'}
-            </Button>
-          </div>
-        </form>
-      )}
-    </AccountProvider>
+          {updating ? 'Saving' : 'Save'}
+        </Button>
+      </div>
+    </form>
   )
 }
 

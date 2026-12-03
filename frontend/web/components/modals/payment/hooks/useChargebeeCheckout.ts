@@ -1,3 +1,4 @@
+import { updateSubscription } from 'common/account/session'
 import { useState } from 'react'
 // @ts-ignore
 import _data from 'common/data/base/_data'
@@ -28,7 +29,7 @@ export const useChargebeeCheckout = ({
         )
       },
       success: (res: any) => {
-        AppActions.updateSubscription(res)
+        updateSubscription(res)
         onSuccess?.()
       },
     })

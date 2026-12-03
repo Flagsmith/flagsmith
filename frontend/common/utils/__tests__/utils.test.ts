@@ -1,9 +1,16 @@
 // These stores pull in `window` globals (via the flux dispatcher) that
 // aren't available under the jest `node` test environment, so they're
 // mocked out to allow `common/utils/utils` to load for real.
-jest.mock('common/stores/account-store', () => ({}))
 jest.mock('common/hooks/useCurrentProject', () => ({
   getCurrentProject: () => undefined,
+}))
+jest.mock('common/hooks/useCurrentUser', () => ({
+  getCurrentUser: () => undefined,
+}))
+jest.mock('common/hooks/useCurrentOrganisation', () => ({
+  getActiveOrganisationPlan: () => undefined,
+  getCurrentOrganisation: () => undefined,
+  getOrganisationPlans: () => [],
 }))
 jest.mock('common/store', () => ({
   getStore: () => ({ getState: () => ({}) }),

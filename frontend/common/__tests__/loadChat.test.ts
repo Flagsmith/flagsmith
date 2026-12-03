@@ -1,4 +1,5 @@
-import AccountStore from 'common/stores/account-store'
+import { AccountModel } from 'common/types/responses'
+import { getCurrentUser } from 'common/hooks/useCurrentUser'
 import Utils from 'common/utils/utils'
 import { getHubspotChatToken } from 'common/services/useHubspotChatToken'
 import { Res } from 'common/types/responses'
@@ -14,7 +15,7 @@ jest.mock('common/utils/utils', () => ({
   getFlagsmithValue: jest.fn(),
   isOrgOnFreePlan: jest.fn(),
 }))
-jest.mock('common/stores/account-store', () => ({ getUser: jest.fn() }))
+jest.mock('common/hooks/useCurrentUser', () => ({ getCurrentUser: jest.fn() }))
 jest.mock('common/store', () => ({ getStore: () => 'store' }))
 jest.mock('common/services/useHubspotChatToken', () => ({
   getHubspotChatToken: jest.fn(),
@@ -22,7 +23,20 @@ jest.mock('common/services/useHubspotChatToken', () => ({
 jest.mock('common/project', () => ({ api: 'https://api.test/api/v1/' }))
 
 const mockUtils = Utils as jest.Mocked<typeof Utils>
-const mockAccountStore = AccountStore as jest.Mocked<typeof AccountStore>
+const mockGetCurrentUser = jest.mocked(getCurrentUser)
+const user = (id: number): AccountModel => ({
+  auth_type: 'EMAIL',
+  date_joined: '2026-01-01T00:00:00Z',
+  email: 'ada@example.com',
+  first_name: 'Ada',
+  id,
+  is_superuser: false,
+  last_name: 'Lovelace',
+  organisations: [],
+  pylon_email_signature: '',
+  sign_up_type: 'NO_INVITE',
+  uuid: 'user-uuid',
+})
 const mockGetToken = getHubspotChatToken as jest.MockedFunction<
   typeof getHubspotChatToken
 >
@@ -65,7 +79,7 @@ const hubSpotWidget = (loaded: boolean) => ({
 beforeEach(() => {
   jest.resetAllMocks()
   mockUtils.isOrgOnFreePlan.mockReturnValue(false)
-  mockAccountStore.getUser.mockReturnValue({ id: USER_ID })
+  mockGetCurrentUser.mockReturnValue(user(USER_ID))
   mockGetToken.mockResolvedValue({ data: TOKEN })
   // jest runs in node, so give the module a minimal window.
   ;(global as any).window = {
@@ -400,7 +414,7 @@ describe('HubSpot visitor identification', () => {
     // When
     identifyChatUser()
     hideChat()
-    mockAccountStore.getUser.mockReturnValue({ id: 2 })
+    mockGetCurrentUser.mockReturnValue(user(2))
     identifyChatUser()
     nextToken.resolve({ data: NEXT_TOKEN })
     await flushPromises()

@@ -15,11 +15,13 @@ import { Persistor } from 'redux-persist/es/types'
 import { service } from './service'
 import selectedOrganisationReducer from './selectedOrganisationSlice'
 import selectedProjectReducer from './selectedProjectSlice'
+import accountReducer from './accountSlice'
 import lifecycleEnvironmentReducer from './lifecycleEnvironmentSlice'
 // END OF IMPORTS
 const createStore = () => {
   const reducer = combineReducers({
     [service.reducerPath]: service.reducer,
+    account: accountReducer,
     lifecycleEnvironment: lifecycleEnvironmentReducer,
     selectedOrganisation: selectedOrganisationReducer,
     selectedProject: selectedProjectReducer,

@@ -307,6 +307,17 @@ export type Req = {
   getEnvironments: {
     projectId: number
   }
+  // The self-hosted first-run form: an admin account and its organisation.
+  createOnboarding: {
+    email: string
+    first_name: string
+    last_name: string
+    password: string
+    confirm_password: string
+    organisation_name: string
+    contact_consent_given: boolean
+    superuser: boolean
+  }
   removeOrganisationUser: { organisationId: number; userId: number }
   updateOrganisationUserRole: {
     organisationId: number

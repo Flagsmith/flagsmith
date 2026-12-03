@@ -1,3 +1,5 @@
+import { accountActions } from 'common/accountSlice'
+import { getStore } from 'common/store'
 import React, {
   ChangeEvent,
   FC,
@@ -9,7 +11,6 @@ import React, {
 import { Link, useHistory, useParams } from 'react-router-dom'
 import { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 
-import AccountStore from 'common/stores/account-store'
 import Button from 'components/base/forms/Button'
 import Card from 'components/Card'
 import Constants from 'common/constants'
@@ -68,7 +69,7 @@ const EmailActivationPage: FC = () => {
     activateAccount({ token, uid })
       .unwrap()
       .then(() => {
-        AccountStore.pendingEmailVerification = null
+        getStore().dispatch(accountActions.setPendingEmailVerification(null))
         history.replace('/login', { isGettingStarted: true })
         toast('Your email has been verified, you can now log in')
       })

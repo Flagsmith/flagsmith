@@ -1,3 +1,4 @@
+import { selectOrganisation } from 'common/account/session'
 import React, { FC, ReactNode, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import { skipToken } from '@reduxjs/toolkit/query'
@@ -6,7 +7,6 @@ import { useGetProjectQuery } from 'common/services/useProject'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
 import { useCurrentProjectId } from 'common/hooks/useCurrentProject'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import AppActions from 'common/dispatcher/app-actions'
 
 type CurrentProjectGateProps = {
   projectId: number | undefined
@@ -35,7 +35,7 @@ const CurrentProjectGate: FC<CurrentProjectGateProps> = ({
   const projectOrganisation = project.data?.organisation
   useEffect(() => {
     if (projectOrganisation && projectOrganisation !== organisation?.id) {
-      AppActions.selectOrganisation(projectOrganisation)
+      selectOrganisation(projectOrganisation)
     }
   }, [projectOrganisation, organisation?.id])
 

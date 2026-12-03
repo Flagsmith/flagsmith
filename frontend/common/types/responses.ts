@@ -653,6 +653,7 @@ export type Organisation = {
   api_limit_grace_period_used: boolean
   overage_billing_eligible: boolean
   restrict_project_create_to_admin: boolean
+  force_2fa: boolean
 }
 export type Identity = {
   id: string

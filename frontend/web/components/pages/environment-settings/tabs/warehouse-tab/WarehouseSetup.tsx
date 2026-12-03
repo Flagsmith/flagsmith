@@ -1,7 +1,7 @@
+import { getActiveOrganisationPlan } from 'common/hooks/useCurrentOrganisation'
 import { FC, ReactNode, useState } from 'react'
 import Icon from 'components/icons/Icon'
 import Button from 'components/base/forms/Button'
-import AccountStore from 'common/stores/account-store'
 import Utils from 'common/utils/utils'
 import PlanBasedBanner from 'components/PlanBasedAccess'
 import SelectableCard from 'components/base/SelectableCard'
@@ -129,7 +129,7 @@ const WarehouseSetup: FC<WarehouseSetupProps> = ({
   const gate = {
     isSaas,
     minimumPlans,
-    planId: AccountStore.getActiveOrgPlan(),
+    planId: getActiveOrganisationPlan(),
   }
   const statusOf = (type: WarehouseTypeOption) =>
     getWarehouseTypeStatus(type, gate)

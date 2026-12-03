@@ -1,3 +1,4 @@
+import { getCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react'
 import ConfirmToggleFeature from 'components/modals/ConfirmToggleFeature'
 import ConfirmRemoveFeature from 'components/modals/ConfirmRemoveFeature'
@@ -19,7 +20,6 @@ import {
 import Utils from 'common/utils/utils'
 import API from 'project/api'
 import Switch from 'components/Switch'
-import AccountStore from 'common/stores/account-store'
 import CondensedFeatureRow from 'components/CondensedFeatureRow'
 import { useHistory } from 'react-router-dom'
 import { useGetHealthEventsQuery } from 'common/services/useHealthEvents'
@@ -324,7 +324,7 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
   const featureActionProps: Omit<FeatureActionProps, 'e2e'> = {
     featureIndex: index,
     featureName: projectFlag.name,
-    hideAudit: AccountStore.getOrganisationRole() !== 'ADMIN' || hideAudit,
+    hideAudit: getCurrentOrganisation()?.role !== 'ADMIN' || hideAudit,
     hideHistory: !environment?.use_v2_feature_versioning,
     hideRemove,
     onCopyName: copyFeature,

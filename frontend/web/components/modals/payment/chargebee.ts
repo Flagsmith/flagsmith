@@ -1,3 +1,4 @@
+import { updateSubscription } from 'common/account/session'
 // @ts-ignore
 import firstpromoter from 'project/firstPromoter'
 
@@ -12,7 +13,7 @@ const initChargebee = ({ isPaymentsEnabled }: BindChargebeeButtonsParams) => {
   firstpromoter()
   Chargebee.getInstance().setCheckoutCallbacks?.(() => ({
     success: (hostedPageId: string) => {
-      AppActions.updateSubscription(hostedPageId)
+      updateSubscription(hostedPageId)
     },
   }))
 

@@ -1,3 +1,4 @@
+import { getActiveOrganisationPlan } from 'common/hooks/useCurrentOrganisation'
 import { FC, useCallback, useEffect, useMemo, useState } from 'react'
 import cn from 'classnames'
 import OrganisationUsage from 'components/organisation-settings/usage/OrganisationUsage.container'
@@ -8,7 +9,6 @@ import OrganisationUsageSideBar from 'components/organisation-settings/usage/com
 import { useRouteContext } from 'components/providers/RouteContext'
 import { AggregateUsageDataItem } from 'common/types/responses'
 import Utils from 'common/utils/utils'
-import AccountStore from 'common/stores/account-store'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import { planNames } from 'common/utils/utils'
 import { Req } from 'common/types/requests'
@@ -50,7 +50,7 @@ const OrganisationUsagePage: FC = () => {
   ])
 
   const colours = ['#0AADDF', '#27AB95', '#FF9F43', '#EF4D56']
-  const currentPlan = Utils.getPlanName(AccountStore.getActiveOrgPlan())
+  const currentPlan = Utils.getPlanName(getActiveOrganisationPlan() ?? '')
   const orgSubscription = organisation?.subscription
   const isOnFreePlanPeriods =
     planNames.free === currentPlan ||

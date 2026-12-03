@@ -1,3 +1,4 @@
+import { getOrganisationList } from 'common/hooks/useCurrentOrganisation'
 import { getOrganisationProjects } from 'common/hooks/useOrganisationData'
 import {
   getCurrentEnvironment,
@@ -31,6 +32,7 @@ import {
 import Utils from 'common/utils/utils'
 import { sortMultivariateOptions } from 'common/utils/multivariate'
 import Actions from 'common/dispatcher/action-constants'
+import AppActions from 'common/dispatcher/app-actions'
 import Project from 'common/project'
 import flagsmith from '@flagsmith/flagsmith'
 import API from 'project/api'
@@ -106,8 +108,7 @@ const controller = {
     const isFirstFeature =
       !createdFirstFeature &&
       !flagsmith.getTrait('first_feature') &&
-      AccountStore.model &&
-      AccountStore.model.organisations.length === 1 &&
+      getOrganisationList().length === 1 &&
       getOrganisationProjects()?.length === 1 &&
       store.model &&
       (!store.model.features || !store.model.features.length)

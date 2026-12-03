@@ -1,3 +1,4 @@
+import { selectOrganisation } from 'common/account/session'
 import React, {
   FC,
   KeyboardEvent,
@@ -20,7 +21,6 @@ import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import { useGetProjectsQuery } from 'common/services/useProject'
 import { useGetOrganisationsQuery } from 'common/services/useOrganisation'
 import { useHistory } from 'react-router-dom'
-import AppActions from 'common/dispatcher/app-actions'
 import Utils from 'common/utils/utils'
 import { getStore } from 'common/store'
 import { getEnvironments } from 'common/services/useEnvironment'
@@ -246,7 +246,7 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
     }
   }
   const goOrganisation = (organisation: Organisation) => {
-    AppActions.selectOrganisation(organisation.id)
+    selectOrganisation(organisation.id)
     history.push(Utils.getOrganisationHomePage())
     setOpen(false)
   }

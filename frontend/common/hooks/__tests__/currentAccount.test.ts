@@ -1,4 +1,4 @@
-import AccountStore from 'common/stores/account-store'
+import { accountActions } from 'common/accountSlice'
 import {
   getCurrentOrganisation,
   isOrganisationAdmin,
@@ -9,17 +9,12 @@ import { getStore } from 'common/store'
 import { organisationService } from 'common/services/useOrganisation'
 import { setSelectedOrganisationId } from 'common/selectedOrganisationSlice'
 
-jest.mock('common/stores/account-store', () => ({
-  getUser: jest.fn(),
-}))
-
-const store = jest.mocked(AccountStore)
-
 const organisation = (role: Organisation['role']): Organisation => ({
   api_limit_grace_period_used: false,
   api_limit_restriction_enabled: false,
   block_access_to_admin: false,
   created_date: '2026-01-01T00:00:00Z',
+  force_2fa: false,
   id: 1,
   name: 'Acme',
   num_seats: 1,
@@ -95,11 +90,15 @@ describe('getCurrentUser', () => {
     sign_up_type: 'NO_INVITE',
     uuid: 'user-uuid',
   }
-  it.each([
-    ['the user', user, user],
-    ['undefined for null', null, undefined],
-  ])('returns %s', (_, stored, expected) => {
-    store.getUser.mockReturnValue(stored)
-    expect(getCurrentUser()).toEqual(expected)
+  it('returns the signed-in user', () => {
+    getStore().dispatch(
+      accountActions.sessionLoaded({ hasTwoFactor: false, user }),
+    )
+    expect(getCurrentUser()).toEqual(user)
+  })
+
+  it('returns undefined after logout', () => {
+    getStore().dispatch(accountActions.loggedOut())
+    expect(getCurrentUser()).toBeUndefined()
   })
 })

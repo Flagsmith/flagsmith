@@ -1,4 +1,3 @@
-import AppActions from 'common/dispatcher/app-actions'
 import { getStore } from 'common/store'
 import { organisationService } from 'common/services/useOrganisation'
 import { projectService } from 'common/services/useProject'
@@ -16,7 +15,8 @@ import {
   Tag,
 } from 'common/types/responses'
 import { SmartDefaults } from './useSmartDefaults'
-import { createOrganisationViaAccountStore } from './createOrganisationViaAccountStore'
+import { createOrganisation, selectOrganisation } from 'common/account/session'
+import { getStoredOnboardingTargetingKey } from 'common/utils/onboardingEntry'
 import {
   createOnboardingFlag,
   ensureOnboardingVariation,
@@ -57,13 +57,19 @@ async function ensureOrganisation(
   { defaults, existingOrg }: BootstrapInput,
 ): Promise<ExistingOrg> {
   // Create only when the user has none: the plan org cap rejects extra creates
-  // with a 403. Goes through AccountStore so the shell adopts the new org.
+  // with a 403. Goes through the session so the shell adopts the new org.
   if (existingOrg) {
     return existingOrg
   }
   const name = defaults.orgName || DEFAULT_ORG_NAME
-  const id = await createOrganisationViaAccountStore(name)
-  AppActions.selectOrganisation(id)
+  const id = await createOrganisation(
+    name,
+    getStoredOnboardingTargetingKey() ?? undefined,
+  )
+  if (id === undefined) {
+    throw new Error('Failed to create organisation')
+  }
+  selectOrganisation(id)
   store.dispatch(
     organisationService.util.invalidateTags([
       { id: 'LIST', type: 'Organisation' },

@@ -1,11 +1,12 @@
-import AccountStore from 'common/stores/account-store'
-import { AccountModel } from 'common/types/responses'
-import useAccountStoreUpdates from './useAccountStoreUpdates'
+import { useSelector } from 'react-redux'
+import { getStore, StoreStateType } from 'common/store'
+import { SessionUser } from 'common/accountSlice'
 
-export const getCurrentUser = (): AccountModel | undefined =>
-  AccountStore.getUser() ?? undefined
+const selectCurrentUser = (state: StoreStateType): SessionUser | undefined =>
+  state.account.user ?? undefined
 
-export const useCurrentUser = (): AccountModel | undefined => {
-  useAccountStoreUpdates()
-  return getCurrentUser()
-}
+export const getCurrentUser = (): SessionUser | undefined =>
+  selectCurrentUser(getStore().getState())
+
+export const useCurrentUser = (): SessionUser | undefined =>
+  useSelector(selectCurrentUser)

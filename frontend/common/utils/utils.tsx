@@ -1,4 +1,8 @@
-import AccountStore from 'common/stores/account-store'
+import { getCurrentUser } from 'common/hooks/useCurrentUser'
+import {
+  getActiveOrganisationPlan,
+  getOrganisationPlans,
+} from 'common/hooks/useCurrentOrganisation'
 import { getCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import { getCurrentProject } from 'common/hooks/useCurrentProject'
 import Project from 'common/project'
@@ -115,7 +119,7 @@ const Utils = Object.assign({}, BaseUtils, {
     return (
       !Utils.getFlagsmithHasFeature('disable_create_org') &&
       (!Project.superUserCreateOnly ||
-        (Project.superUserCreateOnly && AccountStore.isSuper()))
+        (Project.superUserCreateOnly && !!getCurrentUser()?.is_superuser))
     )
   },
 
@@ -372,7 +376,7 @@ const Utils = Object.assign({}, BaseUtils, {
     return EnvironmentPermissionDescriptions.UPDATE_FEATURE_STATE
   },
   getNextPlan: () => {
-    const currentPlan = Utils.getPlanName(AccountStore.getActiveOrgPlan())
+    const currentPlan = Utils.getPlanName(getActiveOrganisationPlan() ?? '')
     if (currentPlan !== planNames.enterprise && !Utils.isSaas()) {
       return planNames.enterprise
     }
@@ -476,10 +480,10 @@ const Utils = Object.assign({}, BaseUtils, {
     const isOrgPermission = feature !== '2FA'
     let plans
     if (isOrgPermission) {
-      const activeOrgPlan = AccountStore.getActiveOrgPlan()
+      const activeOrgPlan = getActiveOrganisationPlan()
       plans = activeOrgPlan ? [activeOrgPlan] : null
     } else {
-      plans = AccountStore.getPlans()
+      plans = getOrganisationPlans()
     }
 
     if (!plans || !plans.length) {
@@ -648,7 +652,7 @@ const Utils = Object.assign({}, BaseUtils, {
     return false
   },
   isOrgOnFreePlan: (): boolean =>
-    Utils.getPlanName(AccountStore.getActiveOrgPlan()) === planNames.free,
+    Utils.getPlanName(getActiveOrganisationPlan() ?? '') === planNames.free,
   isSaas: () => selectBuildVersion(getStore().getState())?.backend?.is_saas,
 
   isValidNumber(value: any) {

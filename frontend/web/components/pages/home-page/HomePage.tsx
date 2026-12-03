@@ -1,3 +1,9 @@
+import { useAccount } from 'common/hooks/useAccount'
+import { accountActions } from 'common/accountSlice'
+import { getStore } from 'common/store'
+import { login, register } from 'common/account/session'
+import AppLoader from 'components/AppLoader'
+import { oauthLogin } from 'common/account/session'
 import React, {
   ChangeEvent,
   FC,
@@ -28,13 +34,9 @@ import API from 'project/api'
 import Utils from 'common/utils/utils'
 // @ts-ignore
 import data from 'common/data/base/_data'
-import AppActions from 'common/dispatcher/app-actions'
 import GoogleButton from 'components/GoogleButton'
 import SamlForm from 'components/SamlForm'
-import AccountProvider from 'common/providers/AccountProvider'
-import AccountStore from 'common/stores/account-store'
 import { useCurrentUser } from 'common/hooks/useCurrentUser'
-import { LoginRequest, RegisterRequest } from 'common/types/requests'
 import { useGetBuildVersionQuery } from 'common/services/useBuildVersion'
 import { useUTMs } from 'common/useUTMs'
 import useSignupExperiment from 'common/useSignupExperiment'
@@ -43,6 +45,17 @@ import { storageGet } from 'common/safeLocalStorage'
 type LoginLocationState = { isGettingStarted?: boolean } | undefined
 type EmailFieldError = string | string[]
 type EmailError = { email?: EmailFieldError } | undefined
+// What the auth endpoints return for a failed form: field errors or a detail.
+type FormError = {
+  email?: EmailFieldError
+  password?: string[]
+  first_name?: string[]
+  last_name?: string[]
+  detail?: unknown
+  [key: string]: unknown
+}
+const isFormError = (error: unknown): error is FormError =>
+  !!error && typeof error === 'object' && !Array.isArray(error)
 
 // The error object never clears itself, so it only applies while the field still
 // holds the address it was about. Case-insensitive to match the API's iexact.
@@ -100,6 +113,12 @@ const RedirectWhenTaken: FC<{ taken: boolean; onTaken: () => void }> = ({
 const HomePage: React.FC = () => {
   const user = useCurrentUser()
   const history = useHistory()
+  const { error, lastLoginEmail, pendingEmailVerification, status } =
+    useAccount()
+  const isLoading = status === 'loading'
+  const isSaving = status === 'saving'
+  const formError = isFormError(error) ? error : undefined
+  const errorDetail = formError?.detail
   const location = useLocation()
   const [googleReady, setGoogleReady] = useState(false)
   const [allRequirementsMet, setAllRequirementsMet] = useState(false)
@@ -159,14 +178,14 @@ const HomePage: React.FC = () => {
       const oauthParams = parts[1]
       if (oauthParams && oauthParams.includes('google')) {
         const access_token = params.code
-        AppActions.oauthLogin('google', {
+        oauthLogin('google', {
           access_token,
           marketing_consent_given: marketingConsentGiven,
           ...(oAuthUtms && { utm_data: oAuthUtms }),
         })
       } else if (oauthParams && oauthParams.includes('github')) {
         const access_token = params.code
-        AppActions.oauthLogin('github', {
+        oauthLogin('github', {
           access_token,
           marketing_consent_given: marketingConsentGiven,
           ...(oAuthUtms && { utm_data: oAuthUtms }),
@@ -185,7 +204,7 @@ const HomePage: React.FC = () => {
     if (document.location.href.includes('saml')) {
       const access_token = params.code
       if (access_token) {
-        AppActions.oauthLogin('saml', {
+        oauthLogin('saml', {
           access_token,
           marketing_consent_given: marketingConsentGiven,
         })
@@ -237,13 +256,19 @@ const HomePage: React.FC = () => {
   // Pushed rather than replaced, so Back returns to the signup form with what
   // was typed still in it.
   useEffect(() => {
-    if (requiresEmailVerification(AccountStore.error)) {
+    if (requiresEmailVerification(formError)) {
       // Sticky until a successful load, so clear it or returning here would
       // redirect straight back out.
-      AccountStore.error = null
-      history.replace('/check-email', { email: AccountStore.lastLoginEmail })
+      getStore().dispatch(accountActions.accountFailed(null))
+      history.replace('/check-email', { email: lastLoginEmail })
     }
-  }, [history])
+  }, [formError, history, lastLoginEmail])
+
+  useEffect(() => {
+    if (pendingEmailVerification) {
+      history.push('/check-email', { email: pendingEmailVerification })
+    }
+  }, [history, pendingEmailVerification])
 
   const goToLoginAsRegistered = useCallback(() => {
     setEmailAlreadyRegistered(true)
@@ -374,489 +399,449 @@ const HomePage: React.FC = () => {
       )
     }
   }
+  if (isLoading) {
+    return <AppLoader />
+  }
   return (
-    <AccountProvider
-      onSave={() => {
-        const pendingEmail = AccountStore.pendingEmailVerification
-        if (pendingEmail) {
-          history.push('/check-email', { email: pendingEmail })
-        }
-      }}
+    <div
+      id='login-page'
+      style={{ flexDirection: 'column' }}
+      className='fullscreen-container bg-light200'
     >
-      {(
-        {
-          error,
-          isLoading,
-          isSaving,
-        }: { error?: any; isLoading: boolean; isSaving: boolean },
-        {
-          login,
-          register,
-        }: {
-          register: (data: RegisterRequest, isInvite: boolean) => void
-          login: (data: LoginRequest & { isGettingStarted?: boolean }) => void
-        },
-      ) => (
-        <div
-          id='login-page'
-          style={{ flexDirection: 'column' }}
-          className='fullscreen-container bg-light200'
-        >
-          <div className='mb-4'>
-            <NavIconSmall className='signup-icon' />
+      <div className='mb-4'>
+        <NavIconSmall className='signup-icon' />
+      </div>
+      <div className='container mb-4'>
+        {isSignup ? (
+          <div className='text-center mb-4'>
+            <h3>It's free to get started.</h3>
+            {!isInvite && (
+              <>
+                <p className='mb-0'>
+                  We have a 100% free for life plan for smaller projects.
+                </p>
+                <Button
+                  theme='text'
+                  className='pt-3 fw-bold'
+                  href='https://flagsmith.com/pricing'
+                  target='_blank'
+                >
+                  Check out our Pricing
+                </Button>
+              </>
+            )}
           </div>
-          <div className='container mb-4'>
-            {isSignup ? (
-              <div className='text-center mb-4'>
-                <h3>It's free to get started.</h3>
-                {!isInvite && (
-                  <>
-                    <p className='mb-0'>
-                      We have a 100% free for life plan for smaller projects.
-                    </p>
-                    <Button
-                      theme='text'
-                      className='pt-3 fw-bold'
-                      href='https://flagsmith.com/pricing'
-                      target='_blank'
-                    >
-                      Check out our Pricing
-                    </Button>
-                  </>
-                )}
+        ) : (
+          <div className='text-center mb-4'>
+            <h3>Sign in to Flagsmith</h3>
+            {!!oauths.length && (
+              <p>Log in to your account with one of these services.</p>
+            )}
+          </div>
+        )}
+        <div className='row'>
+          <div className='col-md-6 offset-md-3'>
+            {disableSignup ? (
+              <div id='sign-up'>
+                <Card>
+                  To join an organisation please contact your administrator for
+                  an invite link.
+                  <div>
+                    <Link id='existing-member-btn' to={`/login${redirect}`}>
+                      <Button theme='text' className='mt-2 pb-3 pt-2'>
+                        Already a member?
+                      </Button>
+                    </Link>
+                  </div>
+                </Card>
               </div>
             ) : (
-              <div className='text-center mb-4'>
-                <h3>Sign in to Flagsmith</h3>
-                {!!oauths.length && (
-                  <p>Log in to your account with one of these services.</p>
-                )}
-              </div>
-            )}
-            <div className='row'>
-              <div className='col-md-6 offset-md-3'>
-                {disableSignup ? (
-                  <div id='sign-up'>
-                    <Card>
-                      To join an organisation please contact your administrator
-                      for an invite link.
-                      <div>
-                        <Link id='existing-member-btn' to={`/login${redirect}`}>
-                          <Button theme='text' className='mt-2 pb-3 pt-2'>
-                            Already a member?
-                          </Button>
-                        </Link>
-                      </div>
-                    </Card>
-                  </div>
-                ) : (
-                  <div id='sign-up'>
-                    {!isSignup ? (
+              <div id='sign-up'>
+                {!isSignup ? (
+                  <>
+                    <Card
+                      className='mb-3 bg-body p-3'
+                      contentClassName={classNames('d-flex flex-column gap-3', {
+                        'bg-light200': preventEmailPassword,
+                      })}
+                    >
                       <>
-                        <Card
-                          className='mb-3 bg-body p-3'
-                          contentClassName={classNames(
-                            'd-flex flex-column gap-3',
-                            { 'bg-light200': preventEmailPassword },
-                          )}
-                        >
-                          <>
-                            {!!oauths.length && (
-                              <div className='d-flex flex-column flex-xl-row justify-content-center gap-2'>
-                                {oauths}
-                              </div>
-                            )}
-                            {!preventEmailPassword && (
-                              <form
-                                key='login'
-                                id='form'
-                                name='form'
-                                onSubmit={(e) => {
-                                  e.preventDefault()
-                                  setEmailAlreadyRegistered(false)
-                                  login({ email, isGettingStarted, password })
-                                }}
-                              >
-                                {emailAlreadyRegistered && (
-                                  <div className='notification d-flex align-items-center justify-content-center gap-2 mb-3'>
-                                    <span className='notification__icon d-flex'>
-                                      <Icon name='info-outlined' width={20} />
-                                    </span>
-                                    <p className='notification__text mb-0'>
-                                      You already have an account, log in to
-                                      continue
-                                    </p>
-                                  </div>
-                                )}
-                                {passwordChanged && (
-                                  <div className='notification d-flex align-items-center justify-content-center gap-2 mb-3'>
-                                    <span className='notification__icon d-flex'>
-                                      <Icon name='info-outlined' width={20} />
-                                    </span>
-                                    <p className='notification__text mb-0'>
-                                      Your password has been changed, log in
-                                      again to continue
-                                    </p>
-                                  </div>
-                                )}
-                                {isInvite && !emailAlreadyRegistered && (
-                                  <div className='notification d-flex align-items-center justify-content-center gap-2 mb-3'>
-                                    <span className='notification__icon d-flex'>
-                                      <Icon name='info-outlined' width={20} />
-                                    </span>
-                                    <p className='notification__text mb-0'>
-                                      Log in to accept your invite
-                                    </p>
-                                  </div>
-                                )}
-                                <fieldset id='details'>
-                                  <InputGroup
-                                    title='Email Address / Username'
-                                    data-test='email'
-                                    // Controlled so an address carried from signup
-                                    // is visible, not just held in state.
-                                    value={email}
-                                    inputProps={{
-                                      className: 'full-width',
-                                      error: emailAlreadyRegistered
-                                        ? undefined
-                                        : error?.email,
-                                      name: 'email',
-                                    }}
-                                    onChange={(
-                                      e: ChangeEvent<HTMLInputElement>,
-                                    ) => setEmail(Utils.safeParseEventValue(e))}
-                                    className='input-default full-width mb-4'
-                                    type='text'
-                                    id='email'
-                                  />
-                                  <InputGroup
-                                    title='Password'
-                                    inputProps={{
-                                      autoComplete: 'on',
-                                      className: 'full-width',
-                                      error: error?.password,
-                                      name: 'password',
-                                    }}
-                                    onChange={(
-                                      e: ChangeEvent<HTMLInputElement>,
-                                    ) =>
-                                      setPassword(Utils.safeParseEventValue(e))
-                                    }
-                                    className='input-default full-width mb-2'
-                                    type='password'
-                                    data-test='password'
-                                    id='password'
-                                    value={password}
-                                  />
-                                  {!disableForgotPassword && (
-                                    <div className='d-flex justify-content-end mb-2'>
-                                      <Link
-                                        tabIndex={-1}
-                                        to={`/password-recovery${redirect}`}
-                                        onClick={showForgotPassword}
-                                      >
-                                        <Button
-                                          theme='text'
-                                          tabIndex={-1}
-                                          type='button'
-                                          className='fs-small'
-                                        >
-                                          Forgot password
-                                        </Button>
-                                      </Link>
-                                    </div>
-                                  )}
-                                  <div className='form-cta'>
-                                    <Button
-                                      id='login-btn'
-                                      disabled={isLoading || isSaving}
-                                      type='submit'
-                                      className='mt-3 px-4 full-width'
-                                    >
-                                      Log in
-                                    </Button>
-                                  </div>
-                                </fieldset>
-                                {!emailAlreadyRegistered &&
-                                  !requiresEmailVerification(
-                                    AccountStore.error,
-                                  ) &&
-                                  (AccountStore.error || samlError) && (
-                                    <div
-                                      id='error-alert'
-                                      className='mt-3 font-weight-medium'
-                                    >
-                                      <ErrorMessage
-                                        error={
-                                          typeof AccountStore.error === 'string'
-                                            ? AccountStore.error
-                                            : 'Please check your details and try again'
-                                        }
-                                      />
-                                    </div>
-                                  )}
-                              </form>
-                            )}
-                          </>
-                        </Card>
-                        {!preventSignup && (
-                          <div>
-                            {!preventEmailPassword && (
-                              <Row className='justify-content-center'>
-                                Creating a new account is easy{' '}
-                                <Link
-                                  id='existing-member-btn'
-                                  to={`/signup${redirect}`}
-                                >
-                                  <Button
-                                    theme='text'
-                                    data-test='jsSignup'
-                                    className='ml-1 fw-bold'
-                                  >
-                                    Sign up
-                                  </Button>
-                                </Link>
-                              </Row>
-                            )}
+                        {!!oauths.length && (
+                          <div className='d-flex flex-column flex-xl-row justify-content-center gap-2'>
+                            {oauths}
                           </div>
                         )}
+                        {!preventEmailPassword && (
+                          <form
+                            key='login'
+                            id='form'
+                            name='form'
+                            onSubmit={(e) => {
+                              e.preventDefault()
+                              setEmailAlreadyRegistered(false)
+                              login({ email, isGettingStarted, password })
+                            }}
+                          >
+                            {emailAlreadyRegistered && (
+                              <div className='notification d-flex align-items-center justify-content-center gap-2 mb-3'>
+                                <span className='notification__icon d-flex'>
+                                  <Icon name='info-outlined' width={20} />
+                                </span>
+                                <p className='notification__text mb-0'>
+                                  You already have an account, log in to
+                                  continue
+                                </p>
+                              </div>
+                            )}
+                            {passwordChanged && (
+                              <div className='notification d-flex align-items-center justify-content-center gap-2 mb-3'>
+                                <span className='notification__icon d-flex'>
+                                  <Icon name='info-outlined' width={20} />
+                                </span>
+                                <p className='notification__text mb-0'>
+                                  Your password has been changed, log in again
+                                  to continue
+                                </p>
+                              </div>
+                            )}
+                            {isInvite && !emailAlreadyRegistered && (
+                              <div className='notification d-flex align-items-center justify-content-center gap-2 mb-3'>
+                                <span className='notification__icon d-flex'>
+                                  <Icon name='info-outlined' width={20} />
+                                </span>
+                                <p className='notification__text mb-0'>
+                                  Log in to accept your invite
+                                </p>
+                              </div>
+                            )}
+                            <fieldset id='details'>
+                              <InputGroup
+                                title='Email Address / Username'
+                                data-test='email'
+                                // Controlled so an address carried from signup
+                                // is visible, not just held in state.
+                                value={email}
+                                inputProps={{
+                                  className: 'full-width',
+                                  error: emailAlreadyRegistered
+                                    ? undefined
+                                    : formError?.email,
+                                  name: 'email',
+                                }}
+                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                  setEmail(Utils.safeParseEventValue(e))
+                                }
+                                className='input-default full-width mb-4'
+                                type='text'
+                                id='email'
+                              />
+                              <InputGroup
+                                title='Password'
+                                inputProps={{
+                                  autoComplete: 'on',
+                                  className: 'full-width',
+                                  error: formError?.password,
+                                  name: 'password',
+                                }}
+                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                  setPassword(Utils.safeParseEventValue(e))
+                                }
+                                className='input-default full-width mb-2'
+                                type='password'
+                                data-test='password'
+                                id='password'
+                                value={password}
+                              />
+                              {!disableForgotPassword && (
+                                <div className='d-flex justify-content-end mb-2'>
+                                  <Link
+                                    tabIndex={-1}
+                                    to={`/password-recovery${redirect}`}
+                                    onClick={showForgotPassword}
+                                  >
+                                    <Button
+                                      theme='text'
+                                      tabIndex={-1}
+                                      type='button'
+                                      className='fs-small'
+                                    >
+                                      Forgot password
+                                    </Button>
+                                  </Link>
+                                </div>
+                              )}
+                              <div className='form-cta'>
+                                <Button
+                                  id='login-btn'
+                                  disabled={isLoading || isSaving}
+                                  type='submit'
+                                  className='mt-3 px-4 full-width'
+                                >
+                                  Log in
+                                </Button>
+                              </div>
+                            </fieldset>
+                            {!emailAlreadyRegistered &&
+                              !requiresEmailVerification(formError) &&
+                              (error || samlError) && (
+                                <div
+                                  id='error-alert'
+                                  className='mt-3 font-weight-medium'
+                                >
+                                  <ErrorMessage
+                                    error={
+                                      typeof error === 'string'
+                                        ? error
+                                        : 'Please check your details and try again'
+                                    }
+                                  />
+                                </div>
+                              )}
+                          </form>
+                        )}
                       </>
-                    ) : (
-                      <>
-                        <Card
-                          className='mb-3 bg-body p-3'
-                          contentClassName={classNames(
-                            'd-flex flex-column gap-3',
-                            { 'bg-light200': preventEmailPassword },
-                          )}
-                        >
-                          {!!oauths.length && (
-                            <div className='row row-gap-2'>{oauths}</div>
-                          )}
-                          {!preventEmailPassword && (
-                            <form
-                              key='signup'
-                              id='form'
-                              name='form'
-                              onSubmit={(e) => {
-                                e.preventDefault()
-                                const isInvite =
-                                  document.location.href.indexOf('invite') !==
-                                  -1
-                                setSubmittedEmail(email)
-                                const signupAnonymousId =
-                                  signupVariant &&
-                                  storageGet('signup_anonymous_id')
-                                register(
-                                  {
-                                    email,
-                                    first_name: firstName,
-                                    last_name: lastName,
-                                    marketing_consent_given:
-                                      marketingConsentGiven,
-                                    password,
-                                    ...(utms && { utm_data: utms }),
-                                    ...(signupAnonymousId && {
-                                      signup_anonymous_id: signupAnonymousId,
-                                    }),
-                                  },
-                                  isInvite,
-                                )
-                              }}
+                    </Card>
+                    {!preventSignup && (
+                      <div>
+                        {!preventEmailPassword && (
+                          <Row className='justify-content-center'>
+                            Creating a new account is easy{' '}
+                            <Link
+                              id='existing-member-btn'
+                              to={`/signup${redirect}`}
                             >
-                              <RedirectWhenTaken
-                                taken={isEmailTaken(
-                                  error,
+                              <Button
+                                theme='text'
+                                data-test='jsSignup'
+                                className='ml-1 fw-bold'
+                              >
+                                Sign up
+                              </Button>
+                            </Link>
+                          </Row>
+                        )}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Card
+                      className='mb-3 bg-body p-3'
+                      contentClassName={classNames('d-flex flex-column gap-3', {
+                        'bg-light200': preventEmailPassword,
+                      })}
+                    >
+                      {!!oauths.length && (
+                        <div className='row row-gap-2'>{oauths}</div>
+                      )}
+                      {!preventEmailPassword && (
+                        <form
+                          key='signup'
+                          id='form'
+                          name='form'
+                          onSubmit={(e) => {
+                            e.preventDefault()
+                            const isInvite =
+                              document.location.href.indexOf('invite') !== -1
+                            setSubmittedEmail(email)
+                            const signupAnonymousId =
+                              signupVariant && storageGet('signup_anonymous_id')
+                            register({
+                              email,
+                              first_name: firstName,
+                              last_name: lastName,
+                              marketing_consent_given: marketingConsentGiven,
+                              password,
+                              ...(utms && { utm_data: utms }),
+                              ...(signupAnonymousId && {
+                                signup_anonymous_id: signupAnonymousId,
+                              }),
+                            })
+                          }}
+                        >
+                          <RedirectWhenTaken
+                            taken={isEmailTaken(
+                              formError,
+                              email,
+                              submittedEmail,
+                              isSaving,
+                            )}
+                            onTaken={goToLoginAsRegistered}
+                          />
+                          {formError && !hasFieldError(formError) && (
+                            <Row>
+                              <div
+                                id='error-alert'
+                                className='font-weight-medium'
+                              >
+                                <ErrorMessage
+                                  error={
+                                    typeof errorDetail === 'string'
+                                      ? errorDetail
+                                      : 'Please check your details and try again'
+                                  }
+                                />
+                              </div>
+                            </Row>
+                          )}
+                          {isInvite && (
+                            <div className='notification d-flex align-items-center justify-content-center gap-2 mb-3'>
+                              <span className='notification__icon d-flex'>
+                                <Icon name='info-outlined' width={20} />
+                              </span>
+                              <p className='notification__text mb-0'>
+                                Create an account to accept your invite
+                              </p>
+                            </div>
+                          )}
+                          <fieldset id='details'>
+                            <InputGroup
+                              title='First Name'
+                              data-test='firstName'
+                              inputProps={{
+                                className: 'full-width',
+                                error: formError && formError.first_name,
+                                name: 'firstName',
+                              }}
+                              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                setFirstName(Utils.safeParseEventValue(e))
+                              }
+                              className='input-default full-width'
+                              type='text'
+                              id='firstName'
+                              value={firstName}
+                            />
+                            <InputGroup
+                              title='Last Name'
+                              data-test='lastName'
+                              inputProps={{
+                                className: 'full-width',
+                                error: formError && formError.last_name,
+                                name: 'lastName',
+                              }}
+                              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                setLastName(Utils.safeParseEventValue(e))
+                              }
+                              className='input-default full-width'
+                              type='text'
+                              id='lastName'
+                              value={lastName}
+                            />
+                            <InputGroup
+                              title='Email Address'
+                              data-test='email'
+                              inputProps={{
+                                autoComplete: 'on',
+                                className: 'full-width',
+                                error: currentEmailError(
+                                  formError,
                                   email,
                                   submittedEmail,
                                   isSaving,
-                                )}
-                                onTaken={goToLoginAsRegistered}
-                              />
-                              {error && !hasFieldError(error) && (
-                                <Row>
-                                  <div
-                                    id='error-alert'
-                                    className='font-weight-medium'
-                                  >
-                                    <ErrorMessage
-                                      error={
-                                        typeof AccountStore.error?.detail ===
-                                        'string'
-                                          ? AccountStore.error.detail
-                                          : 'Please check your details and try again'
-                                      }
-                                    />
-                                  </div>
-                                </Row>
-                              )}
-                              {isInvite && (
-                                <div className='notification d-flex align-items-center justify-content-center gap-2 mb-3'>
-                                  <span className='notification__icon d-flex'>
-                                    <Icon name='info-outlined' width={20} />
-                                  </span>
-                                  <p className='notification__text mb-0'>
-                                    Create an account to accept your invite
-                                  </p>
-                                </div>
-                              )}
-                              <fieldset id='details'>
-                                <InputGroup
-                                  title='First Name'
-                                  data-test='firstName'
-                                  inputProps={{
-                                    className: 'full-width',
-                                    error: error && error.first_name,
-                                    name: 'firstName',
-                                  }}
-                                  onChange={(
-                                    e: ChangeEvent<HTMLInputElement>,
-                                  ) =>
-                                    setFirstName(Utils.safeParseEventValue(e))
-                                  }
-                                  className='input-default full-width'
-                                  type='text'
-                                  id='firstName'
-                                  value={firstName}
-                                />
-                                <InputGroup
-                                  title='Last Name'
-                                  data-test='lastName'
-                                  inputProps={{
-                                    className: 'full-width',
-                                    error: error && error.last_name,
-                                    name: 'lastName',
-                                  }}
-                                  onChange={(
-                                    e: ChangeEvent<HTMLInputElement>,
-                                  ) =>
-                                    setLastName(Utils.safeParseEventValue(e))
-                                  }
-                                  className='input-default full-width'
-                                  type='text'
-                                  id='lastName'
-                                  value={lastName}
-                                />
-                                <InputGroup
-                                  title='Email Address'
-                                  data-test='email'
-                                  inputProps={{
-                                    autoComplete: 'on',
-                                    className: 'full-width',
-                                    error: currentEmailError(
-                                      error,
-                                      email,
-                                      submittedEmail,
-                                      isSaving,
-                                    ),
-                                    name: 'email',
-                                  }}
-                                  onChange={(
-                                    e: ChangeEvent<HTMLInputElement>,
-                                  ) => setEmail(Utils.safeParseEventValue(e))}
-                                  className='input-default full-width'
-                                  type='email'
-                                  id='email'
-                                  value={email}
-                                />
-                                {blockGenericEmailDomain ? (
-                                  <ErrorMessage error='Please use your work email address to create your account.' />
-                                ) : (
-                                  isFreeEmailDomain(email) && (
-                                    <InfoMessage>
-                                      Signing up with a work email makes it
-                                      easier for co-workers to join your
-                                      Flagsmith organisation.
-                                    </InfoMessage>
-                                  )
-                                )}
-                                <InputGroup
-                                  title='Password'
-                                  data-test='password'
-                                  inputProps={{
-                                    className: 'full-width',
-                                    error: error && error.password,
-                                    name: 'password',
-                                  }}
-                                  onChange={(
-                                    e: ChangeEvent<HTMLInputElement>,
-                                  ) =>
-                                    setPassword(Utils.safeParseEventValue(e))
-                                  }
-                                  className='input-default full-width'
-                                  type='password'
-                                  id='password'
-                                  value={password}
-                                />
-                                <PasswordRequirements
-                                  password={password}
-                                  onRequirementsMet={handleRequirementsMet}
-                                />
-                                <div className='form-cta'>
-                                  <Button
-                                    data-test='signup-btn'
-                                    name='signup-btn'
-                                    disabled={
-                                      isLoading ||
-                                      isSaving ||
-                                      !allRequirementsMet ||
-                                      !firstName.trim() ||
-                                      !lastName.trim() ||
-                                      blockGenericEmailDomain
-                                    }
-                                    className='px-4 mt-3 full-width'
-                                    type='submit'
-                                  >
-                                    Create Account
-                                  </Button>
-                                </div>
-                              </fieldset>
-                            </form>
-                          )}
-                        </Card>
-                        <Row className='justify-content-center'>
-                          Have an account?{' '}
-                          <Button
-                            theme='text'
-                            className='ml-1 fw-bold'
-                            href={`/login${redirect}`}
-                          >
-                            Log in
-                          </Button>
-                        </Row>
-                      </>
-                    )}
-                  </div>
+                                ),
+                                name: 'email',
+                              }}
+                              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                setEmail(Utils.safeParseEventValue(e))
+                              }
+                              className='input-default full-width'
+                              type='email'
+                              id='email'
+                              value={email}
+                            />
+                            {blockGenericEmailDomain ? (
+                              <ErrorMessage error='Please use your work email address to create your account.' />
+                            ) : (
+                              isFreeEmailDomain(email) && (
+                                <InfoMessage>
+                                  Signing up with a work email makes it easier
+                                  for co-workers to join your Flagsmith
+                                  organisation.
+                                </InfoMessage>
+                              )
+                            )}
+                            <InputGroup
+                              title='Password'
+                              data-test='password'
+                              inputProps={{
+                                className: 'full-width',
+                                error: formError && formError.password,
+                                name: 'password',
+                              }}
+                              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                                setPassword(Utils.safeParseEventValue(e))
+                              }
+                              className='input-default full-width'
+                              type='password'
+                              id='password'
+                              value={password}
+                            />
+                            <PasswordRequirements
+                              password={password}
+                              onRequirementsMet={handleRequirementsMet}
+                            />
+                            <div className='form-cta'>
+                              <Button
+                                data-test='signup-btn'
+                                name='signup-btn'
+                                disabled={
+                                  isLoading ||
+                                  isSaving ||
+                                  !allRequirementsMet ||
+                                  !firstName.trim() ||
+                                  !lastName.trim() ||
+                                  blockGenericEmailDomain
+                                }
+                                className='px-4 mt-3 full-width'
+                                type='submit'
+                              >
+                                Create Account
+                              </Button>
+                            </div>
+                          </fieldset>
+                        </form>
+                      )}
+                    </Card>
+                    <Row className='justify-content-center'>
+                      Have an account?{' '}
+                      <Button
+                        theme='text'
+                        className='ml-1 fw-bold'
+                        href={`/login${redirect}`}
+                      >
+                        Log in
+                      </Button>
+                    </Row>
+                  </>
                 )}
               </div>
-              <div className='mt-4 text-center text-small text-muted'>
-                By signing up you agree to our{' '}
-                <a
-                  style={{ opacity: 0.8 }}
-                  target='_blank'
-                  className='text-small'
-                  href='https://flagsmith.com/terms-of-service/'
-                  rel='noreferrer'
-                >
-                  Terms of Service
-                </a>{' '}
-                and{' '}
-                <a
-                  style={{ opacity: 0.8 }}
-                  target='_blank'
-                  className='text-small'
-                  href='https://flagsmith.com/privacy-policy/'
-                  rel='noreferrer'
-                >
-                  Privacy Policy
-                </a>
-              </div>
-            </div>
+            )}
+          </div>
+          <div className='mt-4 text-center text-small text-muted'>
+            By signing up you agree to our{' '}
+            <a
+              style={{ opacity: 0.8 }}
+              target='_blank'
+              className='text-small'
+              href='https://flagsmith.com/terms-of-service/'
+              rel='noreferrer'
+            >
+              Terms of Service
+            </a>{' '}
+            and{' '}
+            <a
+              style={{ opacity: 0.8 }}
+              target='_blank'
+              className='text-small'
+              href='https://flagsmith.com/privacy-policy/'
+              rel='noreferrer'
+            >
+              Privacy Policy
+            </a>
           </div>
         </div>
-      )}
-    </AccountProvider>
+      </div>
+    </div>
   )
 }
 

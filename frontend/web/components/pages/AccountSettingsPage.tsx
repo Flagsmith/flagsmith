@@ -1,3 +1,5 @@
+import { logout } from 'common/account/session'
+import { needsForcedTwoFactor, useAccount } from 'common/hooks/useAccount'
 import React, { FC, useEffect, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import ErrorMessage from 'components/ErrorMessage'
@@ -16,12 +18,10 @@ import ConfirmDeleteAccount from 'components/modals/ConfirmDeleteAccount'
 import PageTitle from 'components/PageTitle'
 import InfoMessage from 'components/InfoMessage'
 import Setting from 'components/Setting'
-import AccountStore from 'common/stores/account-store'
 import { useCurrentUser } from 'common/hooks/useCurrentUser'
 import DarkModeSwitch from 'components/DarkModeSwitch'
 import SettingTitle from 'components/SettingTitle'
 import InputGroup from 'components/base/forms/InputGroup'
-import AppActions from 'common/dispatcher/app-actions'
 // @ts-ignore
 import Project from 'common/project'
 import { PASSWORD_CHANGED_SESSION_KEY } from 'common/constants'
@@ -29,6 +29,7 @@ import flagsmith from '@flagsmith/flagsmith'
 import { AuthType } from 'common/types/responses'
 
 const AccountSettingsPage: FC = () => {
+  const account = useAccount()
   const user = useCurrentUser()
   const [firstName, setFirstName] = useState<string>(user?.first_name || '')
   const [lastName, setLastName] = useState<string>(user?.last_name || '')
@@ -112,7 +113,7 @@ const AccountSettingsPage: FC = () => {
       destructive: true,
       onYes: () => {
         _data.delete(`${Project.api}auth/token/`).then(() => {
-          AppActions.logout()
+          logout()
         })
       },
       title: 'Invalidate Token',
@@ -165,7 +166,7 @@ const AccountSettingsPage: FC = () => {
             // Changing the password revokes the auth token on every device,
             // including this one, so log out to show the login page.
             sessionStorage.setItem(PASSWORD_CHANGED_SESSION_KEY, 'true')
-            AppActions.logout()
+            logout()
           })
           .catch(() => {
             setIsSaving(false)
@@ -179,7 +180,7 @@ const AccountSettingsPage: FC = () => {
     })
   }
 
-  const forced2Factor = AccountStore.forced2Factor()
+  const forced2Factor = needsForcedTwoFactor(account)
   const lastUserOrganisations =
     organisations.length >= 1
       ? organisations?.filter((o: any) => o?.num_seats == 1)
@@ -202,11 +203,7 @@ const AccountSettingsPage: FC = () => {
     <div className='app-container container'>
       <PageTitle
         cta={
-          <Button
-            id='logout-link'
-            theme='secondary'
-            onClick={AppActions.logout}
-          >
+          <Button id='logout-link' theme='secondary' onClick={logout}>
             Log Out
           </Button>
         }
@@ -240,7 +237,7 @@ const AccountSettingsPage: FC = () => {
                           <ChangeEmailAddress
                             onComplete={() => {
                               closeModal()
-                              AppActions.logout()
+                              logout()
                             }}
                           />,
                           'p-0',

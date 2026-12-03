@@ -7,9 +7,7 @@ import Input from 'components/base/forms/Input'
 import InputGroup from 'components/base/forms/InputGroup'
 import PanelSearch from 'components/PanelSearch'
 import CodeHelp from 'components/CodeHelp'
-import AccountStore from 'common/stores/account-store'
 import Tooltip from 'components/Tooltip'
-import AccountProvider from 'common/providers/AccountProvider'
 import Panel from 'components/base/grid/Panel'
 import { checkmarkCircle } from 'ionicons/icons'
 import { IonIcon } from '@ionic/react'
@@ -26,8 +24,6 @@ window.AppActions = AppActions
 window.Actions = Actions
 window.ES6Component = ES6Component
 
-window.AccountProvider = AccountProvider
-window.AccountStore = AccountStore
 window.FeatureListProvider = FeatureListProvider
 
 window.Paging = Paging

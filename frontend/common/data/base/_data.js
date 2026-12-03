@@ -68,6 +68,10 @@ export default {
     return this._request('get', url, data || null, headers)
   },
 
+  // Set by the session module; importing it here would create a cycle.
+  /** @type {null | (() => void)} */
+  onUnauthorised: null,
+
   post(url, data, headers) {
     return this._request('post', url, data, headers)
   },
@@ -87,7 +91,7 @@ export default {
       return Promise.resolve(response)
     }
     if (!isExternal && response.status === 401) {
-      AppActions.setUser(null)
+      this.onUnauthorised?.()
     }
     return Promise.reject(response)
   },

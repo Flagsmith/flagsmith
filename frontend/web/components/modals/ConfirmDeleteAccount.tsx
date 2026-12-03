@@ -1,3 +1,4 @@
+import { logout } from 'common/account/session'
 import React, { FC, useEffect, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import Utils from 'common/utils/utils'
@@ -5,7 +6,6 @@ import { AuthType, Organisation } from 'common/types/responses'
 import { useDeleteAccountMutation } from 'common/services/useAccount'
 import InputGroup from 'components/base/forms/InputGroup'
 import ModalHR from './ModalHR'
-import AppActions from 'common/dispatcher/app-actions'
 import ErrorMessage from 'components/ErrorMessage'
 
 type ConfirmDeleteAccountType = {
@@ -43,7 +43,7 @@ const ConfirmDeleteAccount: FC<ConfirmDeleteAccountType> = ({
   useEffect(() => {
     if (updateSuccess) {
       closeModal()
-      AppActions.logout()
+      logout()
     }
   }, [updateSuccess])
 

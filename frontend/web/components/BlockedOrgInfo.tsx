@@ -1,6 +1,6 @@
+import { logout } from 'common/account/session'
 import React from 'react'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import AppActions from 'common/dispatcher/app-actions'
 
 export default function BlockedOrgInfo() {
   const organisation = useCurrentOrganisation()
@@ -19,7 +19,7 @@ export default function BlockedOrgInfo() {
         <a
           href='/login'
           onClick={() => {
-            AppActions.logout()
+            logout()
           }}
         >
           Log out

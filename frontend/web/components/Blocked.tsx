@@ -1,8 +1,7 @@
-import React from 'react'
+import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
+import React, { FC } from 'react'
 import ConfigProvider from 'common/providers/ConfigProvider'
 // @ts-ignore
-import AccountProvider from 'common/providers/AccountProvider'
-import { Organisation } from 'common/types/responses'
 import Payment from './modals/payment'
 import BlockedOrgInfo from './BlockedOrgInfo'
 
@@ -27,19 +26,20 @@ const Blocked = () => (
       </div>
     ) : (
       <div className='col-md-8 mt-5' id='sign-up'>
-        <AccountProvider>
-          {({ organisation }: { organisation: Organisation | null }) =>
-            organisation ? (
-              <Payment
-                organisation={organisation}
-                isDisableAccountText='Your organisation has been disabled. Please upgrade your plan or contact us:'
-              />
-            ) : null
-          }
-        </AccountProvider>
+        <BlockedPayment />
       </div>
     )}
   </div>
 )
+
+const BlockedPayment: FC = () => {
+  const organisation = useCurrentOrganisation()
+  return organisation ? (
+    <Payment
+      organisation={organisation}
+      isDisableAccountText='Your organisation has been disabled. Please upgrade your plan or contact us:'
+    />
+  ) : null
+}
 
 export default ConfigProvider(Blocked)

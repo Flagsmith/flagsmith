@@ -1,3 +1,6 @@
+import { useAccount } from 'common/hooks/useAccount'
+import { useCurrentUser } from 'common/hooks/useCurrentUser'
+import { createOrganisation, selectOrganisation } from 'common/account/session'
 import React, { useEffect, useRef, useState } from 'react'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import Link from 'components/base/link/Link'
@@ -9,14 +12,11 @@ import CondensedRow from 'components/CondensedRow'
 import InputGroup from 'components/base/forms/InputGroup'
 import Button from 'components/base/forms/Button'
 import API from 'project/api'
-import AppActions from 'common/dispatcher/app-actions'
 import { getStoredOnboardingTargetingKey } from 'common/utils/onboardingEntry'
 import { isPendingAuthorisation } from 'common/utils/pendingAuthorisation'
 import Utils from 'common/utils/utils'
 // @ts-ignore
 import Project from 'common/project'
-import AccountStore from 'common/stores/account-store'
-import { Account } from 'common/types/responses'
 import CheckboxGroup from 'components/base/forms/CheckboxGroup'
 import { useUpdateOnboardingMutation } from 'common/services/useOnboarding'
 import { organisationService } from 'common/services/useOrganisation'
@@ -27,55 +27,40 @@ const CreateOrganisationPage: React.FC = () => {
   const inputRef = useRef<HTMLInputElement | null>(null)
   const focusTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const history = useHistory()
+  const currentUser = useCurrentUser()
   const [hosting, setHosting] = useState(['public_saas'])
-  const [accountStoreSaving, setAccountStoreSaving] = useState(
-    AccountStore.isSaving,
-  )
+  const isSaving = useAccount().status === 'saving'
   const [updateTools] = useUpdateOnboardingMutation({})
   const showHostingPreferences =
     Utils.isSaas() && Utils.getFlagsmithHasFeature('hosting_preferences')
-  useEffect(() => {
-    const onChangeAccountStore = () => {
-      setAccountStoreSaving(AccountStore.isSaving)
+
+  const onSave = (id: number) => {
+    selectOrganisation(id)
+    getStore().dispatch(
+      organisationService.util.invalidateTags([
+        { id: 'LIST', type: 'Organisation' },
+      ]),
+    )
+
+    if (showHostingPreferences) {
+      updateTools({
+        hosting_preferences: hosting,
+      })
     }
-    const onSave = () => {
-      //@ts-ignore
-      const id = AccountStore.savedId
-      AppActions.selectOrganisation(id)
-      API.setCookie('organisation', `${id}`)
 
-      getStore().dispatch(
-        organisationService.util.invalidateTags([
-          { id: 'LIST', type: 'Organisation' },
-        ]),
-      )
-
-      if (showHostingPreferences) {
-        updateTools({
-          hosting_preferences: hosting,
-        })
-      }
-
-      // A client waiting on the consent screen sent this user here to sign up,
-      // and the organisation it needed now exists. Answer it before going on:
-      // it returns the browser to onboarding once the user has authorised.
-      // Replaced, not pushed - going Back to a spent request only errors.
-      const pending = API.getRedirect()
-      if (isPendingAuthorisation(pending)) {
-        API.setRedirect('')
-        history.replace(pending)
-        return
-      }
-
-      history.push('/getting-started')
+    // A client waiting on the consent screen sent this user here to sign up,
+    // and the organisation it needed now exists. Answer it before going on:
+    // it returns the browser to onboarding once the user has authorised.
+    // Replaced, not pushed - going Back to a spent request only errors.
+    const pending = API.getRedirect()
+    if (isPendingAuthorisation(pending)) {
+      API.setRedirect('')
+      history.replace(pending)
+      return
     }
-    AccountStore.on('change', onChangeAccountStore)
-    AccountStore.on('saved', onSave)
-    return () => {
-      AccountStore.off('change', onChangeAccountStore)
-      AccountStore.off('saved', onSave)
-    }
-  }, [hosting, history, showHostingPreferences, updateTools])
+
+    history.push('/getting-started')
+  }
 
   useEffect(() => {
     API.trackPage(Constants.pages.CREATE_ORGANISATION)
@@ -91,11 +76,7 @@ const CreateOrganisationPage: React.FC = () => {
     }
   }, [])
 
-  if (
-    Project.superUserCreateOnly &&
-    // @ts-ignore
-    !(AccountStore.model as Account)?.is_superuser
-  ) {
+  if (Project.superUserCreateOnly && !currentUser?.is_superuser) {
     return (
       <div className='text-center alert'>
         Your Flagsmith instance is setup to only allow super users to create an
@@ -123,10 +104,12 @@ const CreateOrganisationPage: React.FC = () => {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          AppActions.createOrganisation(
+          createOrganisation(
             name,
             getStoredOnboardingTargetingKey() ?? undefined,
-          )
+          ).then((id) => {
+            if (id !== undefined) onSave(id)
+          })
         }}
       >
         <CondensedRow>
@@ -173,7 +156,7 @@ const CreateOrganisationPage: React.FC = () => {
           <div className='text-right'>
             <Button
               type='submit'
-              disabled={accountStoreSaving || !name}
+              disabled={isSaving || !name}
               id='create-org-btn'
             >
               Create Organisation

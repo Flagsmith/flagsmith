@@ -1,8 +1,9 @@
+import { useAccount } from 'common/hooks/useAccount'
+import { register } from 'common/account/session'
 import React, { FC, useEffect, useState } from 'react'
 import Logo from 'components/Logo'
 import Button from 'components/base/forms/Button'
 import { useGetBuildVersionQuery } from 'common/services/useBuildVersion'
-import AccountProvider from 'common/providers/AccountProvider'
 import OnboardingStep from 'components/onboarding/OnboardingStep'
 import OnboardingAccountForm from 'components/onboarding/OnboardingAccountForm'
 import OnboardingOrganisationForm from 'components/onboarding/OnboardingOrganisationForm'
@@ -45,103 +46,95 @@ const OnboardingPage: FC<OnboardingPageProps> = () => {
   const isStep2Valid = !!onboarding.organisation_name
 
   const onSubmitStep1 = () => setStep(2)
+  const { error, status } = useAccount()
+  const isSaving = status === 'saving'
 
   return (
-    <AccountProvider>
-      {(
-        {
-          error,
-          isSaving,
-        }: { error?: any; isLoading: boolean; isSaving: boolean },
-        { register }: { register: (data: any, isInvite: boolean) => void },
-      ) => (
-        <div className='position-fixed overflow-auto top-0 bottom-0 start-0 w-100'>
-          <div className='min-vh-100 w-100 d-flex flex-1 flex-column justify-content-center align-items-center'>
-            <div className='container'>
-              {step ? (
-                <div className='px-2 d-flex flex-column gap-3'>
-                  <div className='text-center'>
-                    <Logo size={100} />
-                  </div>
-                  <OnboardingStep
-                    step={1}
-                    currentStep={step}
-                    title='Your account'
-                    description='Create your admin account.'
-                    completedTitle={`Hey, ${onboarding.first_name}!`}
-                  >
-                    <OnboardingAccountForm
-                      onboarding={onboarding}
-                      error={error}
-                      isValid={isStep1Valid}
-                      setFieldValue={setFieldValue}
-                      onSubmit={onSubmitStep1}
-                      onRequirementsMet={setRequirementsMet}
-                    />
-                  </OnboardingStep>
-                  <OnboardingStep
-                    step={2}
-                    currentStep={step}
-                    title='Your organisation'
-                    description='Create a new organisation to work with your team members.'
-                    completedTitle={`Creating the organisation ${onboarding.organisation_name}`}
-                  >
-                    <OnboardingOrganisationForm
-                      onboarding={onboarding}
-                      error={error}
-                      isValid={isStep2Valid}
-                      isSaving={isSaving}
-                      setFieldValue={setFieldValue}
-                      onSubmit={() => {
-                        register(onboarding, false)
-                      }}
-                      onBack={() => setStep(1)}
-                    />
-                  </OnboardingStep>
-                </div>
-              ) : (
-                <div className='text-center'>
-                  <Logo size={100} />
-                  <h3 className='fw-semibold mt-2'>Welcome to Flagsmith</h3>
-                  <h5 className='fw-normal text-muted'>
-                    You've successfully installed Flagsmith v{version?.tag},
-                    let's get started!
-                  </h5>
-                  <Button onClick={() => setStep(1)} className='mt-4'>
-                    Get Started
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            <hr />
-            <div className='text-center mb-4'>
-              Unsure about something?
-              <br />
-              View our{' '}
-              <a
-                className='text-action'
-                href='https://docs.flagsmith.com/deployment'
-                target={'_blank'}
-                rel='noreferrer'
+    <div className='position-fixed overflow-auto top-0 bottom-0 start-0 w-100'>
+      <div className='min-vh-100 w-100 d-flex flex-1 flex-column justify-content-center align-items-center'>
+        <div className='container'>
+          {step ? (
+            <div className='px-2 d-flex flex-column gap-3'>
+              <div className='text-center'>
+                <Logo size={100} />
+              </div>
+              <OnboardingStep
+                step={1}
+                currentStep={step}
+                title='Your account'
+                description='Create your admin account.'
+                completedTitle={`Hey, ${onboarding.first_name}!`}
               >
-                self hosting documentation
-              </a>{' '}
-              or{' '}
-              <a
-                className='text-action'
-                target='_blank'
-                href='https://www.flagsmith.com/contact-us'
-                rel='noreferrer'
+                <OnboardingAccountForm
+                  onboarding={onboarding}
+                  error={error}
+                  isValid={!!isStep1Valid}
+                  setFieldValue={setFieldValue}
+                  onSubmit={onSubmitStep1}
+                  onRequirementsMet={setRequirementsMet}
+                />
+              </OnboardingStep>
+              <OnboardingStep
+                step={2}
+                currentStep={step}
+                title='Your organisation'
+                description='Create a new organisation to work with your team members.'
+                completedTitle={`Creating the organisation ${onboarding.organisation_name}`}
               >
-                get in touch
-              </a>
-              .
+                <OnboardingOrganisationForm
+                  onboarding={onboarding}
+                  error={error}
+                  isValid={isStep2Valid}
+                  isSaving={isSaving}
+                  setFieldValue={setFieldValue}
+                  onSubmit={() => {
+                    register(onboarding)
+                  }}
+                  onBack={() => setStep(1)}
+                />
+              </OnboardingStep>
             </div>
-          </div>
+          ) : (
+            <div className='text-center'>
+              <Logo size={100} />
+              <h3 className='fw-semibold mt-2'>Welcome to Flagsmith</h3>
+              <h5 className='fw-normal text-muted'>
+                You've successfully installed Flagsmith v{version?.tag}, let's
+                get started!
+              </h5>
+              <Button onClick={() => setStep(1)} className='mt-4'>
+                Get Started
+              </Button>
+            </div>
+          )}
         </div>
-      )}
-    </AccountProvider>
+
+        <hr />
+        <div className='text-center mb-4'>
+          Unsure about something?
+          <br />
+          View our{' '}
+          <a
+            className='text-action'
+            href='https://docs.flagsmith.com/deployment'
+            target={'_blank'}
+            rel='noreferrer'
+          >
+            self hosting documentation
+          </a>{' '}
+          or{' '}
+          <a
+            className='text-action'
+            target='_blank'
+            href='https://www.flagsmith.com/contact-us'
+            rel='noreferrer'
+          >
+            get in touch
+          </a>
+          .
+        </div>
+      </div>
+    </div>
   )
 }
 

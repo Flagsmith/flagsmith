@@ -1,7 +1,7 @@
+import { useAccount } from 'common/hooks/useAccount'
 import React, { FC, useEffect } from 'react'
 import { Link, useHistory, useLocation } from 'react-router-dom'
 
-import AccountStore from 'common/stores/account-store'
 import Button from 'components/base/forms/Button'
 import Card from 'components/Card'
 import Constants from 'common/constants'
@@ -17,10 +17,11 @@ const CheckEmailPage: FC = () => {
   const history = useHistory()
   const location = useLocation<LocationState>()
 
+  const pendingEmailVerification = useAccount().pendingEmailVerification
   // Router state survives a reload of this page; the store does not.
   const email = (
     location.state?.email ||
-    AccountStore.pendingEmailVerification ||
+    pendingEmailVerification ||
     ''
   ).toLowerCase()
 

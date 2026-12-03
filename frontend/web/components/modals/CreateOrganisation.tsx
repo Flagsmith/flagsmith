@@ -1,61 +1,62 @@
-import AppActions from 'common/dispatcher/app-actions'
-import AccountProvider from 'common/providers/AccountProvider'
+import { createOrganisation, selectOrganisation } from 'common/account/session'
+import { useAccount } from 'common/hooks/useAccount'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
-import API from 'project/api'
 import { FC, useState } from 'react'
 import { organisationService } from 'common/services/useOrganisation'
 import { getStore } from 'common/store'
 
-const CreateOrganisationModal: FC = () => {
-  const [name, setName] = useState('')
+type CreateOrganisationModalProps = {
+  onCreated?: (organisationId: number) => void
+}
 
-  const onSave = (id: any) => {
-    AppActions.selectOrganisation(id)
-    API.setCookie('organisation', `${id}`)
+const CreateOrganisationModal: FC<CreateOrganisationModalProps> = ({
+  onCreated,
+}) => {
+  const [name, setName] = useState('')
+  const isSaving = useAccount().status === 'saving'
+
+  const onSave = (id: number) => {
+    selectOrganisation(id)
     getStore().dispatch(
       organisationService.util.invalidateTags([
         { id: 'LIST', type: 'Organisation' },
       ]),
     )
     closeModal()
+    onCreated?.(id)
   }
 
   return (
     <div className='p-4'>
-      <AccountProvider onSave={onSave}>
-        {(
-          { isSaving }: { isSaving: boolean },
-          { createOrganisation }: { createOrganisation: (name: any) => void },
-        ) => (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              createOrganisation(name)
-            }}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          createOrganisation(name).then((id) => {
+            if (id !== undefined) onSave(id)
+          })
+        }}
+      >
+        <InputGroup
+          inputProps={{ className: 'full-width', name: 'orgName' }}
+          title='Organisation Name'
+          placeholder='E.g. ACME Ltd'
+          onChange={(e: React.FormEvent<HTMLInputElement>) =>
+            setName(Utils.safeParseEventValue(e))
+          }
+          className='mb-5'
+        />
+        <div className='text-right'>
+          <Button
+            type='submit'
+            disabled={isSaving || !name}
+            id='create-org-btn'
           >
-            <InputGroup
-              inputProps={{ className: 'full-width', name: 'orgName' }}
-              title='Organisation Name'
-              placeholder='E.g. ACME Ltd'
-              onChange={(e: React.FormEvent<HTMLInputElement>) =>
-                setName(Utils.safeParseEventValue(e))
-              }
-              className='mb-5'
-            />
-            <div className='text-right'>
-              <Button
-                type='submit'
-                disabled={isSaving || !name}
-                id='create-org-btn'
-              >
-                Create Organisation
-              </Button>
-            </div>
-          </form>
-        )}
-      </AccountProvider>
+            Create Organisation
+          </Button>
+        </div>
+      </form>
     </div>
   )
 }

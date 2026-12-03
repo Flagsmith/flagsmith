@@ -1,7 +1,7 @@
+import { getActiveOrganisationPlan } from 'common/hooks/useCurrentOrganisation'
 import React, { FC, ReactNode } from 'react'
 import Utils, { PaidFeature } from 'common/utils/utils'
 import { isPlanAtLeast, PlanFamily } from 'common/utils/plans'
-import AccountStore from 'common/stores/account-store'
 import Button from './base/forms/Button'
 import Constants from 'common/constants'
 import { IonIcon } from '@ionic/react'
@@ -135,7 +135,7 @@ const PlanBasedBanner: FC<PlanBasedBannerType> = ({ children, ...props }) => {
   const hasPlan =
     !force &&
     (requiredPlan
-      ? isPlanAtLeast(AccountStore.getActiveOrgPlan(), requiredPlan)
+      ? isPlanAtLeast(getActiveOrganisationPlan(), requiredPlan)
       : Utils.getPlansPermission(feature))
   const planUrl = Constants.getUpgradeUrl(feature)
   const rawDocs = featureDescriptions[feature]?.docs

@@ -7,9 +7,11 @@ import { groupBy } from 'lodash'
 import Cookies from 'js-cookie'
 import Project from 'common/project'
 import { AccountModel, User } from 'common/types/responses'
-import AccountStore from 'common/stores/account-store'
 import { getCurrentUser } from 'common/hooks/useCurrentUser'
-import { getCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
+import {
+  getCurrentOrganisation,
+  getOrganisationList,
+} from 'common/hooks/useCurrentOrganisation'
 import flagsmith from '@flagsmith/flagsmith'
 import Utils from 'common/utils/utils'
 import { identifyChatUser } from 'common/loadChat'
@@ -124,8 +126,7 @@ const API = {
   },
 
   flagsmithIdentify: () => {
-    //@ts-ignore
-    const user = AccountStore.model as unknown as AccountModel
+    const user = getCurrentUser()
     if (!user) return
 
     const currentOrganisation = getCurrentOrganisation()
@@ -207,7 +208,7 @@ const API = {
         return planNames.free
       }
 
-      const orgsByPlan = groupBy(AccountStore.getOrganisations(), (org) =>
+      const orgsByPlan = groupBy(getOrganisationList(), (org) =>
         getPlanName(org.subscription?.plan || ''),
       )
       const selectedOrg =

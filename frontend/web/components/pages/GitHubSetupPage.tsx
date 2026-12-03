@@ -1,3 +1,4 @@
+import { selectOrganisation } from 'common/account/session'
 import React, { FC, useState, useEffect } from 'react'
 import IconButton from 'components/base/IconButton'
 import OrganisationSelect from 'components/OrganisationSelect'
@@ -7,7 +8,6 @@ import InputGroup from 'components/base/forms/InputGroup'
 import ProjectFilter from 'components/ProjectFilter'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
-import AppActions from 'common/dispatcher/app-actions'
 import { useCreateGithubIntegrationMutation } from 'common/services/useGithubIntegration'
 import { useCreateGithubRepositoryMutation } from 'common/services/useGithubRepository'
 import { useGetGithubReposQuery } from 'common/services/useGithub'
@@ -138,7 +138,7 @@ const GitHubSetupPage: FC<GitHubSetupPageType> = ({ location }) => {
                 value={organisation ? parseInt(organisation) : undefined}
                 onChange={(organisationId) => {
                   setOrganisation(`${organisationId}`)
-                  AppActions.selectOrganisation(organisationId)
+                  selectOrganisation(organisationId)
                 }}
               />
             </div>
