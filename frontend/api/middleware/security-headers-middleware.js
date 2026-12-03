@@ -26,11 +26,17 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'api-eu1.hubapi.com', // HubSpot forms and ads pixel API
         'api-eu1.hubspot.com', // HubSpot support chat
         'cta-eu1.hubspot.com', // HubSpot calls-to-action
+        'perf-eu1.hsforms.com', // HubSpot forms
         'flagsmith.chargebeestaticv2.com', // Chargebee.js static assets
         ...googleSources.connectSrc, // Google Analytics, Ads and sign-in
         '*.ads.linkedin.com', // LinkedIn Insight Tag
       ],
       defaultSrc: ["'self'"],
+      fontSrc: [
+        "'self'",
+        'data:', // Embedded fonts
+        ...googleSources.fontSrc, // Google Fonts
+      ],
       frameAncestors: ["'none'"],
       frameSrc: [
         'app-eu1.hubspot.com', // HubSpot support chat

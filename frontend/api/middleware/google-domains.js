@@ -237,6 +237,10 @@ const analytics = {
   scriptSrc: ['www.googletagmanager.com'],
 }
 
+const fonts = {
+  fontSrc: ['fonts.gstatic.com'],
+}
+
 // https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid#content_security_policy
 const signIn = {
   connectSrc: ['accounts.google.com/gsi/'],
@@ -269,7 +273,7 @@ const isCoveredByWildcard = (host, hosts) =>
 const sourcesFor = (directive) => {
   const hosts = [
     ...new Set(
-      [ads, analytics, signIn, undocumented].flatMap(
+      [ads, analytics, fonts, signIn, undocumented].flatMap(
         (group) => group[directive] ?? [],
       ),
     ),
@@ -279,6 +283,7 @@ const sourcesFor = (directive) => {
 
 module.exports = {
   connectSrc: sourcesFor('connectSrc'),
+  fontSrc: sourcesFor('fontSrc'),
   frameSrc: sourcesFor('frameSrc'),
   imgSrc: sourcesFor('imgSrc'),
   scriptSrc: sourcesFor('scriptSrc'),
