@@ -8,6 +8,11 @@ import { useSmartDefaults } from './useSmartDefaults'
 import { bootstrapOnboarding } from './bootstrapOnboarding'
 import API from 'project/api'
 import Constants from 'common/constants'
+import {
+  elapsedMs,
+  setupFailedExtra,
+  setupFinishedExtra,
+} from './setupTracking'
 
 export type OnboardingResourcesStatus = 'creating' | 'ready' | 'error'
 
@@ -74,18 +79,21 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
       ? { id: existing.id, name: existing.name }
       : undefined
 
-    const durationMs = () => Math.round(performance.now() - openedAt.current)
+    const durationMs = () => elapsedMs(openedAt.current, performance.now())
+    const newOrganisation = !existingOrg
     bootstrapOnboarding(getStore(), { defaults, existingOrg })
       .then((res) => {
         API.trackEvent({
           ...Constants.events.ONBOARDING_SETUP_FINISHED,
-          extra: {
-            duration_ms: durationMs(),
-            environment_id: res.environment.id,
-            new_organisation: !existingOrg,
-            organisation_id: res.organisationId,
-            project_id: res.project.id,
-          },
+          extra: setupFinishedExtra(
+            {
+              environmentId: res.environment.id,
+              organisationId: res.organisationId,
+              projectId: res.project.id,
+            },
+            newOrganisation,
+            durationMs(),
+          ),
         })
         setOrganisationId(res.organisationId)
         setOrganisationName(res.organisationName)
@@ -100,7 +108,7 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
       .catch((e) => {
         API.trackEvent({
           ...Constants.events.ONBOARDING_SETUP_FAILED,
-          extra: { duration_ms: durationMs(), new_organisation: !existingOrg },
+          extra: setupFailedExtra(newOrganisation, durationMs()),
         })
         setError(e)
         setStatus('error')

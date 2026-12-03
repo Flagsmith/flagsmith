@@ -44,9 +44,10 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
         <Button
           theme='outline'
           size='small'
-          onClick={() => {
-            copy(aiPrompt)
-            onCopyPrompt?.()
+          onClick={async () => {
+            if (await copy(aiPrompt)) {
+              onCopyPrompt?.()
+            }
           }}
         >
           <span
