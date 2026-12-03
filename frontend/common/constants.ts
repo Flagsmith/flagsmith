@@ -325,12 +325,6 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding SDK connected',
     },
-    // "Skip onboarding, I'm a pro". connected tells skippers who already have
-    // an SDK talking apart from those leaving before it.
-    'ONBOARDING_SKIPPED': {
-      'category': 'Onboarding',
-      'event': 'Onboarding skipped',
-    },
     'ONBOARDING_SNIPPET_COPIED': {
       'category': 'Onboarding',
       'event': 'Onboarding snippet copied',
