@@ -19,19 +19,21 @@ on:
         default: docker.io
       docker-username:
         type: string
-        description: Username for docker authentication
+        description: Username for authenticating to a non-Docker Hub registry. Docker Hub uses OIDC.
         required: false
-        default: ${{ vars.DOCKERHUB_USERNAME_WRITE }}
+        default: ''
       docker-password-secret-name:
         type: string
-        description: The name of the secret holding the docker password
+        description: The name of the secret holding the password for a non-Docker Hub registry. Docker Hub uses OIDC.
         required: false
-        default: DOCKERHUB_TOKEN_WRITE
+        default: ''
 
 jobs:
   publish:
     name: Publish ${{ inputs.source-images }} to ${{ inputs.target-images }}
     runs-on: depot-ubuntu-latest
+    # The registry's OIDC trust matches this environment's subject; its deployment rules limit which refs can publish.
+    environment: ${{ inputs.target-registry-url == 'docker.io' && 'dockerhub' || '' }}
 
     permissions:
       contents: read
@@ -53,6 +55,15 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to Docker Hub
+        if: inputs.target-registry-url == 'docker.io'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        env:
+          DOCKERHUB_OIDC_CONNECTIONID: ${{ vars.DOCKERHUB_OIDC_CONNECTIONID }}
+        with:
+          username: flagsmith
+
+      - name: Login to ${{ inputs.target-registry-url }}
+        if: inputs.target-registry-url != 'docker.io'
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ inputs.target-registry-url }}
