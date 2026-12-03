@@ -1,3 +1,4 @@
+import { readQuery } from 'common/utils/readQuery'
 import Loader from './Loader'
 import Flex from './base/grid/Flex'
 import Row from './base/grid/Row'
@@ -415,13 +416,9 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
     projectId?: string
     environmentApiKey?: string
   }) =>
-    dispatch(
-      integrationService.endpoints.getIntegration.initiate(args, {
-        subscribe: false,
-      }),
-    )
-      .unwrap()
-      .catch(() => undefined)
+    readQuery(
+      dispatch(integrationService.endpoints.getIntegration.initiate(args)),
+    ).catch(() => undefined)
   const organisation = useCurrentOrganisation()
   const [githubId, setGithubId] = useState<number>(0)
   const [hasIntegrationWithGithub, setHasIntegrationWithGithub] =

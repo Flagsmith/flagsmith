@@ -1,3 +1,4 @@
+import { Req } from 'common/types/requests'
 import React, { FC } from 'react'
 import ErrorMessage from './messages/ErrorMessage'
 import SuccessMessage from './messages/SuccessMessage'
@@ -8,10 +9,7 @@ type TestWebhookType = {
   webhookUrl: string | undefined
   json: string
   secret: string | undefined
-  scope: {
-    type: 'environment' | 'organisation'
-    id: string
-  }
+  scope: Req['testWebhook']['scope']
 }
 
 const TestWebhook: FC<TestWebhookType> = ({ scope, secret, webhookUrl }) => {

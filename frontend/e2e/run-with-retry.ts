@@ -37,7 +37,6 @@ function runPlaywright(args: string[], quietMode: boolean, isRetry: boolean, att
     execSync(playwrightCmd.join(' '), {
       stdio: 'inherit',
       env: process.env,
-      shell: true,
     });
     return true;
   } catch (error) {

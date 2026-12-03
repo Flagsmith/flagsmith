@@ -2,8 +2,8 @@
 import { useState, useLayoutEffect, useRef, RefObject } from 'react'
 
 type UseOverflowVisibleCountOptions = {
-  outerContainerRef: RefObject<HTMLDivElement>
-  itemsContainerRef: RefObject<HTMLDivElement>
+  outerContainerRef: RefObject<HTMLDivElement | null>
+  itemsContainerRef: RefObject<HTMLDivElement | null>
   itemCount: number
   extraWidth: number
   force?: boolean

@@ -1,3 +1,4 @@
+import type { IdentityOverrideRef } from './identityOverride'
 import { toast } from 'project/toast'
 import {
   useCreateIdentityFeatureStateMutation,
@@ -37,7 +38,7 @@ export const useIdentityOverrideActions = (environmentId: string) => {
 
   const reset = async (
     identityId: string,
-    override: FeatureState | null | undefined,
+    override: IdentityOverrideRef | null | undefined,
   ) => {
     const featureStateId = getIdentityOverrideId(override)
     if (!featureStateId) return

@@ -22,7 +22,8 @@ type EntityMetadataParams = {
   projectId: number
   entityContentType: number
   entityType: EntityType
-  entityId?: number
+  // Environments are addressed by api key.
+  entityId?: number | string
 }
 
 type EntityData = ProjectFlag | Segment | Environment

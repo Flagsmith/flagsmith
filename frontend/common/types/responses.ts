@@ -162,7 +162,8 @@ export type SegmentRule = {
   rules: SegmentRule[]
   delete?: boolean
   conditions: SegmentCondition[]
-  version_of: number | undefined
+  // Only set on rules read back from the API.
+  version_of?: number
 }
 // One feature's dependency on another, as served by the dependencies API.
 // Mirrors `DependencyEdge` in api/features/dependencies/types.py.
@@ -427,23 +428,25 @@ export type IntegrationFieldOption = { label: string; value: string }
 export type IntegrationField = {
   key: string
   label: string
-  default?: string
+  default?: string | boolean
   hidden?: boolean
   inputType?: 'text' | 'checkbox'
   options?: IntegrationFieldOption[]
 }
 
+// Mirrors the integration_data remote config (see common/stores/default-flags.ts).
 export type IntegrationData = {
+  categories?: string[]
   description: string
   docs?: string
-  external: boolean
+  external?: boolean
   image: string
-  fields: IntegrationField[] | undefined
-  isExternalInstallation: boolean
-  perEnvironment: boolean
+  fields?: IntegrationField[]
+  isExternalInstallation?: boolean
+  perEnvironment?: boolean
   title?: string
-  organisation?: string
-  project?: string
+  organisation?: boolean
+  project?: boolean
   isOauth?: boolean
   customUI?: boolean
 }
@@ -1328,7 +1331,7 @@ export type HealthProvider = {
   created_by: string
   name: string
   project: number
-  webhook_url: number
+  webhook_url: string
 }
 
 export type Version = {
@@ -1809,6 +1812,7 @@ export type Res = {
   profile: User
   onboarding: {}
   userPermissions: UserPermission[]
+  userDetailedPermissions: UserPermissions
   releasePipelines: PagedResponse<ReleasePipeline>
   releasePipeline: SingleReleasePipeline
   pipelineStages: PagedResponse<PipelineStage>

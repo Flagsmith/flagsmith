@@ -23,16 +23,13 @@ import Panel from 'components/base/grid/Panel'
 import PanelSearch from 'components/PanelSearch'
 
 type AuditLogWebhooksType = {
-  organisationId: string
+  organisationId: number
 }
 
 const AuditLogWebhooks: FC<AuditLogWebhooksType> = ({ organisationId }) => {
   const dispatch = useAppDispatch()
   const { data: webhooks, isLoading: webhooksLoading } =
-    useGetAuditLogWebhooksQuery(
-      { organisationId: parseInt(organisationId) },
-      { skip: !organisationId },
-    )
+    useGetAuditLogWebhooksQuery({ organisationId }, { skip: !organisationId })
   const createWebhook = () => {
     openModal(
       'New Webhook',
@@ -62,7 +59,7 @@ const AuditLogWebhooks: FC<AuditLogWebhooksType> = ({ organisationId }) => {
             { dispatch },
             {
               id: webhook.id,
-              organisationId: parseInt(organisationId),
+              organisationId,
             },
           )
         }

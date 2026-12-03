@@ -13,7 +13,9 @@ const AuditLogPage: FC = () => {
   const history = useHistory()
   const { projectId } = useRouteContext()
 
-  const [environment, setEnvironment] = useState(Utils.fromParam().env)
+  const [environment, setEnvironment] = useState<string | undefined>(
+    Utils.fromParam().env,
+  )
   useEffect(() => {
     const currentParams = Utils.fromParam()
     if (currentParams.env !== environment) {
@@ -65,7 +67,11 @@ const AuditLogPage: FC = () => {
                       <EnvironmentTagSelect
                         allowEmpty
                         value={environment}
-                        onChange={setEnvironment}
+                        onChange={(value) =>
+                          setEnvironment(
+                            typeof value === 'string' ? value : undefined,
+                          )
+                        }
                         idField='id'
                         projectId={projectId}
                       />

@@ -4,25 +4,23 @@ import { featureSegmentService } from 'common/services/useFeatureSegment'
 import { changeRequestService } from 'common/services/useChangeRequest'
 import { projectFlagService } from 'common/services/useProjectFlag'
 import { Req, SortOrder } from 'common/types/requests'
+import { readQuery } from 'common/utils/readQuery'
 
 // The RTK requests the save paths make, unwrapped so failures throw.
-
-// One-off reads: tags keep them current, so the cache needn't hold them.
-const fresh = { subscribe: false }
 
 export const getStoredState = (
   ctx: SaveContext,
   environmentId: string,
   id: number,
 ) =>
-  ctx
-    .dispatch(
-      featureStateService.endpoints.getEnvironmentFeatureStateById.initiate(
-        { environmentId, id },
-        fresh,
-      ),
-    )
-    .unwrap()
+  readQuery(
+    ctx.dispatch(
+      featureStateService.endpoints.getEnvironmentFeatureStateById.initiate({
+        environmentId,
+        id,
+      }),
+    ),
+  )
 
 export const saveState = (
   ctx: SaveContext,
@@ -74,16 +72,13 @@ export const getNewestFeatures = (
   projectId: number,
   environment?: number,
 ) =>
-  ctx
-    .dispatch(
-      projectFlagService.endpoints.getProjectFlags.initiate(
-        {
-          environment,
-          project: `${projectId}`,
-          sort_direction: SortOrder.DESC,
-          sort_field: 'created_date',
-        },
-        fresh,
-      ),
-    )
-    .unwrap()
+  readQuery(
+    ctx.dispatch(
+      projectFlagService.endpoints.getProjectFlags.initiate({
+        environment,
+        project: `${projectId}`,
+        sort_direction: SortOrder.DESC,
+        sort_field: 'created_date',
+      }),
+    ),
+  )

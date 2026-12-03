@@ -4,8 +4,14 @@ import { hasUnmatchedIdentityOverride } from 'common/utils/multivariate'
 
 // Only the identity's own override has an id to update or delete. A segment
 // or environment state shown on the row does not belong to the identity.
+// What identifies an override; core and edge each send part of it.
+export type IdentityOverrideRef = Pick<
+  FeatureState,
+  'id' | 'identity_uuid' | 'featurestate_uuid'
+> & { identity?: unknown }
+
 export const getIdentityOverrideId = (
-  state: FeatureState | null | undefined,
+  state: IdentityOverrideRef | null | undefined,
 ): number | string | undefined => {
   if (!state) return undefined
   if (!state.identity && !state.identity_uuid) return undefined

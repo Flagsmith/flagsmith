@@ -7,7 +7,7 @@ import Icon from 'components/icons/Icon'
 import Input from 'components/base/forms/Input'
 import Button from 'components/base/forms/Button'
 import Utils from 'common/utils/utils'
-import shallowEqual from 'fbjs/lib/shallowEqual'
+import isEqual from 'lodash/isEqual'
 import { ProjectPermission } from 'common/types/permissions.types'
 import { colorIconSecondary } from 'common/theme/tokens'
 import { VariationKeyLabel } from 'components/mv/VariationKeyLabel'
@@ -83,7 +83,7 @@ export const VariationValueInput: React.FC<VariationValueProps> = ({
                 // Trim spaces and do conversion on blur
                 ...Utils.valueToFeatureState(Utils.featureStateToValue(value)),
               }
-              if (!shallowEqual(newValue, value)) {
+              if (!isEqual(newValue, value)) {
                 //occurs if we converted a trimmed value
                 onChange(newValue)
               }

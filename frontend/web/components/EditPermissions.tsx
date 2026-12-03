@@ -1,3 +1,4 @@
+import { readQuery } from 'common/utils/readQuery'
 import Loader from './Loader'
 import Tooltip from './Tooltip'
 import Flex from './base/grid/Flex'
@@ -98,7 +99,7 @@ type EditPermissionModalType = {
   name?: string
   onSave?: () => void
   envId?: number | string | undefined
-  parentId?: string
+  parentId?: number | string
   parentLevel?: PermissionLevel
   parentSettingsLink?: string
   roleTabTitle?: string
@@ -168,12 +169,15 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
       level: PermissionLevel,
       entityId: number | string,
     ) =>
-      dispatch(
-        userPermissionsService.endpoints.getEntityPermissions.initiate(
-          { id: entityId, isGroup: !!isGroup, level },
-          { subscribe: false },
+      readQuery(
+        dispatch(
+          userPermissionsService.endpoints.getEntityPermissions.initiate({
+            id: entityId,
+            isGroup: !!isGroup,
+            level,
+          }),
         ),
-      ).unwrap()
+      )
     const {
       className,
       envId,

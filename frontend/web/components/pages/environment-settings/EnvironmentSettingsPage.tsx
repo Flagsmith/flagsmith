@@ -305,12 +305,8 @@ const EnvironmentSettingsPage: React.FC = () => {
       'New Webhook',
       <CreateWebhookModal
         environmentId={match.params.environmentId}
-        projectId={projectId}
-        save={(webhook: Webhook) =>
-          createWebhook({
-            ...webhook,
-            environmentId: match.params.environmentId,
-          })
+        save={(draft) =>
+          createWebhook({ ...draft, environmentId: match.params.environmentId })
         }
       />,
       'side-modal',
@@ -324,9 +320,12 @@ const EnvironmentSettingsPage: React.FC = () => {
         webhook={webhook}
         isEdit
         environmentId={match.params.environmentId}
-        projectId={projectId}
-        save={(webhook: Webhook) =>
-          saveWebhook({ ...webhook, environmentId: match.params.environmentId })
+        save={(draft) =>
+          saveWebhook({
+            ...draft,
+            environmentId: match.params.environmentId,
+            id: webhook.id,
+          })
         }
       />,
       'side-modal',

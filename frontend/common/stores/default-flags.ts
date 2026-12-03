@@ -1,3 +1,5 @@
+import { IntegrationData } from 'common/types/responses'
+
 const defaultFlags = {
   integration_data: {
     'amplitude': {
@@ -371,7 +373,7 @@ const defaultFlags = {
       'project': true,
       'title': 'Webhook',
     },
-  },
+  } satisfies Record<string, IntegrationData>,
   segment_operators: [
     {
       'label': 'Exactly Matches (=)',

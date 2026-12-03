@@ -1,3 +1,4 @@
+import classNames from 'classnames'
 import React, { useEffect, useState } from 'react'
 import Icon, { IconName } from './icons/Icon'
 import { FC } from 'react'
@@ -5,6 +6,7 @@ import Button from './base/forms/Button'
 
 type InfoMessageType = {
   buttonText?: string
+  className?: string
   children?: React.ReactNode
   collapseId?: string
   icon?: IconName
@@ -18,6 +20,7 @@ type InfoMessageType = {
 const InfoMessage: FC<InfoMessageType> = ({
   buttonText,
   children,
+  className,
   close,
   collapseId,
   defaultClosed = false,
@@ -57,7 +60,7 @@ const InfoMessage: FC<InfoMessageType> = ({
   }
 
   return (
-    <div className={'alert alert-info flex-1'}>
+    <div className={classNames('alert alert-info flex-1', className)}>
       <div className={'flex-fill flex-column gap-2'}>
         <div className='d-flex'>
           <div className='flex-fill align-items-center d-flex gap-2'>

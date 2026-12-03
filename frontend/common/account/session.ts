@@ -1,3 +1,4 @@
+import { readQuery } from 'common/utils/readQuery'
 import AsyncStorage from 'common/utils/asyncStorage'
 import { E2E } from 'common/utils/e2e'
 import API from 'project/api'
@@ -128,13 +129,12 @@ export const loadSession =
   async (dispatch: AppDispatch, getState: () => StoreStateType) => {
     const { fail, setSessionUser } = sessionHelpers(dispatch, getState)
     try {
-      const once = { subscribe: false }
       const [organisations, user, methods] = await Promise.all([
-        dispatch(
-          organisationService.endpoints.getOrganisations.initiate({}, once),
-        ).unwrap(),
-        dispatch(auth.getCurrentAccount.initiate(undefined, once)).unwrap(),
-        dispatch(auth.getMfaActiveMethods.initiate(undefined, once)).unwrap(),
+        readQuery(
+          dispatch(organisationService.endpoints.getOrganisations.initiate({})),
+        ),
+        readQuery(dispatch(auth.getCurrentAccount.initiate())),
+        readQuery(dispatch(auth.getMfaActiveMethods.initiate())),
       ])
       setSessionUser(
         { ...user, isGettingStarted, organisations: organisations.results },

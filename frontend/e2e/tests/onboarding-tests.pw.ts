@@ -23,7 +23,7 @@ test.describe('Onboarding', () => {
       }
       const response = await route.fetch();
       const json = await response.json();
-      json.flags = (json.flags ?? []).map((flag) =>
+      json.flags = (json.flags ?? []).map((flag: { feature?: { name?: string } }) =>
         flag.feature?.name === 'onboarding_quickstart_flow'
           ? { ...flag, enabled: true, variant: 'single_page' }
           : flag,

@@ -15,12 +15,14 @@ import TestWebhook from 'components/TestWebhook'
 import ViewDocs from 'components/ViewDocs'
 import { FC, useState, useRef, ChangeEvent } from 'react'
 
+// What the form edits; the caller adds the environment and, on edit, the id.
+export type WebhookDraft = Pick<Webhook, 'enabled' | 'secret' | 'url'>
+
 interface CreateWebhookProps {
   environmentId: string
-  projectId: string
   webhook?: Webhook
   isEdit?: boolean
-  save: (webhook: Partial<Webhook>) => Promise<any>
+  save: (webhook: WebhookDraft) => Promise<unknown>
 }
 
 const exampleJSON = Constants.exampleWebhook
@@ -48,18 +50,8 @@ const CreateWebhook: FC<CreateWebhookProps> = ({
   const handleSave = async () => {
     if (!url) return
 
-    const webhookData: Partial<Webhook> = {
-      enabled,
-      secret,
-      url,
-    }
-
-    if (isEdit && webhook) {
-      webhookData.id = webhook.id
-    }
-
     try {
-      await save(webhookData)
+      await save({ enabled, secret: secret ?? '', url })
       closeModal()
     } catch (error) {
       setError(true)

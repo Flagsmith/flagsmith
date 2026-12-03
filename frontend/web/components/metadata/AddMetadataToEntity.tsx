@@ -22,7 +22,8 @@ type AddMetadataToEntityProps = {
   organisationId: number
   projectId: number
   entityContentType: number
-  entityId?: number
+  // An id, or the api key for environments.
+  entityId?: number | string
   entity: string
   envName?: string
   onChange?: (metadata: Metadata[]) => void

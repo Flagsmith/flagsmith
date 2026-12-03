@@ -166,7 +166,7 @@ export class E2EHelpers {
     await this.page.locator(selector).first().click();
   }
 
-  async clickByText(text: string, element: string = 'button') {
+  async clickByText(text: string | RegExp, element: string = 'button') {
     logUsingLastSection(`Click by text ${text} ${element}`);
     const selector = this.page.locator(element).filter({ hasText: text }).first();
     await selector.scrollIntoViewIfNeeded();
@@ -1130,8 +1130,8 @@ export class E2EHelpers {
         tagElement.scrollIntoView({ block: 'center', behavior: 'auto' });
 
         // Find the clickable parent (usually has cursor:pointer or is a checkbox)
-        let clickable = tagElement;
-        let current = tagElement;
+        let clickable: Element = tagElement;
+        let current: Element | null = tagElement;
         while (current && current !== tagList) {
           const style = window.getComputedStyle(current);
           if (style.cursor === 'pointer' || current.tagName === 'INPUT') {
@@ -1142,6 +1142,7 @@ export class E2EHelpers {
         }
 
         // Click it
+        if (!(clickable instanceof HTMLElement)) return false;
         clickable.click();
         return true;
       }

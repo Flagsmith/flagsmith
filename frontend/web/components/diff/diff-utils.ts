@@ -217,9 +217,12 @@ type TSegmentDiff = {
   totalChanges: number
 }
 
+// Only the parts a diff shows, so unsaved segments can be compared too.
+export type DiffableSegment = Pick<Segment, 'name' | 'description' | 'rules'>
+
 export function getSegmentDiff(
-  oldSegment: Segment | undefined,
-  newSegment: Segment | undefined,
+  oldSegment: DiffableSegment | undefined,
+  newSegment: DiffableSegment | undefined,
 ): TSegmentDiff {
   const oldRules = oldSegment?.rules || []
   const newRules = newSegment?.rules || []

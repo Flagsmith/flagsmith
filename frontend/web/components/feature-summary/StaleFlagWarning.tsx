@@ -18,7 +18,7 @@ const StaleFlagWarning: FC<StaleFlagWarningType> = ({ projectFlag }) => {
     Utils.getFlagsmithHasFeature('feature_versioning')
   const protectedTags = useProtectedTags(
     projectFlag,
-    `${projectFlag.project}`,
+    projectFlag.project,
     !isFeatureVersioningEnabled,
   )
 

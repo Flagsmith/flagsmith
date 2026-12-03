@@ -23,7 +23,7 @@ import {
 
 type Props = {
   webhook?: Webhook
-  organisationId: string
+  organisationId: number
 }
 
 const CreateAuditLogWebhook: React.FC<Props> = ({
@@ -62,7 +62,7 @@ const CreateAuditLogWebhook: React.FC<Props> = ({
 
     func({
       data: auditWebhook as any,
-      organisationId: Number(organisationId),
+      organisationId,
     }).then((res: any) => {
       if (!res?.error) {
         closeModal()

@@ -14,7 +14,7 @@ import {
  * Base props shared across all permission levels
  */
 type BasePermissionProps = {
-  id: number | string
+  id: number | string | undefined
   tags?: number[]
   children:
     | ReactNode
@@ -24,23 +24,26 @@ type BasePermissionProps = {
   showTooltip?: boolean
 }
 
+// Granted with any level's admin; the hook already checks it.
+type AdminPermission = 'ADMIN'
+
 /**
  * Discriminated union types for each permission level
  * This means we can detect a mismatch between level and permission
  */
 type OrganisationLevelProps = BasePermissionProps & {
   level: 'organisation'
-  permission: OrganisationPermission
+  permission: OrganisationPermission | AdminPermission
 }
 
 type ProjectLevelProps = BasePermissionProps & {
   level: 'project'
-  permission: ProjectPermission
+  permission: ProjectPermission | AdminPermission
 }
 
 type EnvironmentLevelProps = BasePermissionProps & {
   level: 'environment'
-  permission: EnvironmentPermission
+  permission: EnvironmentPermission | AdminPermission
 }
 
 type PermissionType =
@@ -51,7 +54,11 @@ type PermissionType =
 type UseHasPermissionParams = {
   id: number | string | undefined | null
   level: 'organisation' | 'project' | 'environment'
-  permission: OrganisationPermission | ProjectPermission | EnvironmentPermission
+  permission:
+    | OrganisationPermission
+    | ProjectPermission
+    | EnvironmentPermission
+    | AdminPermission
   tags?: number[]
 }
 

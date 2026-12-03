@@ -44,7 +44,7 @@ export const userPermissionsService = service
         }),
       }),
       getUserPermissions: builder.query<
-        Res['userPermissions'],
+        Res['userDetailedPermissions'],
         Req['getUserPermissions']
       >({
         providesTags: [{ id: 'LIST', type: 'UserPermissions' }],

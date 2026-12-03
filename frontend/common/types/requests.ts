@@ -552,7 +552,7 @@ export type Req = {
   updateRole: {
     organisation_id: number
     role_id: number
-    body: Role
+    body: Pick<Role, 'name' | 'description'>
   }
   deleteRole: { organisation_id: number; role_id: number }
   getRolePermissionEnvironment: {
@@ -1031,7 +1031,8 @@ export type Req = {
       source_identity_uuid?: string
     }
   }
-  updateGroup: Req['createGroup'] & {
+  // The update reads usersToAdd and usersToRemove, not users.
+  updateGroup: Omit<Req['createGroup'], 'users'> & {
     orgId: number
     data: UserGroup
     usersToAdd: number[] | null
@@ -1176,7 +1177,8 @@ export type Req = {
     secret?: string
     scope: {
       type: 'environment' | 'organisation'
-      id: number
+      // The API ignores it, and environments send their key.
+      id: number | string
     }
   }
   register: {
@@ -1192,7 +1194,8 @@ export type Req = {
   createOnboardingSupportOptIn: {}
   // The backend reads the user from the session; the id keys the cache per user.
   getHubspotChatToken: { userId: number }
-  getEnvironmentMetrics: { id: number }
+  // Environments are looked up by API key here.
+  getEnvironmentMetrics: { id: string }
   getEnvironmentOnboardingStatus: { environmentKey: string }
   getUserEnvironmentPermissions: {
     environmentId: string

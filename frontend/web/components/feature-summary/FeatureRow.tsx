@@ -88,7 +88,7 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
     style,
     toggleFlag,
   } = props
-  const protectedTags = useProtectedTags(projectFlag, String(projectId))
+  const protectedTags = useProtectedTags(projectFlag, projectId)
   const history = useHistory()
   const { id } = projectFlag
 

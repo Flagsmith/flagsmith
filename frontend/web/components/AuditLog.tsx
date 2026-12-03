@@ -22,7 +22,8 @@ import { isVersionOverLimit } from 'common/services/useFeatureVersion'
 import Tooltip from './Tooltip'
 
 type AuditLogType = {
-  environmentId: string
+  // Unset lists every environment.
+  environmentId?: string
   projectId: string
   pageSize: number
   onSearchChange?: (search: string) => void

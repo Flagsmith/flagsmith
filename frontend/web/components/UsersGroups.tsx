@@ -92,7 +92,6 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
                       updateGroup({
                         data: { ...group, users: group.users.concat([user]) },
                         orgId,
-                        users: group.users.concat([user]),
                         usersToAdd: [user.id],
                         usersToAddAdmin: null,
                         usersToRemove: null,
@@ -102,7 +101,6 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
                       updateGroup({
                         data: group,
                         orgId,
-                        users: group.users,
                         usersToAdd: null,
                         usersToAddAdmin: null,
                         usersToRemove: [user.id],
@@ -121,7 +119,6 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
                       updateGroup({
                         data: { ...group, users: group.users.concat([user]) },
                         orgId,
-                        users: group.users.concat([user]),
                         usersToAdd: isInGroup ? null : [user.id],
                         usersToAddAdmin: [user.id],
                         usersToRemove: null,
@@ -131,7 +128,6 @@ const UsersGroups: FC<UsersGroupsType> = ({ orgId, user }) => {
                       updateGroup({
                         data: group,
                         orgId,
-                        users: group.users,
                         usersToAdd: null,
                         usersToAddAdmin: null,
                         usersToRemove: null,

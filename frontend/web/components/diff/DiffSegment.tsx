@@ -1,13 +1,12 @@
-import { getSegmentDiff } from './diff-utils'
+import { DiffableSegment, getSegmentDiff } from './diff-utils'
 import React, { FC, useMemo, useState } from 'react'
-import { Segment } from 'common/types/responses'
 import DiffString from './DiffString'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 
 type DiffSegmentType = {
-  oldSegment: Segment
-  newSegment: Segment
+  oldSegment: DiffableSegment
+  newSegment: DiffableSegment
 }
 
 const modes = {

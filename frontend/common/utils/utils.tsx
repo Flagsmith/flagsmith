@@ -23,6 +23,7 @@ import {
   Tag,
   TraitValue,
   UserPermissions,
+  IntegrationData,
 } from 'common/types/responses'
 import flagsmith from '@flagsmith/flagsmith'
 import { ReactNode } from 'react'
@@ -79,6 +80,12 @@ import { copyToClipboard } from './copyToClipboard'
 const isOperatorList = (value: unknown): value is Operator[] =>
   Array.isArray(value)
 
+// The flag is remote JSON, so check it is an object before reading it.
+const isIntegrationDataMap = (
+  value: unknown,
+): value is Record<string, IntegrationData> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
 const Utils = Object.assign({}, BaseUtils, {
   calculateControl(
     multivariateOptions: MultivariateOption[],
@@ -106,13 +113,14 @@ const Utils = Object.assign({}, BaseUtils, {
   },
   calculateRemainingLimitsPercentage(
     total: number | undefined,
-    max: number | undefined,
+    // A null max divides like 0, so it reads as over the limit, as before.
+    max: number | null | undefined,
     threshold = 90,
   ) {
     if (total === 0 || total === undefined || max === undefined) {
       return 0
     }
-    const percentage = (total / max) * 100
+    const percentage = (total / (max ?? 0)) * 100
     if (percentage >= threshold) {
       return {
         percentage: Math.floor(percentage),
@@ -356,11 +364,13 @@ const Utils = Object.assign({}, BaseUtils, {
     }
     return 'identities'
   },
-  getIntegrationData() {
-    return Utils.getFlagsmithJSONValue(
+  // Remote config: each integration's form and docs, keyed by integration id.
+  getIntegrationData(): Record<string, IntegrationData> {
+    const value: unknown = Utils.getFlagsmithJSONValue(
       'integration_data',
       defaultFlags.integration_data,
     )
+    return isIntegrationDataMap(value) ? value : defaultFlags.integration_data
   },
   getIsEdge() {
     const model = getCurrentProject()
@@ -563,7 +573,7 @@ const Utils = Object.assign({}, BaseUtils, {
       : defaultFlags.segment_operators
   },
 
-  getShouldHideIdentityOverridesTab(_project: ProjectType) {
+  getShouldHideIdentityOverridesTab(_project: ProjectType | undefined) {
     const project = _project || getCurrentProject()
     if (!Utils.getIsEdge()) {
       return false
@@ -643,11 +653,7 @@ const Utils = Object.assign({}, BaseUtils, {
     )
   },
   hasIntegration(key: string) {
-    const data = Utils.getIntegrationData() as
-      | Record<string, unknown>
-      | null
-      | undefined
-    return !!data && !!data[key]
+    return !!Utils.getIntegrationData()[key]
   },
   //todo: Remove when migrating to RTK
   isEnterpriseImage: () =>
@@ -737,7 +743,7 @@ const Utils = Object.assign({}, BaseUtils, {
     return `${value}`
   },
 
-  tagDisabled: (tag: Tag | undefined) => {
+  tagDisabled: (tag: Pick<Tag, 'type'> | Partial<Tag> | undefined) => {
     const hasStaleFlagsPermission = Utils.getPlansPermission('STALE_FLAGS')
     return tag?.type === 'STALE' && !hasStaleFlagsPermission
   },
