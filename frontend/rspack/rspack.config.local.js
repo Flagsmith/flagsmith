@@ -26,7 +26,7 @@ module.exports = {
     },
   },
   devtool: 'eval-source-map',
-  entry: ['./web/main.js'],
+  entry: ['./web/main.tsx'],
   mode: 'development',
   module: {
     rules: require('./loaders')(true).concat([

@@ -12,8 +12,9 @@ import { appLevelPaths } from './constants'
 
 type NavType = {
   environmentId: string | undefined
-  projectId: number
+  projectId?: number
   header?: ReactNode
+  children?: ReactNode
 }
 
 const Nav: FC<NavType> = ({ children, environmentId, header, projectId }) => {

@@ -10,7 +10,7 @@ module.exports = {
   ...base,
   devtool: 'source-map',
   entry: {
-    main: './web/main.js',
+    main: './web/main.tsx',
   },
   mode: 'production',
   module: {

@@ -22,7 +22,7 @@ module.exports = {
   ...base,
   devtool: process.env.E2E ? false : 'source-map',
   entry: {
-    main: './web/main.js',
+    main: './web/main.tsx',
   },
   ignoreWarnings: [
     /Critical dependency: the request of a dependency is an expression/, // framer-motion

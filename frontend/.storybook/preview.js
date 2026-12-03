@@ -5,13 +5,13 @@ import { DocsContainer } from './DocsContainer'
 
 // TODO: Remove these globals once legacy .js components (Input.js, etc.) are
 // migrated to TypeScript with proper imports. These replicate what
-// web/project/libs.js and web/project/project-components.js set at boot.
+// web/project/libs.ts and web/project/project-components.tsx set at boot.
 // Utils is stubbed via webpack alias in main.js to avoid circular deps.
 import React from 'react'
 import PropTypes from 'prop-types'
 import Utils from 'common/utils/utils'
 import ReactSelect, { components as selectComponents } from 'react-select'
-// Register safe globals that project-components.js would normally set.
+// Register safe globals that project-components.tsx would normally set.
 // Only import components that use the automatic JSX transform (TSX files).
 // Legacy .js files (Flex, Column, Input) use old JSX transform and crash here.
 import Tooltip from '../web/components/Tooltip'
@@ -40,7 +40,7 @@ window.Any = PropTypes.any
 window.oneOf = PropTypes.oneOf
 window.oneOfType = PropTypes.oneOfType
 window.Utils = Utils
-// Wrap ReactSelect to match the real app's global.Select (project-components.js)
+// Wrap ReactSelect to match the real app's global.Select (project-components.tsx)
 // which adds className="react-select" and classNamePrefix="react-select"
 // so _react-select.scss dark mode selectors work.
 global.Select = (props) =>

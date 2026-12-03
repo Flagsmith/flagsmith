@@ -1,3 +1,4 @@
+import type { SegmentOverride } from 'components/SegmentOverrides'
 import React, { FC, useState } from 'react'
 import Constants from 'common/constants'
 import { useProjectEnvironments } from 'common/hooks/useProjectEnvironments'
@@ -16,17 +17,12 @@ import { FeatureExperimentFreeze } from 'common/hooks/useFeatureExperimentFreeze
 import ExperimentFreezeNotice from 'components/modals/create-feature/components/ExperimentFreezeNotice'
 import { EnvironmentPermission } from 'common/types/permissions.types'
 
-export type SegmentOverrideValue = {
-  enabled?: boolean
-  [key: string]: unknown
-}
-
 type SegmentOverridesTabProps = {
   projectId: number
   environmentId: string
   projectFlag: ProjectFlag
-  segmentOverrides?: SegmentOverrideValue[]
-  updateSegments: (segments: SegmentOverrideValue[]) => void
+  segmentOverrides?: SegmentOverride[]
+  updateSegments: (segments: SegmentOverride[]) => void
   controlValue: string | number | boolean | null
   controlEnabled?: boolean
   onSegmentsChange: () => void
@@ -87,7 +83,7 @@ const SegmentOverridesTab: FC<SegmentOverridesTabProps> = ({
     tags: projectFlag.tags,
   })
 
-  const changeSegment = (items: SegmentOverrideValue[]) => {
+  const changeSegment = (items: SegmentOverride[]) => {
     items.forEach((item) => {
       // System segment overrides are managed by what owns them.
       if (!item.is_system_segment) {
@@ -236,7 +232,7 @@ const SegmentOverridesTab: FC<SegmentOverridesTabProps> = ({
                 value={segmentOverrides}
                 controlValue={controlValue}
                 controlEnabled={controlEnabled}
-                onChange={(v: SegmentOverrideValue[]) => {
+                onChange={(v: SegmentOverride[]) => {
                   onSegmentsChange()
                   updateSegments(v)
                 }}

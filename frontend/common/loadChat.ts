@@ -96,7 +96,7 @@ async function fetchHubSpotIdentity(): Promise<HubspotChatToken | undefined> {
   }
 }
 
-// The HubSpot script is added in libs.js with loadImmediately: false, so the
+// The HubSpot script is added in libs.ts with loadImmediately: false, so the
 // widget only appears once we call load(). Calls made while the token is being
 // fetched share that fetch and a single load().
 function loadHubSpotWidget(widgetOpen = false) {

@@ -38,9 +38,8 @@ import CreateFeature from './tabs/CreateFeatureTab'
 import FeatureSettings from './tabs/FeatureSettingsTab'
 import FeatureValueTab from './tabs/FeatureValueTab'
 import IdentityOverridesTab from './tabs/IdentityOverridesTab'
-import SegmentOverridesTab, {
-  SegmentOverrideValue,
-} from './tabs/SegmentOverridesTab'
+import SegmentOverridesTab from './tabs/SegmentOverridesTab'
+import type { SegmentOverride } from 'components/SegmentOverrides'
 import UsageTab from './tabs/UsageTab'
 import FeatureDependenciesTab, {
   DependenciesTabLabel,
@@ -72,9 +71,9 @@ type CreateFeatureModalProps = {
 } & Partial<InjectedSegmentOverrideProps>
 
 type InjectedSegmentOverrideProps = {
-  segmentOverrides: SegmentOverrideValue[]
+  segmentOverrides: SegmentOverride[]
   environmentVariations: MultivariateFeatureStateValue[]
-  updateSegments: (segments: SegmentOverrideValue[]) => void
+  updateSegments: (segments: SegmentOverride[]) => void
   removeMultivariateOption: (id: number) => void
 }
 

@@ -9,7 +9,7 @@ import { Button } from './base/forms/Button'
 import Constants from 'common/constants'
 
 type OrganisationLimitType = {
-  id: string
+  id: number
   organisationPlan: string
 }
 

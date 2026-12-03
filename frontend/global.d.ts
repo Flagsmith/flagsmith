@@ -25,6 +25,7 @@ declare global {
     command: 'send',
     fields: UniversalAnalytics.PageviewFieldsObject,
   ): void
+  function ga(command: 'create', trackingId: string, cookieDomain: string): void
   const openModal: (
     title: ReactNode,
     body?: ReactNode,
@@ -72,7 +73,7 @@ declare global {
   const Utils: typeof Utils
   const AsyncStorage: {
     setItem: (key: string, value: string) => void
-    getItem: (key: string) => string | null
+    getItem: (key: string) => Promise<string | null>
     removeItem: (key: string) => void
     [key: string]: any
   }
@@ -81,11 +82,30 @@ declare global {
   // Chargebee SDK (loaded via useScript)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const Chargebee: any
+  // jQuery, put on window by web/project/polyfil.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const $: any
+  // Replaced at build time by the bundler.
+  const SENTRY_RELEASE_VERSION: string
+
+  // Hot module replacement, added by the dev server.
+  namespace NodeJS {
+    interface Module {
+      hot?: { accept: () => void }
+    }
+  }
 
   interface Window {
     E2E: boolean
     // LinkedIn Insight tag, loaded only where partner tracking is on.
     lintrk?: (action: string, data: { conversion_id: number | string }) => void
+    _linkedin_data_partner_ids?: string[]
+    // Google Analytics queue name, read by analytics.js.
+    GoogleAnalyticsObject?: string
+    // FirstPromoter queue, replaced by fpr.js once it loads.
+    fpr?: (...args: unknown[]) => void
+    // Runtime config injected before the bundle, see common/project.js.
+    projectOverrides?: Record<string, unknown>
   }
 }
 

@@ -22,10 +22,7 @@ export const FeaturesEmptyState: FC<FeaturesEmptyStateProps> = ({
     <div>
       <h3>Brilliant! Now create your features.</h3>
       <FormGroup>
-        <Panel
-          icon='ion-ios-settings'
-          title='1. configuring features per environment'
-        >
+        <Panel title='1. configuring features per environment'>
           <p>
             We've created 2 Environments for you: <strong>Development</strong>{' '}
             and <strong>Production</strong>. When you create a Feature it makes
@@ -35,7 +32,7 @@ export const FeaturesEmptyState: FC<FeaturesEmptyStateProps> = ({
         </Panel>
       </FormGroup>
       <FormGroup>
-        <Panel icon='ion-ios-rocket' title='2. creating a feature'>
+        <Panel title='2. creating a feature'>
           <p>
             Features in Flagsmith are made up of two different data types:
             <ul>
@@ -61,7 +58,7 @@ export const FeaturesEmptyState: FC<FeaturesEmptyStateProps> = ({
         </Panel>
       </FormGroup>
       <FormGroup>
-        <Panel icon='ion-ios-person' title='3. configuring features per user'>
+        <Panel title='3. configuring features per user'>
           <p>
             When users login to your application, you can{' '}
             <strong>Identify</strong> them using one of our SDKs, this will add

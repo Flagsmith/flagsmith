@@ -4,7 +4,7 @@ import { useGetEnvironmentQuery } from 'common/services/useEnvironment'
 
 type SegmentOverrideLimitType = {
   id: string
-  maxSegmentOverride: number
+  maxSegmentOverridesAllowed?: number
 }
 
 const SegmentOverrideLimit: FC<SegmentOverrideLimitType> = ({

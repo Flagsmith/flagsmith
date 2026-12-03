@@ -72,26 +72,8 @@ import offlineServerCli from './code-help/offline_server/offline-server-cli'
 import offlineServerCurl from './code-help/offline_server/offline-server-curl'
 import offlineClientCli from './code-help/offline_client/offline-client-cli'
 import offlineClientCurl from './code-help/offline_client/offline-client-curl'
+import { keywords, keywordsReactNative } from './code-help/keywords'
 
-const keywords = {
-  FEATURE_FUNCTION: 'myCoolFeature',
-  FEATURE_NAME: 'my_cool_feature',
-  FEATURE_NAME_ALT: 'banner_size',
-  FEATURE_NAME_ALT_VALUE: 'big',
-  LIB_NAME: 'flagsmith',
-  LIB_NAME_JAVA: 'FlagsmithClient',
-  NPM_CLIENT: '@flagsmith/flagsmith',
-  NPM_NODE_CLIENT: '@flagsmith/nodejs',
-  SEGMENT_NAME: 'superUsers',
-  TRAIT_NAME: 'age',
-  USER_FEATURE_FUNCTION: 'myEvenCoolerFeature',
-  USER_FEATURE_NAME: 'my_even_cooler_feature',
-  USER_ID: 'user_123456',
-}
-const keywordsReactNative = {
-  ...keywords,
-  NPM_CLIENT: '@flagsmith/react-native',
-}
 // Set before logging out after a password change, so the login page can say why.
 export const PASSWORD_CHANGED_SESSION_KEY = 'password_changed'
 
