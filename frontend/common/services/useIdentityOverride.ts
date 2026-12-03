@@ -10,14 +10,21 @@ import {
 import Utils from 'common/utils/utils'
 
 export const identityOverrideService = service
-  .enhanceEndpoints({ addTagTypes: ['IdentityOverride'] })
+  .enhanceEndpoints({
+    addTagTypes: ['IdentityOverride', 'FeatureList', 'ProjectFlag'],
+  })
   .injectEndpoints({
     endpoints: (builder) => ({
       createIdentityOverride: builder.mutation<
         FeatureState,
         Req['createIdentityOverride']
       >({
-        invalidatesTags: [{ id: 'LIST', type: 'IdentityOverride' }],
+        // The feature list counts identity overrides.
+        invalidatesTags: [
+          { id: 'LIST', type: 'IdentityOverride' },
+          'FeatureList',
+          'ProjectFlag',
+        ],
         query: ({
           enabled,
           environmentId,

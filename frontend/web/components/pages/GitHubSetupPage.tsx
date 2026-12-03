@@ -1,4 +1,4 @@
-import { selectOrganisation } from 'common/account/session'
+import { useSession } from 'common/account/useSession'
 import React, { FC, useState, useEffect } from 'react'
 import IconButton from 'components/base/IconButton'
 import OrganisationSelect from 'components/OrganisationSelect'
@@ -34,6 +34,7 @@ type repoType = {
 }
 
 const GitHubSetupPage: FC<GitHubSetupPageType> = ({ location }) => {
+  const { selectOrganisation } = useSession()
   const installationId =
     new URLSearchParams(location.search).get('installation_id') || ''
   const githubIntegrationSetupFromFlagsmithValue: string =

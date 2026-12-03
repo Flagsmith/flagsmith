@@ -99,7 +99,7 @@ export const changeRequestService = service
         Req['getChangeRequest']
       >({
         providesTags: (_, _2, { id }) => [{ id, type: 'ChangeRequest' }],
-        queryFn: async ({ id }, _api, _extraOptions, baseQuery) => {
+        queryFn: async ({ id }, api, _extraOptions, baseQuery) => {
           const res = await baseQuery({
             url: `features/workflows/change-requests/${id}/`,
           })
@@ -110,7 +110,7 @@ export const changeRequestService = service
               ...changeRequest,
               feature_states: await Promise.all(
                 changeRequest.feature_states.map(
-                  addFeatureSegmentsToFeatureStates,
+                  addFeatureSegmentsToFeatureStates(api),
                 ),
               ),
             },

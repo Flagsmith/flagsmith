@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC, useEffect, useState } from 'react'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import { ProjectFlag } from 'common/types/responses'
@@ -31,7 +32,6 @@ import FormGroup from 'components/base/grid/FormGroup'
 import Row from 'components/base/grid/Row'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import { ProjectPermission } from 'common/types/permissions.types'
-import { getStore } from 'common/store'
 import { getSupportedContentType } from 'common/services/useSupportedContentType'
 import ConfirmRemoveFeature from 'components/modals/ConfirmRemoveFeature'
 import { useRemoveFeatureWithToast } from 'components/pages/features/hooks/useRemoveFeatureWithToast'
@@ -71,6 +71,7 @@ const FeatureSettingsTab: FC<FeatureSettingsTabProps> = ({
   projectFlag,
   projectId,
 }) => {
+  const dispatch = useAppDispatch()
   const organisation = useCurrentOrganisation()
   const [featureContentType, setFeatureContentType] = useState<any>({})
 
@@ -96,14 +97,17 @@ const FeatureSettingsTab: FC<FeatureSettingsTabProps> = ({
 
   useEffect(() => {
     if (metadataEnable && organisation) {
-      getSupportedContentType(getStore(), {
-        organisation_id: organisation.id,
-      }).then((res) => {
+      getSupportedContentType(
+        { dispatch },
+        {
+          organisation_id: organisation.id,
+        },
+      ).then((res) => {
         const contentType = Utils.getContentType(res.data, 'model', 'feature')
         setFeatureContentType(contentType)
       })
     }
-  }, [metadataEnable, organisation])
+  }, [dispatch, metadataEnable, organisation])
 
   const { permission: createFeature } = useHasPermission({
     id: projectId,

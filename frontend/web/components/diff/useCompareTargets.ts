@@ -1,5 +1,5 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { useEffect, useMemo, useState } from 'react'
-import { getStore } from 'common/store'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
 import { useGetSegmentsQuery } from 'common/services/useSegment'
 import { getFeatureStates } from 'common/services/useFeatureState'
@@ -43,6 +43,7 @@ const useCompareTargets = ({
   targets: CompareTarget[]
   isLoading: boolean
 } => {
+  const dispatch = useAppDispatch()
   const { data: environments } = useGetEnvironmentsQuery({
     projectId: Number(projectId),
   })
@@ -74,10 +75,13 @@ const useCompareTargets = ({
     setIsLoading(true)
     Promise.all(
       envResults.map((env) =>
-        getFeatureStates(getStore(), {
-          environment: env.id,
-          feature: featureId,
-        })
+        getFeatureStates(
+          { dispatch },
+          {
+            environment: env.id,
+            feature: featureId,
+          },
+        )
           .then((res) => ({ id: env.id, results: res?.data?.results || [] }))
           .catch(() => ({ id: env.id, results: [] as FeatureState[] })),
       ),
@@ -95,7 +99,7 @@ const useCompareTargets = ({
     return () => {
       cancelled = true
     }
-  }, [envResults, featureId])
+  }, [dispatch, envResults, featureId])
 
   const targets = useMemo<CompareTarget[]>(() => {
     if (!envResults?.length) {

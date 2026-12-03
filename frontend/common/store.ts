@@ -1,4 +1,9 @@
-import { combineReducers, configureStore } from '@reduxjs/toolkit'
+import {
+  combineReducers,
+  configureStore,
+  ThunkAction,
+  UnknownAction,
+} from '@reduxjs/toolkit'
 import { setupListeners } from '@reduxjs/toolkit/query'
 import {
   FLUSH,
@@ -54,6 +59,7 @@ const createStore = () => {
 }
 
 type StoreType = ReturnType<typeof createStore>
+export type AppStore = StoreType
 let _store: StoreType
 let _persistor: Persistor
 export const getPersistor = () => _persistor
@@ -67,3 +73,9 @@ export const getStore = function (): StoreType {
 
 export type StoreStateType = ReturnType<StoreType['getState']>
 export type AppDispatch = StoreType['dispatch']
+export type AppThunk<R = void> = ThunkAction<
+  R,
+  StoreStateType,
+  unknown,
+  UnknownAction
+>

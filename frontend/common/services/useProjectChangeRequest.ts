@@ -3,8 +3,6 @@ import { Req } from 'common/types/requests'
 import { service } from 'common/service'
 import Utils from 'common/utils/utils'
 import transformCorePaging from 'common/transformCorePaging'
-import { getStore } from 'common/store'
-import { segmentService } from './useSegment'
 
 export function stripIdsAndDeletedFromRulesAndConditions(
   segment: Partial<Segment>,
@@ -39,14 +37,16 @@ export function stripIdsAndDeletedFromRulesAndConditions(
 }
 
 export const projectChangeRequestService = service
-  .enhanceEndpoints({ addTagTypes: ['ProjectChangeRequest'] })
+  .enhanceEndpoints({ addTagTypes: ['ProjectChangeRequest', 'Segment'] })
   .injectEndpoints({
     endpoints: (builder) => ({
       actionProjectChangeRequest: builder.mutation<
         Res['projectChangeRequest'],
         Req['actionProjectChangeRequest']
       >({
+        // Committing a project change request changes its segments.
         invalidatesTags: (_, _2, req) => [
+          'Segment',
           { id: `${req.id}`, type: 'ProjectChangeRequest' },
           { id: 'LIST', type: 'ProjectChangeRequest' },
         ],
@@ -55,10 +55,6 @@ export const projectChangeRequestService = service
           method: 'POST',
           url: `projects/${query.project_id}/change-requests/${query.id}/${query.actionType}/`,
         }),
-        transformResponse: (response, _, req) => {
-          getStore().dispatch(segmentService.util.invalidateTags(['Segment']))
-          return response
-        },
       }),
       createProjectChangeRequest: builder.mutation<
         Res['projectChangeRequest'],

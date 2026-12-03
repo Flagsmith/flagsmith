@@ -127,6 +127,7 @@ const Integration: FC<IntegrationProps> = (props) => {
           {
             organisation_id: organisation.id,
           },
+          // Installed in another window, which no tag can report.
           { forceRefetch: true },
         ).then((res) => {
           setReFetchgithubId(res?.data?.results[0]?.id)
@@ -401,7 +402,6 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
   }) =>
     dispatch(
       integrationService.endpoints.getIntegration.initiate(args, {
-        forceRefetch: true,
         subscribe: false,
       }),
     )
@@ -434,6 +434,7 @@ const IntegrationList: FC<IntegrationListProps> = (props) => {
       {
         organisation_id: organisation.id,
       },
+      // Installed in another window, which no tag can report.
       { forceRefetch: true },
     ).then((res) => {
       setGithubId(res?.data?.results[0]?.id)

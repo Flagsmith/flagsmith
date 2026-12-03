@@ -1,6 +1,6 @@
+import type { SaveContext } from './shared'
 import Utils from 'common/utils/utils'
 import { getStoredState, saveState } from './requests'
-import { getStore } from 'common/store'
 import { environmentFlagSaved } from 'common/featureListSlice'
 import { getEnvironmentIdFromKeyAsync } from 'common/hooks/useCurrentProject'
 import { createAndSetFeatureVersion } from 'common/services/useFeatureVersion'
@@ -15,13 +15,14 @@ import {
 } from './shared'
 
 const saveVersionedSegments = async (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   featureId: number,
   segmentOverrides: SegmentOverrideDraft[] | null,
 ) => {
   const id = await getEnvironmentIdFromKeyAsync(projectId, environmentId)
-  const version = await createAndSetFeatureVersion(getStore(), {
+  const version = await createAndSetFeatureVersion(ctx, {
     environmentId: id,
     featureId,
     featureStates: (segmentOverrides || []).map((override, i) =>
@@ -30,7 +31,7 @@ const saveVersionedSegments = async (
     projectId,
   })
   if (version.error) throw version.error
-  const states = await getVersionFeatureState(getStore(), {
+  const states = await getVersionFeatureState(ctx, {
     environmentId: id,
     featureId,
     sha: version.data.version_sha,
@@ -38,9 +39,9 @@ const saveVersionedSegments = async (
   const environmentState = states.data?.find(
     (v: FeatureState) => !v.feature_segment,
   )
-  const current = getFeatureList().environmentFlags?.[featureId]
+  const current = getFeatureList(ctx).environmentFlags?.[featureId]
   if (environmentState && current) {
-    getStore().dispatch(
+    ctx.dispatch(
       environmentFlagSaved({
         featureId,
         featureState: {
@@ -56,15 +57,16 @@ const saveVersionedSegments = async (
 }
 
 const saveVersionedValue = async (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   flag: FeatureDraft,
   featureId: number,
   environmentFlag: any,
 ) => {
-  const stored = await getStoredState(environmentId, environmentFlag.id)
+  const stored = await getStoredState(ctx, environmentId, environmentFlag.id)
   const id = await getEnvironmentIdFromKeyAsync(projectId, environmentId)
-  const version = await createAndSetFeatureVersion(getStore(), {
+  const version = await createAndSetFeatureVersion(ctx, {
     environmentId: id,
     featureId,
     featureStates: [
@@ -93,7 +95,7 @@ const saveVersionedValue = async (
     throw version.error
   }
   const featureState = version.data.feature_states[0].data
-  getStore().dispatch(
+  ctx.dispatch(
     environmentFlagSaved({
       featureId,
       featureState: {
@@ -107,6 +109,7 @@ const saveVersionedValue = async (
 }
 
 export const saveVersionedState = async (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   flag: FeatureDraft,
@@ -119,6 +122,7 @@ export const saveVersionedState = async (
   if (featureId === undefined) return
   if (mode !== 'VALUE') {
     return saveVersionedSegments(
+      ctx,
       projectId,
       environmentId,
       featureId,
@@ -127,6 +131,7 @@ export const saveVersionedState = async (
   }
   if (environmentFlag) {
     return saveVersionedValue(
+      ctx,
       projectId,
       environmentId,
       flag,
@@ -134,7 +139,7 @@ export const saveVersionedState = async (
       environmentFlag,
     )
   }
-  return saveState(environmentId, {
+  return saveState(ctx, environmentId, {
     ...flag,
     enabled: false,
     environment: environmentId,

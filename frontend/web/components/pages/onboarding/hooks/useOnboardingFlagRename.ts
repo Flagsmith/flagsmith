@@ -2,7 +2,7 @@ import {
   useGetProjectFlagsQuery,
   useRemoveProjectFlagMutation,
 } from 'common/services/useProjectFlag'
-import { getStore } from 'common/store'
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { Environment } from 'common/types/responses'
 import { createOnboardingFlag } from './createOnboardingFlag'
 
@@ -30,6 +30,7 @@ export const useOnboardingFlagRename = ({
     { skip: !projectId || !environment },
   )
   const [removeProjectFlag] = useRemoveProjectFlagMutation()
+  const dispatch = useAppDispatch()
 
   const flag = projectFlags?.results?.find((f) => f.name === featureName)
 
@@ -38,12 +39,15 @@ export const useOnboardingFlagRename = ({
       return false
     }
     try {
-      await createOnboardingFlag(getStore(), {
-        description: flag.description,
-        name,
-        projectId,
-        tags: flag.tags,
-      })
+      await createOnboardingFlag(
+        { dispatch },
+        {
+          description: flag.description,
+          name,
+          projectId,
+          tags: flag.tags,
+        },
+      )
       await removeProjectFlag({
         flag_id: flag.id,
         project_id: projectId,

@@ -2,6 +2,7 @@ import React, { FC, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import Constants from 'common/constants'
 import { finishSaving } from 'common/features/save/shared'
+import { useSaveContext } from 'common/hooks/useSaveContext'
 import { useGetProjectQuery } from 'common/services/useProject'
 import Icon from 'components/icons/Icon'
 import Button from 'components/base/forms/Button'
@@ -38,6 +39,7 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
   projectFlag,
   projectId,
 }) => {
+  const saveContext = useSaveContext()
   const { data: project } = useGetProjectQuery({ id: projectId })
   const [page, setPage] = useState(1)
   const [selectedIdentity, setSelectedIdentity] = useState<{
@@ -80,7 +82,7 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
     }).then(() => {
       setSelectedIdentity(null)
       refetch()
-      finishSaving()
+      finishSaving(saveContext)
     })
   }
 
@@ -248,7 +250,7 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
                           identifier: identity.identifier,
                           onConfirm: () =>
                             reset(identity.id, identityFlag).then(() =>
-                              finishSaving(),
+                              finishSaving(saveContext),
                             ),
                           projectFlag,
                         })

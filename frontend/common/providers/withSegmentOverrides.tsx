@@ -2,7 +2,6 @@ import React, { ComponentType, useEffect, useState } from 'react'
 import cloneDeep from 'lodash/cloneDeep'
 import { skipToken } from '@reduxjs/toolkit/query'
 import { useCurrentEnvironment } from 'common/hooks/useCurrentProject'
-import { useOnFeatureSaved } from 'common/hooks/useFeatureList'
 import { useGetFeatureSegmentsQuery } from 'common/services/useFeatureSegment'
 import { useGetFeatureStatesQuery } from 'common/services/useFeatureState'
 import { useGetSegmentsQuery } from 'common/services/useSegment'
@@ -24,8 +23,8 @@ type WithSegmentOverridesProps = {
   [key: string]: unknown
 }
 
-// Loads a feature's segment overrides for the modal to edit, and reloads
-// them after each save.
+// Loads a feature's segment overrides for the modal to edit. Saves
+// invalidate their tags, which reloads them.
 export default function withSegmentOverrides(
   WrappedComponent: ComponentType<any>,
 ): ComponentType<any> {
@@ -37,10 +36,8 @@ export default function withSegmentOverrides(
       projectFlag && environment
         ? { environment: environment.id, feature: projectFlag.id }
         : skipToken
-    const { data: featureSegments, refetch: refetchSegments } =
-      useGetFeatureSegmentsQuery(args)
-    const { data: featureStates, refetch: refetchStates } =
-      useGetFeatureStatesQuery(args)
+    const { data: featureSegments } = useGetFeatureSegmentsQuery(args)
+    const { data: featureStates } = useGetFeatureStatesQuery(args)
     const { data: segments } = useGetSegmentsQuery(
       projectFlag && changeRequest?.change_sets
         ? { page_size: 1000, projectId: projectFlag.project }
@@ -53,12 +50,6 @@ export default function withSegmentOverrides(
       useState<SegmentOverrideRow[]>()
     const [environmentVariations, setEnvironmentVariations] =
       useState<MultivariateFeatureStateValue[]>()
-
-    useOnFeatureSaved(() => {
-      if (args === skipToken) return
-      refetchSegments()
-      refetchStates()
-    })
 
     // Rebuilt from each load, which drops unsaved edits as the HOC always did.
     useEffect(() => {

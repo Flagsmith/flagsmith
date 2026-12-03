@@ -1,7 +1,6 @@
 import { Res } from 'common/types/responses'
 import { Req } from 'common/types/requests'
 import { service } from 'common/service'
-import { getStore } from 'common/store'
 import Utils from 'common/utils/utils'
 
 export const groupService = service
@@ -15,7 +14,7 @@ export const groupService = service
           { id: 'LIST', type: 'Group' },
           { type: 'GroupSummary' },
         ],
-        queryFn: async (query, { dispatch }, _, baseQuery) => {
+        queryFn: async (query, _api, _, baseQuery) => {
           //Create the group
           const { data, error } = await baseQuery({
             body: query.data,
@@ -39,10 +38,10 @@ export const groupService = service
           // Make the admins
           const adminResults = await Promise.all(
             (query.usersToAddAdmin || []).map((v) =>
-              createGroupAdmin(getStore(), {
-                group: data.id,
-                orgId: query.orgId,
-                user: v,
+              baseQuery({
+                body: {},
+                method: 'POST',
+                url: `organisations/${query.orgId}/groups/${data.id}/users/${v}/make-admin`,
               }),
             ),
           )
@@ -111,7 +110,7 @@ export const groupService = service
           { id: res?.id, type: 'Group' },
           { type: 'GroupSummary' },
         ],
-        queryFn: async (query, { dispatch }, _, baseQuery) => {
+        queryFn: async (query, _api, _, baseQuery) => {
           //Create the group
           const { data, error } = await baseQuery({
             body: query.data,
@@ -145,10 +144,10 @@ export const groupService = service
           // Make the admins
           const addAdminResults = await Promise.all(
             (query.usersToAddAdmin || []).map((v) =>
-              createGroupAdmin(getStore(), {
-                group: data.id,
-                orgId: query.orgId,
-                user: v,
+              baseQuery({
+                body: {},
+                method: 'POST',
+                url: `organisations/${query.orgId}/groups/${data.id}/users/${v}/make-admin`,
               }),
             ),
           )
@@ -159,10 +158,10 @@ export const groupService = service
 
           const removeAdminResults = await Promise.all(
             (query.usersToRemoveAdmin || []).map((v) =>
-              deleteGroupAdmin(getStore(), {
-                group: data.id,
-                orgId: query.orgId,
-                user: v,
+              baseQuery({
+                body: {},
+                method: 'POST',
+                url: `organisations/${query.orgId}/groups/${data.id}/users/${v}/remove-admin`,
               }),
             ),
           )

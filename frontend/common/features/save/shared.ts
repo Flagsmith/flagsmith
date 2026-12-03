@@ -1,4 +1,4 @@
-import { getStore } from 'common/store'
+import { AppDispatch, StoreStateType } from 'common/store'
 import {
   FeatureListState,
   featureSaveFailed,
@@ -11,6 +11,12 @@ import { toFetchError } from 'common/utils/fetchError'
 import { sortMultivariateOptions } from 'common/utils/multivariate'
 import { Req } from 'common/types/requests'
 import { FeatureState, ProjectFlag } from 'common/types/responses'
+
+// The store the save functions work against: a thunk's or useStore()'s.
+export type SaveContext = {
+  dispatch: AppDispatch
+  getState: () => StoreStateType
+}
 
 // What the feature modal saves: a project flag carrying this environment's
 // enabled state and value, as the API took it before versioning.
@@ -37,23 +43,26 @@ export type SegmentOverrideDraft = {
   value: any
 }
 
-export const startSaving = () => {
-  getStore().dispatch(featureSaveStarted())
+export const startSaving = (ctx: SaveContext) => {
+  ctx.dispatch(featureSaveStarted())
 }
 
-export const finishSaving = (payload: FeatureSavedPayload = {}) => {
-  getStore().dispatch(featureSaved(payload))
+export const finishSaving = (
+  ctx: SaveContext,
+  payload: FeatureSavedPayload = {},
+) => {
+  ctx.dispatch(featureSaved(payload))
 }
 
-export const failSaving = async (e: unknown) => {
-  getStore().dispatch(featureSaveFailed(await toFetchError(e)))
+export const failSaving = async (ctx: SaveContext, e: unknown) => {
+  ctx.dispatch(featureSaveFailed(await toFetchError(e)))
 }
 
-export const getFeatureList = (): FeatureListState =>
-  getStore().getState().featureList
+export const getFeatureList = (ctx: SaveContext): FeatureListState =>
+  ctx.getState().featureList
 
-export const invalidateFeatureLists = () => {
-  getStore().dispatch(
+export const invalidateFeatureLists = (ctx: SaveContext) => {
+  ctx.dispatch(
     projectFlagService.util.invalidateTags(['ProjectFlag', 'FeatureList']),
   )
 }

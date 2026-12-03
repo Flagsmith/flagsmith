@@ -1,8 +1,8 @@
+import type { SaveContext } from './shared'
 import cloneDeep from 'lodash/cloneDeep'
 import API from 'project/api'
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
-import { getStore } from 'common/store'
 import { environmentFlagSaved } from 'common/featureListSlice'
 import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import { createSegmentOverride } from 'common/services/useSegmentOverride'
@@ -28,6 +28,7 @@ export type SaveMode = 'VALUE' | 'SEGMENT'
 // Creates new overrides and deletes removed ones, one at a time, and returns
 // the list with the created ones filled in from the API.
 const syncSegmentOverrides = async (
+  ctx: SaveContext,
   environmentId: string,
   overrides: SegmentOverrideDraft[],
 ) => {
@@ -36,23 +37,19 @@ const syncSegmentOverrides = async (
     const v = overrides[i]
     if (v.toRemove) {
       if (v.id) {
-        await deleteSegmentOverride(v.id)
+        await deleteSegmentOverride(ctx, v.id)
       }
       continue
     }
     if (v.id) continue
-    const created = await createSegmentOverride(
-      getStore(),
-      {
-        enabled: !!v.enabled,
-        environmentId,
-        featureId: v.feature,
-        feature_segment: { segment: v.segment },
-        feature_state_value: Utils.valueToFeatureState(v.value),
-        multivariate_feature_state_values: v.multivariate_options ?? null,
-      },
-      { forceRefetch: true },
-    )
+    const created = await createSegmentOverride(ctx, {
+      enabled: !!v.enabled,
+      environmentId,
+      featureId: v.feature,
+      feature_segment: { segment: v.segment },
+      feature_state_value: Utils.valueToFeatureState(v.value),
+      multivariate_feature_state_values: v.multivariate_options ?? null,
+    })
     if (!created.data) throw created.error
     const saved = created.data
     result[i] = {
@@ -88,26 +85,28 @@ const syncSegmentOverrides = async (
 }
 
 const saveValue = async (
+  ctx: SaveContext,
   environmentId: string,
   flag: FeatureDraft,
   projectFlag: FeatureDraft,
   environmentFlag: any,
 ) => {
   if (!environmentFlag) {
-    return saveState(environmentId, {
+    return saveState(ctx, environmentId, {
       ...flag,
       enabled: false,
       environment: environmentId,
       feature: projectFlag,
     })
   }
-  const stored = await getStoredState(environmentId, environmentFlag.id)
+  const stored = await getStoredState(ctx, environmentId, environmentFlag.id)
   const typedValue = Utils.getTypedValue(
     flag.initial_value ?? null,
     undefined,
     true,
   )
   return saveState(
+    ctx,
     environmentId,
     {
       ...environmentFlag,
@@ -123,6 +122,7 @@ const saveValue = async (
 }
 
 const saveSegmentValues = async (
+  ctx: SaveContext,
   overrides: SegmentOverrideDraft[],
   environmentFlag: any,
 ) => {
@@ -131,7 +131,7 @@ const saveSegmentValues = async (
   )
   if (priorityChanged) {
     await updateSegmentPriorities(
-      getStore(),
+      ctx,
       overrides.flatMap((override, index) =>
         override.id === undefined
           ? []
@@ -143,7 +143,7 @@ const saveSegmentValues = async (
     overrides.map((override) =>
       // System segment overrides can't be changed directly.
       !override.created && !override.is_system_segment
-        ? updateSegmentState(override.feature_segment_value.id, {
+        ? updateSegmentState(ctx, override.feature_segment_value.id, {
             ...override.feature_segment_value,
             enabled: override.enabled,
             feature_state_value: Utils.valueToFeatureState(override.value),
@@ -168,6 +168,7 @@ const saveSegmentValues = async (
 // Saves the environment's value (mode VALUE) or segment overrides
 // (mode SEGMENT) for a feature. Resolves whether it saved.
 export const saveEnvironmentState = async (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   flag: FeatureDraft,
@@ -180,11 +181,12 @@ export const saveEnvironmentState = async (
   // them in.
   const environmentFlag = cloneDeep(_environmentFlag)
   const segmentOverrides = cloneDeep(_segmentOverrides)
-  startSaving()
+  startSaving(ctx)
   API.trackEvent(Constants.events.EDIT_FEATURE)
   try {
     if (getCurrentEnvironment(environmentId)?.use_v2_feature_versioning) {
       await saveVersionedState(
+        ctx,
         projectId,
         environmentId,
         flag,
@@ -193,30 +195,31 @@ export const saveEnvironmentState = async (
         segmentOverrides,
         mode,
       )
-      finishSaving()
+      finishSaving(ctx)
       return true
     }
     const overrides = await syncSegmentOverrides(
+      ctx,
       environmentId,
       segmentOverrides || [],
     )
     const [res] = await Promise.all([
       mode === 'VALUE'
-        ? saveValue(environmentId, flag, projectFlag, environmentFlag)
+        ? saveValue(ctx, environmentId, flag, projectFlag, environmentFlag)
         : Promise.resolve(undefined),
       mode === 'SEGMENT' && segmentOverrides
-        ? saveSegmentValues(overrides, environmentFlag)
+        ? saveSegmentValues(ctx, overrides, environmentFlag)
         : Promise.resolve(undefined),
     ])
     if (res && projectFlag.id !== undefined) {
-      getStore().dispatch(
+      ctx.dispatch(
         environmentFlagSaved({ featureId: projectFlag.id, featureState: res }),
       )
     }
-    finishSaving()
+    finishSaving(ctx)
     return true
   } catch (e) {
-    await failSaving(e)
+    await failSaving(ctx, e)
     return false
   }
 }

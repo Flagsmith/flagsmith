@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { FC } from 'react'
 import classNames from 'classnames'
 import { useHistory } from 'react-router-dom'
@@ -20,6 +21,7 @@ interface SegmentRowProps {
 }
 
 const SegmentRow: FC<SegmentRowProps> = ({ index, projectId, segment }) => {
+  const dispatch = useAppDispatch()
   const history = useHistory()
   const { cohort, description, feature, id, name } = segment
 
@@ -32,7 +34,7 @@ const SegmentRow: FC<SegmentRowProps> = ({ index, projectId, segment }) => {
   })
 
   const onRemoveSegmentClick = () => {
-    handleRemoveSegment(projectId, segment)
+    handleRemoveSegment(dispatch, projectId, segment)
   }
 
   const [cloneSegment, { isLoading: isCloning }] = useCloneSegmentMutation()

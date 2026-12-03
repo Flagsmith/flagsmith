@@ -1,9 +1,9 @@
+import type { SaveContext } from './shared'
 import cloneDeep from 'lodash/cloneDeep'
 import API from 'project/api'
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
 import { getStoredState, saveChangeRequestBody } from './requests'
-import { getStore } from 'common/store'
 import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import { getFeatureStateCrud } from 'common/services/useFeatureVersion'
 import { getFeatureStates } from 'common/services/useFeatureState'
@@ -33,6 +33,7 @@ export type ChangeRequestDraft = Req['createChangeRequest'] & {
 // The change sets a versioned environment needs, from what differs between
 // the edited states and the stored ones.
 const getChangeSets = async (
+  ctx: SaveContext,
   projectId: number,
   flag: FeatureDraft,
   featureId: number,
@@ -40,12 +41,11 @@ const getChangeSets = async (
   segmentOverrides: SegmentOverrideDraft[] | null,
   changeRequest: ChangeRequestDraft,
 ) => {
-  const res = await getFeatureStates(
-    getStore(),
-    { environment: environmentFlag.environment, feature: featureId },
-    { forceRefetch: true },
-  )
-  const segments = await getSegments(getStore(), {
+  const res = await getFeatureStates(ctx, {
+    environment: environmentFlag.environment,
+    feature: featureId,
+  })
+  const segments = await getSegments(ctx, {
     include_feature_specific: true,
     page_size: 1000,
     projectId,
@@ -128,6 +128,7 @@ const withEditedWeights = (
 }
 
 const afterSave = async (
+  ctx: SaveContext,
   updated: ChangeRequest,
   shouldUpdate: boolean,
   commit: boolean,
@@ -135,19 +136,17 @@ const afterSave = async (
 ) => {
   if (shouldUpdate || (commit && ignoreConflicts)) {
     await updateChangeRequest(
-      getStore(),
+      ctx,
       commit && ignoreConflicts
         ? { ...updated, ignore_conflicts: true }
         : updated,
     )
   }
   if (!commit) {
-    getStore().dispatch(
-      changeRequestService.util.invalidateTags(['ChangeRequest']),
-    )
+    ctx.dispatch(changeRequestService.util.invalidateTags(['ChangeRequest']))
     return
   }
-  const res = await actionChangeRequest(getStore(), {
+  const res = await actionChangeRequest(ctx, {
     actionType: 'commit',
     id: `${updated.id}`,
   })
@@ -157,6 +156,7 @@ const afterSave = async (
 }
 
 export const saveChangeRequest = async (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   flag: FeatureDraft,
@@ -167,7 +167,7 @@ export const saveChangeRequest = async (
   commit: boolean,
 ) => {
   const environmentFlag = cloneDeep(_environmentFlag)
-  startSaving()
+  startSaving(ctx)
   try {
     API.trackEvent(Constants.events.EDIT_FEATURE)
     const featureId = projectFlag.id
@@ -176,6 +176,7 @@ export const saveChangeRequest = async (
       !!getCurrentEnvironment(environmentId)?.use_v2_feature_versioning
     const changeSets = isVersioned
       ? await getChangeSets(
+          ctx,
           projectId,
           flag,
           featureId,
@@ -185,7 +186,7 @@ export const saveChangeRequest = async (
         )
       : undefined
     // Fails when the feature state is gone, before a request is made for it.
-    await getStoredState(environmentId, environmentFlag.id)
+    await getStoredState(ctx, environmentId, environmentFlag.id)
     const {
       approvals,
       featureStateId,
@@ -214,7 +215,7 @@ export const saveChangeRequest = async (
       ),
       ...changeRequestData,
     }
-    const saved = await saveChangeRequestBody({
+    const saved = await saveChangeRequestBody(ctx, {
       body: req,
       environmentId,
       id: req.id,
@@ -223,13 +224,13 @@ export const saveChangeRequest = async (
     const updated = shouldUpdateMv
       ? withEditedWeights(saved, multivariate_options)
       : saved
-    void afterSave(updated, shouldUpdateMv, commit, ignore_conflicts)
-    finishSaving({
+    void afterSave(ctx, updated, shouldUpdateMv, commit, ignore_conflicts)
+    finishSaving(ctx, {
       changeRequest: true,
       isCreate: true,
       updatedChangeRequest: updated,
     })
   } catch (e) {
-    await failSaving(e)
+    await failSaving(ctx, e)
   }
 }

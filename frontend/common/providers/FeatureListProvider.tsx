@@ -1,4 +1,4 @@
-import { FC, ReactNode } from 'react'
+import { FC, ReactNode, useMemo } from 'react'
 import {
   createChangeRequest,
   createFlag,
@@ -15,22 +15,33 @@ import {
 } from 'common/hooks/useFeatureList'
 import { useCurrentProject } from 'common/hooks/useCurrentProject'
 import { FeatureSavedPayload } from 'common/featureListSlice'
+import { useSaveContext } from 'common/hooks/useSaveContext'
+import type { SaveContext } from 'common/features/save/shared'
 
-const actions = {
-  createChangeRequest,
-  createFlag,
-  editFeatureSegments,
-  editFeatureSettings,
-  editFeatureValue,
+// Binds a save function to the store, so callers leave out its first argument.
+const bind =
+  <A extends unknown[], R>(
+    ctx: SaveContext,
+    fn: (ctx: SaveContext, ...args: A) => R,
+  ) =>
+  (...args: A) =>
+    fn(ctx, ...args)
+
+const bindActions = (ctx: SaveContext) => ({
+  createChangeRequest: bind(ctx, createChangeRequest),
+  createFlag: bind(ctx, createFlag),
+  editFeatureSegments: bind(ctx, editFeatureSegments),
+  editFeatureSettings: bind(ctx, editFeatureSettings),
+  editFeatureValue: bind(ctx, editFeatureValue),
   environmentHasFlag: (
     id: number,
     environmentFlags?: Record<number, unknown>,
   ) => !!environmentFlags && id in environmentFlags,
-  saveVariationValues,
-  toggleFlag,
-}
+  saveVariationValues: bind(ctx, saveVariationValues),
+  toggleFlag: bind(ctx, toggleFlag),
+})
 
-export type FeatureListActions = typeof actions
+export type FeatureListActions = ReturnType<typeof bindActions>
 
 type FeatureListProviderProps = {
   children: (
@@ -53,6 +64,8 @@ const FeatureListProvider: FC<FeatureListProviderProps> = ({
 }) => {
   const state = useFeatureList()
   const project = useCurrentProject()
+  const saveContext = useSaveContext()
+  const actions = useMemo(() => bindActions(saveContext), [saveContext])
   useOnFeatureSaved((payload) => onSave?.(payload))
   useOnFeatureSaveFailed((error) => onError?.(error))
   return (

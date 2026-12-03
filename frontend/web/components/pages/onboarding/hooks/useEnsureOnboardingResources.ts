@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { getStore } from 'common/store'
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { useGetOrganisationsQuery } from 'common/services/useOrganisation'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import { useGetProfileQuery } from 'common/services/useProfile'
@@ -29,6 +29,7 @@ export type OnboardingResources = {
  * bootstrapOnboarding; this hook just owns the React state and run-once guard.
  */
 export const useEnsureOnboardingResources = (): OnboardingResources => {
+  const dispatch = useAppDispatch()
   const { data: profile } = useGetProfileQuery({})
   // isFetching, not isLoading: after /create invalidates the list, the cached
   // one is stale and would read as "no organisation".
@@ -69,7 +70,7 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
       ? { id: existing.id, name: existing.name }
       : undefined
 
-    bootstrapOnboarding(getStore(), { defaults, existingOrg })
+    bootstrapOnboarding({ dispatch }, { defaults, existingOrg })
       .then((res) => {
         setOrganisationId(res.organisationId)
         setOrganisationName(res.organisationName)
@@ -85,7 +86,14 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
         setError(e)
         setStatus('error')
       })
-  }, [profile, orgsFetching, organisations, selectedOrganisation, defaults])
+  }, [
+    dispatch,
+    profile,
+    orgsFetching,
+    organisations,
+    selectedOrganisation,
+    defaults,
+  ])
 
   return {
     caseSensitive,

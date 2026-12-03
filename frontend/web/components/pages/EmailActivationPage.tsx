@@ -1,5 +1,5 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { accountActions } from 'common/accountSlice'
-import { getStore } from 'common/store'
 import React, {
   ChangeEvent,
   FC,
@@ -44,6 +44,7 @@ const PageShell: FC<{ title: string; children: React.ReactNode }> = ({
 )
 
 const EmailActivationPage: FC = () => {
+  const dispatch = useAppDispatch()
   const history = useHistory()
   const { token, uid } = useParams<ActivationParams>()
 
@@ -69,14 +70,14 @@ const EmailActivationPage: FC = () => {
     activateAccount({ token, uid })
       .unwrap()
       .then(() => {
-        getStore().dispatch(accountActions.setPendingEmailVerification(null))
+        dispatch(accountActions.setPendingEmailVerification(null))
         history.replace('/login', { isGettingStarted: true })
         toast('Your email has been verified, you can now log in')
       })
       .catch(() => {
         // Rendered as one of the failure states below.
       })
-  }, [uid, token, history, activateAccount])
+  }, [dispatch, uid, token, history, activateAccount])
 
   useEffect(() => {
     activate()

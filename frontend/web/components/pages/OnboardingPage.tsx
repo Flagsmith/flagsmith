@@ -1,5 +1,5 @@
+import { useSession } from 'common/account/useSession'
 import { useAccount } from 'common/hooks/useAccount'
-import { register } from 'common/account/session'
 import React, { FC, useEffect, useState } from 'react'
 import Logo from 'components/Logo'
 import Button from 'components/base/forms/Button'
@@ -14,6 +14,7 @@ type OnboardingPageProps = {
 }
 
 const OnboardingPage: FC<OnboardingPageProps> = () => {
+  const { register } = useSession()
   const { data: version } = useGetBuildVersionQuery({})
   const [step, setStep] = useState(0)
   const [requirementsMet, setRequirementsMet] = useState(false)

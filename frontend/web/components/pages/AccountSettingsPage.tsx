@@ -1,4 +1,5 @@
-import { logout } from 'common/account/session'
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
+import { useSession } from 'common/account/useSession'
 import { needsForcedTwoFactor, useAccount } from 'common/hooks/useAccount'
 import React, { FC, useEffect, useState } from 'react'
 import Button from 'components/base/forms/Button'
@@ -15,7 +16,6 @@ import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 import JSONReference from 'components/JSONReference'
 import { updateAccount } from 'common/services/useAccount'
-import { getStore } from 'common/store'
 import ChangeEmailAddress from 'components/modals/ChangeEmailAddress'
 import ConfirmDeleteAccount from 'components/modals/ConfirmDeleteAccount'
 import PageTitle from 'components/PageTitle'
@@ -31,6 +31,8 @@ import flagsmith from '@flagsmith/flagsmith'
 import { AuthType } from 'common/types/responses'
 
 const AccountSettingsPage: FC = () => {
+  const dispatch = useAppDispatch()
+  const { logout } = useSession()
   const account = useAccount()
   const [deleteAuthToken] = useDeleteAuthTokenMutation()
   const [updatePassword] = useUpdatePasswordMutation()
@@ -73,12 +75,15 @@ const AccountSettingsPage: FC = () => {
       return
     }
     setIsSaving(true)
-    updateAccount(getStore(), {
-      ...user,
-      email,
-      first_name: firstName,
-      last_name: lastName,
-    }).then((res: any) => {
+    updateAccount(
+      { dispatch },
+      {
+        ...user,
+        email,
+        first_name: firstName,
+        last_name: lastName,
+      },
+    ).then((res: any) => {
       setIsSaving(false)
       if (res.error) {
         setError(

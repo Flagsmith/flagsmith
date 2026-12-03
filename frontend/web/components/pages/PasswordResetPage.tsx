@@ -1,10 +1,10 @@
+import { useSession } from 'common/account/useSession'
 import React, { FC, FormEvent, useEffect, useState } from 'react'
 import { useHistory, useParams } from 'react-router-dom'
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
 import ErrorMessage from 'components/ErrorMessage'
 import InputGroup from 'components/base/forms/InputGroup'
-import { resetPassword } from 'common/account/session'
 import { useAccount } from 'common/hooks/useAccount'
 
 // The API returns field errors as `{ new_password: [...] }`.
@@ -23,6 +23,7 @@ const fieldError = (
 }
 
 const PasswordResetPage: FC = () => {
+  const { resetPassword } = useSession()
   const { token, uid } = useParams<{ token: string; uid: string }>()
   const history = useHistory()
   const { error, status } = useAccount()

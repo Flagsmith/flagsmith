@@ -1,4 +1,3 @@
-import { updateSubscription } from 'common/account/session'
 // @ts-ignore
 import firstpromoter from 'project/firstPromoter'
 
@@ -6,14 +5,18 @@ let initialised = false
 
 type BindChargebeeButtonsParams = {
   isPaymentsEnabled: boolean
+  onSubscribed: (hostedPageId: string) => void
 }
 
-const initChargebee = ({ isPaymentsEnabled }: BindChargebeeButtonsParams) => {
+const initChargebee = ({
+  isPaymentsEnabled,
+  onSubscribed,
+}: BindChargebeeButtonsParams) => {
   Chargebee.init({ site: Project.chargebee.site })
   firstpromoter()
   Chargebee.getInstance().setCheckoutCallbacks?.(() => ({
     success: (hostedPageId: string) => {
-      updateSubscription(hostedPageId)
+      onSubscribed(hostedPageId)
     },
   }))
 
@@ -33,11 +36,12 @@ const initChargebee = ({ isPaymentsEnabled }: BindChargebeeButtonsParams) => {
 
 export const bindChargebeeButtons = ({
   isPaymentsEnabled,
+  onSubscribed,
 }: BindChargebeeButtonsParams) => {
   if (!Project.chargebee?.site) return
 
   if (!initialised) {
-    initChargebee({ isPaymentsEnabled })
+    initChargebee({ isPaymentsEnabled, onSubscribed })
     initialised = true
   }
 

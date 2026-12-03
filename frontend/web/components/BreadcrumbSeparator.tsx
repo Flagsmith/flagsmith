@@ -1,4 +1,5 @@
-import { selectOrganisation } from 'common/account/session'
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
+import { useSession } from 'common/account/useSession'
 import React, {
   FC,
   KeyboardEvent,
@@ -22,7 +23,6 @@ import { useGetProjectsQuery } from 'common/services/useProject'
 import { useGetOrganisationsQuery } from 'common/services/useOrganisation'
 import { useHistory } from 'react-router-dom'
 import Utils from 'common/utils/utils'
-import { getStore } from 'common/store'
 import { getEnvironments } from 'common/services/useEnvironment'
 import classNames from 'classnames'
 import Button from './base/forms/Button'
@@ -152,6 +152,8 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
   hideSlash,
   projectId,
 }) => {
+  const dispatch = useAppDispatch()
+  const { selectOrganisation } = useSession()
   const [open, setOpen] = useState(false)
   const [organisationSearch, setOrganisationSearch] = useState('')
   const [projectSearch, setProjectSearch] = useState('')
@@ -251,9 +253,12 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
     setOpen(false)
   }
   const goProject = (project: Project) => {
-    getEnvironments(getStore(), {
-      projectId: `${project.id}`,
-    }).then((_res: { data: PagedResponse<Environment> }) => {
+    getEnvironments(
+      { dispatch },
+      {
+        projectId: `${project.id}`,
+      },
+    ).then((_res: { data: PagedResponse<Environment> }) => {
       history.push(`/project/${project.id}`)
       setOpen(false)
     })

@@ -1,8 +1,8 @@
+import { useSession } from 'common/account/useSession'
 import React, { FC, useEffect } from 'react'
 import { useHistory, useParams } from 'react-router-dom'
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
-import { acceptInvite, selectOrganisation } from 'common/account/session'
 import { useAccount } from 'common/hooks/useAccount'
 
 const getErrorMessage = (error: unknown) => {
@@ -18,6 +18,7 @@ const getErrorMessage = (error: unknown) => {
 }
 
 const InvitePage: FC = () => {
+  const { acceptInvite, selectOrganisation } = useSession()
   const { id } = useParams<{ id: string }>()
   const history = useHistory()
   const { error } = useAccount()
@@ -29,7 +30,7 @@ const InvitePage: FC = () => {
       selectOrganisation(organisationId)
       history.replace(Utils.getOrganisationHomePage(`${organisationId}`))
     })
-  }, [history, id])
+  }, [acceptInvite, selectOrganisation, history, id])
 
   return (
     <div className='app-container'>

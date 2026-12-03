@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import { FC, ReactNode, useMemo, useState } from 'react'
 import Icon from 'components/icons/Icon'
@@ -10,7 +11,6 @@ import {
   useUpdateChangeRequestMutation,
 } from 'common/services/useChangeRequest'
 import { getFeatureStates } from 'common/services/useFeatureState'
-import { getStore } from 'common/store'
 import {
   ChangeRequest,
   FeatureState,
@@ -55,6 +55,7 @@ type ChangeRequestPageType = {
 }
 
 const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
+  const dispatch = useAppDispatch()
   const history = useHistory()
   const { environmentId, id, projectId } = match.params
   const [updateChangeRequest] = useUpdateChangeRequestMutation()
@@ -146,10 +147,13 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
 
     if (isVersioned && changeRequest.change_sets) {
       // Convert the changesets into a feature state
-      const currentFeatureStatesResponse = await getFeatureStates(getStore(), {
-        environment: environment.id,
-        feature: projectFlag.id,
-      })
+      const currentFeatureStatesResponse = await getFeatureStates(
+        { dispatch },
+        {
+          environment: environment.id,
+          feature: projectFlag.id,
+        },
+      )
       const mergedStates = mergeChangeSets(
         changeRequest.change_sets,
         currentFeatureStatesResponse.data.results,

@@ -4,7 +4,12 @@ import { service } from 'common/service'
 
 export const segmentPriorityService = service
   .enhanceEndpoints({
-    addTagTypes: ['SegmentPriority', 'FeatureList', 'ProjectFlag'],
+    addTagTypes: [
+      'SegmentPriority',
+      'FeatureList',
+      'FeatureSegment',
+      'ProjectFlag',
+    ],
   })
   .injectEndpoints({
     endpoints: (builder) => ({
@@ -16,6 +21,7 @@ export const segmentPriorityService = service
         invalidatesTags: [
           { id: 'LIST', type: 'SegmentPriority' },
           'FeatureList',
+          { id: 'LIST', type: 'FeatureSegment' },
           'ProjectFlag',
         ],
         query: (query: Req['updateSegmentPriorities']) => ({

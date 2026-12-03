@@ -1,9 +1,9 @@
+import type { SaveContext } from './shared'
 import flagsmith from '@flagsmith/flagsmith'
 import keyBy from 'lodash/keyBy'
 import API from 'project/api'
 import Constants from 'common/constants'
 import { getNewestFeatures } from './requests'
-import { getStore } from 'common/store'
 import { featureListLoaded, projectFlagSaved } from 'common/featureListSlice'
 import { getOrganisationList } from 'common/hooks/useCurrentOrganisation'
 import { getOrganisationProjects } from 'common/hooks/useOrganisationData'
@@ -30,6 +30,7 @@ import {
 let createdFirstFeature = false
 
 const trackCreated = (
+  ctx: SaveContext,
   projectId: number,
   flag: FeatureDraft,
   isFirst: boolean,
@@ -52,20 +53,21 @@ const trackCreated = (
     metadata: {
       feature_type: featureType,
       project_id: projectId,
-      total_feature_count: getFeatureList().features?.length ?? 0,
+      total_feature_count: getFeatureList(ctx).features?.length ?? 0,
     },
     value: flag.name,
   })
 }
 
 export const createFeature = async (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   flag: FeatureDraft,
 ) => {
-  startSaving()
+  startSaving(ctx)
   API.trackEvent(Constants.events.CREATE_FEATURE)
-  const { features } = getFeatureList()
+  const { features } = getFeatureList(ctx)
   const isFirstFeature =
     !createdFirstFeature &&
     !flagsmith.getTrait('first_feature') &&
@@ -75,7 +77,7 @@ export const createFeature = async (
   try {
     // Options are created one by one below, and values are sent as text.
     const { initial_value, multivariate_options: _options, ...rest } = flag
-    const res = await createProjectFlag(getStore(), {
+    const res = await createProjectFlag(ctx, {
       body: {
         ...rest,
         ...(initial_value === undefined || initial_value === null
@@ -90,7 +92,7 @@ export const createFeature = async (
     // Sequential so options get ascending ids in input order, which is
     // the order the UI displays.
     for (const v of flag.multivariate_options || []) {
-      const mvRes = await createMultivariateOption(getStore(), {
+      const mvRes = await createMultivariateOption(ctx, {
         body: { ...v, feature: res.data.id },
         feature_id: res.data.id,
         project_id: projectId,
@@ -98,10 +100,11 @@ export const createFeature = async (
       if (mvRes.error) throw mvRes.error
     }
     const list = await getNewestFeatures(
+      ctx,
       projectId,
       getCurrentEnvironment(environmentId)?.id,
     )
-    getStore().dispatch(
+    ctx.dispatch(
       featureListLoaded({
         environmentFlags: keyBy(
           list.results.flatMap((v) =>
@@ -116,51 +119,53 @@ export const createFeature = async (
         projectId,
       }),
     )
-    finishSaving({ createdFlag: flag.name })
-    trackCreated(projectId, flag, isFirstFeature)
+    finishSaving(ctx, { createdFlag: flag.name })
+    trackCreated(ctx, projectId, flag, isFirstFeature)
   } catch (e) {
-    await failSaving(e)
+    await failSaving(ctx, e)
   }
 }
 
 // Saves the feature's settings, which belong to every environment.
 export const saveFeatureSettings = async (
+  ctx: SaveContext,
   projectId: number,
   flag: FeatureDraft,
 ) => {
   // Users without CREATE_FEATURE permission can't save project settings.
   if (flag.skipSaveProjectFeature || flag.id === undefined) {
-    finishSaving()
+    finishSaving(ctx)
     return
   }
-  startSaving()
+  startSaving(ctx)
   try {
-    const res = await updateProjectFlag(getStore(), {
+    const res = await updateProjectFlag(ctx, {
       body: flag,
       feature_id: flag.id,
       project_id: projectId,
     })
     if (res.error) {
-      finishSaving({ error: res.error })
+      finishSaving(ctx, { error: res.error })
       return
     }
-    getStore().dispatch(projectFlagSaved(parseFlag(flag)))
-    finishSaving()
+    ctx.dispatch(projectFlagSaved(parseFlag(flag)))
+    finishSaving(ctx)
   } catch {
-    finishSaving()
+    finishSaving(ctx)
   }
 }
 
 // Saves the variations, keeping their order so the environment save that
 // follows can match weights to the new ids. Resolves null when it failed.
 export const saveVariations = async (
+  ctx: SaveContext,
   projectId: number,
   flag: FeatureDraft,
 ): Promise<FeatureDraft | null> => {
   if (flag.skipSaveProjectFeature) {
     return { ...flag, skipSaveProjectFeature: undefined }
   }
-  const original = getFeatureList().features?.find((v) => v.id === flag.id)
+  const original = getFeatureList(ctx).features?.find((v) => v.id === flag.id)
   // Standard flags carry no multivariate data, so skip the round trip.
   if (
     flag.id === undefined ||
@@ -169,19 +174,17 @@ export const saveVariations = async (
   ) {
     return flag
   }
-  const res = await saveMultivariateOptions(getStore(), {
+  const res = await saveMultivariateOptions(ctx, {
     feature_id: flag.id,
     multivariate_options: flag.multivariate_options || [],
     project_id: projectId,
   })
   if (res.error) {
-    await failSaving(res.error)
+    await failSaving(ctx, res.error)
     return null
   }
   if (res.data.errors) {
-    getStore().dispatch(
-      featureSaveFailed({ multivariate_options: res.data.errors }),
-    )
+    ctx.dispatch(featureSaveFailed({ multivariate_options: res.data.errors }))
     return null
   }
   const saved: MultivariateOption[] = res.data.multivariate_options

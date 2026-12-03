@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { useCurrentEnvironments } from 'common/hooks/useCurrentProject'
 import { useCreateProjectEnvironment } from 'common/hooks/useCreateProjectEnvironment'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -10,7 +11,6 @@ import PageTitle from 'components/PageTitle'
 import CondensedRow from 'components/CondensedRow'
 import AddMetadataToEntity from 'components/metadata/AddMetadataToEntity'
 import { getSupportedContentType } from 'common/services/useSupportedContentType'
-import { getStore } from 'common/store'
 import { useCurrentUser } from 'common/hooks/useCurrentUser'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import Utils from 'common/utils/utils'
@@ -32,6 +32,7 @@ import { useRouteContext } from 'components/providers/RouteContext'
 import { ProjectPermission } from 'common/types/permissions.types'
 
 const CreateEnvironmentPage: React.FC = () => {
+  const dispatch = useAppDispatch()
   const [envContentType, setEnvContentType] = useState<Record<string, any>>({})
   const [metadata, setMetadata] = useState<any[]>([])
   const [name, setName] = useState<string>('')
@@ -140,13 +141,16 @@ const CreateEnvironmentPage: React.FC = () => {
 
   useEffect(() => {
     if (!organisationId || !Utils.getPlansPermission('METADATA')) return
-    getSupportedContentType(getStore(), {
-      organisation_id: organisationId,
-    }).then((res) => {
+    getSupportedContentType(
+      { dispatch },
+      {
+        organisation_id: organisationId,
+      },
+    ).then((res) => {
       const contentType = Utils.getContentType(res.data, 'model', 'environment')
       setEnvContentType(contentType)
     })
-  }, [organisationId])
+  }, [dispatch, organisationId])
 
   const busy = isSaving || assigningAdmins
   const handleCreateEnv = async (e: React.FormEvent) => {

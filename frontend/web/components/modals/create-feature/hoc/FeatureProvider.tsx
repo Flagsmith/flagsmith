@@ -3,6 +3,7 @@ import cloneDeep from 'lodash/cloneDeep'
 import { setModalTitle } from 'components/modals/base/ModalDefault'
 import FeatureModalTitle from 'components/feature-summary/FeatureModalTitle'
 import { getFeatureList } from 'common/features/save/shared'
+import { useSaveContext } from 'common/hooks/useSaveContext'
 import { useOnFeatureSaved } from 'common/hooks/useFeatureList'
 import { FeatureSavedPayload } from 'common/featureListSlice'
 
@@ -40,11 +41,14 @@ export default function withFeatureProvider(
 ) {
   const FeatureProvider = (props: any) => {
     const [state, setState] = useState<any>(props)
+    const saveContext = useSaveContext()
 
     useOnFeatureSaved((payload) => {
       if (!toastSaveResult(payload)) return
       // Store state is frozen, and the modal edits what it is given.
-      const { environmentFlags, features } = cloneDeep(getFeatureList())
+      const { environmentFlags, features } = cloneDeep(
+        getFeatureList(saveContext),
+      )
       const projectFlag = payload.createdFlag
         ? features?.find((flag) => flag.name === payload.createdFlag)
         : features?.find((flag) => flag.id === props.projectFlag?.id)

@@ -1,3 +1,4 @@
+import type { SaveContext } from './shared'
 import Utils from 'common/utils/utils'
 import { FeatureState, ProjectFlag } from 'common/types/responses'
 import {
@@ -10,7 +11,6 @@ import { ChangeRequestDraft, saveChangeRequest } from './changeRequest'
 import {
   FeatureDraft,
   finishSaving,
-  invalidateFeatureLists,
   SegmentOverrideDraft,
   startSaving,
 } from './shared'
@@ -34,28 +34,31 @@ const withProjectWeights = (flag: FeatureDraft, projectFlag: FeatureDraft) =>
   })
 
 export const createFlag = (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   flag: FeatureDraft,
 ) =>
-  createFeature(projectId, environmentId, {
+  createFeature(ctx, projectId, environmentId, {
     ...flag,
     multivariate_options: withDefaultKeys(flag.multivariate_options),
   })
 
 export const editFeatureValue = async (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   flag: FeatureDraft,
   projectFlag: FeatureDraft,
   environmentFlag: any,
 ) => {
-  const saved = await saveVariations(projectId, {
+  const saved = await saveVariations(ctx, projectId, {
     ...projectFlag,
     multivariate_options: withProjectWeights(flag, projectFlag),
   })
   if (!saved) return false
   return saveEnvironmentState(
+    ctx,
     projectId,
     environmentId,
     flag,
@@ -72,12 +75,14 @@ export const editFeatureValue = async (
 }
 
 export const toggleFlag = (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   projectFlag: ProjectFlag,
   environmentFlag: FeatureState,
 ) =>
   editFeatureValue(
+    ctx,
     projectId,
     environmentId,
     // Saving takes a project flag carrying the environment's state.
@@ -98,6 +103,7 @@ export const toggleFlag = (
   )
 
 export const editFeatureSegments = (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   flag: FeatureDraft,
@@ -106,6 +112,7 @@ export const editFeatureSegments = (
   segmentOverrides: SegmentOverrideDraft[],
 ) =>
   saveEnvironmentState(
+    ctx,
     projectId,
     environmentId,
     flag,
@@ -119,12 +126,13 @@ export const editFeatureSegments = (
   )
 
 export const editFeatureSettings = (
+  ctx: SaveContext,
   projectId: number,
   _environmentId: string,
   flag: FeatureDraft,
   projectFlag: FeatureDraft,
 ) =>
-  saveFeatureSettings(projectId, {
+  saveFeatureSettings(ctx, projectId, {
     ...projectFlag,
     ...flag,
     multivariate_options: flag.multivariate_options?.map((v) => ({
@@ -136,6 +144,7 @@ export const editFeatureSettings = (
   })
 
 export const createChangeRequest = (
+  ctx: SaveContext,
   projectId: number,
   environmentId: string,
   flag: FeatureDraft,
@@ -156,6 +165,7 @@ export const createChangeRequest = (
     }),
   )
   return saveChangeRequest(
+    ctx,
     projectId,
     environmentId,
     flag,
@@ -174,19 +184,19 @@ export const createChangeRequest = (
 }
 
 // Unlike the other saves this doesn't go on to an environment state save, so
-// it owns the saving state and the cache invalidation.
+// it owns the saving state.
 export const saveVariationValues = async (
+  ctx: SaveContext,
   projectId: number,
   flag: FeatureDraft,
   projectFlag: FeatureDraft,
 ) => {
-  startSaving()
-  const saved = await saveVariations(projectId, {
+  startSaving(ctx)
+  const saved = await saveVariations(ctx, projectId, {
     ...projectFlag,
     multivariate_options: withDefaultKeys(flag.multivariate_options),
   })
   if (!saved) return null
-  invalidateFeatureLists()
-  finishSaving()
+  finishSaving(ctx)
   return saved
 }

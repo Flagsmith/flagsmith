@@ -1,6 +1,7 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
+import { useSession } from 'common/account/useSession'
 import { useAccount } from 'common/hooks/useAccount'
 import { useCurrentUser } from 'common/hooks/useCurrentUser'
-import { createOrganisation, selectOrganisation } from 'common/account/session'
 import React, { useEffect, useRef, useState } from 'react'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import Link from 'components/base/link/Link'
@@ -20,9 +21,10 @@ import Project from 'common/project'
 import CheckboxGroup from 'components/base/forms/CheckboxGroup'
 import { useUpdateOnboardingMutation } from 'common/services/useOnboarding'
 import { organisationService } from 'common/services/useOrganisation'
-import { getStore } from 'common/store'
 
 const CreateOrganisationPage: React.FC = () => {
+  const dispatch = useAppDispatch()
+  const { createOrganisation, selectOrganisation } = useSession()
   const [name, setName] = useState<string>('')
   const inputRef = useRef<HTMLInputElement | null>(null)
   const focusTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -36,7 +38,7 @@ const CreateOrganisationPage: React.FC = () => {
 
   const onSave = (id: number) => {
     selectOrganisation(id)
-    getStore().dispatch(
+    dispatch(
       organisationService.util.invalidateTags([
         { id: 'LIST', type: 'Organisation' },
       ]),

@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC } from 'react'
 import IconButton from 'components/base/IconButton'
 import JSONReference from 'components/JSONReference'
@@ -10,7 +11,6 @@ import {
 } from 'common/services/useAuditLogWebhook'
 import CreateAuditWebhookModal from './CreateAuditLogWebhook'
 import ConfirmRemoveAuditWebhook from './ConfirmRemoveAuditWebhook'
-import { getStore } from 'common/store'
 import { Webhook } from 'common/types/responses'
 import Switch from 'components/Switch'
 import moment from 'moment'
@@ -22,6 +22,7 @@ type AuditLogWebhooksType = {
 }
 
 const AuditLogWebhooks: FC<AuditLogWebhooksType> = ({ organisationId }) => {
+  const dispatch = useAppDispatch()
   const { data: webhooks, isLoading: webhooksLoading } =
     useGetAuditLogWebhooksQuery(
       { organisationId: parseInt(organisationId) },
@@ -52,10 +53,13 @@ const AuditLogWebhooks: FC<AuditLogWebhooksType> = ({ organisationId }) => {
       <ConfirmRemoveAuditWebhook
         url={webhook.url}
         cb={() =>
-          deleteAuditLogWebhook(getStore(), {
-            id: webhook.id,
-            organisationId: parseInt(organisationId),
-          })
+          deleteAuditLogWebhook(
+            { dispatch },
+            {
+              id: webhook.id,
+              organisationId: parseInt(organisationId),
+            },
+          )
         }
       />,
       'p-0',

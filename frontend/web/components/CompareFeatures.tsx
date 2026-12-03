@@ -5,6 +5,7 @@ import Utils from 'common/utils/utils'
 import Permission from 'common/providers/Permission'
 import { useCurrentEnvironments } from 'common/hooks/useCurrentProject'
 import { toggleFlag } from 'common/features/save/actions'
+import { useSaveContext } from 'common/hooks/useSaveContext'
 import { hasMultivariateChange } from 'common/utils/compareMultivariate'
 import {
   useGetProjectFlagQuery,
@@ -39,6 +40,7 @@ const CompareRow: FC<CompareRowProps> = ({
 }) => {
   const history = useHistory()
   const [removeProjectFlag] = useRemoveProjectFlagMutation()
+  const saveContext = useSaveContext()
   const { data: state } = useGetEnvironmentFeatureStateQuery({
     environmentId: environment.api_key,
     feature: projectFlag.id,
@@ -82,6 +84,7 @@ const CompareRow: FC<CompareRowProps> = ({
             toggleFlag={(flag, environmentFlag) => {
               if (environmentFlag) {
                 toggleFlag(
+                  saveContext,
                   projectId,
                   environment.api_key,
                   flag,

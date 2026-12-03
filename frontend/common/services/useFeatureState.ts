@@ -4,29 +4,38 @@ import { service } from 'common/service'
 import Utils from 'common/utils/utils'
 import { getFeatureSegment } from './useFeatureSegment'
 import { recursivePageGet } from 'common/utils/recursivePageGet'
-import { getStore } from 'common/store'
-export const addFeatureSegmentsToFeatureStates = async (v) => {
-  if (typeof v.feature_segment !== 'number') {
-    return v
+import type { AppDispatch } from 'common/store'
+// Swaps a state's feature segment id for the feature segment.
+export const addFeatureSegmentsToFeatureStates =
+  (store: { dispatch: AppDispatch }) => async (v: any) => {
+    if (typeof v.feature_segment !== 'number') {
+      return v
+    }
+    const featureSegmentData = await getFeatureSegment(store, {
+      id: v.feature_segment,
+    })
+    return {
+      ...v,
+      feature_segment: featureSegmentData.data,
+    }
   }
-  const featureSegmentData = await getFeatureSegment(getStore(), {
-    id: v.feature_segment,
-  })
-  return {
-    ...v,
-    feature_segment: featureSegmentData.data,
-  }
-}
 const featureStateSaveTags = [
   { id: 'LIST', type: 'FeatureList' as const },
   { id: 'LIST', type: 'FeatureState' as const },
   { id: 'METRICS', type: 'Environment' as const },
   'ProjectFlag' as const,
+  'LifecycleCounts' as const,
 ]
 
 export const featureStateService = service
   .enhanceEndpoints({
-    addTagTypes: ['FeatureState', 'FeatureList', 'Environment', 'ProjectFlag'],
+    addTagTypes: [
+      'FeatureState',
+      'FeatureList',
+      'Environment',
+      'LifecycleCounts',
+      'ProjectFlag',
+    ],
   })
   .injectEndpoints({
     endpoints: (builder) => ({
@@ -80,7 +89,7 @@ export const featureStateService = service
             url: `features/featurestates/?${Utils.toParam(query)}`,
           })
           const results = await Promise.all(
-            data.results.map(addFeatureSegmentsToFeatureStates),
+            data.results.map(addFeatureSegmentsToFeatureStates(baseQueryApi)),
           )
           return {
             data: {

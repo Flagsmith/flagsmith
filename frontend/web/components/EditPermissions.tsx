@@ -160,7 +160,7 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
       dispatch(
         userPermissionsService.endpoints.getEntityPermissions.initiate(
           { id: entityId, isGroup: !!isGroup, level },
-          { forceRefetch: true, subscribe: false },
+          { subscribe: false },
         ),
       ).unwrap()
     const {

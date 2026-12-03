@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC, useEffect, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import { Link, useRouteMatch, withRouter } from 'react-router-dom'
@@ -20,7 +21,7 @@ import Icon from 'components/icons/Icon'
 import PageTitle from 'components/PageTitle'
 import IdentifierString from 'components/IdentifierString'
 import CodeHelp from 'components/CodeHelp'
-import { getStore } from 'common/store'
+import { AppDispatch } from 'common/store'
 import { useRouteContext } from 'components/providers/RouteContext'
 import { EnvironmentPermission } from 'common/types/permissions.types'
 
@@ -35,6 +36,7 @@ const searchTypes = [
 ]
 
 export const removeIdentity = (
+  dispatch: AppDispatch,
   id: string,
   identifier: string,
   environmentId: string,
@@ -54,11 +56,14 @@ export const removeIdentity = (
     destructive: true,
     onYes: () => {
       onYes?.()
-      deleteIdentity(getStore(), {
-        environmentId,
-        id,
-        isEdge: Utils.getIsEdge(),
-      }).then((res) => {
+      deleteIdentity(
+        { dispatch },
+        {
+          environmentId,
+          id,
+          isEdge: Utils.getIsEdge(),
+        },
+      ).then((res) => {
         // @ts-ignore
         if (res.error) {
           toast('Identity could not be removed', 'danger')
@@ -73,6 +78,7 @@ export const removeIdentity = (
 }
 
 const IdentitiesPage: FC<{ props: any }> = (props) => {
+  const dispatch = useAppDispatch()
   const { projectId } = useRouteContext()
   const match = useRouteMatch<RouteParams>()
   const [page, setPage] = useState<{
@@ -272,9 +278,15 @@ const IdentitiesPage: FC<{ props: any }> = (props) => {
                       id='remove-feature'
                       onClick={() => {
                         if (id) {
-                          removeIdentity(id, identifier, environmentId)
+                          removeIdentity(
+                            dispatch,
+                            id,
+                            identifier,
+                            environmentId,
+                          )
                         } else if (identity_uuid) {
                           removeIdentity(
+                            dispatch,
                             identity_uuid,
                             identifier,
                             environmentId,

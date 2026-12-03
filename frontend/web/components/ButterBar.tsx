@@ -9,6 +9,7 @@ import { Environment, FeatureImport, Res } from 'common/types/responses'
 import { useGetFeatureImportsQuery } from 'common/services/useFeatureImport'
 import Constants from 'common/constants'
 import { invalidateFeatureLists } from 'common/features/save/shared'
+import { useSaveContext } from 'common/hooks/useSaveContext'
 
 interface ButterBarProps {
   billingStatus?: string
@@ -16,6 +17,7 @@ interface ButterBarProps {
 }
 
 const ButterBar: React.FC<ButterBarProps> = ({ billingStatus, projectId }) => {
+  const saveContext = useSaveContext()
   const matches = document.location.href.match(/\/environment\/([^/]*)/)
   const environment = matches && matches[1]
   const timerRef = useRef<NodeJS.Timer>()
@@ -46,10 +48,10 @@ const ButterBar: React.FC<ButterBarProps> = ({ billingStatus, projectId }) => {
       }
 
       if (!processing && processingRef.current && environment) {
-        invalidateFeatureLists()
+        invalidateFeatureLists(saveContext)
       }
     },
-    [environment, refetch],
+    [environment, refetch, saveContext],
   )
   const processingImport = useMemo(() => {
     const processing = featureImports?.results?.find(

@@ -1,4 +1,4 @@
-import { updateSubscription } from 'common/account/session'
+import { useSession } from 'common/account/useSession'
 import { useState } from 'react'
 import { useCreateHostedPageMutation } from 'common/services/useAuth'
 
@@ -11,6 +11,7 @@ export const useChargebeeCheckout = ({
   onSuccess,
   organisationId,
 }: UseChargebeeCheckoutParams) => {
+  const { updateSubscription } = useSession()
   const [isLoading, setIsLoading] = useState(false)
   const [createHostedPage] = useCreateHostedPageMutation()
 

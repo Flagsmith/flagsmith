@@ -4,7 +4,6 @@ import {
   useGetLifecycleStatusCountsQuery,
   useGetProjectFlagsQuery,
 } from 'common/services/useProjectFlag'
-import { useOnFeatureSaved } from 'common/hooks/useFeatureList'
 import type { Req } from 'common/types/requests'
 import type { FilterState } from 'common/types/featureFilters'
 import { SECTION_TO_STAGE } from 'components/pages/feature-lifecycle/constants'
@@ -60,7 +59,6 @@ export function useLifecycleCounts({
   )
 
   const { refetch } = query
-  useOnFeatureSaved(() => refetch())
 
   const counts: LifecycleCounts = useMemo(() => {
     const data = query.data
@@ -108,7 +106,6 @@ export function useLifecycleSectionFlags({
   })
 
   const { refetch } = query
-  useOnFeatureSaved(() => refetch())
 
   return {
     error: query.error,

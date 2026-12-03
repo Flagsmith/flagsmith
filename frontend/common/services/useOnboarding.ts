@@ -1,27 +1,25 @@
 import { Res } from 'common/types/responses'
 import { Req } from 'common/types/requests'
 import { service } from 'common/service'
-import { getProfile } from './useProfile'
-import { getStore } from 'common/store'
 
 export const onboardingService = service
-  .enhanceEndpoints({ addTagTypes: ['Onboarding'] })
+  .enhanceEndpoints({ addTagTypes: ['Onboarding', 'Profile'] })
   .injectEndpoints({
     endpoints: (builder) => ({
       updateOnboarding: builder.mutation<
         Res['onboarding'],
         Req['updateOnboarding']
       >({
-        invalidatesTags: (res) => [{ id: 'LIST', type: 'Onboarding' }],
+        // The profile carries the onboarding answers.
+        invalidatesTags: [
+          { id: 'LIST', type: 'Onboarding' },
+          { id: 'LIST', type: 'Profile' },
+        ],
         query: (query: Req['updateOnboarding']) => ({
           body: query,
           method: 'PATCH',
           url: `auth/users/me/onboarding/`,
         }),
-        transformResponse: async (res) => {
-          await getProfile(getStore(), {}, { forceRefetch: true })
-          return res
-        },
       }),
       // END OF ENDPOINTS
     }),

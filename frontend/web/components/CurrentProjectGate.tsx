@@ -1,4 +1,4 @@
-import { selectOrganisation } from 'common/account/session'
+import { useSession } from 'common/account/useSession'
 import React, { FC, ReactNode, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import { skipToken } from '@reduxjs/toolkit/query'
@@ -19,6 +19,7 @@ const CurrentProjectGate: FC<CurrentProjectGateProps> = ({
   children,
   projectId,
 }) => {
+  const { selectOrganisation } = useSession()
   const dispatch = useDispatch()
   const selectedId = useCurrentProjectId()
   const organisation = useCurrentOrganisation()
@@ -37,7 +38,7 @@ const CurrentProjectGate: FC<CurrentProjectGateProps> = ({
     if (projectOrganisation && projectOrganisation !== organisation?.id) {
       selectOrganisation(projectOrganisation)
     }
-  }, [projectOrganisation, organisation?.id])
+  }, [selectOrganisation, projectOrganisation, organisation?.id])
 
   const failed = project.isError || environments.isError
   useEffect(() => {

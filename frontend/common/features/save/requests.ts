@@ -1,4 +1,4 @@
-import { getStore } from 'common/store'
+import type { SaveContext } from './shared'
 import { featureStateService } from 'common/services/useFeatureState'
 import { featureSegmentService } from 'common/services/useFeatureSegment'
 import { changeRequestService } from 'common/services/useChangeRequest'
@@ -7,10 +7,15 @@ import { Req, SortOrder } from 'common/types/requests'
 
 // The RTK requests the save paths make, unwrapped so failures throw.
 
-const fresh = { forceRefetch: true, subscribe: false }
+// One-off reads: tags keep them current, so the cache needn't hold them.
+const fresh = { subscribe: false }
 
-export const getStoredState = (environmentId: string, id: number) =>
-  getStore()
+export const getStoredState = (
+  ctx: SaveContext,
+  environmentId: string,
+  id: number,
+) =>
+  ctx
     .dispatch(
       featureStateService.endpoints.getEnvironmentFeatureStateById.initiate(
         { environmentId, id },
@@ -20,11 +25,12 @@ export const getStoredState = (environmentId: string, id: number) =>
     .unwrap()
 
 export const saveState = (
+  ctx: SaveContext,
   environmentId: string,
   body: Record<string, unknown>,
   id?: number,
 ) =>
-  getStore()
+  ctx
     .dispatch(
       featureStateService.endpoints.saveEnvironmentFeatureState.initiate({
         body,
@@ -34,8 +40,12 @@ export const saveState = (
     )
     .unwrap()
 
-export const updateSegmentState = (id: number, body: Record<string, unknown>) =>
-  getStore()
+export const updateSegmentState = (
+  ctx: SaveContext,
+  id: number,
+  body: Record<string, unknown>,
+) =>
+  ctx
     .dispatch(
       featureStateService.endpoints.updateSegmentFeatureState.initiate({
         body,
@@ -44,20 +54,27 @@ export const updateSegmentState = (id: number, body: Record<string, unknown>) =>
     )
     .unwrap()
 
-export const deleteSegmentOverride = (id: number) =>
-  getStore()
+export const deleteSegmentOverride = (ctx: SaveContext, id: number) =>
+  ctx
     .dispatch(
       featureSegmentService.endpoints.deleteFeatureSegment.initiate({ id }),
     )
     .unwrap()
 
-export const saveChangeRequestBody = (args: Req['saveChangeRequest']) =>
-  getStore()
+export const saveChangeRequestBody = (
+  ctx: SaveContext,
+  args: Req['saveChangeRequest'],
+) =>
+  ctx
     .dispatch(changeRequestService.endpoints.saveChangeRequest.initiate(args))
     .unwrap()
 
-export const getNewestFeatures = (projectId: number, environment?: number) =>
-  getStore()
+export const getNewestFeatures = (
+  ctx: SaveContext,
+  projectId: number,
+  environment?: number,
+) =>
+  ctx
     .dispatch(
       projectFlagService.endpoints.getProjectFlags.initiate(
         {

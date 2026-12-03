@@ -1,4 +1,4 @@
-import { getStore } from 'common/store'
+import { AppDispatch } from 'common/store'
 import {
   projectFlagService,
   removeProjectFlag,
@@ -7,7 +7,8 @@ import { createMultivariateOption } from 'common/services/useMultivariateOption'
 import { Req } from 'common/types/requests'
 import { ProjectFlag } from 'common/types/responses'
 
-type Store = ReturnType<typeof getStore>
+// Only dispatch is used, so a hook's dispatch will do.
+type Store = { dispatch: AppDispatch }
 
 export const ONBOARDING_FLAG_CONTROL_VALUE = 'control'
 export const ONBOARDING_FLAG_VARIATION = 'variant'

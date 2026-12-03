@@ -1,7 +1,4 @@
-import {
-  removeSessionOrganisation,
-  selectOrganisation,
-} from 'common/account/session'
+import { useSession } from 'common/account/useSession'
 import { useCallback } from 'react'
 import {
   useDeleteOrganisationMutation,
@@ -16,6 +13,7 @@ type DeleteOrganisationOptions = {
 }
 
 export const useDeleteOrganisationWithToast = () => {
+  const { removeSessionOrganisation, selectOrganisation } = useSession()
   const [deleteOrganisation, state] = useDeleteOrganisationMutation()
   const { data: organisations } = useGetOrganisationsQuery({})
 
@@ -44,7 +42,12 @@ export const useDeleteOrganisationWithToast = () => {
         options?.onError?.(error)
       }
     },
-    [deleteOrganisation, organisations],
+    [
+      removeSessionOrganisation,
+      selectOrganisation,
+      deleteOrganisation,
+      organisations,
+    ],
   )
 
   return [deleteWithToast, state] as const

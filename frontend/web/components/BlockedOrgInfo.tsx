@@ -1,8 +1,9 @@
-import { logout } from 'common/account/session'
+import { useSession } from 'common/account/useSession'
 import React from 'react'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 
 export default function BlockedOrgInfo() {
+  const { logout } = useSession()
   const organisation = useCurrentOrganisation()
   if (!organisation) return null
   return (

@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC, useEffect, useState } from 'react'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import BareButton from 'components/base/forms/BareButton'
@@ -15,7 +16,6 @@ import { useCreateSamlAttributeMappingMutation } from 'common/services/useSamlAt
 import Button from 'components/base/forms/Button'
 import { Req } from 'common/types/requests'
 import ErrorMessage from 'components/ErrorMessage'
-import { getStore } from 'common/store'
 import XMLUpload from 'components/XMLUpload'
 import { IonIcon } from '@ionic/react'
 import { cloudDownloadOutline } from 'ionicons/icons'
@@ -35,6 +35,7 @@ type samlAttributeType = { id: number; label: string; value: AttributeName }
 type samlAttributesType = samlAttributeType[]
 
 const CreateSAML: FC<CreateSAML> = ({ organisationId, samlName }) => {
+  const dispatch = useAppDispatch()
   const [previousName, setPreviousName] = useState<string>(samlName || '')
   const [name, setName] = useState<string>(samlName || '')
   const [frontendUrl, setFrontendUrl] = useState<string>(window.location.origin)
@@ -88,7 +89,7 @@ const CreateSAML: FC<CreateSAML> = ({ organisationId, samlName }) => {
 
   const downloadServiceProvider = () => {
     setIsLoading(true)
-    getSamlConfigurationMetadata(getStore(), { name: previousName })
+    getSamlConfigurationMetadata({ dispatch }, { name: previousName })
       .then((res) => {
         if (res.error) {
           convertToXmlFile(previousName, res.error.data)

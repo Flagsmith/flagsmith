@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import {
   findEnvironmentByKey,
   useCurrentEnvironments,
@@ -20,7 +21,6 @@ import Constants from 'common/constants'
 import Switch from 'components/Switch'
 import Icon from 'components/icons/Icon'
 import PageTitle from 'components/PageTitle'
-import { getStore } from 'common/store'
 import { getRoles } from 'common/services/useRole'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import { Link, useHistory, useRouteMatch } from 'react-router-dom'
@@ -65,12 +65,12 @@ const showDisabledFlagOptions: { label: string; value: boolean | null }[] = [
 ]
 
 const EnvironmentSettingsPage: React.FC = () => {
+  const dispatch = useAppDispatch()
   const organisation = useCurrentOrganisation()
   const [createWebhook] = useCreateWebhookMutation()
   const [deleteWebhook] = useDeleteWebhookMutation()
   const [saveWebhook] = useUpdateWebhookMutation()
 
-  const store = getStore()
   const history = useHistory()
   const match = useRouteMatch<{
     projectId: string
@@ -148,9 +148,8 @@ const EnvironmentSettingsPage: React.FC = () => {
     setCurrentEnv(env)
 
     const roles = await getRoles(
-      store,
+      { dispatch },
       { organisation_id: organisation.id },
-      { forceRefetch: true },
     )
     if (roles?.data?.results) {
       setRoles(roles.data.results)
@@ -158,9 +157,12 @@ const EnvironmentSettingsPage: React.FC = () => {
     }
 
     if (Utils.getPlansPermission('METADATA')) {
-      const supportedContentType = await getSupportedContentType(getStore(), {
-        organisation_id: organisation.id,
-      })
+      const supportedContentType = await getSupportedContentType(
+        { dispatch },
+        {
+          organisation_id: organisation.id,
+        },
+      )
       const environmentContentType = Utils.getContentType(
         supportedContentType.data,
         'model',
@@ -168,7 +170,7 @@ const EnvironmentSettingsPage: React.FC = () => {
       )
       setEnvironmentContentType(environmentContentType)
     }
-  }, [store, env, organisation])
+  }, [dispatch, env, organisation])
 
   useEffect(() => {
     getEnvironment()
@@ -191,7 +193,7 @@ const EnvironmentSettingsPage: React.FC = () => {
       !!currentEnv && !currentEnv?.use_v2_feature_versioning
     if (isEnvDataVersioningEnabled && isCurrentEnvVersioningDisabled) {
       setCurrentEnv((currentEnvState) => {
-        getStore().dispatch(
+        dispatch(
           environmentService.util.invalidateTags([
             { id: 'LIST', type: 'Environment' },
           ]),
@@ -204,6 +206,7 @@ const EnvironmentSettingsPage: React.FC = () => {
       })
     }
   }, [
+    dispatch,
     env?.id,
     isFetchingEnvironment,
     environmentData,
@@ -365,9 +368,12 @@ const EnvironmentSettingsPage: React.FC = () => {
     openConfirm({
       body: 'This will allow you to attach versions to updating feature values and segment overrides. Note: this may take several minutes to process',
       onYes: () => {
-        enableFeatureVersioning(store, {
-          environmentId: currentEnv?.api_key,
-        }).then(() => {
+        enableFeatureVersioning(
+          { dispatch },
+          {
+            environmentId: currentEnv?.api_key,
+          },
+        ).then(() => {
           toast(
             'Feature Versioning Enabled, this may take several minutes to process.',
           )

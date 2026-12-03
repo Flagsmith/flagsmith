@@ -8,7 +8,6 @@ import {
 } from 'common/types/responses'
 import { Req } from 'common/types/requests'
 import { service } from 'common/service'
-import { getStore } from 'common/store'
 import { getVersionFeatureState } from './useVersionFeatureState'
 import transformCorePaging from 'common/transformCorePaging'
 import Utils from 'common/utils/utils'
@@ -106,6 +105,7 @@ export const getFeatureStateCrud = (
 export const featureVersionService = service
   .enhanceEndpoints({
     addTagTypes: [
+      'FeatureSegment',
       'FeatureVersion',
       'Environment',
       'FeatureList',
@@ -127,9 +127,14 @@ export const featureVersionService = service
           },
           { id: 'METRICS', type: 'Environment' },
           { id: 'LIST', type: 'FeatureState' },
+          // A version creates its own feature segments.
+          { id: 'LIST', type: 'FeatureSegment' },
           { type: 'ProjectFlag' },
         ],
-        queryFn: async (query: Req['createAndSetFeatureVersion']) => {
+        queryFn: async (
+          query: Req['createAndSetFeatureVersion'],
+          { dispatch },
+        ) => {
           // todo: this will be removed when we combine saving value and segment overrides
           const mode = query.featureStates.find(
             (v) => !v.feature_segment?.segment,
@@ -138,24 +143,24 @@ export const featureVersionService = service
             : 'SEGMENT'
           const oldFeatureStates: { data: PagedResponse<TypedFeatureState> } =
             await getFeatureStates(
-              getStore(),
+              { dispatch },
               {
                 environment: query.environmentId,
                 feature: query.featureId,
-              },
-              {
-                forceRefetch: true,
               },
             )
           const segments =
             mode === 'VALUE'
               ? undefined
               : (
-                  await getSegments(getStore(), {
-                    include_feature_specific: true,
-                    page_size: 1000,
-                    projectId: query.projectId,
-                  })
+                  await getSegments(
+                    { dispatch },
+                    {
+                      include_feature_specific: true,
+                      page_size: 1000,
+                      projectId: query.projectId,
+                    },
+                  )
                 ).data.results
 
           const newFeatureStates = query.featureStates.map((v) => ({
@@ -193,23 +198,29 @@ export const featureVersionService = service
           }
 
           const versionRes: { data: FeatureVersion } =
-            await createFeatureVersion(getStore(), {
-              environmentId: query.environmentId,
-              featureId: query.featureId,
-              feature_states_to_create,
-              feature_states_to_update,
-              live_from: query.liveFrom,
-              publish_immediately: !query.skipPublish,
-              segment_ids_to_delete_overrides,
-            })
+            await createFeatureVersion(
+              { dispatch },
+              {
+                environmentId: query.environmentId,
+                featureId: query.featureId,
+                feature_states_to_create,
+                feature_states_to_update,
+                live_from: query.liveFrom,
+                publish_immediately: !query.skipPublish,
+                segment_ids_to_delete_overrides,
+              },
+            )
           if ('error' in versionRes) return { error: versionRes.error }
 
           const currentFeatureStates: { data: FeatureState[] } =
-            await getVersionFeatureState(getStore(), {
-              environmentId: query.environmentId,
-              featureId: query.featureId,
-              sha: versionRes.data.uuid,
-            })
+            await getVersionFeatureState(
+              { dispatch },
+              {
+                environmentId: query.environmentId,
+                featureId: query.featureId,
+                sha: versionRes.data.uuid,
+              },
+            )
 
           const res = currentFeatureStates.data
 

@@ -5,7 +5,6 @@ import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
 import { useDispatch } from 'react-redux'
 import { featureListLoaded } from 'common/featureListSlice'
-import { useOnFeatureSaved } from 'common/hooks/useFeatureList'
 import { FEATURES_PAGE_SIZE } from 'common/services/useProjectFlag'
 import { useRouteContext } from 'components/providers/RouteContext'
 import { usePageTracking } from 'common/hooks/usePageTracking'
@@ -109,9 +108,6 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
       )
     }
   }, [data, dispatch, environmentId, projectId])
-
-  // Not every feature save goes through RTK Query.
-  useOnFeatureSaved(() => refetch())
 
   const currentEnvironment = getEnvironment(environmentId)
   const minimumChangeRequestApprovals =

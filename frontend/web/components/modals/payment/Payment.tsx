@@ -20,6 +20,7 @@ import {
 import { useScript } from 'common/hooks/useScript'
 import { usePaymentState } from './hooks'
 import { bindChargebeeButtons } from './chargebee'
+import { useSession } from 'common/account/useSession'
 
 export type PaymentProps = {
   isDisableAccountText?: string
@@ -33,6 +34,7 @@ export const Payment: FC<PaymentProps> = ({
   organisation,
 }) => {
   const { error, ready } = useScript(CHARGEBEE_SCRIPT_URL)
+  const { updateSubscription } = useSession()
   const { hasActiveSubscription, isAWS, plan, setYearly, yearly } =
     usePaymentState({ organisation })
 
@@ -42,9 +44,12 @@ export const Payment: FC<PaymentProps> = ({
 
   useEffect(() => {
     if (ready && !error) {
-      bindChargebeeButtons({ isPaymentsEnabled })
+      bindChargebeeButtons({
+        isPaymentsEnabled,
+        onSubscribed: updateSubscription,
+      })
     }
-  }, [ready, error, isPaymentsEnabled, yearly])
+  }, [ready, error, isPaymentsEnabled, yearly, updateSubscription])
 
   if (isAWS) {
     return (

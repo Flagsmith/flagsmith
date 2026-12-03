@@ -60,8 +60,6 @@ import AdminDashboardPage from './components/pages/admin-dashboard/AdminDashboar
 import CleanupPage from './components/pages/feature-lifecycle'
 import OAuthAuthorizePage from './components/pages/OAuthAuthorizePage'
 import { ORGANISATION_USAGE, ORGANISATIONS } from './routePaths'
-import { Provider } from 'react-redux'
-import { getStore } from 'common/store'
 export const routes = {
   'account': '/account',
   'account-settings': '/project/:projectId/environment/:environmentId/account',
@@ -149,9 +147,7 @@ export const routes = {
 export default (
   <Switch>
     <Route path={routes['oauth-authorize']} exact>
-      <Provider store={getStore()}>
-        <OAuthAuthorizePage />
-      </Provider>
+      <OAuthAuthorizePage />
     </Route>
     <App>
       <Switch>

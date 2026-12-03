@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC } from 'react'
 import IconButton from 'components/base/IconButton'
 import { useGetSegmentQuery } from 'common/services/useSegment'
@@ -15,6 +16,7 @@ import { ProjectPermission } from 'common/types/permissions.types'
 type SegmentPageType = {}
 
 const SegmentPage: FC<SegmentPageType> = ({}) => {
+  const dispatch = useAppDispatch()
   const route = useRouteMatch<{ id: string; projectId: string }>()
   const { id, projectId } = route.params
   const history = useHistory()
@@ -31,7 +33,7 @@ const SegmentPage: FC<SegmentPageType> = ({}) => {
   })
 
   const onRemoveSegment = () => {
-    handleRemoveSegment(projectId, segment!, () => {
+    handleRemoveSegment(dispatch, projectId, segment!, () => {
       history.replace(`/project/${projectId}/segments`)
     })
   }

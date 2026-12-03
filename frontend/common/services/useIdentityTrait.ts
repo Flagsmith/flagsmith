@@ -2,9 +2,6 @@ import { IdentityTrait, Res } from 'common/types/responses'
 import { Req } from 'common/types/requests'
 import { service } from 'common/service'
 import Utils from 'common/utils/utils'
-import { getStore } from 'common/store'
-import { identitySegmentService } from './useIdentitySegment'
-import q from 'refractor/lang/q'
 
 function getTraitEndpoint(
   use_edge_identities: boolean,
@@ -46,14 +43,18 @@ function getTraitBody(
   }
 }
 export const identityTraitService = service
-  .enhanceEndpoints({ addTagTypes: ['IdentityTrait'] })
+  .enhanceEndpoints({ addTagTypes: ['IdentityTrait', 'IdentitySegment'] })
   .injectEndpoints({
     endpoints: (builder) => ({
       createIdentityTrait: builder.mutation<
         Res['identityTrait'],
         Req['createIdentityTrait']
       >({
-        invalidatesTags: [{ id: 'LIST', type: 'IdentityTrait' }],
+        // A trait change can change the identity's segments.
+        invalidatesTags: [
+          { id: 'LIST', type: 'IdentityTrait' },
+          'IdentitySegment',
+        ],
         query: (query: Req['createIdentityTrait']) => {
           return {
             body: getTraitBody(
@@ -69,18 +70,16 @@ export const identityTraitService = service
             ),
           }
         },
-        transformResponse: (res) => {
-          getStore().dispatch(
-            identitySegmentService.util.invalidateTags(['IdentitySegment']),
-          )
-          return res
-        },
       }),
       deleteIdentityTrait: builder.mutation<
         Res['identityTrait'],
         Req['deleteIdentityTrait']
       >({
-        invalidatesTags: [{ id: 'LIST', type: 'IdentityTrait' }],
+        // A trait change can change the identity's segments.
+        invalidatesTags: [
+          { id: 'LIST', type: 'IdentityTrait' },
+          'IdentitySegment',
+        ],
         query: (query: Req['deleteIdentityTrait']) => {
           if (query.use_edge_identities) {
             return {
@@ -106,12 +105,6 @@ export const identityTraitService = service
               query.data.id,
             ),
           }
-        },
-        transformResponse: (res) => {
-          getStore().dispatch(
-            identitySegmentService.util.invalidateTags(['IdentitySegment']),
-          )
-          return res
         },
       }),
       getIdentityTraits: builder.query<
@@ -144,6 +137,7 @@ export const identityTraitService = service
         invalidatesTags: (res) => [
           { id: 'LIST', type: 'IdentityTrait' },
           { id: res?.id, type: 'IdentityTrait' },
+          'IdentitySegment',
         ],
         query: (query: Req['createIdentityTrait']) => {
           return {
@@ -160,12 +154,6 @@ export const identityTraitService = service
               query.data.id,
             ),
           }
-        },
-        transformResponse: (res) => {
-          getStore().dispatch(
-            identitySegmentService.util.invalidateTags(['IdentitySegment']),
-          )
-          return res
         },
       }),
       // END OF ENDPOINTS

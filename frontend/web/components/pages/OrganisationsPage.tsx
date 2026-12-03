@@ -1,5 +1,5 @@
+import { useSession } from 'common/account/useSession'
 import { useGetOrganisationsQuery } from 'common/services/useOrganisation'
-import { selectOrganisation } from 'common/account/session'
 import React, { FC, useCallback } from 'react'
 import Button from 'components/base/forms/Button'
 import CreateOrganisationModal from 'components/modals/CreateOrganisation'
@@ -13,6 +13,7 @@ import ConfigProvider from 'common/providers/ConfigProvider'
 import { routes } from 'web/routes'
 
 const OrganisationsPage: FC = () => {
+  const { selectOrganisation } = useSession()
   const history = useHistory()
 
   const { data: organisations } = useGetOrganisationsQuery({})

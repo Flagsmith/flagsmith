@@ -1,10 +1,10 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC, FormEvent, useEffect, useRef, useState } from 'react'
 import EnvironmentSelect from 'components/EnvironmentSelect'
 import MyGitHubRepositoriesComponent from 'components/MyGitHubRepositoriesComponent'
 import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
 import classNames from 'classnames'
-import { getStore } from 'common/store'
 import { getGithubRepos } from 'common/services/useGithub'
 import Project from 'common/project'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
@@ -90,6 +90,7 @@ interface CreateEditIntegrationProps {
 }
 
 const CreateEditIntegration: FC<CreateEditIntegrationProps> = (props) => {
+  const dispatch = useAppDispatch()
   const organisation = useCurrentOrganisation()
   const {
     data,
@@ -345,11 +346,12 @@ const CreateEditIntegration: FC<CreateEditIntegrationProps> = (props) => {
         organisation
       ) {
         getGithubRepos(
-          getStore(),
+          { dispatch },
           {
             installation_id: githubMeta.installationId,
             organisation_id: organisation.id,
           },
+          // Installed in another window, which no tag can report.
           { forceRefetch: true },
         ).then(() => {
           localStorage.removeItem('githubIntegrationSetupFromFlagsmith')

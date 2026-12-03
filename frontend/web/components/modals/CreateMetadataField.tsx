@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC, useEffect, useState } from 'react'
 import Utils from 'common/utils/utils'
 import InputGroup from 'components/base/forms/InputGroup'
@@ -12,7 +13,6 @@ import {
   useGetMetadataFieldQuery,
   useUpdateMetadataFieldMutation,
 } from 'common/services/useMetadataField'
-import { getStore } from 'common/store'
 
 import { useGetSupportedContentTypeQuery } from 'common/services/useSupportedContentType'
 
@@ -74,6 +74,7 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
   organisationId,
   projectId,
 }) => {
+  const dispatch = useAppDispatch()
   const metadataTypes: MetadataType[] = [
     { id: 1, label: 'int', value: 'int' },
     { id: 2, label: 'string', value: 'str' },
@@ -247,9 +248,7 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
           orphanedField = false
         }
       }
-      getStore().dispatch(
-        metadataService.util.invalidateTags([{ type: 'Metadata' }]),
-      )
+      dispatch(metadataService.util.invalidateTags([{ type: 'Metadata' }]))
       onComplete?.()
       closeModal()
     } catch (e) {

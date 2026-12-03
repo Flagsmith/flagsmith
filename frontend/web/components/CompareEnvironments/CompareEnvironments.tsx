@@ -7,7 +7,6 @@ import Icon from 'components/icons/Icon'
 import Panel from 'components/base/grid/Panel'
 import Button from 'components/base/forms/Button'
 import CreateFlagModal from 'components/modals/create-feature'
-import { useOnFeatureSaved } from 'common/hooks/useFeatureList'
 import { FeaturesTableFilters } from 'components/pages/features/components'
 import Utils from 'common/utils/utils'
 import type { FilterState } from 'common/types/featureFilters'
@@ -97,9 +96,6 @@ const CompareEnvironments: FC<CompareEnvironmentsProps> = ({
   useEffect(() => {
     setExpandedRows(new Set())
   }, [changes])
-
-  // The edit modal's saves don't all go through RTK Query.
-  useOnFeatureSaved(() => refresh())
 
   const editFeature: EditFeatureHandler = useCallback(
     (projectFlag, environmentFlag, environmentKey, environmentName) => {

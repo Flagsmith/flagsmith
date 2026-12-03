@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC, useState } from 'react'
 import { Environment, FeatureExport } from 'common/types/responses'
 import { getEnvironmentColourById } from 'common/utils/environmentColour'
@@ -6,7 +7,6 @@ import Button from 'components/base/forms/Button'
 import Format from 'common/utils/format'
 import Chip from 'components/base/Chip'
 import { getFeatureExport } from 'common/services/useFeatureExport'
-import { getStore } from 'common/store'
 
 type FeatureExportItemType = {
   data: FeatureExport
@@ -17,6 +17,7 @@ const FeatureExportItem: FC<FeatureExportItemType> = ({
   data,
   environments,
 }) => {
+  const dispatch = useAppDispatch()
   const [isLoading, setIsLoading] = useState(false)
 
   const environment = environments.find(
@@ -26,7 +27,7 @@ const FeatureExportItem: FC<FeatureExportItemType> = ({
 
   const download = () => {
     setIsLoading(true)
-    getFeatureExport(getStore(), { id: data.id })
+    getFeatureExport({ dispatch }, { id: data.id })
       .then((res) => {
         if (res.data) {
           const blob = new Blob([JSON.stringify(res.data, null, 2)])

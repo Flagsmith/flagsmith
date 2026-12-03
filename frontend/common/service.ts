@@ -10,6 +10,7 @@ import {
 import { CreateApiOptions, FetchBaseQueryArgs } from '@reduxjs/toolkit/query'
 
 import Project from './project'
+import type { AppDispatch } from './store'
 
 const getToken = (state: unknown): string | null => {
   if (typeof state !== 'object' || state === null || !('account' in state)) {
@@ -23,8 +24,9 @@ const getToken = (state: unknown): string | null => {
 }
 
 // Set by the session module, which imports this one.
-let onUnauthorised: (() => void) | null = null
-export const setUnauthorisedHandler = (handler: () => void) => {
+type UnauthorisedHandler = (dispatch: AppDispatch) => void
+let onUnauthorised: UnauthorisedHandler | null = null
+export const setUnauthorisedHandler = (handler: UnauthorisedHandler) => {
   onUnauthorised = handler
 }
 
@@ -41,7 +43,7 @@ const withSessionEnd =
   async (args, api, extraOptions) => {
     const result = await baseQuery(args, api, extraOptions)
     if (result.error?.status === 401 && !isExternal(args)) {
-      onUnauthorised?.()
+      onUnauthorised?.(api.dispatch)
     }
     return result
   }

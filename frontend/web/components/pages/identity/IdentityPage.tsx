@@ -1,7 +1,7 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC, useEffect } from 'react'
 import { useHistory, useRouteMatch } from 'react-router-dom'
 import { useRouteContext } from 'components/providers/RouteContext'
-import { getStore } from 'common/store'
 import { getTags } from 'common/services/useTag'
 import { useProjectEnvironments } from 'common/hooks/useProjectEnvironments'
 import API from 'project/api'
@@ -29,6 +29,7 @@ type RouteParams = {
 }
 
 const IdentityPage: FC = () => {
+  const dispatch = useAppDispatch()
   const { environmentId, id } = useRouteMatch<RouteParams>().params
   const history = useHistory()
   const { projectId } = useRouteContext()
@@ -41,7 +42,7 @@ const IdentityPage: FC = () => {
   const segments = useIdentitySegments(id, projectId)
 
   useEffect(() => {
-    if (projectId) getTags(getStore(), { projectId })
+    if (projectId) getTags({ dispatch }, { projectId })
     API.trackPage(Constants.pages.USER)
     // eslint-disable-next-line
   }, [])
@@ -129,8 +130,12 @@ const IdentityPage: FC = () => {
           <DeleteIdentitySection
             identitiesUrl={identitiesUrl}
             onDelete={() =>
-              removeIdentity(id, identity.identifier, environmentId, () =>
-                history.replace(identitiesUrl),
+              removeIdentity(
+                dispatch,
+                id,
+                identity.identifier,
+                environmentId,
+                () => history.replace(identitiesUrl),
               )
             }
           />

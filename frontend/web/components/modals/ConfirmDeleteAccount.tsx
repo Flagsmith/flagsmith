@@ -1,4 +1,4 @@
-import { logout } from 'common/account/session'
+import { useSession } from 'common/account/useSession'
 import React, { FC, useEffect, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import Utils from 'common/utils/utils'
@@ -26,6 +26,7 @@ const ConfirmDeleteAccount: FC<ConfirmDeleteAccountType> = ({
   email,
   lastUserOrganisations,
 }) => {
+  const { logout } = useSession()
   const [password, setPassword] = useState<string>('')
   const [currentEmail, setCurrentEmail] = useState<string>('')
   const [errorMessage, setErrorMessage] = useState<string>(
@@ -45,7 +46,7 @@ const ConfirmDeleteAccount: FC<ConfirmDeleteAccountType> = ({
       closeModal()
       logout()
     }
-  }, [updateSuccess])
+  }, [logout, updateSuccess])
 
   const ModalBody: FC<ConfirmDeleteAccountType> = ({
     lastUserOrganisations,

@@ -3,6 +3,7 @@ import ProjectManageWidget from './ProjectManageWidget'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Project from 'common/project'
 import { onPaymentLoad } from './modals/payment/onPaymentLoad'
+import { useSession } from 'common/account/useSession'
 import makeAsyncScriptLoader from 'react-async-script'
 import { useRouteMatch } from 'react-router-dom'
 import Utils from 'common/utils/utils'
@@ -28,6 +29,16 @@ const WrappedPayment = Project.chargebee?.site
       removeOnUnmount: true,
     })(InnerComponent)
   : InnerComponent
-export default (props) => (
-  <WrappedPayment {...props} asyncScriptOnLoad={onPaymentLoad} />
-)
+const ProjectsPageWithPayment: FC = (props) => {
+  const { updateSubscription } = useSession()
+  return (
+    <WrappedPayment
+      {...props}
+      asyncScriptOnLoad={({ errored }: { errored?: boolean }) =>
+        onPaymentLoad({ errored, onSubscribed: updateSubscription })
+      }
+    />
+  )
+}
+
+export default ProjectsPageWithPayment

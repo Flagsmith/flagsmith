@@ -1,3 +1,4 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC } from 'react'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import moment from 'moment'
@@ -14,7 +15,6 @@ import {
   identitySegmentService,
   useGetIdentitySegmentsQuery,
 } from 'common/services/useIdentitySegment'
-import { getStore } from 'common/store'
 import { SegmentMembershipEnvBadge } from 'components/segments/SegmentMembershipBadge'
 import SegmentMembersList from './SegmentMembersList'
 
@@ -103,6 +103,7 @@ const CreateSegmentUsersTabContent: React.FC<
   setPage,
   setSearchInput,
 }) => {
+  const dispatch = useAppDispatch()
   const { getEnvironment } = useProjectEnvironments(Number(projectId))
 
   const membershipByEnvId = React.useMemo(() => {
@@ -217,7 +218,7 @@ const CreateSegmentUsersTabContent: React.FC<
               onRefresh={
                 environmentId
                   ? () =>
-                      getStore().dispatch(
+                      dispatch(
                         identitySegmentService.util.invalidateTags([
                           'IdentitySegment',
                         ]),

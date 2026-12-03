@@ -1,4 +1,4 @@
-import { getStore } from 'common/store'
+import { AppDispatch } from 'common/store'
 import { organisationService } from 'common/services/useOrganisation'
 import { projectService } from 'common/services/useProject'
 import {
@@ -24,7 +24,8 @@ import {
 import API from 'project/api'
 import Constants from 'common/constants'
 
-type Store = ReturnType<typeof getStore>
+// Only dispatch is used, so a hook's dispatch will do.
+type Store = { dispatch: AppDispatch }
 
 const FLAG_NAME = 'show_demo_button'
 const DEFAULT_ORG_NAME = 'My organisation'
@@ -62,14 +63,13 @@ async function ensureOrganisation(
     return existingOrg
   }
   const name = defaults.orgName || DEFAULT_ORG_NAME
-  const id = await createOrganisation(
-    name,
-    getStoredOnboardingTargetingKey() ?? undefined,
+  const id = await store.dispatch(
+    createOrganisation(name, getStoredOnboardingTargetingKey() ?? undefined),
   )
   if (id === undefined) {
     throw new Error('Failed to create organisation')
   }
-  selectOrganisation(id)
+  store.dispatch(selectOrganisation(id))
   store.dispatch(
     organisationService.util.invalidateTags([
       { id: 'LIST', type: 'Organisation' },

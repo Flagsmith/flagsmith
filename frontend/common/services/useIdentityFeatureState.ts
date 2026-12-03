@@ -7,16 +7,22 @@ const featureStatesUrl = (environmentId: string, identityId: string) =>
   `environments/${environmentId}/${Utils.getIdentitiesEndpoint()}/${identityId}/${Utils.getFeatureStatesEndpoint()}`
 
 // An identity's overrides feed its own lists and the feature's overrides tab
-const overrideTags = (
-  identityId: string,
-): { id: string; type: 'IdentityFeatureState' | 'IdentityOverride' }[] => [
-  { id: identityId, type: 'IdentityFeatureState' },
-  { id: 'LIST', type: 'IdentityOverride' },
+// The feature list counts identity overrides, so it refreshes too.
+const overrideTags = (identityId: string) => [
+  { id: identityId, type: 'IdentityFeatureState' as const },
+  { id: 'LIST', type: 'IdentityOverride' as const },
+  'FeatureList' as const,
+  'ProjectFlag' as const,
 ]
 
 export const identityFeatureStateService = service
   .enhanceEndpoints({
-    addTagTypes: ['IdentityFeatureState', 'IdentityOverride'],
+    addTagTypes: [
+      'IdentityFeatureState',
+      'IdentityOverride',
+      'FeatureList',
+      'ProjectFlag',
+    ],
   })
   .injectEndpoints({
     endpoints: (builder) => ({

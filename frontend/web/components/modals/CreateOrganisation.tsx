@@ -1,11 +1,11 @@
-import { createOrganisation, selectOrganisation } from 'common/account/session'
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
+import { useSession } from 'common/account/useSession'
 import { useAccount } from 'common/hooks/useAccount'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
 import { FC, useState } from 'react'
 import { organisationService } from 'common/services/useOrganisation'
-import { getStore } from 'common/store'
 
 type CreateOrganisationModalProps = {
   onCreated?: (organisationId: number) => void
@@ -14,12 +14,14 @@ type CreateOrganisationModalProps = {
 const CreateOrganisationModal: FC<CreateOrganisationModalProps> = ({
   onCreated,
 }) => {
+  const dispatch = useAppDispatch()
+  const { createOrganisation, selectOrganisation } = useSession()
   const [name, setName] = useState('')
   const isSaving = useAccount().status === 'saving'
 
   const onSave = (id: number) => {
     selectOrganisation(id)
-    getStore().dispatch(
+    dispatch(
       organisationService.util.invalidateTags([
         { id: 'LIST', type: 'Organisation' },
       ]),

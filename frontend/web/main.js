@@ -55,7 +55,7 @@ const isOauth =
   document.location.href.includes('/oauth') &&
   !document.location.pathname.startsWith('/oauth/authorize')
 if (res && !isInvite && !isOauth) {
-  restoreSession(res)
+  getStore().dispatch(restoreSession(res))
 }
 
 function isPublicURL() {

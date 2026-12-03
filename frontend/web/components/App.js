@@ -1,7 +1,5 @@
 import withAccount from 'common/hooks/withAccount'
 import { needsForcedTwoFactor } from 'common/hooks/useAccount'
-import { twoFactorLogin } from 'common/account/session'
-import { selectOrganisation } from 'common/account/session'
 import React, { Component } from 'react'
 import get from 'lodash/get'
 import find from 'lodash/find'
@@ -21,8 +19,6 @@ import {
   resolveOnboardingVariant,
 } from 'common/utils/onboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
-import { Provider } from 'react-redux'
-import { getStore } from 'common/store'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Constants from 'common/constants'
 import { getCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
@@ -94,7 +90,7 @@ const App = class extends Component {
       })
       amplitude.add(sessionReplayTracking)
     }
-    getBuildVersion(getStore(), {})
+    getBuildVersion({ dispatch: this.props.dispatch }, {})
     if (this.props.account.user) {
       this.onLogin()
     }
@@ -231,7 +227,7 @@ const App = class extends Component {
               !org ||
               (org.id !== lastOrg.id && this.getEnvironmentId(this.props))
             ) {
-              selectOrganisation(lastOrg.id)
+              this.props.session.selectOrganisation(lastOrg.id)
             }
 
             this.props.history.replace(
@@ -317,7 +313,7 @@ const App = class extends Component {
       return <div>{this.props.children}</div>
     }
     return (
-      <Provider store={getStore()}>
+      <>
         {(() => {
           if (account.twoFactorPrompt) {
             return (
@@ -327,7 +323,7 @@ const App = class extends Component {
                   error={this.state.error}
                   onSubmit={() => {
                     this.setState({ error: false })
-                    twoFactorLogin(this.state.pin, () => {
+                    this.props.session.twoFactorLogin(this.state.pin, () => {
                       this.setState({ error: true })
                     })
                   }}
@@ -389,7 +385,7 @@ const App = class extends Component {
           )
         })()}
         <ScrollToTop />
-      </Provider>
+      </>
     )
   }
 }

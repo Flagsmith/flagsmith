@@ -1,9 +1,8 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
+import { useSession } from 'common/account/useSession'
 import { useAccount } from 'common/hooks/useAccount'
 import { accountActions } from 'common/accountSlice'
-import { getStore } from 'common/store'
-import { login, register } from 'common/account/session'
 import AppLoader from 'components/AppLoader'
-import { oauthLogin } from 'common/account/session'
 import React, {
   ChangeEvent,
   FC,
@@ -111,6 +110,8 @@ const RedirectWhenTaken: FC<{ taken: boolean; onTaken: () => void }> = ({
 }
 
 const HomePage: React.FC = () => {
+  const dispatch = useAppDispatch()
+  const { login, oauthLogin, register } = useSession()
   const user = useCurrentUser()
   const history = useHistory()
   const { error, lastLoginEmail, pendingEmailVerification, status } =
@@ -260,10 +261,10 @@ const HomePage: React.FC = () => {
     if (requiresEmailVerification(formError)) {
       // Sticky until a successful load, so clear it or returning here would
       // redirect straight back out.
-      getStore().dispatch(accountActions.accountFailed(null))
+      dispatch(accountActions.accountFailed(null))
       history.replace('/check-email', { email: lastLoginEmail })
     }
-  }, [formError, history, lastLoginEmail])
+  }, [dispatch, formError, history, lastLoginEmail])
 
   useEffect(() => {
     if (pendingEmailVerification) {

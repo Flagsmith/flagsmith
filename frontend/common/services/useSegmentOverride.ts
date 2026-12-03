@@ -1,8 +1,6 @@
 import { Res } from 'common/types/responses'
 import { Req } from 'common/types/requests'
 import { service } from 'common/service'
-import { projectFlagService } from './useProjectFlag'
-import { getStore } from 'common/store'
 
 export const segmentOverrideService = service
   .enhanceEndpoints({
@@ -11,6 +9,7 @@ export const segmentOverrideService = service
       'FeatureState',
       'CreateSegmentOverride',
       'FeatureList',
+      'FeatureSegment',
       'ProjectFlag',
     ],
   })
@@ -25,6 +24,7 @@ export const segmentOverrideService = service
           { id: 'LIST', type: 'FeatureState' },
           // The feature list counts each feature's overrides.
           'FeatureList',
+          { id: 'LIST', type: 'FeatureSegment' },
           'ProjectFlag',
         ],
         query: (query: Req['createSegmentOverride']) => ({
@@ -32,12 +32,6 @@ export const segmentOverrideService = service
           method: 'POST',
           url: `environments/${query.environmentId}/features/${query.featureId}/create-segment-override/`,
         }),
-        transformResponse: (res) => {
-          getStore().dispatch(
-            projectFlagService.util.invalidateTags(['ProjectFlag']),
-          )
-          return res
-        },
       }),
       // END OF ENDPOINTS
     }),

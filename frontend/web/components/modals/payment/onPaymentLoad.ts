@@ -1,13 +1,13 @@
-import { updateSubscription } from 'common/account/session'
 // @ts-ignore
 import firstpromoter from 'project/firstPromoter'
 import Utils from 'common/utils/utils'
 
 type OnPaymentLoadArgs = {
   errored?: boolean
+  onSubscribed: (hostedPageId: string) => void
 }
 
-export const onPaymentLoad = ({ errored }: OnPaymentLoadArgs) => {
+export const onPaymentLoad = ({ errored, onSubscribed }: OnPaymentLoadArgs) => {
   if (errored) return
   if (!Project.chargebee?.site) return
 
@@ -26,7 +26,7 @@ export const onPaymentLoad = ({ errored }: OnPaymentLoadArgs) => {
   firstpromoter()
   Chargebee.getInstance().setCheckoutCallbacks?.(() => ({
     success: (hostedPageId: string) => {
-      updateSubscription(hostedPageId)
+      onSubscribed(hostedPageId)
     },
   }))
 

@@ -1,6 +1,6 @@
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import classNames from 'classnames'
 import { getProjectFlag } from 'common/services/useProjectFlag'
-import { getStore } from 'common/store'
 import { Features, ProjectFlag } from 'common/types/responses'
 import moment from 'moment'
 import { useCallback, useEffect, useState } from 'react'
@@ -17,6 +17,7 @@ const StageFeatureDetail = ({
   features,
   projectId,
 }: StageFeatureDetailProps) => {
+  const dispatch = useAppDispatch()
   const history = useHistory()
 
   const featureIds = Array.isArray(features)
@@ -32,10 +33,13 @@ const StageFeatureDetail = ({
     try {
       const res = await Promise.all(
         featureIds.map((id) =>
-          getProjectFlag(getStore(), {
-            id: `${id}`,
-            project: projectId,
-          }),
+          getProjectFlag(
+            { dispatch },
+            {
+              id: `${id}`,
+              project: projectId,
+            },
+          ),
         ),
       )
       const projectFlags = res.map((r) => r.data)

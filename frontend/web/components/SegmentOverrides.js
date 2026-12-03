@@ -20,7 +20,7 @@ import JSONReference from './JSONReference'
 import Permission from 'common/providers/Permission'
 import Icon from './icons/Icon'
 import SegmentOverrideLimit from './SegmentOverrideLimit'
-import { getStore } from 'common/store'
+import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { getEnvironment } from 'common/services/useEnvironment'
 import { getSegment } from 'common/services/useSegment'
 import Tooltip from './Tooltip'
@@ -613,9 +613,12 @@ class TheComponent extends Component {
     this.props.onCompareChange?.(!!compare)
   }
   componentDidMount() {
-    getEnvironment(getStore(), {
-      id: this.props.environmentId,
-    }).then((res) => {
+    getEnvironment(
+      { dispatch: this.props.dispatch },
+      {
+        id: this.props.environmentId,
+      },
+    ).then((res) => {
       this.setState({
         totalSegmentOverrides: res.data.total_segment_overrides,
       })
@@ -643,10 +646,13 @@ class TheComponent extends Component {
       return
     }
 
-    getSegment(getStore(), {
-      id: highlightSegmentId,
-      projectId: projectId,
-    }).then((res) => {
+    getSegment(
+      { dispatch: this.props.dispatch },
+      {
+        id: highlightSegmentId,
+        projectId: projectId,
+      },
+    ).then((res) => {
       this.setState({
         selectedSegment: {
           label: res.data.name,
@@ -957,4 +963,9 @@ class TheComponent extends Component {
   }
 }
 
-export default TheComponent
+// Gives the class the store's dispatch.
+const SegmentOverrides = (props) => (
+  <TheComponent {...props} dispatch={useAppDispatch()} />
+)
+
+export default SegmentOverrides
