@@ -1,3 +1,6 @@
+import time
+
+import httpx
 from fastmcp.server.auth.auth import AccessToken, RemoteAuthProvider, TokenVerifier
 from mcp.server.auth.middleware.auth_context import AuthContextMiddleware
 from mcp.server.auth.middleware.bearer_auth import AuthenticatedUser
@@ -9,11 +12,17 @@ from starlette.requests import HTTPConnection
 
 from flagsmith_mcp.constants import OAUTH_SCOPES
 
+TOKEN_VALIDATION_PATH = "/api/v1/organisations/"
+TOKEN_CACHE_TTL_SECONDS = 60
+TOKEN_CACHE_MAX_SIZE = 1024
+
 
 class _AnySchemeBackend(AuthenticationBackend):
-    """Authenticates a request on the mere presence of an `Authorization`
-    header, regardless of scheme (`Bearer` OAuth token or `Api-Key`). The
-    credential is forwarded upstream verbatim and validated by the API."""
+    """Accepts any `Authorization` header, except `Bearer` tokens the API rejects."""
+
+    def __init__(self, api_client: httpx.AsyncClient) -> None:
+        self._api_client = api_client
+        self._token_cache: dict[str, tuple[bool, float]] = {}
 
     async def authenticate(
         self, conn: HTTPConnection
@@ -30,11 +39,34 @@ class _AnySchemeBackend(AuthenticationBackend):
         ):
             return None
 
+        if header.lower().startswith("bearer ") and not await self._is_token_valid(
+            header
+        ):
+            return None
+
         token = header.split(" ", 1)[-1]
         access = AccessToken(
             token=token, client_id="flagsmith-mcp", scopes=OAUTH_SCOPES
         )
         return AuthCredentials(OAUTH_SCOPES), AuthenticatedUser(access)
+
+    async def _is_token_valid(self, authorization: str) -> bool:
+        now = time.monotonic()
+        if (cached := self._token_cache.get(authorization)) and cached[1] > now:
+            return cached[0]
+        try:
+            response = await self._api_client.get(
+                TOKEN_VALIDATION_PATH, headers={"Authorization": authorization}
+            )
+        except httpx.HTTPError:
+            return True
+        if response.is_server_error:
+            return True
+        is_valid = response.status_code != 401
+        if len(self._token_cache) >= TOKEN_CACHE_MAX_SIZE:
+            self._token_cache.pop(next(iter(self._token_cache)))
+        self._token_cache[authorization] = (is_valid, now + TOKEN_CACHE_TTL_SECONDS)
+        return is_valid
 
 
 class FlagsmithResourceAuth(RemoteAuthProvider):
@@ -42,15 +74,21 @@ class FlagsmithResourceAuth(RemoteAuthProvider):
 
     Serves Protected Resource Metadata (RFC 9728) pointing at the Flagsmith
     authorization server and returns 401 + `WWW-Authenticate` when a request
-    carries no credential, so MCP clients can discover and complete the OAuth
-    flow. Any `Authorization` header is accepted and passed through — the API
-    validates it (no introspection here).
+    carries no credential or a rejected `Bearer` token, so MCP clients can
+    discover and complete the OAuth flow.
     """
 
-    def __init__(self, *, resource_url: str, authorization_server: str) -> None:
+    def __init__(
+        self,
+        *,
+        resource_url: str,
+        authorization_server: str,
+        api_client: httpx.AsyncClient,
+    ) -> None:
+        self._api_client = api_client
         token_verifier = TokenVerifier(
             required_scopes=[]
-        )  # never consulted — introspection done by Core API.
+        )  # never consulted — `_AnySchemeBackend` validates tokens.
         super().__init__(
             token_verifier=token_verifier,
             authorization_servers=[AnyHttpUrl(authorization_server)],
@@ -65,6 +103,8 @@ class FlagsmithResourceAuth(RemoteAuthProvider):
 
     def get_middleware(self) -> list[Middleware]:
         return [
-            Middleware(AuthenticationMiddleware, backend=_AnySchemeBackend()),
+            Middleware(
+                AuthenticationMiddleware, backend=_AnySchemeBackend(self._api_client)
+            ),
             Middleware(AuthContextMiddleware),
         ]
