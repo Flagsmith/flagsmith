@@ -17,21 +17,13 @@ on:
         description: URL of the target docker registry
         required: false
         default: docker.io
-      docker-username:
-        type: string
-        description: Username for authenticating to a non-Docker Hub registry. Docker Hub uses OIDC.
-        required: false
-        default: ''
-      docker-password-secret-name:
-        type: string
-        description: The name of the secret holding the password for a non-Docker Hub registry. Docker Hub uses OIDC.
-        required: false
-        default: ''
 
 jobs:
   publish:
     name: Publish ${{ inputs.source-images }} to ${{ inputs.target-images }}
     runs-on: depot-ubuntu-latest
+    # Quay's robot federation matches this environment's OIDC subject; Docker Hub matches the ref, so no environment there.
+    environment: ${{ inputs.target-registry-url == 'quay.io' && 'quay' || '' }}
 
     permissions:
       contents: read
@@ -60,13 +52,26 @@ jobs:
         with:
           username: flagsmith
 
-      - name: Login to ${{ inputs.target-registry-url }}
-        if: inputs.target-registry-url != 'docker.io'
+      - name: Get a short-lived Quay robot token
+        id: quay
+        if: inputs.target-registry-url == 'quay.io'
+        env:
+          QUAY_ROBOT: ${{ vars.QUAY_PUBLISH_USERNAME }}
+        run: |
+          set -euo pipefail
+          oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)
+          echo "::add-mask::$oidc"
+          token=$(curl -sSf -u "$QUAY_ROBOT:$oidc" https://quay.io/oauth2/federation/robot/token | jq -r .token)
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Login to Quay
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        if: inputs.target-registry-url == 'quay.io'
         with:
-          registry: ${{ inputs.target-registry-url }}
-          username: ${{ inputs.docker-username }}
-          password: ${{ secrets[inputs.docker-password-secret-name] }}
+          registry: quay.io
+          username: ${{ vars.QUAY_PUBLISH_USERNAME }}
+          password: ${{ steps.quay.outputs.token }}
 
       - name: Docker metadata
         id: meta
