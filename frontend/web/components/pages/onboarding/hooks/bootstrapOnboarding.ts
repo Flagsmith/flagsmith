@@ -168,9 +168,10 @@ async function ensureEnvironments(
     projectId: project.id,
   })) as { data?: PagedResponse<Environment> }
   const environments = envResult?.data?.results ?? []
+  // Never hand back Production: after a partial setup it can be the only one.
   const devEnvironment =
     environments.find((env) => env.name === DEV_ENVIRONMENT_NAME) ??
-    environments[0]
+    environments.find((env) => env.name !== PROD_ENVIRONMENT_NAME)
   if (devEnvironment) {
     return devEnvironment
   }
