@@ -1,3 +1,5 @@
+import Flex from 'components/base/grid/Flex'
+import Row from 'components/base/grid/Row'
 import React from 'react'
 
 interface OrganisationUsersTableHeaderProps {

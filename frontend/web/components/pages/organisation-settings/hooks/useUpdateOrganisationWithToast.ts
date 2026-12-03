@@ -1,3 +1,4 @@
+import { toast } from 'project/toast'
 import { useCallback } from 'react'
 import { useUpdateOrganisationMutation } from 'common/services/useOrganisation'
 import { UpdateOrganisationBody } from 'common/types/requests'

@@ -89,7 +89,7 @@ const HubSpotForm: FC<{ config: HubSpotFormConfig }> = ({ config }) => {
 
   return (
     <div className='contact-sales-form p-4'>
-      {!form && <Loader />}
+      {!form && <Loader fill='currentColor' />}
       <div id={TARGET_ID} />
     </div>
   )

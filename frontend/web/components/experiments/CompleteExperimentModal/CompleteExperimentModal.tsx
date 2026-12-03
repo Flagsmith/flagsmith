@@ -1,3 +1,6 @@
+import Loader from 'components/Loader'
+import { closeModal } from 'components/modals/base/Modal'
+import { toast } from 'project/toast'
 import { FC, useMemo, useState } from 'react'
 import {
   useCompleteExperimentMutation,

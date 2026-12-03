@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import { skipToken } from '@reduxjs/toolkit/query'
 import React, { FC, useEffect, useState } from 'react'
 import PageTitle from 'components/PageTitle'

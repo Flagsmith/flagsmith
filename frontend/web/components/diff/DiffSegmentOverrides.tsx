@@ -1,3 +1,5 @@
+import Loader from 'components/Loader'
+import Row from 'components/base/grid/Row'
 import { TDiffSegmentOverride } from './diff-utils'
 import React, { FC, useMemo } from 'react'
 import DiffString from './DiffString'

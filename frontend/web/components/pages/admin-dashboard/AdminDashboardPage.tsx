@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import { FC, useEffect, useRef, useState } from 'react'
 import InstanceMetricsCards from './components/InstanceMetricsCards'
 import OrganisationUsageTable from './components/OrganisationUsageTable'

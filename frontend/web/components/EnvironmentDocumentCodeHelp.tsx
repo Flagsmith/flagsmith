@@ -1,3 +1,6 @@
+import { isMobile } from 'common/utils/isMobile'
+import Flex from './base/grid/Flex'
+import Row from './base/grid/Row'
 import React, { FC, useState } from 'react'
 import Constants from 'common/constants'
 import CodeHelp from './CodeHelp'

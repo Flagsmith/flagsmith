@@ -1,3 +1,4 @@
+import { E2E } from 'common/utils/e2e'
 import { postEvent } from 'common/services/useEvent'
 import { getStore } from 'common/store'
 // @ts-ignore
@@ -259,7 +260,7 @@ const API = {
 
   setCookie(
     key: string,
-    v?: string,
+    v?: string | null,
     attributes?: { expires?: CookieExpiry },
   ): void {
     if (!v) {
@@ -357,5 +358,4 @@ const API = {
   },
 }
 //@ts-ignore //todo: remove global usages / circular dependencies of API
-global.API = API
 export default API

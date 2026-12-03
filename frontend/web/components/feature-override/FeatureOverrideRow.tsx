@@ -1,3 +1,6 @@
+import Flex from 'components/base/grid/Flex'
+import Row from 'components/base/grid/Row'
+import { openModal } from 'components/modals/base/Modal'
 import classNames from 'classnames'
 import IconButton from 'components/base/IconButton'
 import React, {

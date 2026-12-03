@@ -1,3 +1,4 @@
+import { closeModal } from './base/Modal'
 import React, { FC, FormEvent, useState } from 'react'
 import { Segment } from 'common/types/responses'
 import InputGroup from 'components/base/forms/InputGroup'

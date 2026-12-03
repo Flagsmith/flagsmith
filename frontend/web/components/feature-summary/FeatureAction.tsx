@@ -1,3 +1,4 @@
+import Tooltip from 'components/Tooltip'
 import { FC, useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 import useOutsideClick from 'common/useOutsideClick'

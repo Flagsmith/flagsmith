@@ -1,3 +1,4 @@
+import { openModal } from 'components/modals/base/Modal'
 import React from 'react'
 import Setting from 'components/Setting'
 import ConfirmHideFlags from 'components/modals/ConfirmHideFlags'

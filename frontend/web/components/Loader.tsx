@@ -7,7 +7,7 @@ type LoaderProps = {
 }
 
 const Loader: FC<LoaderProps> = ({
-  fill = 'currentColor',
+  fill = 'var(--color-icon-action)',
   height = '40px',
   width = '40px',
 }) => (

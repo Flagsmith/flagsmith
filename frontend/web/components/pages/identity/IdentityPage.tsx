@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import React, { FC, useEffect } from 'react'
 import { useHistory, useRouteMatch } from 'react-router-dom'

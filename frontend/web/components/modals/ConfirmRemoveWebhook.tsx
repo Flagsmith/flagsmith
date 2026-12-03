@@ -1,3 +1,4 @@
+import { closeModal } from './base/Modal'
 import { useCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import React, { FC, FormEvent, useState } from 'react'
 import InputGroup from 'components/base/forms/InputGroup'

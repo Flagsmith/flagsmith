@@ -1,3 +1,4 @@
+import Loader from './Loader'
 import { FC, useEffect, useState } from 'react'
 import { useGetGithubReposQuery } from 'common/services/useGithub'
 import { useGetGithubRepositoriesQuery } from 'common/services/useGithubRepository'

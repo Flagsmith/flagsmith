@@ -1,3 +1,6 @@
+import { toast } from 'project/toast'
+
+jest.mock('project/toast', () => ({ toast: jest.fn() }))
 import { createRoleHandlers } from 'components/pages/organisation-settings/tabs/trust-relationships/hooks/useTrustRelationshipRoles'
 import { SelectedRole } from 'components/pages/organisation-settings/tabs/trust-relationships/TrustRelationshipPermissionsFields'
 import { TrustRelationship } from 'common/types/responses'
@@ -38,7 +41,6 @@ const mutations = () => ({
 })
 
 beforeEach(() => {
-  ;(global as { toast?: unknown }).toast = jest.fn()
 })
 
 describe('addRole', () => {

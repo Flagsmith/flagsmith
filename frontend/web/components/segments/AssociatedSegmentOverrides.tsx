@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React, { FC, useEffect, useState } from 'react'
 import EnvironmentSelect from 'components/EnvironmentSelect'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'

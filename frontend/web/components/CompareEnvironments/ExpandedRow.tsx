@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React, { FC } from 'react'
 import { useGetFeatureStatesQuery } from 'common/services/useFeatureState'
 import { FeatureStateWithConflict } from 'common/types/responses'

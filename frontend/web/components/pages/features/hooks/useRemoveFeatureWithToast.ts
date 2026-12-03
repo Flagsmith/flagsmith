@@ -1,3 +1,4 @@
+import { toast } from 'project/toast'
 import { useCallback } from 'react'
 import { useRemoveProjectFlagMutation } from 'common/services/useProjectFlag'
 import type { ProjectFlag } from 'common/types/responses'

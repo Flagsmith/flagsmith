@@ -1,14 +1,16 @@
+import { E2E } from 'common/utils/e2e'
 import React, { FC, useEffect, useState } from 'react'
 import cn from 'classnames'
 import { close } from 'ionicons/icons'
 import { IonIcon } from '@ionic/react'
 
 import Utils from 'common/utils/utils'
+import { setToastHandler, ToastFn, ToastTheme } from './toast'
 import { colorIconWarning } from 'common/theme/tokens'
 import Icon from 'components/icons/Icon'
 import Button from 'components/base/forms/Button'
 
-type ThemeType = 'danger' | 'success' | 'warning'
+type ThemeType = ToastTheme
 
 const themeClassNames: Record<ThemeType, string> = {
   danger: 'alert-danger',
@@ -139,12 +141,7 @@ interface Message {
 const ToastMessages: FC<{}> = () => {
   const [messages, setMessages] = useState<Message[]>([])
 
-  const toast = (
-    content: React.ReactNode,
-    theme?: ThemeType,
-    expiry?: number,
-    action?: { buttonText: string; onClick: () => void },
-  ) => {
+  const addToast: ToastFn = (content, theme, expiry, action) => {
     setMessages((prevMessages) => {
       // Ignore duplicate messages
       if (prevMessages[0]?.content === content) {
@@ -181,9 +178,9 @@ const ToastMessages: FC<{}> = () => {
     })
   }
 
-  // Attach toast to window for global access
-  React.useEffect(() => {
-    ;(window as any).toast = toast
+  useEffect(() => {
+    setToastHandler(addToast)
+    return () => setToastHandler(null)
   }, [])
 
   return (

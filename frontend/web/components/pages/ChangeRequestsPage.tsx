@@ -1,3 +1,4 @@
+import Flex from 'components/base/grid/Flex'
 import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import { FC, ReactNode, useState } from 'react'
 import { RouterChildContext, useHistory } from 'react-router'

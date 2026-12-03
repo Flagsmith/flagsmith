@@ -1,3 +1,4 @@
+import Row from 'components/base/grid/Row'
 import React, { FC, useMemo } from 'react'
 import TableFilterOptions from './TableFilterOptions'
 import { sortBy } from 'lodash'

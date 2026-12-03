@@ -1,3 +1,4 @@
+import { openModal } from './modals/base/Modal'
 import React, { FC, useEffect } from 'react'
 import { AppFeature } from 'common/utils/utils'
 import { IonIcon } from '@ionic/react'

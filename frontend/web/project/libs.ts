@@ -1,43 +1,5 @@
-import flagsmith from '@flagsmith/flagsmith'
 import * as Sentry from '@sentry/browser'
-import { isMobile } from 'react-device-detect'
-import propTypes from 'prop-types'
 import Project from 'common/project'
-// @ts-ignore The minified build ships without type declarations.
-import moment from 'moment/min/moment.min'
-import React from 'react'
-import ReactDOM from 'react-dom'
-import { Link, NavLink } from 'react-router-dom'
-
-Object.assign(window, {
-  Any: propTypes.any,
-  Link,
-  NavLink,
-  OptionalArray: propTypes.array,
-  OptionalBool: propTypes.bool,
-  OptionalElement: propTypes.element,
-  OptionalFunc: propTypes.func,
-  OptionalNode: propTypes.node,
-  OptionalNumber: propTypes.number,
-  OptionalObject: propTypes.object,
-  OptionalString: propTypes.string,
-  React,
-  ReactDOM,
-  RequiredArray: propTypes.array.isRequired,
-  RequiredBool: propTypes.bool.isRequired,
-  RequiredElement: propTypes.node.isRequired,
-  RequiredFunc: propTypes.func.isRequired,
-  RequiredNode: propTypes.node.isRequired,
-  RequiredNumber: propTypes.number.isRequired,
-  RequiredObject: propTypes.object.isRequired,
-  RequiredString: propTypes.string.isRequired,
-  flagsmith,
-  isMobile: isMobile || $(window).width() <= 576,
-  moment,
-  oneOf: propTypes.oneOf,
-  oneOfType: propTypes.oneOfType,
-  propTypes,
-})
 
 const loadScript = (src: string) => {
   const script = document.createElement('script')

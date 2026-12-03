@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React, { FC, FormEvent } from 'react'
 import InputGroup from 'components/base/forms/InputGroup'
 import Checkbox from 'components/base/forms/Checkbox'

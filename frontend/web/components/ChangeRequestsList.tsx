@@ -1,3 +1,4 @@
+import Flex from './base/grid/Flex'
 import { FC } from 'react'
 import {
   ChangeRequestSummary,

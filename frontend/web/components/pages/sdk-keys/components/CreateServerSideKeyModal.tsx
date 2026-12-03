@@ -1,3 +1,5 @@
+import InputGroup from 'components/base/forms/InputGroup'
+import { closeModal } from 'components/modals/base/Modal'
 import React, { FC, useActionState, useEffect, useRef } from 'react'
 import Button from 'components/base/forms/Button'
 import ModalHR from 'components/modals/ModalHR'

@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import { FC } from 'react'
 import { useHistory, useParams } from 'react-router-dom'
 import { useExperimentationEnabled } from 'common/hooks/useExperimentationEnabled'

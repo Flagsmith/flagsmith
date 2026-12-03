@@ -1,3 +1,4 @@
+import { openModal2 } from './base/Modal'
 import { useMemo } from 'react'
 
 import Utils from 'common/utils/utils'

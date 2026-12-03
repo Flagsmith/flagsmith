@@ -1,3 +1,8 @@
+import Flex from 'components/base/grid/Flex'
+import FormGroup from 'components/base/grid/FormGroup'
+import Row from 'components/base/grid/Row'
+import { closeModal } from './base/Modal'
+import { toast } from 'project/toast'
 import React, { useState, useRef, FormEvent, ChangeEvent } from 'react'
 import Constants from 'common/constants'
 import ConfigProvider from 'common/providers/ConfigProvider'

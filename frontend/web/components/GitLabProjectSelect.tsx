@@ -1,3 +1,4 @@
+import Select from './Select'
 import React, { FC } from 'react'
 import type { GitLabProject } from 'common/types/responses'
 

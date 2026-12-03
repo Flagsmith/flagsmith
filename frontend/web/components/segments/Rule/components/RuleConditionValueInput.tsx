@@ -1,3 +1,5 @@
+import Tooltip from 'components/Tooltip'
+import { openModal2 } from 'components/modals/base/Modal'
 import React, { useMemo } from 'react'
 import classNames from 'classnames'
 import Input from 'components/base/forms/Input'

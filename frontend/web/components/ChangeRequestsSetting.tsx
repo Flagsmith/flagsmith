@@ -1,3 +1,4 @@
+import FormGroup from './base/grid/FormGroup'
 import React, { FC } from 'react'
 import Setting from './Setting'
 import Utils from 'common/utils/utils'

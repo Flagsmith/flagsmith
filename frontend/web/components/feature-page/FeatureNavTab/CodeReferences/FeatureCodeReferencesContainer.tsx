@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React, { useEffect, useMemo, useRef } from 'react'
 import flagsmith from '@flagsmith/flagsmith'
 import { useGetFeatureCodeReferencesQuery } from 'common/services/useCodeReferences'

@@ -1,3 +1,4 @@
+import Select from 'components/Select'
 import React, { FC, useEffect, useState } from 'react'
 import { useGetSupportedContentTypeQuery } from 'common/services/useSupportedContentType'
 import { ContentType, MetadataFieldModelField } from 'common/types/responses'

@@ -1,3 +1,5 @@
+import FormGroup from 'components/base/grid/FormGroup'
+import { closeModal } from './base/Modal'
 import React, { FC } from 'react'
 import Button from 'components/base/forms/Button'
 import ModalHR from './ModalHR'

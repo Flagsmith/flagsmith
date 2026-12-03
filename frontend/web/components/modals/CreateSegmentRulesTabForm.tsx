@@ -1,3 +1,7 @@
+import Tooltip from 'components/Tooltip'
+import Flex from 'components/base/grid/Flex'
+import Row from 'components/base/grid/Row'
+import { openModal2 } from './base/Modal'
 import React from 'react'
 import InfoMessage from 'components/InfoMessage'
 import Input from 'components/base/forms/Input'

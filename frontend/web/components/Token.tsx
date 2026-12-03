@@ -1,3 +1,4 @@
+import Input from './base/forms/Input'
 import React, { CSSProperties, FC, useState } from 'react'
 import Utils from 'common/utils/utils'
 import Button from './base/forms/Button'

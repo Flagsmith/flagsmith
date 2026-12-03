@@ -1,3 +1,4 @@
+import Select from 'components/Select'
 import React, { FC, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import Tabs from 'components/navigation/TabMenu/Tabs'

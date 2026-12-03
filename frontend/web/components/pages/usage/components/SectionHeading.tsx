@@ -1,3 +1,4 @@
+import Row from 'components/base/grid/Row'
 import { FC, ReactNode } from 'react'
 
 export type SectionHeadingProps = {

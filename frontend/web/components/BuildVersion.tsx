@@ -1,3 +1,4 @@
+import Tooltip from './Tooltip'
 import { FC } from 'react'
 import { IonIcon } from '@ionic/react'
 import { pricetag } from 'ionicons/icons'

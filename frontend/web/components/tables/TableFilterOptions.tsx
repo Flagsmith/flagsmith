@@ -1,3 +1,4 @@
+import Row from 'components/base/grid/Row'
 import React, { FC, ReactNode, useMemo, useState } from 'react'
 import classNames from 'classnames'
 import TableFilter from './TableFilter'

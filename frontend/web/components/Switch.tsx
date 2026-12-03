@@ -1,3 +1,4 @@
+import { E2E } from 'common/utils/e2e'
 import React, { FC } from 'react'
 import RCSwitch, { Props as RCSwitchProps } from 'rc-switch'
 import { colorSurfaceAction, colorSurfaceEmphasis } from 'common/theme/tokens'

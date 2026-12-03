@@ -1,3 +1,4 @@
+import { E2E } from 'common/utils/e2e'
 import React, {
   FocusEvent,
   KeyboardEvent,

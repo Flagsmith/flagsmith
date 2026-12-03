@@ -1,3 +1,5 @@
+import { E2E } from 'common/utils/e2e'
+import { closeModal } from './base/Modal'
 import React, { FC, useEffect, useState } from 'react'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { useUpdateUserEmailMutation } from 'common/services/useUserEmail'

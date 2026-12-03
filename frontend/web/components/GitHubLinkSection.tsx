@@ -1,3 +1,4 @@
+import { toast } from 'project/toast'
 import React, { FC, useState } from 'react'
 import Constants from 'common/constants'
 import GitHubResourcesSelect from './GitHubResourcesSelect'

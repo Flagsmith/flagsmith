@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React, { FC, useEffect } from 'react'
 import IntegrationList from 'components/IntegrationList'
 import { useHasPermission } from 'common/providers/Permission'

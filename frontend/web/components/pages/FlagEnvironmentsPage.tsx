@@ -1,3 +1,5 @@
+import Loader from 'components/Loader'
+import { openModal } from 'components/modals/base/Modal'
 import React, { FC, useMemo } from 'react'
 import { Link, useHistory, useLocation, useParams } from 'react-router-dom'
 import PageTitle from 'components/PageTitle'

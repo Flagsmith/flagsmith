@@ -1,3 +1,13 @@
+import Utils from 'common/utils/utils'
+import Loader from 'components/Loader'
+import Row from 'components/base/grid/Row'
+import {
+  closeModal,
+  closeModal2,
+  openConfirm,
+  openModal2,
+} from 'components/modals/base/Modal'
+import { toast } from 'project/toast'
 import React, {
   FC,
   useCallback,
@@ -368,7 +378,8 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
     projectFlag.multivariate_options.length &&
     controlValue < 0
   const isVersionedChangeRequest = existingChangeRequest && isVersioned
-  const hideIdentityOverridesTab = Utils.getShouldHideIdentityOverridesTab()
+  const hideIdentityOverridesTab =
+    Utils.getShouldHideIdentityOverridesTab(project)
   const isDependenciesTabEnabled = !existingChangeRequest
   const onTabChange = () => {
     setTabKey((k) => k + 1)

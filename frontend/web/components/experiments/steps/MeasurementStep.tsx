@@ -1,3 +1,4 @@
+import Select from 'components/Select'
 import { FC, useState } from 'react'
 import { ExpectedDirection, Metric } from 'common/types/responses'
 import ContentCard from 'components/base/grid/ContentCard'

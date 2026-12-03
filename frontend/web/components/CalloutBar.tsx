@@ -1,3 +1,4 @@
+import { isMobile } from 'common/utils/isMobile'
 import React, { FC, ReactNode } from 'react'
 import Icon from './icons/Icon'
 

@@ -1,3 +1,5 @@
+import { closeModal2 } from 'components/modals/base/Modal'
+import { toast } from 'project/toast'
 import { useEffect } from 'react'
 import { useDeleteReleasePipelineMutation } from 'common/services/useReleasePipelines'
 import Button from 'components/base/forms/Button'

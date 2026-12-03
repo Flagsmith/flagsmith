@@ -1,3 +1,4 @@
+import { toast } from 'project/toast'
 import { useGetProjectFlagsQuery } from 'common/services/useProjectFlag'
 import {
   useGetFeatureStatesQuery,

@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import { FC } from 'react'
 import { Redirect } from 'react-router-dom'
 import { useSortedProjectEnvironments } from 'common/hooks/useSortedProjectEnvironments'

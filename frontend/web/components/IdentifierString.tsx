@@ -1,3 +1,4 @@
+import Tooltip from './Tooltip'
 import React, { FC } from 'react'
 import Format from 'common/utils/format'
 import Icon from './icons/Icon'

@@ -1,3 +1,4 @@
+import { openConfirm } from './modals/base/Modal'
 export const saveFeatureWithValidation = (cb: (schedule?: boolean) => void) => {
   return (schedule?: boolean) => {
     if (document.getElementById('language-validation-error')) {

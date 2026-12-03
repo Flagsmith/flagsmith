@@ -1,3 +1,4 @@
+import Tooltip from 'components/Tooltip'
 import Icon from 'components/icons/Icon'
 import { Moment } from 'moment'
 import React from 'react'

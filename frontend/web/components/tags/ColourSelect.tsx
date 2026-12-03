@@ -1,3 +1,4 @@
+import Row from 'components/base/grid/Row'
 import React, { FC, useState } from 'react'
 import InlineModal from 'components/InlineModal'
 import Constants from 'common/constants'

@@ -1,3 +1,6 @@
+import { toast } from 'project/toast'
+
+jest.mock('project/toast', () => ({ toast: jest.fn() }))
 import { useOnboardingFlag } from 'components/pages/onboarding/hooks/useOnboardingFlag'
 import { makeEnvironment } from 'common/utils/__tests__/environmentFixture'
 import type {
@@ -102,7 +105,6 @@ beforeEach(() => {
   updateFeatureState.mockReset().mockImplementation(resolved)
   createAndSetFeatureVersion.mockReset().mockImplementation(resolved)
   revertToggle.mockReset()
-  Object.assign(global, { toast: jest.fn() })
 })
 
 describe('useOnboardingFlag toggle', () => {

@@ -1,3 +1,4 @@
+import { closeModal, openConfirm } from 'components/modals/base/Modal'
 import React, { FC, useEffect, useState } from 'react'
 import cloneDeep from 'lodash/cloneDeep'
 import noop from 'lodash/noop'

@@ -1,3 +1,4 @@
+import Loader from './Loader'
 import React, { FC } from 'react'
 
 const AppLoader: FC = () => {

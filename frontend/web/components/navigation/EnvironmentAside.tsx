@@ -1,3 +1,5 @@
+import { E2E } from 'common/utils/e2e'
+import Tooltip from 'components/Tooltip'
 import React, { ComponentProps, FC } from 'react'
 import {
   findEnvironmentById,
@@ -12,7 +14,7 @@ import { Link, useHistory, withRouter } from 'react-router-dom'
 import { IonIcon } from '@ionic/react'
 import { checkmarkCircle, createOutline, menu, warning } from 'ionicons/icons'
 // @ts-ignore
-import { AsyncStorage } from 'polyfill-react-native'
+import AsyncStorage from 'common/utils/asyncStorage'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import EnvironmentSelect from 'components/EnvironmentSelect'
 import { components } from 'react-select'

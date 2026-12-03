@@ -1,28 +1,22 @@
+import { E2E } from 'common/utils/e2e'
+import API from './project/api'
 import { restoreSession } from 'common/account/session'
 import './project/polyfil'
 import './project/libs'
 import './project/api'
-import './project/project-components'
 import './styles/styles.scss'
 import { BrowserRouter as Router } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { getStore } from 'common/store'
 import { createBrowserHistory } from 'history'
 import { createRoot } from 'react-dom/client'
-import ToastMessages from './project/toast'
+import ToastMessages from './project/ToastMessages'
 import routes from './routes'
 import Utils from 'common/utils/utils'
 import Project from 'common/project'
 import { getCurrentUser } from 'common/hooks/useCurrentUser'
 import { postEvent } from 'common/services/useEvent'
 import { isPendingAuthorisation } from 'common/utils/pendingAuthorisation'
-import {
-  openModal,
-  openModal2,
-  openConfirm,
-} from './components/modals/base/Modal'
-
-Object.assign(window, { Utils, openConfirm, openModal, openModal2 })
 
 const getContainer = (id: string) => {
   const element = document.getElementById(id)

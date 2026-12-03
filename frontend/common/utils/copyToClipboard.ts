@@ -1,3 +1,4 @@
+import { toast } from 'project/toast'
 /**
  * Write `value` to the clipboard and toast the outcome.
  *

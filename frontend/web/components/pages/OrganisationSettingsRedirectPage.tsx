@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import { FC, useEffect } from 'react'
 import { useHistory } from 'react-router-dom'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'

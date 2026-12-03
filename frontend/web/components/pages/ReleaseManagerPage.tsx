@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React, { FC, useEffect, useMemo, useState } from 'react'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import PageTitle from 'components/PageTitle'

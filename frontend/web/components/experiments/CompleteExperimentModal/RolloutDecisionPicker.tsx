@@ -1,3 +1,4 @@
+import Select from 'components/Select'
 import { FC } from 'react'
 import SelectableCard from 'components/base/SelectableCard'
 import ColorSwatch from 'components/ColorSwatch'

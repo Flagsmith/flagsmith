@@ -1,12 +1,12 @@
 import { copyToClipboard } from 'common/utils/copyToClipboard'
+import { toast } from 'project/toast'
+
+jest.mock('project/toast', () => ({ toast: jest.fn() }))
 
 const writeText = jest.fn()
-const toast = jest.fn()
 
 beforeEach(() => {
   writeText.mockReset().mockResolvedValue(undefined)
-  toast.mockReset()
-  ;(global as any).toast = toast
   Object.defineProperty(global, 'navigator', {
     configurable: true,
     value: { clipboard: { writeText } },

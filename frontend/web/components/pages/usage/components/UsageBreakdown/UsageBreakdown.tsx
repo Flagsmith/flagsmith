@@ -1,3 +1,4 @@
+import Select from 'components/Select'
 import { FC } from 'react'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import List from './components/List'

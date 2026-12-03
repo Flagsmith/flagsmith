@@ -1,3 +1,5 @@
+import Loader from 'components/Loader'
+import API from 'project/api'
 import React, { ReactNode, useEffect } from 'react'
 import PageTitle from 'components/PageTitle'
 import Tabs from 'components/navigation/TabMenu/Tabs'

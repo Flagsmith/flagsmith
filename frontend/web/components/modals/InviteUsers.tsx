@@ -1,3 +1,8 @@
+import Select from 'components/Select'
+import Flex from 'components/base/grid/Flex'
+import Row from 'components/base/grid/Row'
+import { closeModal } from './base/Modal'
+import { toast } from 'project/toast'
 import { skipToken } from '@reduxjs/toolkit/query'
 import React, { useState, useEffect, useRef, FC } from 'react'
 import IconButton from 'components/base/IconButton'
@@ -137,7 +142,7 @@ const InviteUsers: FC = () => {
               toast('Invite sent successfully')
             })
             .catch((error) => {
-              toast('Error sending invite', 'error')
+              toast('Error sending invite', 'danger')
               console.error(error)
             })
         }}

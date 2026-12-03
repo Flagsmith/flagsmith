@@ -1,3 +1,4 @@
+import Row from 'components/base/grid/Row'
 import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
 import React, { FC, useMemo } from 'react'
 import { User } from 'common/types/responses'

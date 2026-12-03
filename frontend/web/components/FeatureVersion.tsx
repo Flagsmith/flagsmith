@@ -1,3 +1,4 @@
+import Loader from './Loader'
 import { FC } from 'react'
 import DiffFeature from './diff/DiffFeature'
 import { useGetVersionFeatureStateQuery } from 'common/services/useVersionFeatureState'

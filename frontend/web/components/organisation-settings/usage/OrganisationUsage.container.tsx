@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React, { FC, useMemo } from 'react'
 import moment from 'moment'
 import { AggregateUsageDataItem } from 'common/types/responses'

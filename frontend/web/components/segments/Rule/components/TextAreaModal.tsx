@@ -1,3 +1,4 @@
+import { closeModal2 } from 'components/modals/base/Modal'
 import React, { useState, FC } from 'react'
 import InputGroup from 'components/base/forms/InputGroup'
 import Button from 'components/base/forms/Button'

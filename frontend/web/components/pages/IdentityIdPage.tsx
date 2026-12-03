@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React, { FC, useEffect } from 'react'
 import { useHistory, useParams } from 'react-router-dom'
 import Utils from 'common/utils/utils'

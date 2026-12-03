@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React, { FC } from 'react'
 import Utils from 'common/utils/utils'
 import Permission from 'common/providers/Permission'

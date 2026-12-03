@@ -1,3 +1,5 @@
+import Loader from 'components/Loader'
+import { closeModal } from 'components/modals/base/Modal'
 import React, { FC, useMemo, useState } from 'react'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
 import Button from 'components/base/forms/Button'

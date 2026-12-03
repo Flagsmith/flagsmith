@@ -1,3 +1,4 @@
+import Select from './Select'
 import React, { FC, useMemo } from 'react'
 import { useGetProjectsQuery } from 'common/services/useProject'
 import { Props } from 'react-select'

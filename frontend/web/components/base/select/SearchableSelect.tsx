@@ -1,3 +1,5 @@
+import Select from 'components/Select'
+import Tooltip from 'components/Tooltip'
 import Icon from 'components/icons/Icon'
 import React from 'react'
 export interface OptionType {

@@ -1,3 +1,4 @@
+import PanelSearch from 'components/PanelSearch'
 import React, { FC, ReactNode, useCallback } from 'react'
 import ProjectFeatureRow from 'components/feature-summary/ProjectFeatureRow'
 import LifecycleFiltersHeader from './LifecycleFiltersHeader'

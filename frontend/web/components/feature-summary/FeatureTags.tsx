@@ -1,3 +1,4 @@
+import Tooltip from 'components/Tooltip'
 import React, { FC, useMemo } from 'react'
 import SegmentOverridesIcon from 'components/icons/SegmentOverridesIcon'
 import Constants from 'common/constants'

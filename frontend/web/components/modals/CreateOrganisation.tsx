@@ -1,3 +1,4 @@
+import { closeModal } from './base/Modal'
 import { useAppDispatch } from 'common/hooks/useAppDispatch'
 import { useSession } from 'common/account/useSession'
 import { useAccount } from 'common/hooks/useAccount'

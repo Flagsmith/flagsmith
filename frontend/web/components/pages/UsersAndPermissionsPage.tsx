@@ -1,3 +1,10 @@
+import Loader from 'components/Loader'
+import Select from 'components/Select'
+import Flex from 'components/base/grid/Flex'
+import FormGroup from 'components/base/grid/FormGroup'
+import Row from 'components/base/grid/Row'
+import { openConfirm, openModal } from 'components/modals/base/Modal'
+import { toast } from 'project/toast'
 import {
   useOrganisationInviteLinks,
   useOrganisationSubscriptionMeta,
@@ -150,7 +157,7 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
             toast('Invite deleted successfully')
           })
           .catch(() => {
-            toast('Error deleting invite', 'error')
+            toast('Error deleting invite', 'danger')
           }),
       title: 'Delete Invite',
       yesText: 'Confirm',
@@ -505,7 +512,7 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
                                           .catch((error) => {
                                             toast(
                                               'Error resending invite',
-                                              'error',
+                                              'danger',
                                             )
                                           })
                                       }

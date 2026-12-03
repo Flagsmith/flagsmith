@@ -1,3 +1,5 @@
+import Loader from 'components/Loader'
+import { closeModal } from 'components/modals/base/Modal'
 import React, { FC, useState } from 'react'
 import moment from 'moment'
 import Constants from 'common/constants'

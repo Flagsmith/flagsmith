@@ -1,3 +1,4 @@
+import { E2E } from 'common/utils/e2e'
 import React, { FC } from 'react'
 import Switch from 'components/Switch'
 import DiffRow from './DiffRow'

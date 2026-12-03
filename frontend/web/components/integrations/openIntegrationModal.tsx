@@ -1,3 +1,4 @@
+import { openModal } from 'components/modals/base/Modal'
 import React from 'react'
 import Utils from 'common/utils/utils'
 import Constants from 'common/constants'

@@ -1,3 +1,5 @@
+import { closeModal2 } from 'components/modals/base/Modal'
+import { toast } from 'project/toast'
 import { useEffect, useState } from 'react'
 import { useCloneReleasePipelineMutation } from 'common/services/useReleasePipelines'
 import Utils from 'common/utils/utils'

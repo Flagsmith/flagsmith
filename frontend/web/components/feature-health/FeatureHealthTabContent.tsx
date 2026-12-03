@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import React from 'react'
 import { useGetHealthEventsQuery } from 'common/services/useHealthEvents'
 import {} from 'common/types/responses'

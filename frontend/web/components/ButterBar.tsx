@@ -1,3 +1,4 @@
+import Loader from './Loader'
 import React, { useCallback, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import ConfigProvider from 'common/providers/ConfigProvider'

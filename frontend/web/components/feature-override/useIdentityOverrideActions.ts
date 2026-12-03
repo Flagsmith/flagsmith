@@ -1,3 +1,4 @@
+import { toast } from 'project/toast'
 import {
   useCreateIdentityFeatureStateMutation,
   useDeleteIdentityFeatureStateMutation,

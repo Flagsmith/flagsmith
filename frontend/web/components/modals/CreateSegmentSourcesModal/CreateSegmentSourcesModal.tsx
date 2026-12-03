@@ -1,3 +1,4 @@
+import { closeModal } from 'components/modals/base/Modal'
 import React, { FC, useState } from 'react'
 import flagsmith from '@flagsmith/flagsmith'
 import classNames from 'classnames'

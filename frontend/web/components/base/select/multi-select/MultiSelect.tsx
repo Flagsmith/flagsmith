@@ -1,3 +1,4 @@
+import Select from 'components/Select'
 import classNames from 'classnames'
 import React, { FC } from 'react'
 import { MultiValueProps } from 'react-select'

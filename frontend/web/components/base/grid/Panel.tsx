@@ -1,3 +1,4 @@
+import Row from './Row'
 import React, { FC, ReactNode } from 'react'
 
 type PanelProps = {

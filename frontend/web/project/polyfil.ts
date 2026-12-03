@@ -1,23 +1,6 @@
-// @ts-ignore jquery ships without type declarations here.
-import $ from 'jquery'
 // @ts-ignore promise-polyfill ships without type declarations.
 import PromisePolyfill from 'promise-polyfill'
 import 'whatwg-fetch'
-import {
-  AppState,
-  AsyncStorage,
-  Clipboard,
-  NetInfo,
-  // @ts-ignore polyfill-react-native ships without type declarations.
-} from 'polyfill-react-native'
-import Switch from 'components/Switch'
-
-Object.assign(window, { $, jQuery: $ })
-// Set E2E flag - check window.E2E first (set by Playwright via addInitScript or injected <script>)
-window.E2E = (typeof window !== 'undefined' && window.E2E) || false
-
-Object.assign(window, { AppState, AsyncStorage, Clipboard, NetInfo, Switch })
-
 // To add to window
 if (!window.Promise) {
   window.Promise = PromisePolyfill

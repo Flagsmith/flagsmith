@@ -1,3 +1,5 @@
+import Tooltip from 'components/Tooltip'
+import Row from 'components/base/grid/Row'
 import React, { FC, useMemo } from 'react'
 import CodeCard from 'components/pages/onboarding/OnboardingConnectPanel/CodeCard'
 import Icon from 'components/icons/Icon'

@@ -1,3 +1,4 @@
+import Tooltip from 'components/Tooltip'
 import { FC } from 'react'
 import Constants from 'common/constants'
 import { HealthEvent } from 'common/types/responses'

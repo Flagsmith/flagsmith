@@ -1,3 +1,4 @@
+import { closeModal } from 'components/modals/base/Modal'
 import React, { FC, useState } from 'react'
 import { useCreateCohortSyncKeyMutation } from 'common/services/useCohort'
 import Button from 'components/base/forms/Button'

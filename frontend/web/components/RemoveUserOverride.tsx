@@ -1,3 +1,4 @@
+import { openModal2 } from './modals/base/Modal'
 import React from 'react'
 import ConfirmRemoveFeature from './modals/ConfirmRemoveFeature'
 import { ProjectFlag } from 'common/types/responses'

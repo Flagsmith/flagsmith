@@ -1,3 +1,4 @@
+import Select from './Select'
 import React, { FC } from 'react'
 import { Res, Segment, SegmentMembership } from 'common/types/responses'
 import { useGetSegmentsQuery } from 'common/services/useSegment'

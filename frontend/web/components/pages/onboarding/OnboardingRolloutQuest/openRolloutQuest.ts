@@ -1,3 +1,4 @@
+import { closeModal, openModal } from 'components/modals/base/Modal'
 import React from 'react'
 import API from 'project/api'
 import Constants from 'common/constants'

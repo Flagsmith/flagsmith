@@ -1,3 +1,4 @@
+import { closeModal2 } from './base/Modal'
 import React, { FC, FormEvent, useState } from 'react'
 import ModalHR from './ModalHR'
 import { ProjectFlag } from 'common/types/responses'

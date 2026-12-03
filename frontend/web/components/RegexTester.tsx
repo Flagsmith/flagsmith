@@ -1,3 +1,4 @@
+import { closeModal } from './modals/base/Modal'
 import React, { FC, useEffect, useState } from 'react'
 import Utils from 'common/utils/utils'
 import Button from './base/forms/Button'

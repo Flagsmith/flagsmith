@@ -1,3 +1,4 @@
+import { closeModal } from 'components/modals/base/Modal'
 import React, { FC, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import CopyField from 'components/CopyField'

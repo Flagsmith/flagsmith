@@ -1,3 +1,4 @@
+import Row from 'components/base/grid/Row'
 import React, { FC } from 'react'
 import TableFilterItem from './TableFilterItem'
 import TableFilter from './TableFilter'

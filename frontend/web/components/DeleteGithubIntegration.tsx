@@ -1,3 +1,4 @@
+import { closeModal, closeModal2, openModal2 } from './modals/base/Modal'
 import React, { FC } from 'react'
 import Button from './base/forms/Button'
 import { useDeleteGithubIntegrationMutation } from 'common/services/useGithubIntegration'

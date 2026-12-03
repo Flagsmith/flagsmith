@@ -1,3 +1,4 @@
+import { toast } from 'project/toast'
 import { useCallback } from 'react'
 import { useUpdateProjectMutation } from 'common/services/useProject'
 import { UpdateProjectBody } from 'common/types/requests'

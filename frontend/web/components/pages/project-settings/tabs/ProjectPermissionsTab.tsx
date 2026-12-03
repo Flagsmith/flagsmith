@@ -1,3 +1,4 @@
+import Loader from 'components/Loader'
 import EditPermissions from 'components/EditPermissions'
 import InfoMessage from 'components/InfoMessage'
 import React from 'react'

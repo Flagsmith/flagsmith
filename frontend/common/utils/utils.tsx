@@ -1,3 +1,4 @@
+import Tooltip from 'components/Tooltip'
 import { getCurrentUser } from 'common/hooks/useCurrentUser'
 import {
   getActiveOrganisationPlan,

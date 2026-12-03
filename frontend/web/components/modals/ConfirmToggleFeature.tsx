@@ -1,3 +1,4 @@
+import { closeModal } from './base/Modal'
 import { useCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import React, { FC } from 'react'
 import Format from 'common/utils/format'

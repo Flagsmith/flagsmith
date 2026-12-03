@@ -1,3 +1,4 @@
+import { closeModal } from './base/Modal'
 import { useCreateForgotPasswordMutation } from 'common/services/useAuth'
 import { toFetchError } from 'common/utils/fetchError'
 import { FC, FormEvent, useState } from 'react'

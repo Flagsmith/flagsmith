@@ -1,3 +1,4 @@
+import AsyncStorage from './utils/asyncStorage'
 import flagsmith from '@flagsmith/flagsmith'
 import Project from './project'
 import { getStore } from './store'

@@ -1,3 +1,4 @@
+import Loader from './Loader'
 import React, { FC } from 'react'
 import { useGetProjectFlagQuery } from 'common/services/useProjectFlag'
 import { useGetFeatureStatesQuery } from 'common/services/useFeatureState'

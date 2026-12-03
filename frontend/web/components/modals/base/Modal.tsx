@@ -27,6 +27,12 @@ export const ModalFooter = _ModalFooter
 export const Modal = _Modal
 export const ModalBody = _ModalBody
 
+// Each open modal's close function, by the name callers close it with.
+const closers: Record<string, () => void> = {}
+
+export const closeModal = () => closers.closeModal?.()
+export const closeModal2 = () => closers.closeModal2?.()
+
 const withModal = (
   WrappedComponent: JSXElementConstructor<any>,
   {
@@ -55,8 +61,7 @@ const withModal = (
         setIsOpen(false)
       }
     }, [setIsOpen])
-    // @ts-ignore
-    global[closePointer] = toggle
+    closers[closePointer] = toggle
 
     const onClosed = () => {
       if (props.onClosed) {
@@ -101,7 +106,7 @@ const _Confirm = withModal(Confirm)
 const _ModalDefault2 = withModal(ModalDefault, { closePointer: 'closeModal2' })
 const _ModalDefault = withModal(ModalDefault, { shouldInterceptClose: true })
 
-export const openConfirm = (global.openConfirm = ({
+export const openConfirm = ({
   body,
   destructive,
   noText,
@@ -125,9 +130,9 @@ export const openConfirm = (global.openConfirm = ({
       {body}
     </_Confirm>,
   )
-})
+}
 
-export const openModal = (global.openModal = (
+export const openModal = (
   title: ReactNode,
   body: ReactNode,
   className?: string,
@@ -154,10 +159,10 @@ export const openModal = (global.openModal = (
       {body}
     </_ModalDefault>,
   )
-})
+}
 
 //This is used when we show modals on top of modals, the UI pattern should be avoided if possible
-export const openModal2 = (global.openModal2 = (
+export const openModal2 = (
   title: string,
   body: ReactNode,
   className?: string,
@@ -182,4 +187,4 @@ export const openModal2 = (global.openModal2 = (
       {body}
     </_ModalDefault2>,
   )
-})
+}

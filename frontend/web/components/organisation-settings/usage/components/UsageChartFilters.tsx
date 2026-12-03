@@ -1,3 +1,4 @@
+import Select from 'components/Select'
 import React, { FC } from 'react'
 import ProjectFilter from 'components/ProjectFilter'
 import EnvironmentFilter from 'components/EnvironmentFilter'

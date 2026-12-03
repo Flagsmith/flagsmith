@@ -1,3 +1,4 @@
+import Row from 'components/base/grid/Row'
 import React, { FC } from 'react'
 import { Res } from 'common/types/responses'
 import { IconName } from 'components/icons/Icon'

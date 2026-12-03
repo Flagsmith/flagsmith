@@ -1,3 +1,5 @@
+import Flex from 'components/base/grid/Flex'
+import Row from 'components/base/grid/Row'
 import { FC } from 'react'
 import SegmentsIcon from 'components/icons/SegmentsIcon'
 import FeatureValue from 'components/feature-summary/FeatureValue'

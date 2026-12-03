@@ -1,3 +1,4 @@
+import Select from './Select'
 import React, { useMemo } from 'react'
 import { components } from 'react-select'
 import Switch from './Switch'
@@ -90,7 +91,7 @@ const PermissionControl: React.FC<PermissionControlProps> = ({
   if (isTagBasedPermissions) {
     return (
       <div className='ms-2' style={{ width: 200 }}>
-        <Select<{ value: PermissionRoleType }>
+        <Select
           value={permissionOptions.find((v) => v.value === permissionRoleType)}
           onChange={(selectedOption) => {
             if (selectedOption && 'value' in selectedOption) {
