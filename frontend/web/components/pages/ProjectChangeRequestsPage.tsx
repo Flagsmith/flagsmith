@@ -1,7 +1,6 @@
-import { FC, useEffect, useState } from 'react'
+import { FC, useState } from 'react'
 import { RouterChildContext } from 'react-router'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import AppActions from 'common/dispatcher/app-actions'
 import Utils from 'common/utils/utils'
 import { Link } from 'react-router-dom'
 import InfoMessage from 'components/InfoMessage'
@@ -44,7 +43,6 @@ const ProjectChangeRequestsPage: FC<ProjectChangeRequestsPageType> = ({
     page_size: 10,
     project_id: projectId,
   })
-
 
   return (
     <ChangeRequestsInner

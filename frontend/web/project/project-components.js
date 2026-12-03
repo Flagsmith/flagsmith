@@ -13,18 +13,11 @@ import { checkmarkCircle } from 'ionicons/icons'
 import { IonIcon } from '@ionic/react'
 import FormGroup from 'components/base/grid/FormGroup'
 import Row from 'components/base/grid/Row'
-import AppActions from 'common/dispatcher/app-actions'
-import Actions from 'common/dispatcher/action-constants'
-import ES6Component from 'common/ES6Component'
-import FeatureListProvider from 'common/providers/FeatureListProvider'
+import Project from 'common/project'
 import Flex from 'components/base/grid/Flex'
 import Column from 'components/base/grid/Column'
 
-window.AppActions = AppActions
-window.Actions = Actions
-window.ES6Component = ES6Component
-
-window.FeatureListProvider = FeatureListProvider
+window.Project = Project
 
 window.Paging = Paging
 

@@ -48,11 +48,6 @@ const App = class extends Component {
     showAnnouncement: true,
   }
 
-  constructor(props, context) {
-    super(props, context)
-    ES6Component(this)
-  }
-
   getProjectId = (props) => {
     const { location } = props
     const pathname = location.pathname

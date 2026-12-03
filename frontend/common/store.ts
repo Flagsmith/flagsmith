@@ -16,6 +16,7 @@ import { service } from './service'
 import selectedOrganisationReducer from './selectedOrganisationSlice'
 import selectedProjectReducer from './selectedProjectSlice'
 import accountReducer from './accountSlice'
+import configReducer from './configSlice'
 import featureListReducer from './featureListSlice'
 import lifecycleEnvironmentReducer from './lifecycleEnvironmentSlice'
 // END OF IMPORTS
@@ -23,6 +24,7 @@ const createStore = () => {
   const reducer = combineReducers({
     [service.reducerPath]: service.reducer,
     account: accountReducer,
+    config: configReducer,
     featureList: featureListReducer,
     lifecycleEnvironment: lifecycleEnvironmentReducer,
     selectedOrganisation: selectedOrganisationReducer,

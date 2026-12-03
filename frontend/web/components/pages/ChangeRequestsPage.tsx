@@ -1,8 +1,7 @@
 import { useOrganisationUsers } from 'common/hooks/useOrganisationData'
-import { FC, ReactNode, useEffect, useState } from 'react'
+import { FC, ReactNode, useState } from 'react'
 import { RouterChildContext, useHistory } from 'react-router'
 import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
-import AppActions from 'common/dispatcher/app-actions'
 import { useGetChangeRequestsQuery } from 'common/services/useChangeRequest'
 import { getCurrentEnvironment } from 'common/hooks/useCurrentProject'
 import { ChangeRequestSummary, PagedResponse } from 'common/types/responses'
@@ -58,7 +57,6 @@ const ChangeRequestsPage: FC<ChangeRequestsPageType> = ({ match, router }) => {
     },
     { refetchOnMountOrArgChange: true },
   )
-
 
   return (
     <ChangeRequestsInner

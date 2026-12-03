@@ -5,7 +5,7 @@ import { getArrowTarget } from './arrowTarget'
 
 // Arrows move focus between the chips; Tab and Space still work as usual.
 const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
-  const inputs = [...e.currentTarget.querySelectorAll('input')]
+  const inputs = Array.from(e.currentTarget.querySelectorAll('input'))
   const index = inputs.findIndex((input) => input === document.activeElement)
   const target =
     index === -1 ? null : getArrowTarget(e.key, index, inputs.length)
