@@ -75,7 +75,7 @@ async def test_http_no_token__non_bearer_credential__accepted_without_validation
     # When a request carries a non-Bearer (Api-Key) credential
     response = await _ping(http_client, "Api-Key ser.secret")
 
-    # Then
+    # Then the gate accepts it without calling the API
     assert response.status_code == 200
     assert not respx_mock.calls
 

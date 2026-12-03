@@ -18,7 +18,10 @@ TOKEN_CACHE_MAX_SIZE = 1024
 
 
 class _AnySchemeBackend(AuthenticationBackend):
-    """Accepts any `Authorization` header, except `Bearer` tokens the API rejects."""
+    """Authenticates a request on the presence of an `Authorization` header,
+    regardless of scheme (`Bearer` OAuth token or `Api-Key`), unless the API
+    rejects its `Bearer` token. The credential is forwarded upstream verbatim
+    and validated by the API."""
 
     def __init__(self, api_client: httpx.AsyncClient) -> None:
         self._api_client = api_client
@@ -75,7 +78,8 @@ class FlagsmithResourceAuth(RemoteAuthProvider):
     Serves Protected Resource Metadata (RFC 9728) pointing at the Flagsmith
     authorization server and returns 401 + `WWW-Authenticate` when a request
     carries no credential or a rejected `Bearer` token, so MCP clients can
-    discover and complete the OAuth flow.
+    discover and complete the OAuth flow. Any other `Authorization` header is
+    accepted and passed through — the API validates it (no introspection here).
     """
 
     def __init__(
@@ -88,7 +92,7 @@ class FlagsmithResourceAuth(RemoteAuthProvider):
         self._api_client = api_client
         token_verifier = TokenVerifier(
             required_scopes=[]
-        )  # never consulted — `_AnySchemeBackend` validates tokens.
+        )  # never consulted — introspection done by Core API.
         super().__init__(
             token_verifier=token_verifier,
             authorization_servers=[AnyHttpUrl(authorization_server)],
