@@ -1,4 +1,5 @@
 import React, { FC } from 'react'
+import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import Constants from 'common/constants'
@@ -8,6 +9,8 @@ export type ConnectWithAiPanelProps = {
   environmentKey: string
   featureName: string
   onCopyPrompt?: () => void
+  // Setup still running: no environment key or flag yet.
+  loading?: boolean
 }
 
 // "Connect with AI" tab: an agent-agnostic prompt the user pastes into their
@@ -19,6 +22,7 @@ export type ConnectWithAiPanelProps = {
 const ConnectWithAiPanel: FC<ConnectWithAiPanelProps> = ({
   environmentKey,
   featureName,
+  loading,
   onCopyPrompt,
 }) => {
   const { copied, copy } = useCopyFeedback()
@@ -38,12 +42,25 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
         Paste this into your AI coding agent’s chat
       </span>
       <div className='bg-surface-muted p-3 d-flex align-items-start gap-3 rounded-md'>
-        <code className='onboarding-connect__prompt-text flex-fill'>
-          {aiPrompt}
-        </code>
+        {loading ? (
+          <div
+            className='flex-fill d-flex flex-column gap-2'
+            role='status'
+            aria-label='Creating your environment key'
+          >
+            <Skeleton width='70%' />
+            <Skeleton width='90%' />
+            <Skeleton width='55%' />
+          </div>
+        ) : (
+          <code className='onboarding-connect__prompt-text flex-fill'>
+            {aiPrompt}
+          </code>
+        )}
         <Button
           theme='outline'
           size='small'
+          disabled={loading}
           onClick={() => {
             copy(aiPrompt)
             onCopyPrompt?.()

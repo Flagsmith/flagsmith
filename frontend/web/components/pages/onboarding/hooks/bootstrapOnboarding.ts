@@ -125,9 +125,10 @@ async function createOnboardingTag(
   }
 }
 
-// Fresh project: nothing to look up, so create everything with as few
-// sequential round trips as possible. The flag waits for both environments
+// Fresh project: nothing to look up, so create only what the page needs with
+// as few sequential round trips as possible. The flag waits for Development
 // because a feature created alongside an environment can miss its state there.
+// Production comes after the flag, off the critical path, and copies its state.
 async function setUpNewProject(
   store: Store,
   organisationId: number,
@@ -146,9 +147,8 @@ async function setUpNewProject(
     )
     .unwrap()
   API.trackEvent(Constants.events.CREATE_FIRST_PROJECT)
-  const [environment, , tag] = await Promise.all([
+  const [environment, tag] = await Promise.all([
     createEnvironment(store, project.id, DEV_ENVIRONMENT_NAME),
-    createEnvironment(store, project.id, PROD_ENVIRONMENT_NAME),
     createOnboardingTag(store, project.id),
   ])
   const flag = await createOnboardingFlag(store, {
@@ -157,6 +157,10 @@ async function setUpNewProject(
     tags: tag ? [tag.id] : undefined,
   })
   API.trackEvent(Constants.events.CREATE_FIRST_FEATURE)
+  // Not awaited: the page only needs Development.
+  createEnvironment(store, project.id, PROD_ENVIRONMENT_NAME).catch(() => {
+    // A missing Production environment doesn't block onboarding.
+  })
   return { environment, flag, project }
 }
 

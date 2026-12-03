@@ -2,6 +2,7 @@ import React, { FC } from 'react'
 import classNames from 'classnames'
 import { Tag as TTag } from 'common/types/responses'
 import FeatureName from 'components/feature-summary/FeatureName'
+import Skeleton from 'components/Skeleton'
 import Tag from 'components/tags/Tag'
 import Switch from 'components/Switch'
 import Icon from 'components/icons/Icon'
@@ -23,12 +24,15 @@ export type OnboardingFlagsTableProps = {
   togglingFlag?: string | null
   // Defaults true; while false the toggle stays disabled (state not loaded yet).
   togglesReady?: boolean
+  // Setup still running: the flag doesn't exist yet.
+  loading?: boolean
 }
 
 // "Your flags" card: the pre-created flag in a table that reuses the product
 // FeatureName / Tag / Switch. Connected lifts it with a glow; waiting dims it.
 const OnboardingFlagsTable: FC<OnboardingFlagsTableProps> = ({
   flags,
+  loading,
   onToggle,
   status,
   togglesReady = true,
@@ -79,7 +83,11 @@ const OnboardingFlagsTable: FC<OnboardingFlagsTableProps> = ({
           >
             <div className='onboarding-flags__feature d-flex flex-column gap-1'>
               <div className='d-flex align-items-center gap-2'>
-                <FeatureName name={flag.name} />
+                {loading ? (
+                  <Skeleton width={140} />
+                ) : (
+                  <FeatureName name={flag.name} />
+                )}
                 {flag.tags?.map((tag) => (
                   <Tag key={tag.id} tag={tag} />
                 ))}
@@ -93,7 +101,7 @@ const OnboardingFlagsTable: FC<OnboardingFlagsTableProps> = ({
                 checked={flag.enabled}
                 disabled={togglesLocked || togglingFlag === flag.name}
                 onChange={(enabled) => onToggle(flag, enabled)}
-                aria-label={`Toggle ${flag.name}`}
+                aria-label={`Toggle ${flag.name || 'your flag'}`}
               />
             </div>
           </div>
