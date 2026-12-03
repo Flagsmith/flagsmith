@@ -222,7 +222,8 @@ export async function bootstrapOnboarding(
   if (flag) {
     await ensureOnboardingTag(store, project, flag)
   }
-  AppActions.refreshOrganisation()
+  // The store has no organisation loaded on this page, so name it.
+  AppActions.getOrganisation(organisation.id, true)
   return {
     environment,
     featureName: flag?.name ?? FLAG_NAME,

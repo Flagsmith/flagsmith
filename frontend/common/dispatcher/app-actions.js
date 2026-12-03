@@ -179,9 +179,10 @@ const AppActions = Object.assign({}, BaseAppActions, {
       id,
     })
   },
-  getOrganisation(organisationId) {
+  getOrganisation(organisationId, force) {
     Dispatcher.handleViewAction({
       actionType: Actions.GET_ORGANISATION,
+      force,
       id: organisationId,
     })
   },
