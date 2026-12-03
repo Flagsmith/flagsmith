@@ -27,13 +27,8 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'api-eu1.hubspot.com', // HubSpot support chat
         'cta-eu1.hubspot.com', // HubSpot calls-to-action
         'flagsmith.chargebeestaticv2.com', // Chargebee.js static assets
-        'www.google-analytics.com', // Google Analytics
-        'analytics.google.com', // Google Analytics
-        '*.analytics.google.com', // Google Analytics
-        'www.google.com', // Google Ads conversions
-        'stats.g.doubleclick.net', // Google Analytics ad audiences
-        'ad.doubleclick.net', // Google Ads conversions
-        'px.ads.linkedin.com', // LinkedIn Insight Tag
+        ...googleDomains, // Google Analytics and Ads
+        '*.ads.linkedin.com', // LinkedIn Insight Tag
       ],
       defaultSrc: ["'self'"],
       frameAncestors: ["'none'"],
@@ -52,10 +47,7 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'perf-eu1.hsforms.com', // HubSpot forms
         'cb-invoice-logos-prod.s3.us-east-1.amazonaws.com', // Chargebee logos
         '*.hcaptcha.com', // Chargebee checkout bot detection
-        ...googleDomains.map((domain) => `www.${domain}`), // Google Ads conversions
-        'googleads.g.doubleclick.net', // Google Ads conversions
-        'ad.doubleclick.net', // Google Ads conversions
-        'www.googletagmanager.com', // Google Ads tag
+        ...googleDomains, // Google Analytics and Ads
         '*.ads.linkedin.com', // LinkedIn Insight Tag
         'www.linkedin.com', // LinkedIn Insight Tag
         'cdn.prod.website-files.com', // Onboarding article thumbnails

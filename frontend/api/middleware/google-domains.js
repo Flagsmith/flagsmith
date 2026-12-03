@@ -1,5 +1,5 @@
 // https://www.google.com/supported_domains
-module.exports = [
+const searchDomains = [
   'google.com',
   'google.ad',
   'google.ae',
@@ -187,4 +187,17 @@ module.exports = [
   'google.co.zm',
   'google.co.zw',
   'google.cat',
+]
+
+// https://developers.google.com/tag-platform/security/guides/csp
+module.exports = [
+  ...searchDomains.map((domain) => `www.${domain}`), // Google Ads conversions
+  'google.com', // Google Ads conversions
+  'googleads.g.doubleclick.net', // Google Ads conversions
+  'ad.doubleclick.net', // Google Ads conversions
+  'www.googletagmanager.com', // Google Ads tag
+  'www.google-analytics.com', // Google Analytics
+  'analytics.google.com', // Google Analytics
+  '*.analytics.google.com', // Google Analytics
+  'stats.g.doubleclick.net', // Google Analytics ad audiences
 ]
