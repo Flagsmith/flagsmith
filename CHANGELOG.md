@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.297.1](https://github.com/Flagsmith/flagsmith/compare/v2.297.0...v2.297.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **Dashboard:** Add CSP header to app.flagsmith.com ([#9210](https://github.com/Flagsmith/flagsmith/issues/9210)) ([99ae36d](https://github.com/Flagsmith/flagsmith/commit/99ae36d22d3c0f817d31c05b839b6a39bf792ba7))
+* **Dashboard:** Allow legitimate hosts reported as CSP violations ([#9231](https://github.com/Flagsmith/flagsmith/issues/9231)) ([0bd8593](https://github.com/Flagsmith/flagsmith/commit/0bd8593a540a960e8df05be6f704c3d783d962ce))
+* **mcp:** return 401 for expired OAuth tokens ([#9230](https://github.com/Flagsmith/flagsmith/issues/9230)) ([cb3d860](https://github.com/Flagsmith/flagsmith/commit/cb3d860b8548da0d741b0933a52e99f14e08e687))
+
+
+### Dependency Updates
+
+* **Frontend:** Update dependency http-proxy-middleware to v3.0.11 [SECURITY] ([#9212](https://github.com/Flagsmith/flagsmith/issues/9212)) ([a1372d1](https://github.com/Flagsmith/flagsmith/commit/a1372d148f6813bb8cab1055d5b504647c32ce3d))
+
+
+### CI
+
+* Add explicit GITHUB_TOKEN permissions to workflows ([#9229](https://github.com/Flagsmith/flagsmith/issues/9229)) ([98bd7bc](https://github.com/Flagsmith/flagsmith/commit/98bd7bc846768db1f4a80564092f96bc862b0f5b))
+* Log in to Docker Hub with OIDC instead of a stored token ([#9236](https://github.com/Flagsmith/flagsmith/issues/9236)) ([0f7bd79](https://github.com/Flagsmith/flagsmith/commit/0f7bd79ade955ea89aeb77023e68580f8cac0b3a))
+* Log in to Quay with OIDC robot federation and select publish targets by environment ([#9238](https://github.com/Flagsmith/flagsmith/issues/9238)) ([951d142](https://github.com/Flagsmith/flagsmith/commit/951d14275888c0e7da5b0f9ba59cee75bc00e879))
+
+
+### Performance Improvements
+
+* **Analytics:** Read usage and evaluation reports from replicas ([#9219](https://github.com/Flagsmith/flagsmith/issues/9219)) ([3333bff](https://github.com/Flagsmith/flagsmith/commit/3333bff53f26d4c1857c5a7b79f2bca44c9c86fb))
+
 ## [2.297.0](https://github.com/Flagsmith/flagsmith/compare/v2.296.0...v2.297.0) (2026-12-02)
 
 
