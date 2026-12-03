@@ -19,6 +19,8 @@ type IdentityFeaturesPanelProps = {
   projectId: number
   orgId?: number
   identity: Identity
+  // The route's id: a core identity's id, or an edge identity's uuid.
+  identityId: string
   featureList: Res['featureList']
   overridesByFeature: Record<number, FeatureState>
   resolvedByName: Record<string, IdentityFeatureState>
@@ -36,6 +38,7 @@ export const IdentityFeaturesPanel: FC<IdentityFeaturesPanelProps> = ({
   filters,
   goToPage,
   identity,
+  identityId,
   isFetching,
   onFilterChange,
   orgId,
@@ -105,7 +108,7 @@ export const IdentityFeaturesPanel: FC<IdentityFeaturesPanelProps> = ({
         const resolvedState = resolvedByName[projectFlag.name]
         return (
           <FeatureOverrideRow
-            identity={identity.id}
+            identity={identityId}
             environmentId={environmentId}
             identifier={identity.identifier}
             identityName={identity.identifier}

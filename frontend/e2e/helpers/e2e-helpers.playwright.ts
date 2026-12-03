@@ -1279,9 +1279,9 @@ export class E2EHelpers {
     await this.click('#env-settings-link');
     await this.click(byId('enable-versioning'));
     await this.click('#confirm-btn-yes');
-    // Feature versioning is enabled asynchronously on the backend
+    // Feature versioning is enabled asynchronously on the backend; the
+    // switch flips once it has finished.
     await this.waitForElementVisible(byId('feature-versioning-enabled'));
-    await this.waitForElementVisible('.toast-message');
     await this.waitForToastsToClear();
   }
 

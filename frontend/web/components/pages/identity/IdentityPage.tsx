@@ -94,6 +94,7 @@ const IdentityPage: FC = () => {
             projectId={projectId}
             orgId={organisation?.id}
             identity={identity}
+            identityId={id}
             overridesByFeature={overridesByFeature}
             resolvedByName={resolvedByName}
             preselectedFeature={Utils.fromParam().flag}
