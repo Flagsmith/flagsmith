@@ -26,6 +26,8 @@ import { isPendingAuthorisation } from 'common/utils/pendingAuthorisation'
 import './OnboardingFlow.scss'
 
 type OnboardingSnippet = 'install' | 'wire'
+type OnboardingEvent = { category: string; event: string }
+type TrackExtra = Record<string, string | number | boolean | null>
 
 // The single-page onboarding flow, rendered at /getting-started when
 // onboarding_quickstart_flow is on (see GettingStartedGate).
@@ -176,9 +178,12 @@ const OnboardingFlow: FC = () => {
   // Off, rollout deep-links to the overrides tab like every other next step.
   // Read on click rather than on render: hasFeature counts an evaluation, and
   // this page re-renders on every connection poll.
-  const goToNextStep = (step: OnboardingNextStep) =>
-    step === 'rollout' &&
-    Utils.getFlagsmithHasFeature('onboarding_rollout_quest')
+  const track = (event: OnboardingEvent, extra: TrackExtra = {}) =>
+    API.trackEvent({ ...event, extra: { ...diagnosticIds, ...extra } })
+  const goToNextStep = (step: OnboardingNextStep) => {
+    track(Constants.events.ONBOARDING_NEXT_STEP_SELECTED, { step })
+    return step === 'rollout' &&
+      Utils.getFlagsmithHasFeature('onboarding_rollout_quest')
       ? openRolloutQuest({
           diagnosticIds,
           featureName,
@@ -186,17 +191,18 @@ const OnboardingFlow: FC = () => {
           who: { email: profile?.email, organisation: organisationDisplayName },
         })
       : goToFlagConfig(step)
+  }
   // Chromeless flow, so it owns its only exit.
   const skipToApp = () => {
-    API.trackEvent({
-      ...Constants.events.ONBOARDING_SKIPPED,
-      extra: {
-        ...diagnosticIds,
-        connected: connection.status === 'connected',
-        install_copied: installCopied,
-        prompt_copied: promptCopied,
-        snippet_copied: snippetCopied,
-      },
+    track(Constants.events.ONBOARDING_SKIPPED, {
+      connected: connection.status === 'connected',
+      install_copied: installCopied,
+      ms_on_page:
+        readyAt.current === null
+          ? null
+          : Math.round(performance.now() - readyAt.current),
+      prompt_copied: promptCopied,
+      snippet_copied: snippetCopied,
     })
     history.push(
       organisationId !== null
@@ -205,10 +211,7 @@ const OnboardingFlow: FC = () => {
     )
   }
   const trackSnippetCopied = (snippet: OnboardingSnippet, sdk: string) =>
-    API.trackEvent({
-      ...Constants.events.ONBOARDING_SNIPPET_COPIED,
-      extra: { ...diagnosticIds, sdk, snippet },
-    })
+    track(Constants.events.ONBOARDING_SNIPPET_COPIED, { sdk, snippet })
   const handleCopyInstall = (sdk: string) => {
     trackSnippetCopied('install', sdk)
     setInstallCopied(true)
@@ -218,22 +221,13 @@ const OnboardingFlow: FC = () => {
     setSnippetCopied(true)
   }
   const handleCopyPrompt = () => {
-    API.trackEvent({
-      ...Constants.events.ONBOARDING_AI_CONNECT,
-      extra: diagnosticIds,
-    })
+    track(Constants.events.ONBOARDING_AI_CONNECT)
     setPromptCopied(true)
   }
   const handleSelectSdk = (sdk: string) =>
-    API.trackEvent({
-      ...Constants.events.ONBOARDING_SDK_SELECTED,
-      extra: { ...diagnosticIds, sdk },
-    })
+    track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk })
   const handleSelectTab = (tab: ConnectTab) =>
-    API.trackEvent({
-      ...Constants.events.ONBOARDING_CONNECT_TAB_SELECTED,
-      extra: { ...diagnosticIds, tab },
-    })
+    track(Constants.events.ONBOARDING_CONNECT_TAB_SELECTED, { tab })
   const trackedConnection = useRef(false)
   useEffect(() => {
     if (connection.status !== 'connected' || trackedConnection.current) return
@@ -247,14 +241,22 @@ const OnboardingFlow: FC = () => {
       },
     })
   }, [connection, diagnosticIds])
+  // Skip timing counts from when the page is usable, not from mount.
+  const readyAt = useRef<number | null>(null)
+  useEffect(() => {
+    if (status === 'ready' && readyAt.current === null) {
+      readyAt.current = performance.now()
+    }
+  }, [status])
 
   const handleToggleFlag = async (enabled: boolean) => {
-    if (await toggleFlag(enabled)) {
-      API.trackEvent({
-        ...Constants.events.ONBOARDING_FLAG_TOGGLED,
-        extra: { ...diagnosticIds, enabled },
-      })
-    }
+    const ok = await toggleFlag(enabled)
+    track(
+      ok
+        ? Constants.events.ONBOARDING_FLAG_TOGGLED
+        : Constants.events.ONBOARDING_FLAG_TOGGLE_FAILED,
+      { enabled },
+    )
   }
 
   if (status === 'creating' || leavingForConsent) {

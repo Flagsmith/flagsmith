@@ -57,6 +57,7 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
         tabs={CONNECT_TABS}
         activeId={tab}
         onChange={(next) => {
+          if (next === tab) return
           setTab(next)
           onSelectTab?.(next)
         }}

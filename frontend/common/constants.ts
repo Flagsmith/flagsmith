@@ -297,9 +297,20 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding entry fallback',
     },
+
     'ONBOARDING_FLAG_TOGGLED': {
       'category': 'Onboarding',
       'event': 'Onboarding flag toggled',
+    },
+    // enabled: the value the user tried to set.
+    'ONBOARDING_FLAG_TOGGLE_FAILED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding flag toggle failed',
+    },
+    // The user finished onboarding. step: 'rollout' | 'experiment' | 'remote-config'.
+    'ONBOARDING_NEXT_STEP_SELECTED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding next step selected',
     },
     'ONBOARDING_ROLLOUT_CONTINUED': {
       'category': 'Onboarding',
@@ -344,7 +355,7 @@ const Constants = {
       'event': 'Onboarding setup finished',
     },
     // Carries what the user had done, to tell an early skip from one after
-    // trying to connect.
+    // trying to connect. ms_on_page: time since the page became usable.
     'ONBOARDING_SKIPPED': {
       'category': 'Onboarding',
       'event': 'Onboarding skipped',

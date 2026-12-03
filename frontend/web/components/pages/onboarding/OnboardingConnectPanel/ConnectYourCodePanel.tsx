@@ -55,6 +55,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
       <SdkPicker
         selected={sdkLang}
         onSelect={(lang) => {
+          if (lang.label === sdkLang.label) return
           setSdkLang(lang)
           onSelectSdk?.(lang.label)
         }}
