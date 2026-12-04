@@ -60,6 +60,24 @@ NOT_AN_INTEGER = ["A valid integer is required."]
             },
             {"identifier": ["Required for $flag_exposure events."]},
         ),
+        (
+            {
+                **PURCHASE,
+                "event": "$flag_exposure",
+                "feature_name": "checkout",
+                "identifier": None,
+            },
+            {"identifier": ["Required for $flag_exposure events."]},
+        ),
+        (
+            {
+                **PURCHASE,
+                "event": "$flag_exposure",
+                "feature_name": "checkout",
+                "identifier": "",
+            },
+            {"identifier": ["Required for $flag_exposure events."]},
+        ),
         ({**PURCHASE, "feature_name": 1}, {"feature_name": NOT_A_STRING}),
         (
             {**PURCHASE, "identifier": "u" * 2001},
