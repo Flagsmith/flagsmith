@@ -44,11 +44,11 @@ const componentName = (file) =>
     .join('')}Icon`
 
 // Clipping and masking aren't supported, so their references are dropped
-// and the icon is listed for flattening in Figma
+// and the icon is listed so the source can be flattened
 const UNSUPPORTED = ['clip-path', 'mask']
 const unflattened = new Set()
 
-// Figma exports may wrap the icon in its frame, so take the drawn shapes only.
+// Exports may wrap the icon in a frame, so take the drawn shapes only.
 // Clip paths and masks hold shapes that are never drawn, such as the frame's
 // white rect, so they go first.
 const toJsx = (name, svg) =>
@@ -100,7 +100,7 @@ const ${name}: FC<IconProps> = ({
 export default ${name}
 `
 
-// Never overwrite a hand-written icon that shares a Figma icon's name
+// Never overwrite a hand-written icon that shares a generated icon's name
 const isHandWritten = (path) =>
   existsSync(path) && !readFileSync(path, 'utf-8').startsWith(HEADER)
 
@@ -155,7 +155,7 @@ if (skipped.length) {
 }
 if (unflattened.size) {
   console.warn(
-    `Flatten these in Figma, their clipping or masking was dropped: ${[
+    `Flatten these before exporting, their clipping or masking was dropped: ${[
       ...unflattened,
     ].join(', ')}`,
   )
