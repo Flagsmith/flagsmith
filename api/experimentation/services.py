@@ -37,7 +37,6 @@ from experimentation.dataclasses import (
     AudienceSpec,
     ConversionsTimeseries,
     ConversionsTimeseriesPoint,
-    DailyExposedIdentifiers,
     ExposureBucket,
     ExposuresSummary,
     ExposuresTimeseries,
@@ -1417,7 +1416,6 @@ def record_usage_for_month(month_start: date) -> None:
     next_month_start = (month_start + timedelta(days=32)).replace(day=1)
     window_start = datetime.combine(month_start, time(), tzinfo=dt_timezone.utc)
     window_end = datetime.combine(next_month_start, time(), tzinfo=dt_timezone.utc)
-    now = timezone.now()
 
     environment_usage = flagsmith.get_daily_exposed_identifiers(
         window_start=window_start,
@@ -1431,37 +1429,16 @@ def record_usage_for_month(month_start: date) -> None:
         .select_related("project")
     }
     rows = [
-        _build_usage_row(usage, environment)
+        ExperimentationUsageDaily(
+            day=usage.day,
+            organisation_id=environment.project.organisation_id,
+            environment=environment,
+            mtu_day=usage.identifiers,
+            mtu_month_to_date=usage.identifiers_to_date,
+        )
         for usage in environment_usage
         if (environment := environments_by_key.get(usage.environment_key)) is not None
     ]
-
-    experiments = (
-        Experiment.objects.all_with_deleted()
-        .filter(
-            Q(ended_at__isnull=True) | Q(ended_at__gt=window_start),
-            started_at__lt=window_end,
-        )
-        .exclude(ended_at__isnull=True, deleted_at__lte=window_start)
-        .select_related("environment__project", "feature")
-    )
-    for experiment in experiments:
-        # Clipped to the experiment's own run, so a later experiment on the
-        # same feature does not count the earlier one's identifiers.
-        experiment_usage = flagsmith.get_daily_exposed_identifiers(
-            window_start=max(experiment.started_at, window_start),
-            # An experiment deleted mid-run has no end date; without its
-            # delete time it would keep counting every month.
-            window_end=min(
-                experiment.ended_at or experiment.deleted_at or now, window_end
-            ),
-            environment_key=experiment.environment.api_key,
-            feature_name=experiment.feature.name,
-        )
-        rows.extend(
-            _build_usage_row(usage, experiment.environment, experiment)
-            for usage in experiment_usage
-        )
 
     with transaction.atomic():
         ExperimentationUsageDaily.objects.filter(
@@ -1473,19 +1450,4 @@ def record_usage_for_month(month_start: date) -> None:
         "usage.recorded",
         month=month_start.isoformat(),
         rows__count=len(rows),
-    )
-
-
-def _build_usage_row(
-    usage: DailyExposedIdentifiers,
-    environment: Environment,
-    experiment: Experiment | None = None,
-) -> ExperimentationUsageDaily:
-    return ExperimentationUsageDaily(
-        day=usage.day,
-        organisation_id=environment.project.organisation_id,
-        environment=environment,
-        experiment=experiment,
-        mtu_day=usage.identifiers,
-        mtu_month_to_date=usage.identifiers_to_date,
     )

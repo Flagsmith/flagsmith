@@ -35,7 +35,7 @@ FROM (
         FROM events
         WHERE event = %(exposure_event)s
             AND timestamp >= %(window_start)s
-            AND timestamp < %(window_end)s{filters}
+            AND timestamp < %(window_end)s
         GROUP BY environment_key, identifier
     )
     ARRAY JOIN days AS day
@@ -174,7 +174,7 @@ def test_get_daily_exposed_identifiers__all_environments__counts_every_exposure_
 
     # Then every environment's exposures in the window are read
     client.execute.assert_called_once_with(
-        DAILY_EXPOSED_IDENTIFIERS_SQL.format(filters=""),
+        DAILY_EXPOSED_IDENTIFIERS_SQL,
         {
             "exposure_event": "$flag_exposure",
             "window_start": WINDOW_START,
@@ -207,39 +207,3 @@ def test_get_daily_exposed_identifiers__all_environments__counts_every_exposure_
             identifiers_to_date=1,
         ),
     ]
-
-
-def test_get_daily_exposed_identifiers__environment_and_feature__narrows_read_to_them(
-    mocker: MockerFixture,
-) -> None:
-    # Given
-    client = mocker.Mock()
-    client.execute.return_value = ([], [])
-    mocker.patch.object(flagsmith, "_get_clickhouse_client", return_value=client)
-
-    # When
-    result = flagsmith.get_daily_exposed_identifiers(
-        window_start=WINDOW_START,
-        window_end=WINDOW_END,
-        environment_key="env-a",
-        feature_name="checkout",
-    )
-
-    # Then
-    client.execute.assert_called_once_with(
-        DAILY_EXPOSED_IDENTIFIERS_SQL.format(
-            filters=(
-                "\n            AND environment_key = %(environment_key)s"
-                "\n            AND feature_name = %(feature_name)s"
-            )
-        ),
-        {
-            "exposure_event": "$flag_exposure",
-            "window_start": WINDOW_START,
-            "window_end": WINDOW_END,
-            "environment_key": "env-a",
-            "feature_name": "checkout",
-        },
-        with_column_types=True,
-    )
-    assert result == []

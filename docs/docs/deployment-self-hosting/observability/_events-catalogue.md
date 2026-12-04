@@ -304,7 +304,7 @@ Attributes:
 ### `experimentation.experiment.completed`
 
 Logged at `info` from:
- - `api/experimentation/services.py:651`
+ - `api/experimentation/services.py:650`
 
 Attributes:
  - `environment.id`
@@ -361,7 +361,7 @@ Attributes:
 ### `experimentation.rollout.applied`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1189`
+ - `api/experimentation/services.py:1188`
 
 Attributes:
  - `audience.match`
@@ -377,7 +377,7 @@ Attributes:
 ### `experimentation.rollout.superseded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:780`
+ - `api/experimentation/services.py:779`
 
 Attributes:
  - `environment.id`
@@ -388,7 +388,7 @@ Attributes:
 ### `experimentation.sdk_events.rejected`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:227`
+ - `api/experimentation/services.py:226`
 
 Attributes:
  - `environment.id`
@@ -399,7 +399,7 @@ Attributes:
 ### `experimentation.usage.recorded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1472`
+ - `api/experimentation/services.py:1449`
 
 Attributes:
  - `month`
@@ -1065,7 +1065,7 @@ Attributes:
 ### `warehouse.connection.connected`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1365`
+ - `api/experimentation/services.py:1364`
 
 Attributes:
  - `environment.id`
@@ -1075,7 +1075,7 @@ Attributes:
 
 Logged at `warning` from:
  - `api/experimentation/warehouses/clickhouse.py:298`
- - `api/experimentation/warehouses/flagsmith.py:259`
+ - `api/experimentation/warehouses/flagsmith.py:243`
  - `api/experimentation/warehouses/postgres.py:444`
  - `api/experimentation/warehouses/snowflake.py:552`
 
@@ -1098,7 +1098,7 @@ Attributes:
 ### `warehouse.connection.test_event_sent`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1308`
+ - `api/experimentation/services.py:1307`
 
 Attributes:
  - `environment.id`
@@ -1107,7 +1107,7 @@ Attributes:
 ### `warehouse.connection.verification_failed`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:1340`
+ - `api/experimentation/services.py:1339`
 
 Attributes:
  - `environment.id`
@@ -1117,7 +1117,7 @@ Attributes:
 ### `warehouse.connection.verification_succeeded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1350`
+ - `api/experimentation/services.py:1349`
 
 Attributes:
  - `environment.id`
@@ -1126,7 +1126,7 @@ Attributes:
 ### `warehouse.srm.overallocated`
 
 Logged at `error` from:
- - `api/experimentation/services.py:466`
+ - `api/experimentation/services.py:465`
 
 Attributes:
  - `environment.id`
@@ -1136,7 +1136,7 @@ Attributes:
 ### `warehouse.srm.unkeyed_variant`
 
 Logged at `error` from:
- - `api/experimentation/services.py:452`
+ - `api/experimentation/services.py:451`
 
 Attributes:
  - `environment.id`

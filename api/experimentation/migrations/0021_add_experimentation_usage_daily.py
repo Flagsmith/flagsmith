@@ -37,15 +37,6 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
-                    "experiment",
-                    models.ForeignKey(
-                        null=True,
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name="+",
-                        to="experimentation.experiment",
-                    ),
-                ),
-                (
                     "organisation",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
@@ -57,14 +48,8 @@ class Migration(migrations.Migration):
             options={
                 "constraints": [
                     models.UniqueConstraint(
-                        condition=models.Q(("experiment__isnull", True)),
                         fields=("environment", "day"),
                         name="unique_environment_usage_per_day",
-                    ),
-                    models.UniqueConstraint(
-                        condition=models.Q(("experiment__isnull", False)),
-                        fields=("experiment", "day"),
-                        name="unique_experiment_usage_per_day",
                     ),
                 ],
             },

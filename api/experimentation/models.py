@@ -364,9 +364,8 @@ class ExperimentMetric(models.Model):
 
 
 class ExperimentationUsageDaily(models.Model):
-    """Monthly tracked users, one UTC day per row, for product analytics.
-    Rows exist only for days with exposures; ``experiment`` is null on the
-    environment's own row."""
+    """An environment's monthly tracked users, one UTC day per row, for
+    product analytics. Rows exist only for days with exposures."""
 
     day = models.DateField()
     organisation = models.ForeignKey(
@@ -379,27 +378,13 @@ class ExperimentationUsageDaily(models.Model):
         on_delete=models.CASCADE,
         related_name="+",
     )
-    experiment = models.ForeignKey(
-        Experiment,
-        on_delete=models.CASCADE,
-        related_name="+",
-        null=True,
-    )
     mtu_day = models.PositiveIntegerField()
     mtu_month_to_date = models.PositiveIntegerField()
 
     class Meta:
-        # Postgres treats nulls as distinct, so one constraint over a nullable
-        # experiment would let an environment's row repeat on the same day.
         constraints = [
             models.UniqueConstraint(
                 fields=["environment", "day"],
-                condition=Q(experiment__isnull=True),
                 name="unique_environment_usage_per_day",
-            ),
-            models.UniqueConstraint(
-                fields=["experiment", "day"],
-                condition=Q(experiment__isnull=False),
-                name="unique_experiment_usage_per_day",
             ),
         ]
