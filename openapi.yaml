@@ -16477,16 +16477,17 @@ paths:
       parameters:
         - name: aggregate_every
           in: query
+          description: 'Aggregation window, e.g. 30m, 1h or 24h.'
           schema:
             type: string
             default: 24h
             minLength: 1
+            pattern: '^[1-9]\d*[mhdw]$'
         - name: environment_id
           in: query
           required: true
           schema:
-            type: string
-            minLength: 1
+            type: integer
         - name: id
           in: path
           description: A unique integer value identifying this feature.

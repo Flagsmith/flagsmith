@@ -36,6 +36,8 @@ ACTION_PERMISSIONS_MAP = {
     "remove_group_owners": CREATE_FEATURE,
     "update": CREATE_FEATURE,
     "partial_update": CREATE_FEATURE,
+    "get_influx_data": VIEW_PROJECT,
+    "get_evaluation_data": VIEW_PROJECT,
 }
 
 
