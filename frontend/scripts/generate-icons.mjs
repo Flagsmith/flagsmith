@@ -76,25 +76,13 @@ const toJsx = (name, svg) =>
 
 const component = (name, shapes) => `${HEADER}
 import { FC } from 'react'
+import SvgIcon from './SvgIcon'
 import { IconProps } from './types'
 
-const ${name}: FC<IconProps> = ({
-  fill = 'currentColor',
-  height,
-  width = 24,
-  ...rest
-}) => (
-  <svg
-    width={width}
-    height={height ?? width}
-    viewBox='0 0 24 24'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
-    {...rest}
-    aria-hidden={rest['aria-label'] || rest['aria-labelledby'] ? undefined : true}
-  >
+const ${name}: FC<IconProps> = ({ fill = 'currentColor', ...rest }) => (
+  <SvgIcon {...rest}>
     ${shapes}
-  </svg>
+  </SvgIcon>
 )
 
 export default ${name}
