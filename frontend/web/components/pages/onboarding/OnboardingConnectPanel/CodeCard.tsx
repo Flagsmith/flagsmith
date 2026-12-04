@@ -3,7 +3,7 @@ import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import Highlight from 'components/Highlight'
 import { useCopyFeedback } from 'components/pages/onboarding/hooks/useCopyFeedback'
-import Skeleton from 'components/Skeleton'
+import CodePlaceholder from './CodePlaceholder'
 
 export type CodeCardProps = {
   code: string
@@ -19,18 +19,6 @@ export type CodeCardProps = {
 }
 
 const CODE_PLACEHOLDER_WIDTHS = ['60%', '85%', '45%', '70%']
-
-const CodePlaceholder: FC = () => (
-  <div
-    className='p-3 d-flex flex-column gap-2'
-    aria-label='Creating your environment key'
-    role='status'
-  >
-    {CODE_PLACEHOLDER_WIDTHS.map((width) => (
-      <Skeleton key={width} width={width} />
-    ))}
-  </div>
-)
 
 const CodeCard: FC<CodeCardProps> = ({
   code,
@@ -67,11 +55,11 @@ const CodeCard: FC<CodeCardProps> = ({
         </Button>
       </div>
       {loading ? (
-        <CodePlaceholder />
+        <CodePlaceholder className='p-3' widths={CODE_PLACEHOLDER_WIDTHS} />
       ) : (
-      <Highlight embedded forceExpanded className={language}>
-        {code}
-      </Highlight>
+        <Highlight embedded forceExpanded className={language}>
+          {code}
+        </Highlight>
       )}
     </div>
   )
