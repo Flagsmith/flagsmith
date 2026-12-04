@@ -79,7 +79,10 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
         <ul className='onboarding-connect__steps text-muted mt-2 mb-0'>
           <li>Detects your stack: language, framework and package manager.</li>
           <li>Installs the Flagsmith SDK and wires it into your code.</li>
-          <li>Uses your flag {featureName} and verifies it’s working.</li>
+          <li>
+            Uses your flag{featureName && ` ${featureName}`} and verifies it’s
+            working.
+          </li>
         </ul>
       </div>
     </>
