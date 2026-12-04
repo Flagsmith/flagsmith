@@ -361,3 +361,31 @@ class ExperimentMetric(models.Model):
                 name="metric_attached_once_per_experiment",
             ),
         ]
+
+
+class ExperimentationUsageDaily(models.Model):
+    """An environment's monthly tracked users, one UTC day per row, for
+    product analytics. Rows exist only for days with exposures."""
+
+    day = models.DateField()
+    organisation = models.ForeignKey(
+        "organisations.Organisation",
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    environment = models.ForeignKey(
+        Environment,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    mtu_day = models.PositiveIntegerField()
+    mtu_month_to_date = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            # Day first, so the same index serves replacing a month's rows.
+            models.UniqueConstraint(
+                fields=["day", "environment"],
+                name="unique_environment_usage_per_day",
+            ),
+        ]

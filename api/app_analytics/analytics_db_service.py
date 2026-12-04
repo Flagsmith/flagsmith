@@ -1,12 +1,12 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
-from typing import Iterable, cast
+from typing import Iterable, TypeVar, cast
 
 import structlog
 from common.core.utils import is_saas, using_database_replica
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
-from django.db.models import Q, QuerySet, Sum
+from django.db.models import Manager, Model, Q, QuerySet, Sum
 from django.utils import timezone
 from rest_framework.exceptions import NotFound
 
@@ -37,6 +37,14 @@ from features.models import Feature
 from organisations.models import Organisation, OrganisationSubscriptionInformationCache
 
 logger = structlog.get_logger("app_analytics")
+
+ManagerType = TypeVar("ManagerType", bound=Manager[Model])
+
+
+def using_analytics_replica(manager: ManagerType) -> ManagerType:
+    if "analytics" in settings.DATABASES:
+        return manager
+    return using_database_replica(manager)
 
 
 def get_usage_data(
@@ -94,7 +102,7 @@ def _get_api_usage_bucket_qs(
     labels_filter: Labels | None = None,
 ) -> QuerySet[APIUsageBucket]:
     environment_ids = project_ids_by_environment_id.keys()
-    qs = APIUsageBucket.objects.filter(
+    qs = using_analytics_replica(APIUsageBucket.objects).filter(
         environment_id__in=environment_ids,
         bucket_size=constants.ANALYTICS_READ_BUCKET_SIZE,
     )
@@ -341,7 +349,8 @@ def get_feature_evaluation_data_from_local_db(
     if labels_filter:
         filter &= Q(labels__contains=labels_filter)
     feature_evaluation_data = (
-        FeatureEvaluationBucket.objects.filter(filter)
+        using_analytics_replica(FeatureEvaluationBucket.objects)
+        .filter(filter)
         .order_by("created_at__date")
         .values("created_at__date", "feature_name", "environment_id", "labels")
         .annotate(count=Sum("total_count"))

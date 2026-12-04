@@ -50,7 +50,7 @@ def restore_draft_rollout_splits(
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("experimentation", "0020_add_experiment_rollout_decision"),
+        ("experimentation", "0021_add_experimentation_usage_daily"),
         ("segments", "0033_add_system_segment_managed_by"),
     ]
 

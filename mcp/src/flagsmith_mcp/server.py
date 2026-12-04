@@ -48,21 +48,22 @@ def _customise(route: HTTPRoute, component: FastMCPComponent) -> None:
 
 
 def create_server(settings: config.Settings) -> FastMCP[None]:
+    api_client = httpx.AsyncClient(
+        base_url=str(settings.flagsmith_api_url),
+        auth=FlagsmithAuth(settings.flagsmith_api_token),
+        event_hooks={"request": [propagate_span_attributes]},
+    )
     # OAuth discovery is the credential fallback for HTTP transport: only when
     # the server holds no static token does it advertise the AS and gate on a
-    # missing Authorization header. Otherwise (stdio, static token, or a
+    # missing or rejected credential. Otherwise (stdio, static token, or a
     # forwarded --header) it's pure pass-through.
     auth = None
     if settings.transport == "http" and settings.flagsmith_api_token is None:
         auth = FlagsmithResourceAuth(
             resource_url=str(settings.mcp_server_url),
             authorization_server=str(settings.flagsmith_api_url),
+            api_client=api_client,
         )
-    api_client = httpx.AsyncClient(
-        base_url=str(settings.flagsmith_api_url),
-        auth=FlagsmithAuth(settings.flagsmith_api_token),
-        event_hooks={"request": [propagate_span_attributes]},
-    )
     # Instrument only the Flagsmith API client: emit a span per upstream
     # call and propagate W3C trace context; the event hook passes the MCP
     # call context to the API as W3C Baggage.

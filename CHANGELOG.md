@@ -1,5 +1,55 @@
 # Changelog
 
+## [2.297.1](https://github.com/Flagsmith/flagsmith/compare/v2.297.0...v2.297.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **Dashboard:** Add CSP header to app.flagsmith.com ([#9210](https://github.com/Flagsmith/flagsmith/issues/9210)) ([99ae36d](https://github.com/Flagsmith/flagsmith/commit/99ae36d22d3c0f817d31c05b839b6a39bf792ba7))
+* **Dashboard:** Allow legitimate hosts reported as CSP violations ([#9231](https://github.com/Flagsmith/flagsmith/issues/9231)) ([0bd8593](https://github.com/Flagsmith/flagsmith/commit/0bd8593a540a960e8df05be6f704c3d783d962ce))
+* **mcp:** return 401 for expired OAuth tokens ([#9230](https://github.com/Flagsmith/flagsmith/issues/9230)) ([cb3d860](https://github.com/Flagsmith/flagsmith/commit/cb3d860b8548da0d741b0933a52e99f14e08e687))
+
+
+### Dependency Updates
+
+* **Frontend:** Update dependency http-proxy-middleware to v3.0.11 [SECURITY] ([#9212](https://github.com/Flagsmith/flagsmith/issues/9212)) ([a1372d1](https://github.com/Flagsmith/flagsmith/commit/a1372d148f6813bb8cab1055d5b504647c32ce3d))
+
+
+### CI
+
+* Add explicit GITHUB_TOKEN permissions to workflows ([#9229](https://github.com/Flagsmith/flagsmith/issues/9229)) ([98bd7bc](https://github.com/Flagsmith/flagsmith/commit/98bd7bc846768db1f4a80564092f96bc862b0f5b))
+* Log in to Docker Hub with OIDC instead of a stored token ([#9236](https://github.com/Flagsmith/flagsmith/issues/9236)) ([0f7bd79](https://github.com/Flagsmith/flagsmith/commit/0f7bd79ade955ea89aeb77023e68580f8cac0b3a))
+* Log in to Quay with OIDC robot federation and select publish targets by environment ([#9238](https://github.com/Flagsmith/flagsmith/issues/9238)) ([951d142](https://github.com/Flagsmith/flagsmith/commit/951d14275888c0e7da5b0f9ba59cee75bc00e879))
+
+
+### Performance Improvements
+
+* **Analytics:** Read usage and evaluation reports from replicas ([#9219](https://github.com/Flagsmith/flagsmith/issues/9219)) ([3333bff](https://github.com/Flagsmith/flagsmith/commit/3333bff53f26d4c1857c5a7b79f2bca44c9c86fb))
+
+## [2.297.0](https://github.com/Flagsmith/flagsmith/compare/v2.296.0...v2.297.0) (2026-12-02)
+
+
+### Features
+
+* **experimentation:** connect a Snowflake warehouse from the dashboard ([#9089](https://github.com/Flagsmith/flagsmith/issues/9089)) ([36b5c7a](https://github.com/Flagsmith/flagsmith/commit/36b5c7a70ae455b91afbcc8fc2fe073bc550382c))
+* **MCP:** List project tags ([#9160](https://github.com/Flagsmith/flagsmith/issues/9160)) ([c1c7d96](https://github.com/Flagsmith/flagsmith/commit/c1c7d96fec3995620545aec169475e782a13b002))
+
+
+### Bug Fixes
+
+* **Audit logs:** Skip creation messages for segment overrides already deleted ([#9171](https://github.com/Flagsmith/flagsmith/issues/9171)) ([7224399](https://github.com/Flagsmith/flagsmith/commit/72243996b13152b220b1a67e1d04aeafcc7e2ab8))
+* **auth:** validate Google OAuth token audience ([#9214](https://github.com/Flagsmith/flagsmith/issues/9214)) ([139faae](https://github.com/Flagsmith/flagsmith/commit/139faaeae4efa588059c5835843e3efbea95d962))
+* **docker:** set FLAGSMITH_FRONTEND_URL in docker-compose.yml ([#9181](https://github.com/Flagsmith/flagsmith/issues/9181)) ([626c400](https://github.com/Flagsmith/flagsmith/commit/626c40030b7bb0f98511bc60869c621a815c8288))
+* **mcp:** serve HTTP statelessly, carrying client info in the session ID ([#9199](https://github.com/Flagsmith/flagsmith/issues/9199)) ([70a1d13](https://github.com/Flagsmith/flagsmith/commit/70a1d13ab26ffd4623ec0aea577314dfafb2926c))
+* **mcp:** silence per-request session termination logs ([#9221](https://github.com/Flagsmith/flagsmith/issues/9221)) ([7b29cc0](https://github.com/Flagsmith/flagsmith/commit/7b29cc09dc487e315a03761e2b36260fba829762))
+
+
+### CI
+
+* **docs:** authenticate GitHub API calls in docs build ([#9216](https://github.com/Flagsmith/flagsmith/issues/9216)) ([64a9952](https://github.com/Flagsmith/flagsmith/commit/64a99529cc9ca52b16ce6c5833af29130de670af))
+* pin GitHub Actions to commit SHAs ([#9223](https://github.com/Flagsmith/flagsmith/issues/9223)) ([30183b2](https://github.com/Flagsmith/flagsmith/commit/30183b2a3a05611831ac3e0374044adf9ada46e6))
+* Pin remaining GitHub Actions to commit SHAs ([#9224](https://github.com/Flagsmith/flagsmith/issues/9224)) ([7c760cd](https://github.com/Flagsmith/flagsmith/commit/7c760cd821aa0deb9b484998cbdba0c7aa5de1cf))
+
 ## [2.296.0](https://github.com/Flagsmith/flagsmith/compare/v2.295.2...v2.296.0) (2026-12-01)
 
 
