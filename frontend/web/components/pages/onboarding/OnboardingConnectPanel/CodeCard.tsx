@@ -14,7 +14,7 @@ export type CodeCardProps = {
   onCopy?: () => void
   // Accessible name; the visible "Copy Code" label is identical on every card.
   copyLabel?: string
-  // The code needs the environment key, which setup hasn't created yet.
+  // Setup still running: no environment key yet.
   loading?: boolean
 }
 

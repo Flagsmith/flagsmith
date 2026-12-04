@@ -21,7 +21,7 @@ export type InlineInputProps = {
   variant?: InlineInputVariant
   // Cap the length, matching the source modal (e.g. the flag uses FEATURE_ID).
   maxLength?: number
-  // The value doesn't exist yet (onboarding setup still running).
+  // Setup still running: the value doesn't exist yet.
   loading?: boolean
 }
 
