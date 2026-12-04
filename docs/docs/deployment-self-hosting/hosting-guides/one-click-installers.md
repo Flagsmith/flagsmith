@@ -18,6 +18,12 @@ This guide provides instructions for deploying Flagsmith using one-click install
 
 [![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/36mGw8?referralCode=DGxv1S)
 
+## Deploy on Weeny Cloud
+
+[![Deploy Flagsmith on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/flagsmith)
+
+Use a server with at least 2 GB of RAM. The installer sets up the dashboard and PostgreSQL. Open the private HTTPS address to create your first administrator and organisation.
+
 ## Deploy to Fly.io
 
 ![Fly.io](/img/logos/fly.io.svg)
