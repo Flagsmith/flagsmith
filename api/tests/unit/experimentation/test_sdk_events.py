@@ -47,6 +47,19 @@ NOT_AN_INTEGER = ["A valid integer is required."]
             {**PURCHASE, "event": "$flag_exposure"},
             {"feature_name": ["Required for $flag_exposure events."]},
         ),
+        (
+            {**PURCHASE, "event": "$flag_exposure", "feature_name": "checkout"},
+            {"identifier": ["Required for $flag_exposure events."]},
+        ),
+        (
+            {
+                **PURCHASE,
+                "event": "$flag_exposure",
+                "feature_name": "checkout",
+                "identifier": "  ",
+            },
+            {"identifier": ["Required for $flag_exposure events."]},
+        ),
         ({**PURCHASE, "feature_name": 1}, {"feature_name": NOT_A_STRING}),
         (
             {**PURCHASE, "identifier": "u" * 2001},
@@ -127,7 +140,12 @@ def test_sdk_experimentation_event_serializer__invalid_event__returns_errors(
 @pytest.mark.parametrize(
     "event",
     [
-        {"event": "$flag_exposure", "feature_name": "checkout", "timestamp": NOW_MS},
+        {
+            "event": "$flag_exposure",
+            "feature_name": "checkout",
+            "identifier": "user-1",
+            "timestamp": NOW_MS,
+        },
         {**PURCHASE, "value": "x" * (MAX_VALUE_BYTES - 2)},
         {**PURCHASE, "identifier": "é" * 2000, "traits": {"plan": "é" * 2000}},
         {**PURCHASE, "timestamp": NOW_MS - 10 * 24 * HOUR_MS + 60_000},
