@@ -39,7 +39,6 @@ const OrganisationUsageSideBar = ({
             history.push(item.to)
           }}
           active={item.id === activeTab}
-          inactiveClassName='fw-bold'
         >
           {item.label}
         </SidebarLink>

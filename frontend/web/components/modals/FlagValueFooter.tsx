@@ -134,7 +134,6 @@ const FlagValueFooter = ({
                   <>
                     {!is4Eyes && (
                       <Button
-                        feature='SCHEDULE_FLAGS'
                         theme='secondary'
                         onClick={() => onSaveFeatureValue(true)}
                         className='mr-2'
