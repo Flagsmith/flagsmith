@@ -624,15 +624,21 @@ def transition_experiment_status(
                 f"Cannot transition from '{experiment.status}' to '{target_status}'."
             )
 
+        previous_status = experiment.status
         experiment.status = target_status
-        if target_status == ExperimentStatus.RUNNING and not experiment.started_at:
-            Feature.objects.select_for_update().filter(
-                pk=experiment.feature_id
-            ).exists()
-            experiment.started_at = timezone.now()
-            _remove_superseded_experiment_rollouts(
-                experiment, AuthorData.from_user(user)
-            )
+        if target_status == ExperimentStatus.RUNNING:
+            if not experiment.started_at:
+                Feature.objects.select_for_update().filter(
+                    pk=experiment.feature_id
+                ).exists()
+                experiment.started_at = timezone.now()
+                _remove_superseded_experiment_rollouts(
+                    experiment, AuthorData.from_user(user)
+                )
+            elif previous_status == ExperimentStatus.PAUSED:
+                _set_rollout_segment_serving(experiment, serving=True)
+        elif target_status == ExperimentStatus.PAUSED:
+            _set_rollout_segment_serving(experiment, serving=False)
         elif target_status == ExperimentStatus.COMPLETED:
             if rollout_decision is None:
                 raise ValueError(
@@ -1009,6 +1015,39 @@ def _resolve_audience(
     return _frozen_audience_rules(experiment), _audience_segment_ids(experiment)
 
 
+def _configured_rollout_percentage_from_rules(
+    rules: list[SegmentRuleType],
+) -> float | None:
+    if not rules:
+        return None
+    for condition in rules[0].get("conditions", []):
+        if condition["operator"] == PERCENTAGE_SPLIT:
+            return float(condition["value"] or 0)
+    return None
+
+
+def _configured_rollout_percentage(segment: Segment) -> float | None:
+    return _configured_rollout_percentage_from_rules(segment.rules_data or [])
+
+
+def _set_rollout_segment_serving(experiment: Experiment, *, serving: bool) -> None:
+    if (segment := experiment.rollout_segment) is None:
+        return
+    configured_percentage = _configured_rollout_percentage(segment)
+    if configured_percentage is None and not segment.rules_data:
+        rules = _copy_segment_rules(segment)
+        configured_percentage = _configured_rollout_percentage_from_rules(rules)
+        if configured_percentage is not None:
+            segment.rules_data = rules
+            segment.save(update_fields=["rules_data"])
+    if configured_percentage is None:
+        return
+    Condition.objects.filter(
+        rule__segment_id=segment.id, operator=PERCENTAGE_SPLIT
+    ).update(value=str(configured_percentage if serving else 0.0))
+    segment.project.clear_environments_cache()
+
+
 def _is_noop_rollout(
     experiment: Experiment,
     spec: RolloutSpec,
@@ -1154,6 +1193,8 @@ def apply_experiment_rollout(experiment: Experiment, spec: RolloutSpec) -> None:
             experiment.audience_segments.set(audience_segment_ids)
         is_first_rollout = experiment.rollout_segment_id is None
         segment = _sync_rollout_segment(experiment, rollout_rules)
+        if experiment.status == ExperimentStatus.PAUSED:
+            _set_rollout_segment_serving(experiment, serving=False)
         if is_first_rollout:
             _reset_default_allocations_to_control(experiment, spec.author)
         _write_rollout_override(
@@ -1228,15 +1269,21 @@ def get_experiment_rollout(experiment: Experiment) -> dict[str, typing.Any] | No
     if feature_state is None:
         return None
 
-    condition = Condition.objects.get(
-        rule__segment_id=segment_id, operator=PERCENTAGE_SPLIT
+    segment = experiment.rollout_segment
+    configured_percentage = (
+        _configured_rollout_percentage(segment) if segment is not None else None
     )
+    if configured_percentage is None:
+        condition = Condition.objects.get(
+            rule__segment_id=segment_id, operator=PERCENTAGE_SPLIT
+        )
+        configured_percentage = float(condition.value or 0)
     str_value, value_type = _serialize_feature_state_value(
         feature_state.feature_state_value
     )
     return {
         "enabled": feature_state.enabled,
-        "rollout_percentage": float(condition.value or 0),
+        "rollout_percentage": configured_percentage,
         "feature_state_value": {"type": value_type, "value": str_value},
         "multivariate_feature_state_values": [
             {
