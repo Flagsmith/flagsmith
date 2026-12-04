@@ -7,10 +7,12 @@ const oldUser = '2025-01-01T00:00:00Z'
 const setup = (debugMode = false) => {
   const plugin = { start: jest.fn(), stop: jest.fn() }
   let finishSetup = () => {}
+  let failSetup = () => {}
   const addPlugin = jest.fn(
     () =>
-      new Promise<void>((resolve) => {
+      new Promise<void>((resolve, reject) => {
         finishSetup = resolve
+        failSetup = () => reject(new Error('setup failed'))
       }),
   )
   const createPlugin = jest.fn(() => plugin)
@@ -21,6 +23,10 @@ const setup = (debugMode = false) => {
   return {
     addPlugin,
     createPlugin,
+    failSetup: async () => {
+      failSetup()
+      await new Promise((resolve) => setTimeout(resolve))
+    },
     finishSetup: async () => {
       finishSetup()
       await new Promise((resolve) => setTimeout(resolve))
@@ -93,5 +99,13 @@ describe('createSessionReplayController', () => {
     await finishSetup()
     expect(plugin.stop).not.toHaveBeenCalled()
     expect(createPlugin).toHaveBeenCalledWith(true)
+  })
+
+  it('tries again on the next update when setup fails', async () => {
+    const { addPlugin, failSetup, update } = setup()
+    update({ dateJoined: undefined, hasToken: false, now, pathname: '/signup' })
+    await failSetup()
+    update({ dateJoined: undefined, hasToken: false, now, pathname: '/login' })
+    expect(addPlugin).toHaveBeenCalledTimes(2)
   })
 })

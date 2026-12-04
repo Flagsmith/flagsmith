@@ -11,6 +11,8 @@ describe('shouldRecordReplay', () => {
     ${'/oauth/google'}                     | ${undefined}              | ${false} | ${true}
     ${'/saml'}                             | ${undefined}              | ${false} | ${true}
     ${'/activate/abc/def'}                 | ${undefined}              | ${false} | ${true}
+    ${'/signupfoo'}                        | ${undefined}              | ${false} | ${false}
+    ${'/login-help'}                       | ${undefined}              | ${false} | ${false}
     ${'/password-reset/confirm/abc/def'}   | ${undefined}              | ${false} | ${false}
     ${'/invite/abc'}                       | ${undefined}              | ${false} | ${false}
     ${'/'}                                 | ${undefined}              | ${true}  | ${false}

@@ -7,10 +7,10 @@ const DAY_MS = 24 * 60 * 60 * 1000
 // Logged-out routes on the way in: signup, login and email activation.
 const ENTRY_ROUTES = [
   /^\/$/,
-  /^\/signup/,
-  /^\/login/,
+  /^\/signup(\/|$)/,
+  /^\/login(\/|$)/,
   /^\/oauth\//,
-  /^\/saml/,
+  /^\/saml(\/|$)/,
   /^\/activate\//,
 ]
 

@@ -54,10 +54,17 @@ export const createSessionReplayController = <P extends ReplayPlugin>(
     plugin = added
     // Setup is async and starts recording when done, so a stop() that
     // landed in the meantime is applied again here.
-    addPlugin(added).then(() => {
-      if (!recording) {
-        added.stop()
-      }
-    })
+    addPlugin(added).then(
+      () => {
+        if (!recording) {
+          added.stop()
+        }
+      },
+      // A failed setup records nothing, so let the next update try again
+      () => {
+        plugin = undefined
+        recording = undefined
+      },
+    )
   }
 }
