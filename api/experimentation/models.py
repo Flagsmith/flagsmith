@@ -383,8 +383,9 @@ class ExperimentationUsageDaily(models.Model):
 
     class Meta:
         constraints = [
+            # Day first, so the same index serves replacing a month's rows.
             models.UniqueConstraint(
-                fields=["environment", "day"],
+                fields=["day", "environment"],
                 name="unique_environment_usage_per_day",
             ),
         ]

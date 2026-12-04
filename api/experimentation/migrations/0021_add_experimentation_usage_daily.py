@@ -48,7 +48,7 @@ class Migration(migrations.Migration):
             options={
                 "constraints": [
                     models.UniqueConstraint(
-                        fields=("environment", "day"),
+                        fields=("day", "environment"),
                         name="unique_environment_usage_per_day",
                     ),
                 ],
