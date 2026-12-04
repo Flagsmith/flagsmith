@@ -49,26 +49,6 @@ const cookieBanner = {
   scriptSrc: ['*.hs-banner.com'],
 }
 
-const userContent = [
-  '*.hubspotusercontent00.net',
-  '*.hubspotusercontent10.net',
-  '*.hubspotusercontent20.net',
-  '*.hubspotusercontent30.net',
-  '*.hubspotusercontent40.net',
-  '*.hubspotusercontent-eu1.net',
-]
-
-const files = {
-  frameSrc: [
-    '*.hubspot.net',
-    'play.hubspotvideo.com',
-    'play-eu1.hubspotvideo.com',
-  ],
-  imgSrc: [...userContent, '*.hubspot.net', 'cdn2.hubspot.net'],
-  scriptSrc: [...userContent, '*.hubspot.net'],
-  styleSrc: [...userContent, 'cdn2.hubspot.net'],
-}
-
 const forms = {
   childSrc: ['*.hsforms.com'],
   connectSrc: ['*.hscollectedforms.net', '*.hsforms.com'],
@@ -103,7 +83,6 @@ const groups = [
   content,
   conversations,
   cookieBanner,
-  files,
   forms,
   surveys,
   trackingCode,
@@ -115,5 +94,4 @@ module.exports = {
   frameSrc: sourcesFor(groups, 'frameSrc'),
   imgSrc: sourcesFor(groups, 'imgSrc'),
   scriptSrc: sourcesFor(groups, 'scriptSrc'),
-  styleSrc: sourcesFor(groups, 'styleSrc'),
 }

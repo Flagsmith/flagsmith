@@ -82,7 +82,6 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
       ],
       styleSrc: [
         "'self'",
-        ...hubspotSources.styleSrc, // HubSpot
         'js.chargebee.com', // Chargebee.js checkout and billing portal
         ...googleSources.styleSrc, // Google
         "'unsafe-inline'",
