@@ -38,3 +38,8 @@ EMPTY_BATCH_ERROR = "events must be non-empty"
 # axum-core 0.4.5's DEFAULT_LIMIT and its 413 text, which the ingestion server keeps.
 MAX_BODY_BYTES = 2_097_152
 BODY_LIMIT_ERROR = "Failed to buffer the request body: length limit exceeded"
+
+# Ingest accepts events this old, so a finished month keeps gaining exposures
+# into the next one. The two extra days cover delivery delays and the daily
+# schedule.
+USAGE_LATE_EVENTS_WINDOW = timedelta(days=MAX_EVENT_AGE_DAYS + 2)

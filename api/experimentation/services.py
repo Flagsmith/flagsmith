@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import typing
 from dataclasses import replace
+from datetime import date, datetime, time, timedelta
+from datetime import timezone as dt_timezone
 
 import structlog
 from common.core.utils import is_saas
@@ -20,6 +22,7 @@ from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
 from cohorts.models import Cohort
 from core.dataclasses import AuthorData
+from environments.models import Environment
 from environments.tasks import rebuild_environment_document
 from experimentation.constants import (
     CONTROL_VARIANT_KEY,
@@ -56,6 +59,7 @@ from experimentation.models import (
     VALID_STATUS_TRANSITIONS,
     AudienceMatch,
     Experiment,
+    ExperimentationUsageDaily,
     ExperimentStatus,
     MetricAggregation,
     MetricDirection,
@@ -94,11 +98,9 @@ from segments.types import SegmentRule as SegmentRuleType
 
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
-    from datetime import datetime
 
     from flag_engine.segments.types import ConditionOperator, RuleType
 
-    from environments.models import Environment
     from experimentation.models import Metric
     from experimentation.types import (
         ExposureGranularity,
@@ -1408,3 +1410,46 @@ def annotate_warehouse_event_stats(
         return
     if stats is not None:
         connection.event_stats = stats
+
+
+def record_usage_for_month(month_start: date) -> None:
+    """Replace a UTC calendar month's usage rows with a fresh count from the
+    managed warehouse, so recording a month again converges on the same rows."""
+    next_month_start = (month_start + timedelta(days=32)).replace(day=1)
+    window_start = datetime.combine(month_start, time(), tzinfo=dt_timezone.utc)
+    window_end = datetime.combine(next_month_start, time(), tzinfo=dt_timezone.utc)
+
+    environment_usage = flagsmith.get_daily_exposed_identifiers(
+        window_start=window_start,
+        window_end=window_end,
+    )
+    # Soft-deleted environments too, or deleting one would erase its history.
+    environments_by_key = {
+        environment.api_key: environment
+        for environment in Environment.objects.all_with_deleted()
+        .filter(api_key__in={usage.environment_key for usage in environment_usage})
+        .select_related("project")
+    }
+    rows = [
+        ExperimentationUsageDaily(
+            day=usage.day,
+            organisation_id=environment.project.organisation_id,
+            environment=environment,
+            mtu_day=usage.identifiers,
+            mtu_month_to_date=usage.identifiers_to_date,
+        )
+        for usage in environment_usage
+        if (environment := environments_by_key.get(usage.environment_key)) is not None
+    ]
+
+    with transaction.atomic():
+        ExperimentationUsageDaily.objects.filter(
+            day__gte=month_start,
+            day__lt=next_month_start,
+        ).delete()
+        ExperimentationUsageDaily.objects.bulk_create(rows)
+    experimentation_logger.info(
+        "usage.recorded",
+        month=month_start.isoformat(),
+        rows__count=len(rows),
+    )
