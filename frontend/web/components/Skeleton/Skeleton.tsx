@@ -4,8 +4,8 @@ import cn from 'classnames'
 type SkeletonVariant = 'text' | 'badge' | 'circle'
 
 type SkeletonProps = HTMLAttributes<HTMLElement> & {
-  // span, for a placeholder inside a sentence
-  as?: 'div' | 'span'
+  // A span instead of a div, for a placeholder inside a sentence
+  inline?: boolean
   width?: number | string
   height?: number | string
   variant?: SkeletonVariant
@@ -18,19 +18,22 @@ const variantClassNames: Record<SkeletonVariant, string> = {
 }
 
 const Skeleton: FC<SkeletonProps> = ({
-  as: Tag = 'div',
   className,
   height,
+  inline = false,
   variant = 'text',
   width,
   ...rest
-}) => (
-  <Tag
-    className={cn('skeleton', variantClassNames[variant], className)}
-    style={{ height, width }}
-    {...rest}
-  />
-)
+}) => {
+  const Tag = inline ? 'span' : 'div'
+  return (
+    <Tag
+      className={cn('skeleton', variantClassNames[variant], className)}
+      style={{ height, width }}
+      {...rest}
+    />
+  )
+}
 
 Skeleton.displayName = 'Skeleton'
 
