@@ -136,6 +136,15 @@ Logged at `warning` from:
 Attributes:
  - `details`
 
+### `audit.search.timed_out`
+
+Logged at `warning` from:
+ - `api/audit/views.py:59`
+
+Attributes:
+ - `organisation.id`
+ - `project.id`
+
 ### `billing.seat.added`
 
 Logged at `info` from:

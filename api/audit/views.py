@@ -1,6 +1,8 @@
 from abc import abstractmethod
 from datetime import timedelta
+from typing import Any
 
+import structlog
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -8,6 +10,8 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
 
 from app.pagination import CustomPagination
 from audit.models import AuditLog
@@ -20,7 +24,13 @@ from audit.serializers import (
     AuditLogRetrieveSerializer,
     AuditLogsQueryParamSerializer,
 )
+from core.exceptions import StatementTimeoutError
 from organisations.models import Organisation, OrganisationRole
+from util.db import with_statement_timeout
+
+logger = structlog.get_logger("audit")
+
+SEARCH_STATEMENT_TIMEOUT_MS = 3000
 
 
 @method_decorator(
@@ -33,6 +43,26 @@ class _BaseAuditLogViewSet(
     viewsets.GenericViewSet,  # type: ignore[type-arg]
 ):
     pagination_class = CustomPagination
+
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        if not request.GET.get("search"):
+            return super().list(request, *args, **kwargs)
+
+        # Text search scans every audit log row in scope, so a few searches
+        # on a large audit log can use all the database CPU.
+        try:
+            with with_statement_timeout(
+                SEARCH_STATEMENT_TIMEOUT_MS, using=AuditLog.objects.db
+            ):
+                return super().list(request, *args, **kwargs)
+        except StatementTimeoutError:
+            logger.warning(
+                "search.timed_out",
+                organisation__id=self.kwargs.get("organisation_pk")
+                or request.GET.get("organisation"),
+                project__id=self.kwargs.get("project_pk") or request.GET.get("project"),
+            )
+            raise
 
     def get_queryset(self) -> QuerySet[AuditLog]:
         if getattr(self, "swagger_fake_view", False):
