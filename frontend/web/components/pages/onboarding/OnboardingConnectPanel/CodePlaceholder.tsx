@@ -13,7 +13,7 @@ const CodePlaceholder: FC<CodePlaceholderProps> = ({ className, widths }) => (
   <div
     className={cn('d-flex flex-column gap-2', className)}
     role='status'
-    aria-label='Creating your environment key'
+    aria-label='Setting up your environment key'
   >
     {widths.map((width, index) => (
       <Skeleton key={index} width={width} />
