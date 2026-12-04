@@ -7,6 +7,7 @@ import { useGetOrganisationUsageQuery } from 'common/services/useOrganisationUsa
 import Icon from './icons/Icon'
 import { Button } from './base/forms/Button'
 import Constants from 'common/constants'
+import { goTo } from 'common/history'
 
 type OrganisationLimitType = {
   id: string
@@ -65,7 +66,7 @@ const OrganisationLimit: FC<OrganisationLimitType> = ({
           <Button
             className='btn ml-3'
             onClick={() => {
-              document.location.replace(Constants.upgradeURL)
+              goTo(Constants.getUpgradeUrl())
             }}
           >
             Upgrade plan
