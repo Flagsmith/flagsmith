@@ -425,7 +425,9 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
                   <Button
                     theme='outline'
                     onClick={() => {
-                      document.location = `/organisation/${hoveredOrganisation.id}/projects/?create=1`
+                      history.push(
+                        `/organisation/${hoveredOrganisation.id}/projects/?create=1`,
+                      )
                     }}
                     id='create-organisation-link'
                     size='small'

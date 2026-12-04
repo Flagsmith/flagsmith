@@ -1,4 +1,5 @@
 import { matchPath } from 'react-router-dom'
+import history from 'common/history'
 import filter from 'lodash/filter'
 import find from 'lodash/find'
 import findIndex from 'lodash/findIndex'
@@ -73,7 +74,7 @@ const controller = {
 
         store.saved()
         if (isLoginPage) {
-          window.location.href = `/organisations`
+          history.push('/organisations')
         }
       })
       .catch((e) => {

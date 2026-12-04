@@ -30,7 +30,7 @@ const SystemSegmentOverrideLink: FC<SystemSegmentOverrideLinkProps> = ({
       <Button
         theme='secondary'
         size='small'
-        href={`/project/${projectId}/environment/${environmentId}/experiments`}
+        to={`/project/${projectId}/environment/${environmentId}/experiments`}
       >
         View experiments
       </Button>
@@ -41,7 +41,7 @@ const SystemSegmentOverrideLink: FC<SystemSegmentOverrideLinkProps> = ({
       <Button
         theme='secondary'
         size='small'
-        href={`/project/${projectId}/release-pipelines`}
+        to={`/project/${projectId}/release-pipelines`}
       >
         View pipelines
       </Button>

@@ -1,4 +1,5 @@
 import React, { FC, ReactNode } from 'react'
+import history from 'common/history'
 import { useChargebeeCheckout } from './hooks'
 
 type PaymentButtonProps = {
@@ -22,7 +23,7 @@ export const PaymentButton: FC<PaymentButtonProps> = ({
   const { isLoading, openCheckout } = useChargebeeCheckout({
     onSuccess: isDisableAccount
       ? () => {
-          window.location.href = '/organisations'
+          history.push('/organisations')
         }
       : undefined,
     organisationId,

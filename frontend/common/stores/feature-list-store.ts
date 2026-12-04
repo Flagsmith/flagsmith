@@ -1,4 +1,5 @@
 import find from 'lodash/find'
+import history from 'common/history'
 import findIndex from 'lodash/findIndex'
 import keyBy from 'lodash/keyBy'
 import map from 'lodash/map'
@@ -980,7 +981,7 @@ const controller = {
               store.loaded()
             })
             .catch((e) => {
-              document.location.href = '/404?entity=environment'
+              history.replace('/404?entity=environment')
               API.ajaxHandler(store, e)
             })
         },

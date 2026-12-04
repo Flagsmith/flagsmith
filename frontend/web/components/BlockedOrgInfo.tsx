@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from './base/link/Link'
 import AccountStore from 'common/stores/account-store'
 import AppActions from 'common/dispatcher/app-actions'
 
@@ -8,12 +9,12 @@ export default function BlockedOrgInfo() {
       <div>Organisation name: {AccountStore.getOrganisation().name}</div>
       <div>Organisation ID: {AccountStore.getOrganisation().id}</div>
       <div>
-        <a href={`/organisation/${AccountStore.getOrganisation().id}/usage`}>
+        <Link to={`/organisation/${AccountStore.getOrganisation().id}/usage`}>
           See your usage
-        </a>
+        </Link>
       </div>
       <div>
-        <a href='/organisations'>Switch to a different organisation</a>
+        <Link to='/organisations'>Switch to a different organisation</Link>
       </div>
       <div>
         <a

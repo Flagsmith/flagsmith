@@ -168,10 +168,8 @@ const CohortSyncKeyStep: FC<CohortSyncKeyStepProps> = ({
         </div>
         <div className='fs-small text-secondary'>
           You can revoke keys in{' '}
-          {/* href, not to: this renders in the modal root, outside the Router. */}
           <Link
-            href={`/project/${projectId}/environment/${environmentApiKey}/settings?tab=cohorts`}
-            onClick={() => closeModal()}
+            to={`/project/${projectId}/environment/${environmentApiKey}/settings?tab=cohorts`}
           >
             Environment Settings
           </Link>

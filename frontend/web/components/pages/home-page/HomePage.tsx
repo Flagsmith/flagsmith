@@ -818,7 +818,7 @@ const HomePage: React.FC = () => {
                           <Button
                             theme='text'
                             className='ml-1 fw-bold'
-                            href={`/login${redirect}`}
+                            to={`/login${redirect}`}
                           >
                             Log in
                           </Button>

@@ -44,7 +44,7 @@ const ChangeRequestNotice: FC<ChangeRequestNoticeProps> = ({
           <Button
             theme='outline'
             size='small'
-            href={`/project/${projectId}/environment/${environmentId}/settings`}
+            to={`/project/${projectId}/environment/${environmentId}/settings`}
           >
             Enable feature versioning
           </Button>

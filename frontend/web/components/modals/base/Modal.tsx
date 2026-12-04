@@ -5,12 +5,20 @@ import {
   ModalHeader as _ModalHeader,
   ModalProps,
 } from 'reactstrap'
-import { JSXElementConstructor, ReactNode, useCallback, useState } from 'react'
+import {
+  JSXElementConstructor,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react'
 import { createRoot, Root } from 'react-dom/client'
 import Confirm from './ModalConfirm'
 import ModalDefault, { interceptClose, setInterceptClose } from './ModalDefault'
 import { getStore } from 'common/store'
 import { Provider } from 'react-redux'
+import { Router } from 'react-router-dom'
+import history from 'common/history'
 
 type OpenConfirmParams = {
   title: ReactNode
@@ -55,6 +63,17 @@ const withModal = (
         setIsOpen(false)
       }
     }, [setIsOpen])
+    // A link inside the modal opens another page, so the modal goes with it
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useEffect(
+      () =>
+        history.listen((_, action) => {
+          if (action === 'PUSH') {
+            setIsOpen(false)
+          }
+        }),
+      [],
+    )
     // @ts-ignore
     global[closePointer] = toggle
 
@@ -66,12 +85,14 @@ const withModal = (
 
     return (
       <Provider store={getStore()}>
-        <WrappedComponent
-          toggle={toggle}
-          {...props}
-          isOpen={isOpen}
-          onClosed={onClosed}
-        />
+        <Router history={history}>
+          <WrappedComponent
+            toggle={toggle}
+            {...props}
+            isOpen={isOpen}
+            onClosed={onClosed}
+          />
+        </Router>
       </Provider>
     )
   }
