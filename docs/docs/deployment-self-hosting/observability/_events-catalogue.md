@@ -129,9 +129,9 @@ Attributes:
 ### `app_analytics.no_analytics_database_configured`
 
 Logged at `warning` from:
- - `api/app_analytics/analytics_db_service.py:83`
- - `api/app_analytics/analytics_db_service.py:230`
- - `api/app_analytics/analytics_db_service.py:321`
+ - `api/app_analytics/analytics_db_service.py:91`
+ - `api/app_analytics/analytics_db_service.py:238`
+ - `api/app_analytics/analytics_db_service.py:329`
 
 Attributes:
  - `details`
