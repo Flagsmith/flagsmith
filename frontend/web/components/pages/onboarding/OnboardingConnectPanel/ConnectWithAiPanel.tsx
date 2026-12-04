@@ -1,9 +1,11 @@
 import React, { FC } from 'react'
-import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import Constants from 'common/constants'
+import CodePlaceholder from './CodePlaceholder'
 import { useCopyFeedback } from 'components/pages/onboarding/hooks/useCopyFeedback'
+
+const PROMPT_PLACEHOLDER_WIDTHS = ['70%', '90%', '55%']
 
 export type ConnectWithAiPanelProps = {
   environmentKey: string
@@ -43,15 +45,10 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
       </span>
       <div className='bg-surface-muted p-3 d-flex align-items-start gap-3 rounded-md'>
         {loading ? (
-          <div
-            className='flex-fill d-flex flex-column gap-2'
-            role='status'
-            aria-label='Creating your environment key'
-          >
-            <Skeleton width='70%' />
-            <Skeleton width='90%' />
-            <Skeleton width='55%' />
-          </div>
+          <CodePlaceholder
+            className='flex-fill'
+            widths={PROMPT_PLACEHOLDER_WIDTHS}
+          />
         ) : (
           <code className='onboarding-connect__prompt-text flex-fill'>
             {aiPrompt}
