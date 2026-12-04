@@ -1,8 +1,8 @@
 const helmet = require('helmet')
 const googleSources = require('./google-domains')
 
-// Tagging reports with the deployed commit lets Sentry tell violations from
-// tabs still holding an older policy apart, so "resolve in next release" sticks.
+const hubspotFormsSources = ['perf-eu1.hsforms.com', 'forms-eu1.hsforms.com']
+
 const sentrySecurityReportUri = (sentryDsn, release) => {
   const { host, pathname, protocol, username } = new URL(sentryDsn)
   const params = new URLSearchParams({
@@ -33,16 +33,16 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
         'api-eu1.hubapi.com', // HubSpot forms and ads pixel API
         'api-eu1.hubspot.com', // HubSpot support chat
         'cta-eu1.hubspot.com', // HubSpot calls-to-action
-        'perf-eu1.hsforms.com', // HubSpot forms
+        ...hubspotFormsSources, // HubSpot forms
         'flagsmith.chargebeestaticv2.com', // Chargebee.js static assets
-        ...googleSources.connectSrc, // Google Analytics, Ads and sign-in
+        ...googleSources.connectSrc, // Google
         '*.ads.linkedin.com', // LinkedIn Insight Tag
       ],
       defaultSrc: ["'self'"],
       fontSrc: [
         "'self'",
         'data:', // Embedded fonts
-        ...googleSources.fontSrc, // Google Fonts
+        ...googleSources.fontSrc, // Google
       ],
       frameAncestors: ["'none'"],
       frameSrc: [
@@ -52,16 +52,16 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
         'flagsmith.chargebee.com', // Chargebee checkout and billing portal
         '*.hcaptcha.com', // Chargebee checkout bot detection
         'app.howdygo.com', // HowdyGo interactive product demo
-        ...googleSources.frameSrc, // Google Analytics, Ads and sign-in
+        ...googleSources.frameSrc, // Google
       ],
       imgSrc: [
         "'self'",
         'data:',
         'track-eu1.hubspot.com', // HubSpot tracking pixel
-        'perf-eu1.hsforms.com', // HubSpot forms
+        ...hubspotFormsSources, // HubSpot forms
         'cb-invoice-logos-prod.s3.us-east-1.amazonaws.com', // Chargebee logos
         '*.hcaptcha.com', // Chargebee checkout bot detection
-        ...googleSources.imgSrc, // Google Analytics and Ads
+        ...googleSources.imgSrc, // Google
         '*.ads.linkedin.com', // LinkedIn Insight Tag
         'www.linkedin.com', // LinkedIn Insight Tag
         'cdn.prod.website-files.com', // Onboarding article thumbnails
@@ -85,13 +85,13 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
         'js.chargebee.com', // Chargebee.js checkout and billing portal
         'cdn.firstpromoter.com', // FirstPromoter referral tracking
         'js.howdygo.com', // HowdyGo interactive product demo
-        ...googleSources.scriptSrc, // Google Analytics, Ads and sign-in
+        ...googleSources.scriptSrc, // Google
         'snap.licdn.com', // LinkedIn Insight Tag
       ],
       styleSrc: [
         "'self'",
         'js.chargebee.com', // Chargebee.js checkout and billing portal
-        ...googleSources.styleSrc, // Google sign-in
+        ...googleSources.styleSrc, // Google
         "'unsafe-inline'",
       ],
       workerSrc: [

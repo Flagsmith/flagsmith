@@ -239,6 +239,7 @@ const analytics = {
 
 const fonts = {
   fontSrc: ['fonts.gstatic.com'],
+  styleSrc: ['fonts.googleapis.com'],
 }
 
 // https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid#content_security_policy
@@ -247,6 +248,13 @@ const signIn = {
   frameSrc: ['accounts.google.com/gsi/'],
   scriptSrc: ['accounts.google.com/gsi/client'],
   styleSrc: ['accounts.google.com/gsi/style'],
+}
+
+// https://docs.cloud.google.com/recaptcha/docs/faq
+const recaptcha = {
+  connectSrc: ['www.google.com/recaptcha/'],
+  frameSrc: ['www.google.com/recaptcha/', 'recaptcha.google.com/recaptcha/'],
+  scriptSrc: ['www.google.com/recaptcha/', 'www.gstatic.com/recaptcha/'],
 }
 
 // Requested by Google's tags in production, absent from Google's guides
@@ -273,7 +281,7 @@ const isCoveredByWildcard = (host, hosts) =>
 const sourcesFor = (directive) => {
   const hosts = [
     ...new Set(
-      [ads, analytics, fonts, signIn, undocumented].flatMap(
+      [ads, analytics, fonts, recaptcha, signIn, undocumented].flatMap(
         (group) => group[directive] ?? [],
       ),
     ),
