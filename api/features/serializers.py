@@ -845,8 +845,13 @@ class FeatureEvaluationDataSerializer(serializers.Serializer):  # type: ignore[t
 
 class GetInfluxDataQuerySerializer(serializers.Serializer):  # type: ignore[type-arg]
     period = serializers.CharField(required=False, default="24h")
-    environment_id = serializers.CharField(required=True)
-    aggregate_every = serializers.CharField(required=False, default="24h")
+    environment_id = serializers.IntegerField(required=True)
+    aggregate_every = serializers.RegexField(
+        regex=r"^[1-9]\d*[mhdw]$",
+        required=False,
+        default="24h",
+        help_text="Aggregation window, e.g. 30m, 1h or 24h.",
+    )
 
 
 class GetUsageDataQuerySerializer(LabelsQuerySerializerMixin, serializers.Serializer):  # type: ignore[type-arg]
