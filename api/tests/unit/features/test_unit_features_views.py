@@ -640,6 +640,45 @@ def test_get_influx_data__invalid_aggregate_every__returns_400(
     mock_get_event_list.assert_not_called()
 
 
+@pytest.mark.freeze_time("2023-01-19T09:09:47.325132+00:00")
+@pytest.mark.parametrize(
+    "aggregate_every",
+    ["30m", "1h", "7d", "1w"],
+)
+def test_get_influx_data__valid_aggregate_every__calls_with_aggregate_every(
+    feature: Feature,
+    project: Project,
+    environment: Environment,
+    admin_client_new: APIClient,
+    mocker: MockerFixture,
+    aggregate_every: str,
+) -> None:
+    # Given
+    mock_get_event_list = mocker.patch(
+        "features.views.get_multiple_event_list_for_feature",
+        return_value=[],
+    )
+    url = reverse(
+        "api-v1:projects:project-features-get-influx-data",
+        args=[project.id, feature.id],
+    )
+
+    # When
+    response = admin_client_new.get(
+        url,
+        {"environment_id": environment.id, "aggregate_every": aggregate_every},
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    mock_get_event_list.assert_called_once_with(
+        feature_name=feature.name,
+        environment_id=environment.id,
+        date_start=timezone.now() - timedelta(days=1),
+        aggregate_every=aggregate_every,
+    )
+
+
 FEATURE_ANALYTICS_URL_NAMES = [
     "api-v1:projects:project-features-get-influx-data",
     "api-v1:projects:project-features-get-evaluation-data",
