@@ -16,11 +16,7 @@ import {
   resolveOnboardingVariant,
 } from 'common/utils/onboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
-import {
-  amplitudeReplayDeps,
-  createSessionReplayController,
-} from 'common/utils/sessionReplayController'
-import { parseReplayRules } from 'common/utils/sessionReplay'
+import SessionReplay from './SessionReplay'
 import { Provider } from 'react-redux'
 import { getStore } from 'common/store'
 import ConfigProvider from 'common/providers/ConfigProvider'
@@ -99,12 +95,6 @@ const App = class extends Component {
         },
         serverZone: 'EU',
       })
-      // debugMode logs replay start and stop outside production
-      this.updateReplay = createSessionReplayController(
-        Project.env !== 'prod',
-        amplitudeReplayDeps,
-      )
-      this.updateSessionReplay()
     }
     getBuildVersion(getStore(), {})
     this.state.projectId = this.getProjectId(this.props)
@@ -120,12 +110,7 @@ const App = class extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    // The replay rules are remote config, so check again once flags load
-    if (prevProps.isLoading && !this.props.isLoading) {
-      this.updateSessionReplay()
-    }
     if (prevProps.location.pathname !== this.props.location.pathname) {
-      this.updateSessionReplay()
       const newProjectId = this.getProjectId(this.props)
       if (this.state.projectId !== newProjectId && !!newProjectId) {
         this.state.projectId = newProjectId
@@ -138,27 +123,11 @@ const App = class extends Component {
     }
   }
 
-  updateSessionReplay = () => {
-    // Wait for the remote config, or a disabled session_replay is ignored
-    if (!this.updateReplay || this.props.isLoading) {
-      return
-    }
-    this.updateReplay({
-      dateJoined: AccountStore.getUser()?.date_joined,
-      hasToken: !!API.getCookie('t'),
-      pathname: this.props.location.pathname,
-      rules: parseReplayRules(
-        Utils.getFlagsmithJSONValue('session_replay', null),
-      ),
-    })
-  }
-
   toggleAside = () => {
     this.setState({ asideIsVisible: !this.state.asideIsVisible })
   }
 
   onLogin = () => {
-    this.updateSessionReplay()
     let redirect = API.getRedirect()
     const invite = API.getInvite()
     if (invite) {
@@ -303,7 +272,6 @@ const App = class extends Component {
   }
 
   onLogout = () => {
-    this.updateSessionReplay()
     if (document.location.href.includes('saml?')) {
       return
     }
@@ -377,6 +345,7 @@ const App = class extends Component {
     }
     return (
       <Provider store={getStore()}>
+        <SessionReplay />
         <AccountProvider
           onNoUser={this.onNoUser}
           onLogout={this.onLogout}

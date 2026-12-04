@@ -1768,7 +1768,8 @@ export type Res = {
     // A Core `KnownSDK` label (e.g. 'flagsmith-js-sdk') or 'unknown'.
     first_evaluated_sdk_label: string | null
   }
-  profile: User
+  // /auth/users/me also returns when the user joined
+  profile: User & { date_joined: string }
   onboarding: {}
   userPermissions: UserPermission[]
   releasePipelines: PagedResponse<ReleasePipeline>
