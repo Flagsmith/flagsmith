@@ -8,6 +8,7 @@ from django.utils import timezone
 from mypy_boto3_dynamodb.service_resource import Table
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -99,8 +100,10 @@ def test_list_audit_log__search_shorter_than_3_characters__returns_400(
 
 def test_list_audit_log__search_exceeds_statement_timeout__returns_503(
     admin_client: APIClient,
+    admin_user: FFAdminUser,
     project: Project,
     mocker: MockerFixture,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     mocker.patch("audit.views.SEARCH_STATEMENT_TIMEOUT_MS", 1)
@@ -122,6 +125,17 @@ def test_list_audit_log__search_exceeds_statement_timeout__returns_503(
         "code": "statement_timeout",
         "message": "The request took too long to complete.",
     }
+    assert log.events == [
+        {
+            "level": "warning",
+            "event": "search.timed_out",
+            "organisation__id": None,
+            "project__id": str(project.id),
+            "user__id": str(admin_user.uuid),
+            "http__request__method": "GET",
+            "http__route": "/api/v1/audit/",
+        }
+    ]
 
 
 def test_list_audit_log__filter_by_project__returns_matching_logs(

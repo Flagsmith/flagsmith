@@ -2,6 +2,7 @@ from abc import abstractmethod
 from datetime import timedelta
 from typing import Any
 
+import structlog
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -23,8 +24,11 @@ from audit.serializers import (
     AuditLogRetrieveSerializer,
     AuditLogsQueryParamSerializer,
 )
+from core.exceptions import StatementTimeoutError
 from organisations.models import Organisation, OrganisationRole
 from util.db import with_statement_timeout
+
+logger = structlog.get_logger("audit")
 
 SEARCH_STATEMENT_TIMEOUT_MS = 3000
 
@@ -46,10 +50,19 @@ class _BaseAuditLogViewSet(
 
         # Text search scans every audit log row in scope, so a few searches
         # on a large audit log can use all the database CPU.
-        with with_statement_timeout(
-            SEARCH_STATEMENT_TIMEOUT_MS, using=AuditLog.objects.db
-        ):
-            return super().list(request, *args, **kwargs)
+        try:
+            with with_statement_timeout(
+                SEARCH_STATEMENT_TIMEOUT_MS, using=AuditLog.objects.db
+            ):
+                return super().list(request, *args, **kwargs)
+        except StatementTimeoutError:
+            logger.warning(
+                "search.timed_out",
+                organisation__id=self.kwargs.get("organisation_pk")
+                or request.GET.get("organisation"),
+                project__id=self.kwargs.get("project_pk") or request.GET.get("project"),
+            )
+            raise
 
     def get_queryset(self) -> QuerySet[AuditLog]:
         if getattr(self, "swagger_fake_view", False):
