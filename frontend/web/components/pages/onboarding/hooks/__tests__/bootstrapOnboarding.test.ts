@@ -104,7 +104,7 @@ beforeEach(() => {
 })
 
 describe('bootstrapOnboarding for a new organisation', () => {
-  it('creates Development and the tag together, then the flag, then Production', async () => {
+  it('creates Development and the tag, then the flag, then Production', async () => {
     const result = await bootstrapOnboarding(getStore(), { defaults })
 
     expect(mockLog).toEqual([
@@ -120,6 +120,30 @@ describe('bootstrapOnboarding for a new organisation', () => {
       projectId: 2,
       tags: [9],
     })
+    expect(result.environment).toEqual(development)
+  })
+
+  it('starts Development and the tag before either finishes, and returns before Production', async () => {
+    let finishDevelopment = (_: unknown) => {}
+    let finishTag = (_: unknown) => {}
+    mockResponses['create Development'] = () =>
+      new Promise((resolve) => (finishDevelopment = resolve))
+    mockResponses.createTag = () =>
+      new Promise((resolve) => (finishTag = resolve))
+    mockResponses['create Production'] = () => new Promise(() => {})
+
+    const bootstrap = bootstrapOnboarding(getStore(), { defaults })
+    await flushPromises()
+
+    expect(mockLog).toContain('create Development')
+    expect(mockLog).toContain('createTag')
+    expect(mockLog).not.toContain('createFlag')
+
+    finishDevelopment(development)
+    finishTag({ id: 9, label: 'Onboarding' })
+    const result = await bootstrap
+
+    expect(mockLog).toContain('create Production')
     expect(result.environment).toEqual(development)
   })
 

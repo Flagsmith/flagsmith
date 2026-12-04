@@ -36,7 +36,7 @@ const OnboardingHeader: FC<OnboardingHeaderProps> = ({
     </h1>
     <p className='onboarding-header__subtitle text-muted mb-0'>
       {loading
-        ? 'We’re creating your organisation'
+        ? 'We’re setting up your organisation'
         : 'We created your organisation'}{' '}
       <InlineInput
         loading={loading}
