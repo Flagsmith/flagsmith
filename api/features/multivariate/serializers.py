@@ -27,10 +27,12 @@ class NestedMultivariateFeatureOptionSerializer(serializers.ModelSerializer):  #
             "default_percentage_allocation",
             "key",
         )
-        # `key` is only writable via the dedicated mv-options endpoint
-        # (`MultivariateFeatureOptionSerializer`), where its uniqueness is
-        # validated.
-        read_only_fields = ("uuid", "key")
+        read_only_fields = ("uuid",)
+
+    def validate_key(self, value: str | None) -> str | None:
+        if value == CONTROL_VARIANT_KEY:
+            raise serializers.ValidationError(RESERVED_VARIANT_KEY_MESSAGE)
+        return value
 
 
 class MultivariateOptionValuesSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
@@ -63,7 +65,6 @@ class FeatureMVOptionsValuesResponseSerializer(serializers.Serializer):  # type:
 class MultivariateFeatureOptionSerializer(NestedMultivariateFeatureOptionSerializer):
     class Meta(NestedMultivariateFeatureOptionSerializer.Meta):
         fields = NestedMultivariateFeatureOptionSerializer.Meta.fields + ("feature",)  # type: ignore[assignment]
-        read_only_fields = ("uuid",)  # type: ignore[assignment]
         # `key` participates in the ("feature", "key") unique_together, which
         # makes DRF mark it as required. It is optional (nullable), so override.
         extra_kwargs = {"key": {"required": False}}
@@ -74,11 +75,6 @@ class MultivariateFeatureOptionSerializer(NestedMultivariateFeatureOptionSeriali
         # ourselves in `validate()`, with the database constraint as the final
         # guard, so drop it.
         return []
-
-    def validate_key(self, value: str | None) -> str | None:
-        if value == CONTROL_VARIANT_KEY:
-            raise serializers.ValidationError(RESERVED_VARIANT_KEY_MESSAGE)
-        return value
 
     def validate(self, attrs):  # type: ignore[no-untyped-def]
         attrs = super().validate(attrs)

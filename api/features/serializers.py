@@ -337,6 +337,16 @@ class CreateFeatureSerializer(DeleteBeforeUpdateWritableNestedModelSerializer):
             )
             if total_percentage_allocation > 100:
                 raise serializers.ValidationError("Invalid percentage allocation")
+
+            keys = [
+                mv_option["key"]
+                for mv_option in multivariate_options
+                if mv_option.get("key") is not None
+            ]
+            if len(keys) != len(set(keys)):
+                raise serializers.ValidationError(
+                    "Multivariate option keys must be unique."
+                )
         return multivariate_options
 
     def _changes_multivariate_options(

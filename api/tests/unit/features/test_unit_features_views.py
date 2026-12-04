@@ -2686,17 +2686,22 @@ def test_create_feature__admin_with_mv_options__returns_201(
     assert len(response_json["multivariate_options"]) == 1
 
 
-def test_create_feature__mv_options_with_key__key_is_read_only(
+def test_create_feature__mv_options_with_key__persists_key(
     admin_client_new: APIClient,
     project: Project,
 ) -> None:
-    # Given - mv option keys are only writable via the dedicated mv-options
-    # endpoint, where their uniqueness is validated
+    # Given
     data = {
         "name": "test_feature",
         "default_enabled": True,
+        "type": "MULTIVARIATE",
         "multivariate_options": [
-            {"type": "unicode", "string_value": "test-value", "key": "control"}
+            {
+                "type": "unicode",
+                "string_value": "test-value",
+                "default_percentage_allocation": 100,
+                "key": "variant_a",
+            }
         ],
     }
     url = reverse("api-v1:projects:project-features-list", args=[project.id])
@@ -2708,7 +2713,49 @@ def test_create_feature__mv_options_with_key__key_is_read_only(
 
     # Then
     assert response.status_code == status.HTTP_201_CREATED
-    assert response.json()["multivariate_options"][0]["key"] is None
+    assert response.json()["multivariate_options"][0]["key"] == "variant_a"
+    assert (
+        MultivariateFeatureOption.objects.get(feature__name="test_feature").key
+        == "variant_a"
+    )
+
+
+def test_create_feature__duplicate_mv_option_keys__returns_400(
+    admin_client_new: APIClient,
+    project: Project,
+) -> None:
+    # Given
+    data = {
+        "name": "test_feature",
+        "default_enabled": True,
+        "type": "MULTIVARIATE",
+        "multivariate_options": [
+            {
+                "type": "unicode",
+                "string_value": "test-value",
+                "default_percentage_allocation": 50,
+                "key": "variant_a",
+            },
+            {
+                "type": "unicode",
+                "string_value": "another-test-value",
+                "default_percentage_allocation": 50,
+                "key": "variant_a",
+            },
+        ],
+    }
+    url = reverse("api-v1:projects:project-features-list", args=[project.id])
+
+    # When
+    response = admin_client_new.post(
+        url, data=json.dumps(data), content_type="application/json"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["multivariate_options"] == [
+        "Multivariate option keys must be unique."
+    ]
 
 
 def test_get_feature_by_uuid__existing_feature__returns_200(

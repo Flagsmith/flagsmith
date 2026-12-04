@@ -24126,7 +24126,8 @@ components:
           type:
             - string
             - 'null'
-          readOnly: true
+          maxLength: 255
+          pattern: '^[-a-zA-Z0-9_]+$'
     NewRelicConfiguration:
       type: object
       properties:
