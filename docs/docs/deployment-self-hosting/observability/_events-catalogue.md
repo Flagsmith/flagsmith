@@ -313,7 +313,7 @@ Attributes:
 ### `experimentation.experiment.completed`
 
 Logged at `info` from:
- - `api/experimentation/services.py:650`
+ - `api/experimentation/services.py:652`
 
 Attributes:
  - `environment.id`
@@ -370,7 +370,7 @@ Attributes:
 ### `experimentation.rollout.applied`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1188`
+ - `api/experimentation/services.py:1190`
 
 Attributes:
  - `audience.match`
@@ -386,7 +386,7 @@ Attributes:
 ### `experimentation.rollout.superseded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:779`
+ - `api/experimentation/services.py:781`
 
 Attributes:
  - `environment.id`
@@ -408,7 +408,7 @@ Attributes:
 ### `experimentation.usage.recorded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1449`
+ - `api/experimentation/services.py:1451`
 
 Attributes:
  - `month`
@@ -1074,7 +1074,7 @@ Attributes:
 ### `warehouse.connection.connected`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1364`
+ - `api/experimentation/services.py:1366`
 
 Attributes:
  - `environment.id`
@@ -1107,7 +1107,7 @@ Attributes:
 ### `warehouse.connection.test_event_sent`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1307`
+ - `api/experimentation/services.py:1309`
 
 Attributes:
  - `environment.id`
@@ -1116,7 +1116,7 @@ Attributes:
 ### `warehouse.connection.verification_failed`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:1339`
+ - `api/experimentation/services.py:1341`
 
 Attributes:
  - `environment.id`
@@ -1126,7 +1126,7 @@ Attributes:
 ### `warehouse.connection.verification_succeeded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1349`
+ - `api/experimentation/services.py:1351`
 
 Attributes:
  - `environment.id`
