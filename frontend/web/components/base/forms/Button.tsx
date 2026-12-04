@@ -2,7 +2,6 @@ import React from 'react'
 import cn from 'classnames'
 import { ButtonHTMLAttributes, HTMLAttributeAnchorTarget } from 'react'
 import Loader from 'components/Loader'
-import { Link } from 'react-router-dom'
 
 export const themeClassNames = {
   danger: 'btn-danger',
@@ -25,8 +24,6 @@ export const sizeClassNames = {
 
 export type ButtonType = ButtonHTMLAttributes<HTMLButtonElement> & {
   href?: string
-  // A path inside the app, followed without reloading the page
-  to?: string
   target?: HTMLAttributeAnchorTarget
   theme?: keyof typeof themeClassNames
   size?: keyof typeof sizeClassNames
@@ -48,7 +45,6 @@ export const Button = React.forwardRef<
       size = 'default',
       target,
       theme = 'primary',
-      to,
       type = 'button',
       ...rest
     },
@@ -61,18 +57,6 @@ export const Button = React.forwardRef<
       sizeClassNames[size],
       isLoading && 'd-inline-flex align-items-center gap-2',
     )
-    if (to) {
-      return (
-        <Link
-          onClick={rest.onClick as React.MouseEventHandler}
-          className={classes}
-          to={to}
-          ref={ref as React.RefObject<HTMLAnchorElement>}
-        >
-          {children}
-        </Link>
-      )
-    }
     return href ? (
       <a
         onClick={rest.onClick as React.MouseEventHandler}

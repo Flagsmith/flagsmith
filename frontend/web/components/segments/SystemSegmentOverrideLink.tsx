@@ -1,6 +1,7 @@
 import { FC } from 'react'
 import { SegmentManagedBy } from 'common/types/responses'
 import Button from 'components/base/forms/Button'
+import Link from 'components/base/link/Link'
 
 type SystemSegmentOverrideLinkProps = {
   managedBy: SegmentManagedBy
@@ -27,24 +28,16 @@ const SystemSegmentOverrideLink: FC<SystemSegmentOverrideLinkProps> = ({
   }
   if (managedBy === 'experiment') {
     return (
-      <Button
-        theme='secondary'
-        size='small'
+      <Link
         to={`/project/${projectId}/environment/${environmentId}/experiments`}
       >
         View experiments
-      </Button>
+      </Link>
     )
   }
   if (managedBy === 'release_pipeline') {
     return (
-      <Button
-        theme='secondary'
-        size='small'
-        to={`/project/${projectId}/release-pipelines`}
-      >
-        View pipelines
-      </Button>
+      <Link to={`/project/${projectId}/release-pipelines`}>View pipelines</Link>
     )
   }
   return null
