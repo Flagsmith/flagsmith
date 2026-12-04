@@ -35,8 +35,8 @@ class APIUsageMiddleware:
         # The Edge Proxy reports its own usage. Only skip requests the
         # edge_control_plane app verifies by their X-Proxy-Key; otherwise any
         # client could add the header to avoid being counted.
-        self.is_valid_edge_proxy_request: Callable[[HttpRequest], bool] = (
-            lambda _: False
+        self.is_valid_edge_proxy_request: Callable[[HttpRequest], bool] = lambda _: (
+            False
         )
         if settings.EDGE_CONTROL_PLANE_INSTALLED and not is_saas():
             from edge_control_plane.authentication import (
