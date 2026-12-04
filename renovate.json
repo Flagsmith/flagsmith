@@ -78,6 +78,11 @@
       }
     },
     {
+      "description": "A merge here starts a deployment, so a person merges every pull request.",
+      "matchPackageNames": ["*"],
+      "automerge": false
+    },
+    {
       "description": "Re-enable lock file maintenance for npm, which security:only-security-updates disables. Keep last with an empty scope to ensure commit scope is applied correctly.",
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["lockFileMaintenance"],
