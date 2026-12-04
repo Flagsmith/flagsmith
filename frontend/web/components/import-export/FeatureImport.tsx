@@ -153,7 +153,7 @@ const FeatureExport: FC<FeatureExportType> = ({ projectId }) => {
               const importItem = fileData.find(
                 (v) => v.name === projectFlag.name,
               )
-              let newValue = featureState.value
+              let newValue = featureState.feature_state_value
               let newEnabled = featureState.enabled
 
               // Overwrite destructive replaces existing feature values
