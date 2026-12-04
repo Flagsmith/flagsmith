@@ -1,4 +1,8 @@
-import { shouldRecordReplay } from 'common/utils/sessionReplay'
+import {
+  DEFAULT_REPLAY_RULES,
+  parseReplayRules,
+  shouldRecordReplay,
+} from 'common/utils/sessionReplay'
 
 const now = new Date('2026-12-03T12:00:00Z').getTime()
 
@@ -31,4 +35,51 @@ describe('shouldRecordReplay', () => {
       )
     },
   )
+})
+
+describe('shouldRecordReplay with remote rules', () => {
+  const loggedOut = { dateJoined: undefined, hasToken: false, now }
+  const newUser = { dateJoined: '2026-12-01T12:00:00Z', hasToken: true, now }
+
+  it('records nothing when disabled', () => {
+    const rules = parseReplayRules({ enabled: false })
+    expect(
+      shouldRecordReplay({ ...loggedOut, pathname: '/signup', rules }),
+    ).toBe(false)
+    expect(shouldRecordReplay({ ...newUser, pathname: '/', rules })).toBe(false)
+  })
+
+  it('records an added entry page', () => {
+    const rules = parseReplayRules({ entryPages: ['/pricing'] })
+    expect(
+      shouldRecordReplay({ ...loggedOut, pathname: '/pricing', rules }),
+    ).toBe(true)
+    expect(
+      shouldRecordReplay({ ...loggedOut, pathname: '/signup', rules }),
+    ).toBe(false)
+  })
+
+  it('uses the configured new user window', () => {
+    const rules = parseReplayRules({ newUserDays: 1 })
+    expect(shouldRecordReplay({ ...newUser, pathname: '/', rules })).toBe(false)
+  })
+})
+
+describe('parseReplayRules', () => {
+  it.each`
+    value                        | expected
+    ${null}                      | ${DEFAULT_REPLAY_RULES}
+    ${'not json'}                | ${DEFAULT_REPLAY_RULES}
+    ${[]}                        | ${DEFAULT_REPLAY_RULES}
+    ${{}}                        | ${DEFAULT_REPLAY_RULES}
+    ${{ newUserDays: -1 }}       | ${DEFAULT_REPLAY_RULES}
+    ${{ newUserDays: '3' }}      | ${DEFAULT_REPLAY_RULES}
+    ${{ entryPages: ['/', 1] }}  | ${DEFAULT_REPLAY_RULES}
+    ${{ enabled: 'no' }}         | ${DEFAULT_REPLAY_RULES}
+    ${{ newUserDays: 3 }}        | ${{ ...DEFAULT_REPLAY_RULES, newUserDays: 3 }}
+    ${{ enabled: false }}        | ${{ ...DEFAULT_REPLAY_RULES, enabled: false }}
+    ${{ entryPagePrefixes: [] }} | ${{ ...DEFAULT_REPLAY_RULES, entryPagePrefixes: [] }}
+  `('parses $value', ({ expected, value }) => {
+    expect(parseReplayRules(value)).toEqual(expected)
+  })
 })

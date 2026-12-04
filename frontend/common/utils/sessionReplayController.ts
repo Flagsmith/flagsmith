@@ -18,13 +18,16 @@ export const amplitudeReplayDeps: ReplayDeps<SessionReplayPlugin> = {
   createPlugin: (debugMode) =>
     sessionReplayPlugin({
       debugMode,
-      // Replays would otherwise capture customer data on screen (flag values, segment rules, identities)
+      // Otherwise replays capture customer data on screen: flag values,
+      // segment rules and identities
       privacyConfig: { defaultMaskLevel: 'conservative' },
       sampleRate: 1,
     }),
 }
 
 // Returns an update function to call on boot, route change, login and logout.
+// The plugin is only added the first time a session should be recorded, so
+// sessions that never qualify record nothing.
 export const createSessionReplayController = <P extends ReplayPlugin>(
   debugMode: boolean,
   { addPlugin, createPlugin }: ReplayDeps<P>,
@@ -32,39 +35,41 @@ export const createSessionReplayController = <P extends ReplayPlugin>(
   let plugin: P | undefined
   let recording: boolean | undefined
 
+  const setUpPlugin = () => {
+    const added = createPlugin(debugMode)
+    plugin = added
+    addPlugin(added).then(
+      // Setup starts recording when done, so a stop that came in the
+      // meantime is applied again
+      () => {
+        if (!recording) {
+          added.stop()
+        }
+      },
+      // A failed setup records nothing, so the next update tries again
+      () => {
+        plugin = undefined
+        recording = undefined
+      },
+    )
+  }
+
   return (context: ReplayContext) => {
     const shouldRecord = shouldRecordReplay(context)
     if (shouldRecord === recording) {
       return
     }
     recording = shouldRecord
-    if (plugin) {
+    if (!plugin) {
       if (shouldRecord) {
-        plugin.start()
-      } else {
-        plugin.stop()
+        setUpPlugin()
       }
       return
     }
-    // Added on first need, so sessions that never qualify record nothing.
-    if (!shouldRecord) {
-      return
+    if (shouldRecord) {
+      plugin.start()
+    } else {
+      plugin.stop()
     }
-    const added = createPlugin(debugMode)
-    plugin = added
-    // Setup is async and starts recording when done, so a stop() that
-    // landed in the meantime is applied again here.
-    addPlugin(added).then(
-      () => {
-        if (!recording) {
-          added.stop()
-        }
-      },
-      // A failed setup records nothing, so let the next update try again
-      () => {
-        plugin = undefined
-        recording = undefined
-      },
-    )
   }
 }

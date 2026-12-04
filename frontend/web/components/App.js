@@ -20,6 +20,7 @@ import {
   amplitudeReplayDeps,
   createSessionReplayController,
 } from 'common/utils/sessionReplayController'
+import { parseReplayRules } from 'common/utils/sessionReplay'
 import { Provider } from 'react-redux'
 import { getStore } from 'common/store'
 import ConfigProvider from 'common/providers/ConfigProvider'
@@ -119,6 +120,10 @@ const App = class extends Component {
   }
 
   componentDidUpdate(prevProps) {
+    // The replay rules are remote config, so check again once flags load
+    if (prevProps.isLoading && !this.props.isLoading) {
+      this.updateSessionReplay()
+    }
     if (prevProps.location.pathname !== this.props.location.pathname) {
       this.updateSessionReplay()
       const newProjectId = this.getProjectId(this.props)
@@ -141,6 +146,9 @@ const App = class extends Component {
       dateJoined: AccountStore.getUser()?.date_joined,
       hasToken: !!API.getCookie('t'),
       pathname: this.props.location.pathname,
+      rules: parseReplayRules(
+        Utils.getFlagsmithJSONValue('session_replay', null),
+      ),
     })
   }
 
