@@ -43,10 +43,15 @@ const componentName = (file) =>
     .map((part) => part[0].toUpperCase() + part.slice(1))
     .join('')}Icon`
 
+// Clipping and masking aren't supported, so their references are dropped
+// and the icon is listed for flattening in Figma
+const UNSUPPORTED = ['clip-path', 'mask']
+const unflattened = new Set()
+
 // Figma exports may wrap the icon in its frame, so take the drawn shapes only.
 // Clip paths and masks hold shapes that are never drawn, such as the frame's
 // white rect, so they go first.
-const toJsx = (svg) =>
+const toJsx = (name, svg) =>
   [
     ...svg
       .replace(/<(defs|clipPath|mask)\b[\s\S]*?<\/\1>/g, '')
@@ -56,7 +61,10 @@ const toJsx = (svg) =>
   ]
     .map(([, tag, attributes]) => {
       const props = [...attributes.matchAll(/([\w-]+)="([^"]*)"/g)]
-        .filter(([, key]) => key !== 'id')
+        .filter(([, key]) => {
+          if (UNSUPPORTED.includes(key)) unflattened.add(name)
+          return key !== 'id' && !UNSUPPORTED.includes(key)
+        })
         .map(([, key, value]) =>
           (key === 'stroke' || key === 'fill') && value.startsWith('#')
             ? `${key}={fill}`
@@ -106,7 +114,7 @@ const written = readdirSync(source)
       skipped.push(name)
       return []
     }
-    const shapes = toJsx(readFileSync(resolve(source, file), 'utf-8'))
+    const shapes = toJsx(name, readFileSync(resolve(source, file), 'utf-8'))
     writeFileSync(target, component(name, shapes))
     return [`web/components/icons/${name}.tsx`]
   })
@@ -143,5 +151,12 @@ if (skipped.length) {
     `Skipped ${
       skipped.length
     } hand-written icons with the same name: ${skipped.join(', ')}`,
+  )
+}
+if (unflattened.size) {
+  console.warn(
+    `Flatten these in Figma, their clipping or masking was dropped: ${[
+      ...unflattened,
+    ].join(', ')}`,
   )
 }
