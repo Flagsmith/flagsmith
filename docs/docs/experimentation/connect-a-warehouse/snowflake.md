@@ -27,6 +27,7 @@ Flagsmith signs in to Snowflake with a key pair. Run these commands on your mach
 
 ```bash
 openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out flagsmith_key.p8 -nocrypt
+chmod 600 flagsmith_key.p8
 openssl rsa -in flagsmith_key.p8 -pubout -out flagsmith_key.pub
 ```
 
@@ -84,8 +85,8 @@ ALTER USER FLAGSMITH_SERVICE SET RSA_PUBLIC_KEY = '<PUBLIC_KEY>';
 GRANT ROLE FLAGSMITH_ROLE TO USER FLAGSMITH_SERVICE;
 ```
 
-The warehouse suspends itself after 60 seconds idle and resumes when Flagsmith reads events; writing events doesn't wake
-it.
+The warehouse suspends itself after 60 seconds idle and resumes when Flagsmith reads events. Writing events doesn't wake
+it: Flagsmith writes with Snowpipe Streaming, which Snowflake bills separately from the warehouse.
 
 If you change any of the names in the script, use the same names in step 3. Names may contain only letters, numbers,
 underscores and `$`, and must start with a letter or underscore. Flagsmith stores them in upper case.
