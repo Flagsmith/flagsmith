@@ -161,7 +161,7 @@ jobs:
 
       - name: Scan ${{ steps.image-tag.outputs.image-tag }} image
         id: trivy
-        uses: Flagsmith/actions/trivy-scan-image@0d239e820a2515588db2694ef5cc0b40caa6c8cf # v0.4.1
+        uses: Flagsmith/actions/trivy-scan-image@fed6e04b2a0a06e4afce260d829bae4fd00cd355 # v0.4.2
         if: inputs.scan
         with:
           image-tag: ${{ steps.image-tag.outputs.image-tag }}
