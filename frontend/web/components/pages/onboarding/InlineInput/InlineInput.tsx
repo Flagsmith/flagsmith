@@ -70,7 +70,7 @@ const InlineInput: FC<InlineInputProps> = ({
         width={110}
         height={24}
         className='d-inline-block align-middle'
-        aria-label={`Creating your ${label.toLowerCase()}`}
+        aria-label={`Setting up your ${label.toLowerCase()}`}
       />
     )
   }
