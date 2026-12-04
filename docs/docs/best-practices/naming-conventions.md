@@ -89,7 +89,15 @@ Treat flag descriptions like code comments—they should explain the "why" and "
 
 ## Enforcing naming conventions
 
-Flagsmith allows you to enforce naming conventions at the project level using regular expressions. When configured, new flags must match the pattern before they can be created.
+Flagsmith validates the name of every new flag, whether it is created in the dashboard or through the API:
+
+- Flag names cannot contain whitespace.
+- Flag names must be lower case, unless **Case sensitive features** is enabled in **Project Settings** → **General**.
+- Flag names must match the project's regex, if one is configured.
+
+These rules only apply when a flag is created. Existing flags keep their names and can still be updated.
+
+Flagsmith also allows you to enforce naming conventions at the project level using regular expressions. When configured, new flags must match the pattern before they can be created.
 
 ### Configuring regex validation
 
