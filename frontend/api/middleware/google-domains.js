@@ -1,3 +1,5 @@
+const { sourcesFor } = require('./csp-source-groups')
+
 // https://www.google.com/supported_domains
 const supportedDomains = [
   'google.ad',
@@ -272,28 +274,13 @@ const undocumented = {
   ],
 }
 
-const isCoveredByWildcard = (host, hosts) =>
-  hosts.some(
-    (other) =>
-      other.startsWith('*.') && other !== host && host.endsWith(other.slice(1)),
-  )
-
-const sourcesFor = (directive) => {
-  const hosts = [
-    ...new Set(
-      [ads, analytics, fonts, recaptcha, signIn, undocumented].flatMap(
-        (group) => group[directive] ?? [],
-      ),
-    ),
-  ]
-  return hosts.filter((host) => !isCoveredByWildcard(host, hosts))
-}
+const groups = [ads, analytics, fonts, recaptcha, signIn, undocumented]
 
 module.exports = {
-  connectSrc: sourcesFor('connectSrc'),
-  fontSrc: sourcesFor('fontSrc'),
-  frameSrc: sourcesFor('frameSrc'),
-  imgSrc: sourcesFor('imgSrc'),
-  scriptSrc: sourcesFor('scriptSrc'),
-  styleSrc: sourcesFor('styleSrc'),
+  connectSrc: sourcesFor(groups, 'connectSrc'),
+  fontSrc: sourcesFor(groups, 'fontSrc'),
+  frameSrc: sourcesFor(groups, 'frameSrc'),
+  imgSrc: sourcesFor(groups, 'imgSrc'),
+  scriptSrc: sourcesFor(groups, 'scriptSrc'),
+  styleSrc: sourcesFor(groups, 'styleSrc'),
 }
