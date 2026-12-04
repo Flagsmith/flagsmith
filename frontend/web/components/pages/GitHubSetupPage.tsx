@@ -133,7 +133,6 @@ const GitHubSetupPage: FC<GitHubSetupPageType> = ({ location }) => {
             }}
             disabled
             type='text'
-            className={{ width: '500px' }}
             title={'GitHub App Installation Id'}
           />
           <div className='mr-4 mb-4'>
