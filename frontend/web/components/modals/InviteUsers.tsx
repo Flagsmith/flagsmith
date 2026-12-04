@@ -46,12 +46,9 @@ const CustomMultiValue = (props: MultiValueProps<GroupOption>) => {
     <Row className='chip p-1'>
       <span className='font-weight-bold'>{data.label}</span>
       {
-        <span className='chip-icon ion'>
-          <IonIcon
-            icon={closeIcon}
-            onClick={() => removeProps?.onClick?.(data)}
-          />
-        </span>
+        <div className='chip-icon ion' {...removeProps}>
+          <IonIcon icon={closeIcon} />
+        </div>
       }
     </Row>
   )
