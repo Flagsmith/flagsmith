@@ -1,3 +1,5 @@
+const { sourcesFor } = require('./csp-source-groups')
+
 // https://www.google.com/supported_domains
 const supportedDomains = [
   'google.ad',
@@ -239,6 +241,7 @@ const analytics = {
 
 const fonts = {
   fontSrc: ['fonts.gstatic.com'],
+  styleSrc: ['fonts.googleapis.com'],
 }
 
 // https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid#content_security_policy
@@ -247,6 +250,13 @@ const signIn = {
   frameSrc: ['accounts.google.com/gsi/'],
   scriptSrc: ['accounts.google.com/gsi/client'],
   styleSrc: ['accounts.google.com/gsi/style'],
+}
+
+// https://docs.cloud.google.com/recaptcha/docs/faq
+const recaptcha = {
+  connectSrc: ['www.google.com/recaptcha/'],
+  frameSrc: ['www.google.com/recaptcha/', 'recaptcha.google.com/recaptcha/'],
+  scriptSrc: ['www.google.com/recaptcha/', 'www.gstatic.com/recaptcha/'],
 }
 
 // Requested by Google's tags in production, absent from Google's guides
@@ -264,28 +274,13 @@ const undocumented = {
   ],
 }
 
-const isCoveredByWildcard = (host, hosts) =>
-  hosts.some(
-    (other) =>
-      other.startsWith('*.') && other !== host && host.endsWith(other.slice(1)),
-  )
-
-const sourcesFor = (directive) => {
-  const hosts = [
-    ...new Set(
-      [ads, analytics, fonts, signIn, undocumented].flatMap(
-        (group) => group[directive] ?? [],
-      ),
-    ),
-  ]
-  return hosts.filter((host) => !isCoveredByWildcard(host, hosts))
-}
+const groups = [ads, analytics, fonts, recaptcha, signIn, undocumented]
 
 module.exports = {
-  connectSrc: sourcesFor('connectSrc'),
-  fontSrc: sourcesFor('fontSrc'),
-  frameSrc: sourcesFor('frameSrc'),
-  imgSrc: sourcesFor('imgSrc'),
-  scriptSrc: sourcesFor('scriptSrc'),
-  styleSrc: sourcesFor('styleSrc'),
+  connectSrc: sourcesFor(groups, 'connectSrc'),
+  fontSrc: sourcesFor(groups, 'fontSrc'),
+  frameSrc: sourcesFor(groups, 'frameSrc'),
+  imgSrc: sourcesFor(groups, 'imgSrc'),
+  scriptSrc: sourcesFor(groups, 'scriptSrc'),
+  styleSrc: sourcesFor(groups, 'styleSrc'),
 }
