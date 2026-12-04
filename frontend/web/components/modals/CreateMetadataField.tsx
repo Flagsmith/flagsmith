@@ -1,3 +1,7 @@
+import {
+  getMetadataFieldChanges,
+  MetadataFieldChange,
+} from 'components/metadata/metadataFieldChanges'
 import Select from 'components/Select'
 import { closeModal } from './base/Modal'
 import { useAppDispatch } from 'common/hooks/useAppDispatch'
@@ -56,12 +60,6 @@ type MetadataType = {
   id: number
   value: string
   label: string
-}
-
-type metadataFieldUpdatedSelectListType = MetadataFieldModelField & {
-  field: number
-  removed: boolean
-  new: boolean
 }
 
 enum MetadataContentType {
@@ -131,7 +129,7 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
     SelectContentTypesType[]
   >([])
   const [metadataUpdatedSelectList, setMetadataFieldUpdatedSelectList] =
-    useState<metadataFieldUpdatedSelectListType[]>([])
+    useState<MetadataFieldChange[]>([])
   const [saveError, setSaveError] = useState<unknown>(null)
   const [orphanedAfterCreate, setOrphanedAfterCreate] = useState(false)
 
@@ -199,32 +197,30 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
         }
         if (metadataUpdatedSelectList.length) {
           await Promise.all(
-            metadataUpdatedSelectList?.map(
-              async (m: metadataFieldUpdatedSelectListType) => {
-                const query = generateDataQuery(
-                  m.content_type,
-                  m.field,
-                  !!m.is_required_for,
-                  m.id,
-                  m.new,
-                )
-                if (!m.removed && !m.new) {
-                  await updateMetadataModelField({
-                    ...query,
-                    id: m.id,
-                  }).unwrap()
-                } else if (m.removed) {
-                  await deleteMetadataModelField({
-                    id: m.id,
-                    organisation_id: organisationId,
-                  }).unwrap()
-                } else if (m.new) {
-                  const newQuery = { ...query }
-                  delete newQuery.id
-                  await createMetadataModelField(newQuery).unwrap()
-                }
-              },
-            ),
+            metadataUpdatedSelectList?.map(async (m: MetadataFieldChange) => {
+              const query = generateDataQuery(
+                m.content_type,
+                m.field,
+                !!m.is_required_for,
+                m.id,
+                m.new,
+              )
+              if (!m.removed && !m.new) {
+                await updateMetadataModelField({
+                  ...query,
+                  id: m.id,
+                }).unwrap()
+              } else if (m.removed) {
+                await deleteMetadataModelField({
+                  id: m.id,
+                  organisation_id: organisationId,
+                }).unwrap()
+              } else if (m.new) {
+                const newQuery = { ...query }
+                delete newQuery.id
+                await createMetadataModelField(newQuery).unwrap()
+              }
+            }),
           )
         }
       } else {
@@ -314,51 +310,12 @@ const CreateMetadataField: FC<CreateMetadataFieldType> = ({
         isEdit={isEdit}
         getMetadataContentTypes={(m: SelectContentTypesType[]) => {
           if (isEdit) {
-            const newMetadataFieldArray: metadataFieldUpdatedSelectListType[] =
-              []
             if (!metadataModelFieldList?.length) {
               setMetadataFieldSelectList(m)
             } else {
-              metadataModelFieldList?.forEach((item1) => {
-                const match = m.find(
-                  (item2) => item2.value === item1.content_type.toString(),
-                )
-
-                if (match) {
-                  const isRequiredLength = !!item1.is_required_for.length
-                  const isRequired = match.isRequired
-                  if (isRequiredLength !== isRequired) {
-                    newMetadataFieldArray.push({
-                      ...item1,
-                      field: parseInt(id!),
-                      is_required_for: isRequired,
-                    })
-                  }
-                } else {
-                  newMetadataFieldArray.push({
-                    ...item1,
-                    field: parseInt(id!),
-                    new: false,
-                    removed: true,
-                  })
-                }
-                m.forEach((item) => {
-                  const match = metadataModelFieldList.find(
-                    (item2) => item2.content_type.toString() === item.value,
-                  )
-                  if (!match) {
-                    newMetadataFieldArray.push({
-                      ...item1,
-                      content_type: item.value,
-                      field: parseInt(id!),
-                      is_required_for: m?.isRequired,
-                      new: true,
-                      removed: false,
-                    })
-                  }
-                })
-              })
-              setMetadataFieldUpdatedSelectList(newMetadataFieldArray)
+              setMetadataFieldUpdatedSelectList(
+                getMetadataFieldChanges(Number(id), metadataModelFieldList, m),
+              )
             }
           } else {
             setMetadataFieldSelectList(m)
