@@ -61,6 +61,7 @@ GRANT ROLE ${role} TO USER ${user};`
 }
 
 export const SNOWFLAKE_KEY_PAIR_COMMANDS = `openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out flagsmith_key.p8 -nocrypt
+chmod 600 flagsmith_key.p8
 openssl rsa -in flagsmith_key.p8 -pubout -out flagsmith_key.pub`
 
 export const SNOWFLAKE_SETUP_SQL_LABEL =
