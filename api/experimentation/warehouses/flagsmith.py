@@ -161,6 +161,9 @@ FROM (
             arrayMin(days) AS first_day
         FROM events
         WHERE event = %(exposure_event)s
+            -- Exposures sent without an identifier are stored with a blank
+            -- one, and would all count as a single user.
+            AND identifier != ''
             AND timestamp >= %(window_start)s
             AND timestamp < %(window_end)s
         GROUP BY environment_key, identifier
