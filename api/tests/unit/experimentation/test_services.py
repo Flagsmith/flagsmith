@@ -1,5 +1,5 @@
 from dataclasses import asdict, replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Callable
 from unittest.mock import MagicMock
 
@@ -8,6 +8,7 @@ from django.db import IntegrityError, connection
 from django.db.models import Q
 from django.test.utils import CaptureQueriesContext
 from flag_engine.segments.constants import EQUAL, PERCENTAGE_SPLIT
+from freezegun import freeze_time
 from prometheus_client import REGISTRY
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
@@ -31,6 +32,7 @@ from experimentation.dataclasses import (
     ConversionBucket,
     ConversionsTimeseries,
     ConversionsTimeseriesPoint,
+    DailyExposedIdentifiers,
     ExposureBucket,
     ExposuresSummary,
     ExposuresTimeseries,
@@ -45,6 +47,7 @@ from experimentation.dataclasses import (
 from experimentation.models import (
     ExpectedDirection,
     Experiment,
+    ExperimentationUsageDaily,
     ExperimentMetric,
     ExperimentStatus,
     Metric,
@@ -4182,3 +4185,339 @@ def test_annotate_warehouse_delivery_statuses__connection_not_delivered_by_servi
     # Then
     assert warehouse_connection.status == WarehouseConnectionStatus.CONNECTED
     assert warehouse_connection.status_detail is None
+
+
+JUNE_START = datetime(2026, 6, 1, tzinfo=timezone.utc)
+JULY_START = datetime(2026, 7, 1, tzinfo=timezone.utc)
+
+
+def _usage_rows() -> set[tuple[object, ...]]:
+    return set(
+        ExperimentationUsageDaily.objects.values_list(
+            "day",
+            "organisation_id",
+            "environment_id",
+            "experiment_id",
+            "mtu_day",
+            "mtu_month_to_date",
+        )
+    )
+
+
+def test_record_usage_for_month__exposures_in_environments__writes_environment_rows(
+    environment: Environment,
+    organisation_two_project_one_environment_one: Environment,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+) -> None:
+    # Given the warehouse saw June exposures in environments of two organisations
+    other_environment = organisation_two_project_one_environment_one
+    read = mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 3, 3),
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 3), 2, 4),
+            DailyExposedIdentifiers(other_environment.api_key, date(2026, 6, 3), 1, 1),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then the whole UTC month is read
+    read.assert_called_once_with(window_start=JUNE_START, window_end=JULY_START)
+    # And each environment's days are written under its organisation
+    organisation_id = environment.project.organisation_id
+    other_organisation_id = other_environment.project.organisation_id
+    assert _usage_rows() == {
+        (date(2026, 6, 2), organisation_id, environment.id, None, 3, 3),
+        (date(2026, 6, 3), organisation_id, environment.id, None, 2, 4),
+        (date(2026, 6, 3), other_organisation_id, other_environment.id, None, 1, 1),
+    }
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "usage.recorded",
+            "month": "2026-06-01",
+            "rows__count": 3,
+        }
+    ]
+
+
+def test_record_usage_for_month__environment_deleted__keeps_its_rows(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given an environment deleted after its exposures were seen
+    environment.delete()
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    assert _usage_rows() == {
+        (
+            date(2026, 6, 2),
+            environment.project.organisation_id,
+            environment.id,
+            None,
+            3,
+            3,
+        ),
+    }
+
+
+def test_record_usage_for_month__key_matches_no_environment__skips_key(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given exposures under a key no environment has, e.g. a mistyped SDK key
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers("no-such-key", date(2026, 6, 2), 5, 5),
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    assert _usage_rows() == {
+        (
+            date(2026, 6, 2),
+            environment.project.organisation_id,
+            environment.id,
+            None,
+            3,
+            3,
+        ),
+    }
+
+
+@freeze_time("2026-06-20T12:00:00Z")
+def test_record_usage_for_month__experiments_back_to_back__counts_each_within_its_run(
+    environment: Environment,
+    multivariate_feature: Feature,
+    feature: Feature,
+    mocker: MockerFixture,
+) -> None:
+    # Given an experiment that started in May and completed on June 10
+    first = Experiment.objects.create(
+        environment=environment,
+        feature=multivariate_feature,
+        name="First",
+        hypothesis="Hypothesis",
+        status=ExperimentStatus.COMPLETED,
+        started_at=datetime(2026, 5, 20, tzinfo=timezone.utc),
+        ended_at=datetime(2026, 6, 10, tzinfo=timezone.utc),
+    )
+    # And its successor on the same feature, still running
+    second = Experiment.objects.create(
+        environment=environment,
+        feature=multivariate_feature,
+        name="Second",
+        hypothesis="Hypothesis",
+        status=ExperimentStatus.RUNNING,
+        started_at=datetime(2026, 6, 10, tzinfo=timezone.utc),
+    )
+    # And experiments that did not run in June
+    Experiment.objects.create(
+        environment=environment,
+        feature=multivariate_feature,
+        name="Ended as June began",
+        hypothesis="Hypothesis",
+        status=ExperimentStatus.COMPLETED,
+        started_at=datetime(2026, 4, 1, tzinfo=timezone.utc),
+        ended_at=JUNE_START,
+    )
+    Experiment.objects.create(
+        environment=environment,
+        feature=feature,
+        name="Never started",
+        hypothesis="Hypothesis",
+    )
+    # And a warehouse answering only for June and each experiment's run in it
+    reads = {
+        (None, None, JUNE_START, JULY_START): [
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 4, 4),
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 10), 5, 7),
+        ],
+        (
+            environment.api_key,
+            multivariate_feature.name,
+            JUNE_START,
+            datetime(2026, 6, 10, tzinfo=timezone.utc),
+        ): [
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 4, 4),
+        ],
+        (
+            environment.api_key,
+            multivariate_feature.name,
+            datetime(2026, 6, 10, tzinfo=timezone.utc),
+            datetime(2026, 6, 20, 12, tzinfo=timezone.utc),
+        ): [
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 10), 2, 2),
+        ],
+    }
+
+    def read(
+        *,
+        window_start: datetime,
+        window_end: datetime,
+        environment_key: str | None = None,
+        feature_name: str | None = None,
+    ) -> list[DailyExposedIdentifiers]:
+        return reads[(environment_key, feature_name, window_start, window_end)]
+
+    mocker.patch.object(flagsmith, "get_daily_exposed_identifiers", side_effect=read)
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then each experiment's days are written from its own run only
+    organisation_id = environment.project.organisation_id
+    assert _usage_rows() == {
+        (date(2026, 6, 2), organisation_id, environment.id, None, 4, 4),
+        (date(2026, 6, 10), organisation_id, environment.id, None, 5, 7),
+        (date(2026, 6, 2), organisation_id, environment.id, first.id, 4, 4),
+        (date(2026, 6, 10), organisation_id, environment.id, second.id, 2, 2),
+    }
+
+
+def test_record_usage_for_month__experiment_deleted__keeps_its_rows(
+    experiment: Experiment,
+    mocker: MockerFixture,
+) -> None:
+    # Given a June experiment deleted after it completed
+    experiment.status = ExperimentStatus.COMPLETED
+    experiment.started_at = datetime(2026, 6, 2, tzinfo=timezone.utc)
+    experiment.ended_at = datetime(2026, 6, 5, tzinfo=timezone.utc)
+    experiment.save()
+    experiment.delete()
+    environment = experiment.environment
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 3), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    organisation_id = environment.project.organisation_id
+    assert _usage_rows() == {
+        (date(2026, 6, 3), organisation_id, environment.id, None, 3, 3),
+        (date(2026, 6, 3), organisation_id, environment.id, experiment.id, 3, 3),
+    }
+
+
+def test_record_usage_for_month__experiment_deleted_while_running__counts_up_to_its_deletion(
+    experiment: Experiment,
+    mocker: MockerFixture,
+) -> None:
+    # Given an experiment started in June and deleted on 5 June without ending
+    experiment.status = ExperimentStatus.RUNNING
+    experiment.started_at = datetime(2026, 6, 2, tzinfo=timezone.utc)
+    experiment.save()
+    experiment.delete()
+    Experiment.objects.all_with_deleted().filter(id=experiment.id).update(
+        deleted_at=datetime(2026, 6, 5, tzinfo=timezone.utc)
+    )
+    environment = experiment.environment
+    read = mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    read.assert_called_with(
+        window_start=datetime(2026, 6, 2, tzinfo=timezone.utc),
+        window_end=datetime(2026, 6, 5, tzinfo=timezone.utc),
+        environment_key=environment.api_key,
+        feature_name=experiment.feature.name,
+    )
+
+
+def test_record_usage_for_month__experiment_deleted_before_month__reads_nothing_for_it(
+    experiment: Experiment,
+    mocker: MockerFixture,
+) -> None:
+    # Given an experiment deleted in May without ending
+    experiment.status = ExperimentStatus.RUNNING
+    experiment.started_at = datetime(2026, 5, 2, tzinfo=timezone.utc)
+    experiment.save()
+    experiment.delete()
+    Experiment.objects.all_with_deleted().filter(id=experiment.id).update(
+        deleted_at=datetime(2026, 5, 20, tzinfo=timezone.utc)
+    )
+    read = mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then only the read for all environments is made
+    read.assert_called_once_with(
+        window_start=datetime(2026, 6, 1, tzinfo=timezone.utc),
+        window_end=datetime(2026, 7, 1, tzinfo=timezone.utc),
+    )
+
+
+def test_record_usage_for_month__month_recorded_before__replaces_only_its_rows(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given June rows from an earlier recording, including a day that is now
+    # empty, and rows from the months either side
+    organisation_id = environment.project.organisation_id
+    for day, identifiers in [
+        (date(2026, 5, 31), 7),
+        (date(2026, 6, 1), 9),
+        (date(2026, 6, 30), 9),
+        (date(2026, 7, 1), 8),
+    ]:
+        ExperimentationUsageDaily.objects.create(
+            day=day,
+            organisation_id=organisation_id,
+            environment=environment,
+            mtu_day=identifiers,
+            mtu_month_to_date=identifiers,
+        )
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 1), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    assert _usage_rows() == {
+        (date(2026, 5, 31), organisation_id, environment.id, None, 7, 7),
+        (date(2026, 6, 1), organisation_id, environment.id, None, 3, 3),
+        (date(2026, 7, 1), organisation_id, environment.id, None, 8, 8),
+    }

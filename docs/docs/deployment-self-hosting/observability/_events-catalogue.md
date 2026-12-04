@@ -129,9 +129,9 @@ Attributes:
 ### `app_analytics.no_analytics_database_configured`
 
 Logged at `warning` from:
- - `api/app_analytics/analytics_db_service.py:83`
- - `api/app_analytics/analytics_db_service.py:230`
- - `api/app_analytics/analytics_db_service.py:321`
+ - `api/app_analytics/analytics_db_service.py:91`
+ - `api/app_analytics/analytics_db_service.py:238`
+ - `api/app_analytics/analytics_db_service.py:329`
 
 Attributes:
  - `details`
@@ -304,7 +304,7 @@ Attributes:
 ### `experimentation.experiment.completed`
 
 Logged at `info` from:
- - `api/experimentation/services.py:648`
+ - `api/experimentation/services.py:651`
 
 Attributes:
  - `environment.id`
@@ -316,7 +316,7 @@ Attributes:
 ### `experimentation.exposures.compute_failed`
 
 Logged at `error` from:
- - `api/experimentation/tasks.py:57`
+ - `api/experimentation/tasks.py:63`
 
 Attributes:
  - `environment.id`
@@ -328,7 +328,7 @@ Attributes:
 ### `experimentation.exposures.compute_unsupported`
 
 Logged at `warning` from:
- - `api/experimentation/tasks.py:47`
+ - `api/experimentation/tasks.py:53`
 
 Attributes:
  - `environment.id`
@@ -339,7 +339,7 @@ Attributes:
 ### `experimentation.results.compute_failed`
 
 Logged at `error` from:
- - `api/experimentation/tasks.py:105`
+ - `api/experimentation/tasks.py:111`
 
 Attributes:
  - `environment.id`
@@ -350,7 +350,7 @@ Attributes:
 ### `experimentation.results.compute_unsupported`
 
 Logged at `warning` from:
- - `api/experimentation/tasks.py:95`
+ - `api/experimentation/tasks.py:101`
 
 Attributes:
  - `environment.id`
@@ -361,7 +361,7 @@ Attributes:
 ### `experimentation.rollout.applied`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1186`
+ - `api/experimentation/services.py:1189`
 
 Attributes:
  - `audience.match`
@@ -377,7 +377,7 @@ Attributes:
 ### `experimentation.rollout.superseded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:777`
+ - `api/experimentation/services.py:780`
 
 Attributes:
  - `environment.id`
@@ -388,13 +388,22 @@ Attributes:
 ### `experimentation.sdk_events.rejected`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:224`
+ - `api/experimentation/services.py:227`
 
 Attributes:
  - `environment.id`
  - `rejected_events.count`
  - `rejected_events.fields`
  - `submitted_events.count`
+
+### `experimentation.usage.recorded`
+
+Logged at `info` from:
+ - `api/experimentation/services.py:1472`
+
+Attributes:
+ - `month`
+ - `rows.count`
 
 ### `feature_health.feature_health_event_dismissal_not_supported`
 
@@ -1056,7 +1065,7 @@ Attributes:
 ### `warehouse.connection.connected`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1362`
+ - `api/experimentation/services.py:1365`
 
 Attributes:
  - `environment.id`
@@ -1066,7 +1075,7 @@ Attributes:
 
 Logged at `warning` from:
  - `api/experimentation/warehouses/clickhouse.py:298`
- - `api/experimentation/warehouses/flagsmith.py:182`
+ - `api/experimentation/warehouses/flagsmith.py:259`
  - `api/experimentation/warehouses/postgres.py:444`
  - `api/experimentation/warehouses/snowflake.py:552`
 
@@ -1089,7 +1098,7 @@ Attributes:
 ### `warehouse.connection.test_event_sent`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1305`
+ - `api/experimentation/services.py:1308`
 
 Attributes:
  - `environment.id`
@@ -1098,7 +1107,7 @@ Attributes:
 ### `warehouse.connection.verification_failed`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:1337`
+ - `api/experimentation/services.py:1340`
 
 Attributes:
  - `environment.id`
@@ -1108,7 +1117,7 @@ Attributes:
 ### `warehouse.connection.verification_succeeded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1347`
+ - `api/experimentation/services.py:1350`
 
 Attributes:
  - `environment.id`
@@ -1117,7 +1126,7 @@ Attributes:
 ### `warehouse.srm.overallocated`
 
 Logged at `error` from:
- - `api/experimentation/services.py:463`
+ - `api/experimentation/services.py:466`
 
 Attributes:
  - `environment.id`
@@ -1127,7 +1136,7 @@ Attributes:
 ### `warehouse.srm.unkeyed_variant`
 
 Logged at `error` from:
- - `api/experimentation/services.py:449`
+ - `api/experimentation/services.py:452`
 
 Attributes:
  - `environment.id`

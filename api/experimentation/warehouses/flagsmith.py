@@ -11,7 +11,9 @@ from django.conf import settings
 from django.core.cache import cache
 from rest_framework import serializers
 
+from experimentation.constants import EXPOSURE_EVENT_NAME
 from experimentation.dataclasses import (
+    DailyExposedIdentifiers,
     WarehouseEventNames,
     WarehouseEventStats,
 )
@@ -32,7 +34,7 @@ from experimentation.warehouses.queries import (
 )
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence
+    from collections.abc import Iterable, Iterator, Sequence
     from datetime import datetime
 
     from experimentation.dataclasses import (
@@ -135,6 +137,81 @@ def get_results_aggregates(
             specs=specs,
             granularity=granularity,
         )
+
+
+def _daily_exposed_identifiers_query(filter_columns: Iterable[str]) -> str:
+    """Per environment and UTC day: that day's unique identifiers, and the
+    running count of new ones, each identifier counted on its first day."""
+    filters = "".join(
+        f"\n            AND {column} = %({column})s" for column in filter_columns
+    )
+    return f"""
+SELECT
+    environment_key,
+    day,
+    identifiers,
+    sum(new_identifiers) OVER (PARTITION BY environment_key ORDER BY day) AS identifiers_to_date
+FROM (
+    SELECT
+        environment_key,
+        day,
+        count() AS identifiers,
+        countIf(day = first_day) AS new_identifiers
+    FROM (
+        SELECT
+            environment_key,
+            identifier,
+            groupUniqArray(toDate(timestamp, 'UTC')) AS days,
+            arrayMin(days) AS first_day
+        FROM events
+        WHERE event = %(exposure_event)s
+            AND timestamp >= %(window_start)s
+            AND timestamp < %(window_end)s{filters}
+        GROUP BY environment_key, identifier
+    )
+    ARRAY JOIN days AS day
+    GROUP BY environment_key, day
+)
+ORDER BY environment_key, day
+"""
+
+
+def get_daily_exposed_identifiers(
+    *,
+    window_start: datetime,
+    window_end: datetime,
+    environment_key: str | None = None,
+    feature_name: str | None = None,
+) -> list[DailyExposedIdentifiers]:
+    """Read exposed identifiers per environment and UTC day in the window,
+    narrowed to an environment and feature when given."""
+    filters = {
+        column: value
+        for column, value in (
+            ("environment_key", environment_key),
+            ("feature_name", feature_name),
+        )
+        if value is not None
+    }
+    with _background_query_runner() as run_query:
+        rows, _columns = run_query(
+            _daily_exposed_identifiers_query(filters),
+            {
+                "exposure_event": EXPOSURE_EVENT_NAME,
+                "window_start": window_start,
+                "window_end": window_end,
+                **filters,
+            },
+        )
+    return [
+        DailyExposedIdentifiers(
+            environment_key=row_environment_key,
+            day=day,
+            identifiers=int(identifiers),
+            identifiers_to_date=int(identifiers_to_date),
+        )
+        for row_environment_key, day, identifiers, identifiers_to_date in rows
+    ]
 
 
 class FlagsmithWarehouse:
