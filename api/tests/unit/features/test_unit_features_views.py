@@ -2758,7 +2758,7 @@ def test_create_feature__duplicate_mv_option_keys__returns_400(
     ]
 
 
-def test_update_feature__new_mv_option_reuses_retained_key__returns_400(
+def test_update_feature__mv_options_with_key__key_is_read_only(
     admin_client_new: APIClient,
     project: Project,
     feature: Feature,
@@ -2778,13 +2778,8 @@ def test_update_feature__new_mv_option_reuses_retained_key__returns_400(
                 "type": "unicode",
                 "string_value": "existing-value",
                 "default_percentage_allocation": 0,
-            },
-            {
-                "type": "unicode",
-                "string_value": "new-value",
-                "default_percentage_allocation": 0,
-                "key": "variant_a",
-            },
+                "key": "changed_key",
+            }
         ]
     }
     url = reverse(
@@ -2797,10 +2792,9 @@ def test_update_feature__new_mv_option_reuses_retained_key__returns_400(
     )
 
     # Then
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.json()["multivariate_options"] == [
-        "Multivariate option keys must be unique."
-    ]
+    assert response.status_code == status.HTTP_200_OK
+    existing_option.refresh_from_db()
+    assert existing_option.key == "variant_a"
 
 
 def test_get_feature_by_uuid__existing_feature__returns_200(

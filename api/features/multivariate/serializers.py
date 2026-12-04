@@ -27,12 +27,21 @@ class NestedMultivariateFeatureOptionSerializer(serializers.ModelSerializer):  #
             "default_percentage_allocation",
             "key",
         )
-        read_only_fields = ("uuid",)
+        # `key` is writable only when creating a feature or through the
+        # dedicated mv-options endpoint, where uniqueness is validated.
+        read_only_fields = ("uuid", "key")
 
     def validate_key(self, value: str | None) -> str | None:
         if value == CONTROL_VARIANT_KEY:
             raise serializers.ValidationError(RESERVED_VARIANT_KEY_MESSAGE)
         return value
+
+
+class CreateNestedMultivariateFeatureOptionSerializer(
+    NestedMultivariateFeatureOptionSerializer
+):
+    class Meta(NestedMultivariateFeatureOptionSerializer.Meta):
+        read_only_fields = ("uuid",)  # type: ignore[assignment]
 
 
 class MultivariateOptionValuesSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
@@ -65,6 +74,7 @@ class FeatureMVOptionsValuesResponseSerializer(serializers.Serializer):  # type:
 class MultivariateFeatureOptionSerializer(NestedMultivariateFeatureOptionSerializer):
     class Meta(NestedMultivariateFeatureOptionSerializer.Meta):
         fields = NestedMultivariateFeatureOptionSerializer.Meta.fields + ("feature",)  # type: ignore[assignment]
+        read_only_fields = ("uuid",)  # type: ignore[assignment]
         # `key` participates in the ("feature", "key") unique_together, which
         # makes DRF mark it as required. It is optional (nullable), so override.
         extra_kwargs = {"key": {"required": False}}

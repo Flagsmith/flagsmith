@@ -59,7 +59,10 @@ from .feature_segments.serializers import (
 )
 from .feature_types import FEATURE_TYPE_CHOICES, MULTIVARIATE
 from .models import Feature, FeatureSegment, FeatureState
-from .multivariate.serializers import NestedMultivariateFeatureOptionSerializer
+from .multivariate.serializers import (
+    CreateNestedMultivariateFeatureOptionSerializer,
+    NestedMultivariateFeatureOptionSerializer,
+)
 
 
 class FeatureStateSerializerSmall(serializers.ModelSerializer):  # type: ignore[type-arg]
@@ -201,8 +204,8 @@ class _FeatureGroupOwnersField(serializers.PrimaryKeyRelatedField[UserPermission
 
 
 class CreateFeatureSerializer(DeleteBeforeUpdateWritableNestedModelSerializer):
-    multivariate_options = NestedMultivariateFeatureOptionSerializer(
-        many=True, required=False
+    multivariate_options: NestedMultivariateFeatureOptionSerializer = (
+        CreateNestedMultivariateFeatureOptionSerializer(many=True, required=False)
     )
     owners = _FeatureOwnersField(many=True, required=False)
     group_owners = _FeatureGroupOwnersField(many=True, required=False)
@@ -338,32 +341,11 @@ class CreateFeatureSerializer(DeleteBeforeUpdateWritableNestedModelSerializer):
             if total_percentage_allocation > 100:
                 raise serializers.ValidationError("Invalid percentage allocation")
 
-            feature = self.instance if isinstance(self.instance, Feature) else None
-            existing_option_keys = {}
-            if feature is not None:
-                existing_option_keys = {
-                    str(option_id): key
-                    for option_id, key in feature.multivariate_options.exclude(
-                        key=None
-                    ).values_list("id", "key")
-                }
-
-            # Validated nested data omits the read-only ids of retained options.
-            initial_options = self.initial_data.get("multivariate_options", [])
-            keys = []
-            for index, mv_option in enumerate(multivariate_options):
-                key = mv_option.get("key")
-                if (
-                    "key" not in mv_option
-                    and feature is not None
-                    and index < len(initial_options)
-                ):
-                    initial_option = initial_options[index]
-                    option_id = initial_option.get("pk") or initial_option.get("id")
-                    if option_id is not None:
-                        key = existing_option_keys.get(str(option_id))
-                if key is not None:
-                    keys.append(key)
+            keys = [
+                mv_option["key"]
+                for mv_option in multivariate_options
+                if mv_option.get("key") is not None
+            ]
 
             if len(keys) != len(set(keys)):
                 raise serializers.ValidationError(
@@ -574,6 +556,9 @@ class FeatureSerializerWithMetadata(MetadataSerializerMixin, CreateFeatureSerial
 class UpdateFeatureSerializerWithMetadata(FeatureSerializerWithMetadata):
     """prevent users from changing certain values after creation"""
 
+    multivariate_options = NestedMultivariateFeatureOptionSerializer(
+        many=True, required=False
+    )
     owners = _FeatureOwnersField(many=True, read_only=True)
     group_owners = _FeatureGroupOwnersField(many=True, read_only=True)
 
@@ -594,6 +579,9 @@ class ListFeatureSerializer(FeatureSerializerWithMetadata):
 class UpdateFeatureSerializer(ListFeatureSerializer):
     """prevent users from changing certain values after creation"""
 
+    multivariate_options = NestedMultivariateFeatureOptionSerializer(
+        many=True, required=False
+    )
     owners = _FeatureOwnersField(many=True, read_only=True)
     group_owners = _FeatureGroupOwnersField(many=True, read_only=True)
 
