@@ -5,6 +5,7 @@ from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 
 from app_analytics.mappers import map_request_to_labels
+from app_analytics.models import Resource
 from app_analytics.services import track_usage_by_resource_host_and_environment
 
 from .track import (
@@ -46,15 +47,20 @@ class APIUsageMiddleware:
             self.is_valid_edge_proxy_request = is_valid_edge_proxy_request
 
     def __call__(self, request: HttpRequest) -> HttpResponse:
-        if (
-            environment_key := request.headers.get("X-Environment-Key")
-        ) and not self.is_valid_edge_proxy_request(request):
-            track_usage_by_resource_host_and_environment(
-                resource=get_resource_from_uri(request.path),
-                host=request.get_host(),
-                environment_key=environment_key,
-                labels=map_request_to_labels(request),
+        if environment_key := request.headers.get("X-Environment-Key"):
+            resource = get_resource_from_uri(request.path)
+            # The environment document is the only resource the proxy fetches.
+            is_edge_proxy_fetch = (
+                resource == Resource.ENVIRONMENT_DOCUMENT
+                and self.is_valid_edge_proxy_request(request)
             )
+            if not is_edge_proxy_fetch:
+                track_usage_by_resource_host_and_environment(
+                    resource=resource,
+                    host=request.get_host(),
+                    environment_key=environment_key,
+                    labels=map_request_to_labels(request),
+                )
 
         response = self.get_response(request)
 

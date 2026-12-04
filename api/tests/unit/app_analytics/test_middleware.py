@@ -174,12 +174,16 @@ def test_api_usage_middleware__deployment_type__edge_proxy_request_verified_only
     ) is expect_wired
 
 
-@pytest.mark.parametrize("is_verified_proxy_request", [True, False])
+@pytest.mark.parametrize(
+    "is_verified_proxy_request, expected_track_calls",
+    [(True, 0), (False, 1)],
+)
 def test_api_usage_middleware__edge_control_plane_installed__only_unverified_edge_proxy_request_tracked(
     rf: RequestFactory,
     mocker: MockerFixture,
     settings: SettingsWrapper,
     is_verified_proxy_request: bool,
+    expected_track_calls: int,
 ) -> None:
     # Given a request bearing proxy headers the edge_control_plane app does or
     # does not verify
@@ -200,7 +204,32 @@ def test_api_usage_middleware__edge_control_plane_installed__only_unverified_edg
 
     # Then only a verified proxy request is exempt — a spoofed header is not
     is_valid_edge_proxy_request.assert_called_once_with(request)
-    assert mocked_track_usage.called is not is_verified_proxy_request
+    assert mocked_track_usage.call_count == expected_track_calls
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/api/v1/flags", "/api/v1/identities", "/api/v1/traits"],
+)
+def test_api_usage_middleware__verified_edge_proxy_request_for_other_resource__tracked(
+    rf: RequestFactory,
+    mocker: MockerFixture,
+    path: str,
+) -> None:
+    # Given
+    headers = {"HTTP_X-Environment-Key": "test", "HTTP_X-Proxy-Key": "pk.key"}
+    request = rf.get(path, **headers)  # type: ignore[arg-type]
+    mocked_track_usage = mocker.patch(
+        "app_analytics.middleware.track_usage_by_resource_host_and_environment"
+    )
+    middleware = APIUsageMiddleware(mocker.MagicMock())
+    middleware.is_valid_edge_proxy_request = mocker.MagicMock(return_value=True)
+
+    # When
+    middleware(request)
+
+    # Then
+    mocked_track_usage.assert_called_once()
 
 
 def test_api_usage_middleware__edge_control_plane_not_installed__edge_proxy_request_tracked(
