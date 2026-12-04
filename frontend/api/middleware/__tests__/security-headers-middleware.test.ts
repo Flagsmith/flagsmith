@@ -50,6 +50,25 @@ describe('securityHeadersMiddleware', () => {
     expect(next).toHaveBeenCalledTimes(6)
   })
 
+  it('tags content security policy reports with the deployed commit', () => {
+    // Given
+    const req = new IncomingMessage(new Socket())
+    const res = new ServerResponse(req)
+    const next = jest.fn()
+
+    // When
+    securityHeadersMiddleware({
+      SENTRY_API_KEY: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+      VERCEL_ENV: 'production',
+      VERCEL_GIT_COMMIT_SHA: 'abc123',
+    }).forEach((middleware) => middleware(req, res, next))
+
+    // Then
+    expect(res.getHeader('content-security-policy-report-only')).toContain(
+      ';report-uri https://o0.ingest.sentry.io/api/0/security/?sentry_key=examplePublicKey&sentry_environment=prod&sentry_release=abc123;',
+    )
+  })
+
   it('observes the content security policy on production SaaS without reporting violations when Sentry is not configured', () => {
     // Given
     const req = new IncomingMessage(new Socket())

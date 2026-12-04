@@ -1,12 +1,19 @@
 const helmet = require('helmet')
 const googleSources = require('./google-domains')
 
-const sentrySecurityReportUri = (sentryDsn) => {
+// Tagging reports with the deployed commit lets Sentry tell violations from
+// tabs still holding an older policy apart, so "resolve in next release" sticks.
+const sentrySecurityReportUri = (sentryDsn, release) => {
   const { host, pathname, protocol, username } = new URL(sentryDsn)
-  return `${protocol}//${host}/api${pathname}/security/?sentry_key=${username}&sentry_environment=prod`
+  const params = new URLSearchParams({
+    sentry_key: username,
+    sentry_environment: 'prod',
+    ...(release ? { sentry_release: release } : {}),
+  })
+  return `${protocol}//${host}/api${pathname}/security/?${params}`
 }
 
-const productionAllowlistReportOnly = (sentryDsn) =>
+const productionAllowlistReportOnly = (sentryDsn, release) =>
   helmet.contentSecurityPolicy({
     directives: {
       baseUri: ["'self'"],
@@ -60,7 +67,9 @@ const productionAllowlistReportOnly = (sentryDsn) =>
         'cdn.prod.website-files.com', // Onboarding article thumbnails
       ],
       objectSrc: ["'none'"],
-      reportUri: sentryDsn ? [sentrySecurityReportUri(sentryDsn)] : null,
+      reportUri: sentryDsn
+        ? [sentrySecurityReportUri(sentryDsn, release)]
+        : null,
       scriptSrc: [
         "'self'",
         'js-eu1.hs-scripts.com', // HubSpot tracking code loader
@@ -103,7 +112,12 @@ module.exports = (env) => [
     useDefaults: false,
   }),
   ...(env.VERCEL_ENV === 'production'
-    ? [productionAllowlistReportOnly(env.SENTRY_API_KEY)]
+    ? [
+        productionAllowlistReportOnly(
+          env.SENTRY_API_KEY,
+          env.VERCEL_GIT_COMMIT_SHA,
+        ),
+      ]
     : []),
   helmet.xFrameOptions({ action: 'deny' }),
   helmet.xContentTypeOptions(),
