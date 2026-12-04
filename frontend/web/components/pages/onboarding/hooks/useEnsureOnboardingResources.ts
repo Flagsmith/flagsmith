@@ -12,7 +12,7 @@ import {
   elapsedMs,
   setupFailedExtra,
   setupFinishedExtra,
-} from './setupTracking'
+} from './onboardingEvents'
 
 export type OnboardingResourcesStatus = 'creating' | 'ready' | 'error'
 

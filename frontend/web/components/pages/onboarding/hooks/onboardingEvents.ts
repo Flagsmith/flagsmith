@@ -39,3 +39,31 @@ export const setupFailedExtra = (
   duration_ms: durationMs,
   new_organisation: newOrganisation,
 })
+
+export type SkippedProgress = {
+  connected: boolean
+  installCopied: boolean
+  promptCopied: boolean
+  snippetCopied: boolean
+}
+
+export type SkippedExtra = {
+  connected: boolean
+  install_copied: boolean
+  ms_on_page: number | null
+  prompt_copied: boolean
+  snippet_copied: boolean
+}
+
+// ms_on_page counts from when the page became usable; null if it never did.
+export const skippedExtra = (
+  progress: SkippedProgress,
+  readyAt: number | null,
+  now: number,
+): SkippedExtra => ({
+  connected: progress.connected,
+  install_copied: progress.installCopied,
+  ms_on_page: readyAt === null ? null : elapsedMs(readyAt, now),
+  prompt_copied: progress.promptCopied,
+  snippet_copied: progress.snippetCopied,
+})

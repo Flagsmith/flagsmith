@@ -297,7 +297,6 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding entry fallback',
     },
-
     'ONBOARDING_FLAG_TOGGLED': {
       'category': 'Onboarding',
       'event': 'Onboarding flag toggled',

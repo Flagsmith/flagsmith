@@ -23,6 +23,7 @@ import { useGetProfileQuery } from 'common/services/useProfile'
 import API from 'project/api'
 import Constants from 'common/constants'
 import { isPendingAuthorisation } from 'common/utils/pendingAuthorisation'
+import { skippedExtra } from 'components/pages/onboarding/hooks/onboardingEvents'
 import './OnboardingFlow.scss'
 
 type OnboardingSnippet = 'install' | 'wire'
@@ -192,18 +193,28 @@ const OnboardingFlow: FC = () => {
         })
       : goToFlagConfig(step)
   }
+  // Skip timing counts from when the page is usable, not from mount.
+  const readyAt = useRef<number | null>(null)
+  useEffect(() => {
+    if (status === 'ready' && readyAt.current === null) {
+      readyAt.current = performance.now()
+    }
+  }, [status])
   // Chromeless flow, so it owns its only exit.
   const skipToApp = () => {
-    track(Constants.events.ONBOARDING_SKIPPED, {
-      connected: connection.status === 'connected',
-      install_copied: installCopied,
-      ms_on_page:
-        readyAt.current === null
-          ? null
-          : Math.round(performance.now() - readyAt.current),
-      prompt_copied: promptCopied,
-      snippet_copied: snippetCopied,
-    })
+    track(
+      Constants.events.ONBOARDING_SKIPPED,
+      skippedExtra(
+        {
+          connected: connection.status === 'connected',
+          installCopied,
+          promptCopied,
+          snippetCopied,
+        },
+        readyAt.current,
+        performance.now(),
+      ),
+    )
     history.push(
       organisationId !== null
         ? `/organisation/${organisationId}/projects`
@@ -241,18 +252,12 @@ const OnboardingFlow: FC = () => {
       },
     })
   }, [connection, diagnosticIds])
-  // Skip timing counts from when the page is usable, not from mount.
-  const readyAt = useRef<number | null>(null)
-  useEffect(() => {
-    if (status === 'ready' && readyAt.current === null) {
-      readyAt.current = performance.now()
-    }
-  }, [status])
 
   const handleToggleFlag = async (enabled: boolean) => {
-    const ok = await toggleFlag(enabled)
+    const result = await toggleFlag(enabled)
+    if (result === 'skipped') return
     track(
-      ok
+      result === 'toggled'
         ? Constants.events.ONBOARDING_FLAG_TOGGLED
         : Constants.events.ONBOARDING_FLAG_TOGGLE_FAILED,
       { enabled },

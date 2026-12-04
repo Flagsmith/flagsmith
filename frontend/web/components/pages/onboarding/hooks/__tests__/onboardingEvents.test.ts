@@ -2,7 +2,8 @@ import {
   elapsedMs,
   setupFailedExtra,
   setupFinishedExtra,
-} from 'components/pages/onboarding/hooks/setupTracking'
+  skippedExtra,
+} from 'components/pages/onboarding/hooks/onboardingEvents'
 
 describe('elapsedMs', () => {
   it.each([
@@ -38,5 +39,28 @@ describe('setupFailedExtra', () => {
       duration_ms: 1200,
       new_organisation: false,
     })
+  })
+})
+
+describe('skippedExtra', () => {
+  const progress = {
+    connected: false,
+    installCopied: true,
+    promptCopied: false,
+    snippetCopied: true,
+  }
+
+  it('carries what the user had done and the time since the page was ready', () => {
+    expect(skippedExtra(progress, 1000, 3500.4)).toEqual({
+      connected: false,
+      install_copied: true,
+      ms_on_page: 2500,
+      prompt_copied: false,
+      snippet_copied: true,
+    })
+  })
+
+  it('has no time on page if the page never became ready', () => {
+    expect(skippedExtra(progress, null, 3500).ms_on_page).toBeNull()
   })
 })
