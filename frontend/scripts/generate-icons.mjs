@@ -11,7 +11,7 @@
  *   npm run generate:icons -- <folder of svgs>
  */
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
@@ -43,12 +43,16 @@ const componentName = (file) =>
     .map((part) => part[0].toUpperCase() + part.slice(1))
     .join('')}Icon`
 
-// Figma exports may wrap the icon in its frame, so take the drawn shapes only
+// Figma exports may wrap the icon in its frame, so take the drawn shapes only.
+// Clip paths and masks hold shapes that are never drawn, such as the frame's
+// white rect, so they go first.
 const toJsx = (svg) =>
   [
-    ...svg.matchAll(
-      /<(path|circle|ellipse|line|polygon|polyline|rect)\b([^>]*?)\/?>/g,
-    ),
+    ...svg
+      .replace(/<(defs|clipPath|mask)\b[\s\S]*?<\/\1>/g, '')
+      .matchAll(
+        /<(path|circle|ellipse|line|polygon|polyline|rect)\b([^>]*?)\/?>/g,
+      ),
   ]
     .map(([, tag, attributes]) => {
       const props = [...attributes.matchAll(/([\w-]+)="([^"]*)"/g)]
@@ -88,13 +92,23 @@ const ${name}: FC<IconProps> = ({
 export default ${name}
 `
 
+// Never overwrite a hand-written icon that shares a Figma icon's name
+const isHandWritten = (path) =>
+  existsSync(path) && !readFileSync(path, 'utf-8').startsWith(HEADER)
+
+const skipped = []
 const written = readdirSync(source)
   .filter((file) => file.endsWith('.svg'))
-  .map((file) => {
+  .flatMap((file) => {
     const name = componentName(file)
+    const target = resolve(ICONS, `${name}.tsx`)
+    if (isHandWritten(target)) {
+      skipped.push(name)
+      return []
+    }
     const shapes = toJsx(readFileSync(resolve(source, file), 'utf-8'))
-    writeFileSync(resolve(ICONS, `${name}.tsx`), component(name, shapes))
-    return `web/components/icons/${name}.tsx`
+    writeFileSync(target, component(name, shapes))
+    return [`web/components/icons/${name}.tsx`]
   })
 
 // Re-export every generated icon, including ones from earlier runs
@@ -124,3 +138,10 @@ execFileSync(
   { cwd: ROOT, stdio: 'inherit' },
 )
 console.log(`Generated ${written.length} icons`)
+if (skipped.length) {
+  console.warn(
+    `Skipped ${
+      skipped.length
+    } hand-written icons with the same name: ${skipped.join(', ')}`,
+  )
+}
