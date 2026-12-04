@@ -152,7 +152,7 @@ describe('useOnboardingFlag toggle', () => {
     )
   })
 
-  it('sends nothing before the flag state has loaded', async () => {
+  it('sends nothing before the environment has loaded', async () => {
     const { toggle } = useOnboardingFlag(null, flag.project, flag.name)
 
     expect(await toggle(true)).toBe('skipped')
