@@ -3,7 +3,6 @@ import FormGroup from 'components/base/grid/FormGroup'
 import { SyntheticEvent, useEffect, useMemo, useState } from 'react'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
 import InputGroup from 'components/base/forms/InputGroup'
-import Utils from 'common/utils/utils'
 import {
   StageActionBody,
   StageActionType,
@@ -31,10 +30,6 @@ const CreatePipelineStage = ({
   showRemoveButton?: boolean
   onRemove?: () => void
 }) => {
-  const existingWaitForTime = Utils.getExistingWaitForTime(
-    stageData?.trigger?.trigger_body?.wait_for,
-  )
-
   const [searchInput, setSearchInput] = useState('')
 
   const { data: environmentsData, isLoading: isEnvironmentsLoading } =
@@ -224,7 +219,7 @@ const CreatePipelineStage = ({
         <>
           <FormGroup className='pl-4 d-flex align-items-center'>
             <TimeIntervalInput
-              interval={existingWaitForTime?.trigger_body?.wait_for}
+              interval={stageData.trigger?.trigger_body?.wait_for}
               onIntervalChange={(interval) => {
                 handleOnChange('trigger', {
                   trigger_body: {
