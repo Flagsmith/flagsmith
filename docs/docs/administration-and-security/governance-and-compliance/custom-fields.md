@@ -24,7 +24,7 @@ The following screenshot shows a custom field named "Ticket URL" that is display
 
 ![](/img/metadata/metadata-example.png)
 
-## Prerequisities
+## Prerequisites
 
 - To define custom fields, you must have administrator permissions for the relevant project.
 - To update the values of custom fields, you must have edit permissions for the specific entity.

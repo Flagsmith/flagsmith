@@ -297,7 +297,7 @@ These keys are secret and should not be shared.
 Management API keys are used to interact with the Flagsmith API directly. These keys can be used in the following
 situations:
 
-- If you want to work with Flagsmith programatically, for example when creating and deleting Environments as part of a
+- If you want to work with Flagsmith programmatically, for example when creating and deleting Environments as part of a
   CI/CD process.
 - When using the [Terraform Provider](/third-party-integrations/ci-cd/terraform).
 
