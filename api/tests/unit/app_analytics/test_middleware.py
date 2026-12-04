@@ -10,13 +10,6 @@ from app_analytics.models import Resource
 from tests.types import EnableFeaturesFixture
 
 
-@pytest.fixture(autouse=True)
-def edge_control_plane_not_installed(settings: SettingsWrapper) -> None:
-    # Keep these tests hermetic: whether the private edge_control_plane app
-    # is installed in the test environment must not change middleware wiring.
-    settings.EDGE_CONTROL_PLANE_INSTALLED = False
-
-
 @pytest.mark.parametrize(
     "path, resource_name",
     [
@@ -176,9 +169,9 @@ def test_api_usage_middleware__deployment_type__edge_proxy_request_verified_only
 
     # Then the verifier is wired only where the proxy reports usage
     # itself: a non-SaaS deployment with the edge_control_plane app installed
-    assert middleware.is_valid_edge_proxy_request is (
-        is_valid_edge_proxy_request if expect_wired else None
-    )
+    assert (
+        middleware.is_valid_edge_proxy_request is is_valid_edge_proxy_request
+    ) is expect_wired
 
 
 @pytest.mark.parametrize("is_verified_proxy_request", [True, False])
