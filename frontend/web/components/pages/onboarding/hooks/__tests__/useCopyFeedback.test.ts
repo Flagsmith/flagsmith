@@ -26,13 +26,15 @@ afterEach(() => {
 })
 
 describe('useCopyFeedback', () => {
-  it('resolves true and flashes copied when the write succeeds', async () => {
+  it('resolves true and flashes copied for the duration when the write succeeds', async () => {
     copyToClipboard.mockResolvedValue(undefined)
     const { copy } = useCopyFeedback()
 
     expect(await copy('npm i')).toBe(true)
 
-    expect(setCopied).toHaveBeenCalledWith(true)
+    expect(setCopied).toHaveBeenLastCalledWith(true)
+    jest.advanceTimersByTime(1500)
+    expect(setCopied).toHaveBeenLastCalledWith(false)
   })
 
   it('resolves false and leaves copied off when the write fails', async () => {
