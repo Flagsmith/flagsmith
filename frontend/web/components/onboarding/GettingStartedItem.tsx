@@ -27,13 +27,12 @@ const GettingStartedItem: FC<GettingStartedItemType> = (data) => {
     : _complete
 
   const onCTAClick = () => {
-    if (data.disabledMessage) {
+    if (data.disabledMessage || !data.name) {
       return
     }
-
     API.trackEvent({ 'category': 'GettingStarted', 'event': data.name })
 
-    if (data.name && profile) {
+    if (profile) {
       updateProfile({
         tasks: (profile.onboarding?.tasks || []).concat({
           name: data.name,
