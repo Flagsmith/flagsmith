@@ -23,7 +23,8 @@ const FeatureCodeReferencesContainer: React.FC<
   })
   const { hasIntegration: hasGithubIntegration, organisationId } =
     useHasGithubIntegration()
-  const { hasIntegration: hasGitlabIntegration } = useHasGitLabIntegration()
+  const { hasIntegration: hasGitlabIntegration } =
+    useHasGitLabIntegration(projectId)
 
   const codeReferencesByRepo = useMemo(
     () =>
