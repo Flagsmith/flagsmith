@@ -55,7 +55,9 @@ export const parseReplayRules = (value: unknown): ReplayRules => {
       ? entryPages
       : DEFAULT_REPLAY_RULES.entryPages,
     newUserDays:
-      typeof newUserDays === 'number' && newUserDays >= 0
+      typeof newUserDays === 'number' &&
+      Number.isFinite(newUserDays) &&
+      newUserDays >= 0
         ? newUserDays
         : DEFAULT_REPLAY_RULES.newUserDays,
   }

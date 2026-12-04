@@ -139,7 +139,8 @@ const App = class extends Component {
   }
 
   updateSessionReplay = () => {
-    if (!this.updateReplay) {
+    // Wait for the remote config, or a disabled session_replay is ignored
+    if (!this.updateReplay || this.props.isLoading) {
       return
     }
     this.updateReplay({

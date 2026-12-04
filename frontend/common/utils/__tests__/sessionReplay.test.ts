@@ -74,6 +74,7 @@ describe('parseReplayRules', () => {
     ${{}}                        | ${DEFAULT_REPLAY_RULES}
     ${{ newUserDays: -1 }}       | ${DEFAULT_REPLAY_RULES}
     ${{ newUserDays: '3' }}      | ${DEFAULT_REPLAY_RULES}
+    ${{ newUserDays: Infinity }} | ${DEFAULT_REPLAY_RULES}
     ${{ entryPages: ['/', 1] }}  | ${DEFAULT_REPLAY_RULES}
     ${{ enabled: 'no' }}         | ${DEFAULT_REPLAY_RULES}
     ${{ newUserDays: 3 }}        | ${{ ...DEFAULT_REPLAY_RULES, newUserDays: 3 }}
