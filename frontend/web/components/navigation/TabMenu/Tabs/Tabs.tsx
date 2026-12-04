@@ -10,15 +10,18 @@ import React, {
 import ModalHR from 'components/modals/ModalHR'
 import Utils from 'common/utils/utils'
 import { useHistory } from 'react-router-dom'
-import TabButton from './TabButton'
-import { TabItemProps } from './TabItem'
-import TabLabel from './TabLabel'
+import TabButton from 'components/navigation/TabMenu/TabButton'
+import { TabItemProps } from 'components/navigation/TabMenu/TabItem'
+import TabLabel from 'components/navigation/TabMenu/TabLabel'
 
 import classNames from 'classnames'
 import DropdownMenu, { DropdownMenuItem } from 'components/base/DropdownMenu'
 import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import { useOverflowVisibleCount } from 'common/hooks/useOverflowVisibleCount'
+import { useBreakpoint } from 'common/hooks/useBreakpoint'
+import { useTabScroller } from 'components/navigation/TabMenu/useTabScroller'
+import './Tabs.scss'
 
 // Room for the "More tabs" button, with some spare
 const OVERFLOW_BUTTON_WIDTH = 48
@@ -61,7 +64,10 @@ const Tabs: React.FC<TabsProps> = ({
   const [internalValue, setInternalValue] = useState(0)
   const routerHistory = useHistory() || history
 
-  const disableOverflow = theme === 'pill'
+  const isPhone = useBreakpoint('isPhone')
+  // Phones scroll the tabs sideways instead of hiding some behind a menu
+  const scrollTabs = isPhone && theme === 'tab'
+  const disableOverflow = theme === 'pill' || scrollTabs
   let value = uncontrolled ? internalValue : propValue
   if (urlParam) {
     const tabParam = Utils.fromParam()[urlParam]
@@ -89,6 +95,8 @@ const Tabs: React.FC<TabsProps> = ({
     outerContainerRef,
   })
 
+  useTabScroller(itemsContainerRef, scrollTabs, value)
+
   const visible = useMemo(
     // Disable overflow for pill tabs
     () => (disableOverflow ? tabChildren : tabChildren.slice(0, visibleCount)),
@@ -98,7 +106,9 @@ const Tabs: React.FC<TabsProps> = ({
     () => (disableOverflow ? [] : tabChildren.slice(visibleCount)),
     [tabChildren, visibleCount, disableOverflow],
   )
-  const canGrow = !isMeasuring && visibleCount === tabChildren.length
+  // Growing tabs would shrink to fit instead of scrolling
+  const canGrow =
+    !scrollTabs && !isMeasuring && visibleCount === tabChildren.length
   const hasOverflow = overflow.length > 0 && !isMeasuring
   const tabLabelOf = (child: ReactElement<TabItemProps>) =>
     String(child.props.tabLabelString || child.props.tabLabel)
@@ -135,6 +145,7 @@ const Tabs: React.FC<TabsProps> = ({
           ref={itemsContainerRef}
           className={classNames('d-flex align-items-center flex-1 gap-2', {
             'opacity-0': isMeasuring,
+            'tabs-nav__scroller': scrollTabs,
           })}
         >
           {(isMeasuring ? tabChildren : visible).map((child, i) => {
