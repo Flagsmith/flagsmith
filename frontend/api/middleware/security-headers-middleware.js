@@ -1,7 +1,6 @@
 const helmet = require('helmet')
 const googleSources = require('./google-domains')
-
-const hubspotFormsSources = ['perf-eu1.hsforms.com', 'forms-eu1.hsforms.com']
+const hubspotSources = require('./hubspot-domains')
 
 const sentrySecurityReportUri = (sentryDsn, release) => {
   const { host, pathname, protocol, username } = new URL(sentryDsn)
@@ -17,6 +16,9 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
   helmet.contentSecurityPolicy({
     directives: {
       baseUri: ["'self'"],
+      childSrc: [
+        ...hubspotSources.childSrc, // HubSpot
+      ],
       connectSrc: [
         "'self'",
         'api.flagsmith.com', // Flagsmith API
@@ -30,10 +32,7 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
         'diagnostics.prod.eu-central-1.amplitude.com', // Amplitude SDK diagnostics
         'o486744.ingest.sentry.io', // Sentry error reports
         'api.reo.dev', // Reo.dev visitor tracking
-        'api-eu1.hubapi.com', // HubSpot forms and ads pixel API
-        'api-eu1.hubspot.com', // HubSpot support chat
-        'cta-eu1.hubspot.com', // HubSpot calls-to-action
-        ...hubspotFormsSources, // HubSpot forms
+        ...hubspotSources.connectSrc, // HubSpot
         'flagsmith.chargebeestaticv2.com', // Chargebee.js static assets
         ...googleSources.connectSrc, // Google
         '*.ads.linkedin.com', // LinkedIn Insight Tag
@@ -46,7 +45,7 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
       ],
       frameAncestors: ["'none'"],
       frameSrc: [
-        'app-eu1.hubspot.com', // HubSpot support chat
+        ...hubspotSources.frameSrc, // HubSpot
         'headway-widget.net', // Headway changelog widget
         'js.chargebee.com', // Chargebee.js payment components
         'flagsmith.chargebee.com', // Chargebee checkout and billing portal
@@ -57,8 +56,7 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
       imgSrc: [
         "'self'",
         'data:',
-        'track-eu1.hubspot.com', // HubSpot tracking pixel
-        ...hubspotFormsSources, // HubSpot forms
+        ...hubspotSources.imgSrc, // HubSpot
         'cb-invoice-logos-prod.s3.us-east-1.amazonaws.com', // Chargebee logos
         '*.hcaptcha.com', // Chargebee checkout bot detection
         ...googleSources.imgSrc, // Google
@@ -72,13 +70,7 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
         : null,
       scriptSrc: [
         "'self'",
-        'js-eu1.hs-scripts.com', // HubSpot tracking code loader
-        'js-eu1.hs-analytics.net', // HubSpot analytics
-        'js-eu1.hs-banner.com', // HubSpot cookie banner
-        'js-eu1.usemessages.com', // HubSpot support chat
-        'js-eu1.hubspot.com', // HubSpot calls-to-action
-        'js-eu1.hsforms.net', // HubSpot contact sales form
-        'js-eu1.hsadspixel.net', // HubSpot ads pixel
+        ...hubspotSources.scriptSrc, // HubSpot
         'static.reo.dev', // Reo.dev visitor tracking
         'cdn.headwayapp.co', // Headway changelog widget
         'assets0.headwayapp.co', // Headway changelog widget
@@ -90,6 +82,7 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
       ],
       styleSrc: [
         "'self'",
+        ...hubspotSources.styleSrc, // HubSpot
         'js.chargebee.com', // Chargebee.js checkout and billing portal
         ...googleSources.styleSrc, // Google
         "'unsafe-inline'",
