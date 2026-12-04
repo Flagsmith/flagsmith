@@ -8,7 +8,7 @@ type CodePlaceholderProps = {
   className?: string
 }
 
-// Stands in for code that needs the environment key, while setup creates it.
+// Shown in place of code while setup creates the environment key.
 const CodePlaceholder: FC<CodePlaceholderProps> = ({ className, widths }) => (
   <div
     className={cn('d-flex flex-column gap-2', className)}

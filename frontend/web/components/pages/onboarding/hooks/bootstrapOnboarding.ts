@@ -126,10 +126,9 @@ async function createOnboardingTag(
   }
 }
 
-// Fresh project: nothing to look up, so create only what the page needs with
-// as few sequential round trips as possible. The flag waits for Development
-// because a feature created alongside an environment can miss its state there.
-// Production comes after the flag, off the critical path, and copies its state.
+// New project: create what the page needs in as few round trips as possible.
+// The flag waits for Development: a feature created alongside an environment
+// can miss its state there. Production comes last and gets the flag's defaults.
 async function setUpNewProject(
   store: Store,
   organisationId: number,
@@ -158,8 +157,7 @@ async function setUpNewProject(
     tags: tag ? [tag.id] : undefined,
   })
   API.trackEvent(Constants.events.CREATE_FIRST_FEATURE)
-  // Not awaited: the page only needs Development.
-  // A missing Production environment doesn't block onboarding, but is reported.
+  // Not awaited: the page only needs Development. A failure is only reported.
   createEnvironment(store, project.id, PROD_ENVIRONMENT_NAME).catch((error) =>
     Sentry.captureException(error),
   )

@@ -4,7 +4,7 @@ import cn from 'classnames'
 type SkeletonVariant = 'text' | 'badge' | 'circle'
 
 type SkeletonProps = HTMLAttributes<HTMLElement> & {
-  // span for placeholders inside phrasing content, e.g. a sentence in a <p>
+  // span, for a placeholder inside a sentence
   as?: 'div' | 'span'
   width?: number | string
   height?: number | string
