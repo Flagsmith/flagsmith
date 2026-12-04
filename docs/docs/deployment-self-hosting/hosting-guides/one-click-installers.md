@@ -1,6 +1,6 @@
 ---
 title: "One-Click Installers"
-description: "A dedicated page for the Deploy to options (DigitalOcean, Render, Railway) and guides for Fly.io and Caprover."
+description: "A dedicated page for the Deploy to options (DigitalOcean, Render, Railway, Weeny Cloud) and guides for Fly.io and Caprover."
 sidebar_position: 4
 ---
 
