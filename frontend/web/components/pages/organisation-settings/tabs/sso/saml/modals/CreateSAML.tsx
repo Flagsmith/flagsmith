@@ -334,14 +334,16 @@ const CreateSAML: FC<CreateSAML> = ({ organisationId, samlName }) => {
         />
         <div className='text-right'>
           <Button
-            disabled={!ipdAttributeName}
+            disabled={!ipdAttributeName || !data?.id}
             className='text-right'
             onClick={() => {
+              // A mapping needs a saved configuration to belong to.
+              if (!data?.id) return
               CreateSamlAttributeMapping({
                 body: {
                   django_attribute_name: djangoAttributeName?.value ?? '',
                   idp_attribute_name: ipdAttributeName,
-                  saml_configuration: data?.id,
+                  saml_configuration: data.id,
                 },
               })
             }}
