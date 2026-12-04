@@ -6,7 +6,7 @@ import { useRouteContext } from 'components/providers/RouteContext'
 import { getTags } from 'common/services/useTag'
 import { useProjectEnvironments } from 'common/hooks/useProjectEnvironments'
 import API from 'project/api'
-import AccountStore from 'common/stores/account-store'
+import { useCurrentOrganisation } from 'common/hooks/useCurrentOrganisation'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
@@ -33,6 +33,7 @@ const IdentityPage: FC = () => {
   const dispatch = useAppDispatch()
   const { environmentId, id } = useRouteMatch<RouteParams>().params
   const history = useHistory()
+  const organisation = useCurrentOrganisation()
   const { projectId } = useRouteContext()
   const identitiesUrl = `/project/${projectId}/environment/${environmentId}/identities`
 
@@ -71,8 +72,6 @@ const IdentityPage: FC = () => {
       </div>
     )
   }
-
-  const organisation = AccountStore.getOrganisation()
 
   return (
     <div className='app-container container'>

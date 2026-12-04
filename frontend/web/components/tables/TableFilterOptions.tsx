@@ -1,5 +1,4 @@
-import Row from 'components/base/grid/Row'
-import React, { FC, ReactNode, useMemo, useState } from 'react'
+import React, { ReactNode, useMemo, useState } from 'react'
 import classNames from 'classnames'
 import TableFilter from './TableFilter'
 import TableFilterItem from './TableFilterItem'
@@ -7,29 +6,33 @@ import Input from 'components/base/forms/Input'
 import Utils from 'common/utils/utils'
 import { BodyText } from 'components/base/typography'
 
-type TableFilterOptionsType = {
+type TableFilterOption<T> = { label: string; value: T; subtitle?: string }
+
+type SingleSelection<T> = {
+  multiple?: false
+  value: T
+  onChange: (value: T) => void | Promise<void>
+}
+
+type MultipleSelection<T> = {
+  multiple: true
+  value: T[]
+  onChange: (value: T[]) => void | Promise<void>
+}
+
+type TableFilterOptionsType<T extends string | number> = {
   title: ReactNode
   label?: string
   className?: string
   isLoading?: boolean
-  options: { label: string; value: string | number; subtitle?: string }[]
-  onChange: (value: string | string[]) => void | Promise<void>
-  value: (string | number) | (string | number)[]
-  multiple?: boolean
+  options: TableFilterOption<T>[]
   showSearch?: boolean
-}
+} & (SingleSelection<T> | MultipleSelection<T>)
 
-const TableFilterOptions: FC<TableFilterOptionsType> = ({
-  className,
-  isLoading,
-  label,
-  multiple,
-  onChange,
-  options,
-  showSearch,
-  title,
-  value,
-}) => {
+const TableFilterOptions = <T extends string | number>(
+  props: TableFilterOptionsType<T>,
+) => {
+  const { className, isLoading, label, options, showSearch, title } = props
   const [filter, setFilter] = useState('')
 
   const filteredOptions = useMemo(() => {
@@ -77,25 +80,22 @@ const TableFilterOptions: FC<TableFilterOptionsType> = ({
                   title={v.label}
                   subtitle={v.subtitle}
                   onClick={() => {
-                    if (!multiple) {
-                      close()
-                    }
-                    if (multiple) {
-                      if ((value || []).includes(v.value)) {
-                        onChange(
-                          ((value as string[]) || []).filter(
-                            (item) => item !== v.value,
-                          ),
-                        )
-                      } else {
-                        onChange(((value as string[]) || []).concat([v.value]))
-                      }
+                    if (props.multiple) {
+                      const selected = props.value || []
+                      props.onChange(
+                        selected.includes(v.value)
+                          ? selected.filter((item) => item !== v.value)
+                          : selected.concat([v.value]),
+                      )
                     } else {
-                      onChange(v.value)
+                      close()
+                      props.onChange(v.value)
                     }
                   }}
                   isActive={
-                    multiple ? value?.includes(v.value) : value === v.value
+                    props.multiple
+                      ? !!props.value?.includes(v.value)
+                      : props.value === v.value
                   }
                 />
               ))}

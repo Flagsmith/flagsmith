@@ -5,7 +5,6 @@ import API from 'project/api'
 import { matchPath } from 'react-router-dom'
 import sortBy from 'lodash/sortBy'
 import flagsmith from '@flagsmith/flagsmith'
-import dataRelay from 'data-relay'
 import Project from 'common/project'
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
@@ -451,14 +450,6 @@ export const createOrganisation =
           res.id,
         )
         persistUser()
-        const relayEventKey = Utils.getFlagsmithValue('relay_events_key')
-        if (
-          Utils.getFlagsmithHasFeature('relay_events_key') &&
-          typeof relayEventKey === 'string' &&
-          relayEventKey
-        ) {
-          dataRelay.sendEvent(account().user, { apiKey: relayEventKey })
-        }
       }
       dispatch(accountActions.accountSaved(res.id))
       const conversionId = Project.linkedinConversionId

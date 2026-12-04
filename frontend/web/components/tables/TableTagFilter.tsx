@@ -1,4 +1,5 @@
 import Select from 'components/Select'
+import { CSSObjectWithLabel } from 'react-select'
 import Row from 'components/base/grid/Row'
 import React, { FC, useMemo, useState } from 'react'
 import TableFilter from './TableFilter'
@@ -38,10 +39,7 @@ const TableTagFilter: FC<TableFilterType> = ({
   value,
 }) => {
   const [filter, setFilter] = useState('')
-  const { data } = useGetTagsQuery(
-    { projectId: `${projectId}` },
-    { skip: !projectId },
-  )
+  const { data } = useGetTagsQuery({ projectId }, { skip: !projectId })
 
   const isFeatureHealthEnabled = Utils.getFlagsmithHasFeature('feature_health')
   const flagGatedTags = useMemo(() => {
@@ -75,7 +73,7 @@ const TableTagFilter: FC<TableFilterType> = ({
             <Select
               size='select-xxsm'
               styles={{
-                control: (base) => ({
+                control: (base: CSSObjectWithLabel) => ({
                   ...base,
                   height: 18,
                 }),
