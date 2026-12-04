@@ -3,6 +3,7 @@ import Icon from 'components/icons/Icon'
 import Button from 'components/base/forms/Button'
 import Format from 'common/utils/format'
 import Constants from 'common/constants'
+import { goTo } from 'common/history'
 
 interface ErrorMessageProps {
   error?: any
@@ -64,7 +65,7 @@ const ErrorMessage: React.FC<ErrorMessageProps> = ({
         <Button
           className='btn ml-3'
           onClick={() => {
-            document.location.replace(Constants.getUpgradeUrl())
+            goTo(Constants.getUpgradeUrl())
           }}
         >
           Upgrade plan

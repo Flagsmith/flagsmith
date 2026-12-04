@@ -1,5 +1,4 @@
 import React, { FC, ReactNode } from 'react'
-import history from 'common/history'
 import { useChargebeeCheckout } from './hooks'
 
 type PaymentButtonProps = {
@@ -23,7 +22,8 @@ export const PaymentButton: FC<PaymentButtonProps> = ({
   const { isLoading, openCheckout } = useChargebeeCheckout({
     onSuccess: isDisableAccount
       ? () => {
-          history.push('/organisations')
+          // A full load fetches the unblocked organisation again
+          window.location.href = '/organisations'
         }
       : undefined,
     organisationId,

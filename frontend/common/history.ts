@@ -5,4 +5,13 @@ import Project from './project'
 // such as a store, can navigate without reloading the page
 const history = createBrowserHistory({ basename: Project.basename || '' })
 
+// In-app paths go through the router, anything else loads the page
+export const goTo = (url: string) => {
+  if (url.startsWith('/')) {
+    history.push(url)
+  } else {
+    document.location.assign(url)
+  }
+}
+
 export default history
