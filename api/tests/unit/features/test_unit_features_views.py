@@ -2758,6 +2758,51 @@ def test_create_feature__duplicate_mv_option_keys__returns_400(
     ]
 
 
+def test_update_feature__new_mv_option_reuses_retained_key__returns_400(
+    admin_client_new: APIClient,
+    project: Project,
+    feature: Feature,
+) -> None:
+    # Given
+    existing_option = MultivariateFeatureOption.objects.create(
+        feature=feature,
+        type="unicode",
+        string_value="existing-value",
+        default_percentage_allocation=0,
+        key="variant_a",
+    )
+    data = {
+        "multivariate_options": [
+            {
+                "id": existing_option.id,
+                "type": "unicode",
+                "string_value": "existing-value",
+                "default_percentage_allocation": 0,
+            },
+            {
+                "type": "unicode",
+                "string_value": "new-value",
+                "default_percentage_allocation": 0,
+                "key": "variant_a",
+            },
+        ]
+    }
+    url = reverse(
+        "api-v1:projects:project-features-detail", args=[project.id, feature.id]
+    )
+
+    # When
+    response = admin_client_new.patch(
+        url, data=json.dumps(data), content_type="application/json"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["multivariate_options"] == [
+        "Multivariate option keys must be unique."
+    ]
+
+
 def test_get_feature_by_uuid__existing_feature__returns_200(
     admin_client_new: APIClient,
     project: Project,
