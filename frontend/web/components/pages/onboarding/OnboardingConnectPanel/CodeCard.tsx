@@ -33,9 +33,10 @@ const CodeCard: FC<CodeCardProps> = ({
           size='small'
           className='ms-auto'
           aria-label={copyLabel}
-          onClick={() => {
-            copy(code)
-            onCopy?.()
+          onClick={async () => {
+            if (await copy(code)) {
+              onCopy?.()
+            }
           }}
         >
           <span
