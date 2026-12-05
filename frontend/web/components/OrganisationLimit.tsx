@@ -7,14 +7,17 @@ import { useGetOrganisationUsageQuery } from 'common/services/useOrganisationUsa
 import Icon from './icons/Icon'
 import { Button } from './base/forms/Button'
 import Constants from 'common/constants'
+import Tooltip from './Tooltip'
 
 type OrganisationLimitType = {
   id: string
+  isAdmin?: boolean
   organisationPlan: string
 }
 
 const OrganisationLimit: FC<OrganisationLimitType> = ({
   id,
+  isAdmin,
   organisationPlan,
 }) => {
   let body = { organisationId: id }
@@ -57,19 +60,31 @@ const OrganisationLimit: FC<OrganisationLimitType> = ({
             Your organisation has exceeded its API usage quota{' '}
             {`(${alertMaxApiCallsText}).`}{' '}
             {Utils.getPlanName(organisationPlan) === 'Free' ? (
-              <b>Please upgrade your plan to continue receiving service.</b>
+              <b>
+                {isAdmin
+                  ? 'Please upgrade your plan to continue receiving service.'
+                  : 'Ask an organisation admin to upgrade to continue receiving service.'}
+              </b>
             ) : (
               <b>Automated billing for the overages may apply.</b>
             )}
           </div>
-          <Button
-            className='btn ml-3'
-            onClick={() => {
-              document.location.replace(Constants.upgradeURL)
-            }}
+          <Tooltip
+            plainText
+            title={
+              <Button
+                className='btn ml-3'
+                disabled={!isAdmin}
+                onClick={() => {
+                  document.location.replace(Constants.getUpgradeUrl('usage'))
+                }}
+              >
+                Upgrade plan
+              </Button>
+            }
           >
-            Upgrade plan
-          </Button>
+            {isAdmin ? null : 'Contact your organisation admin to upgrade'}
+          </Tooltip>
         </Row>
       </div>
     )
