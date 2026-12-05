@@ -294,6 +294,27 @@ def test_send_audit_log_event_to_dynatrace__environment_dynatrace_config__calls_
     )
 
 
+def test_send_audit_log_event_to_dynatrace__null_base_url__skips_delivery(
+    mocker: MockerFixture,
+    environment: Environment,
+) -> None:
+    # Given
+    DynatraceConfiguration.objects.create(
+        base_url=None, api_key="api_123", environment=environment
+    )
+    track_event_mock = mocker.patch("audit.signals._track_event_async")
+
+    # When
+    audit_log = AuditLog.objects.create(
+        environment=environment,
+        related_object_type=RelatedObjectType.FEATURE.name,
+    )
+
+    # Then
+    assert AuditLog.objects.filter(pk=audit_log.pk).exists()
+    track_event_mock.assert_not_called()
+
+
 @responses.activate
 def test_send_audit_log_event_to_dynatrace__environment_feature_version__sends_expected_payload(
     feature: Feature,
@@ -315,7 +336,7 @@ def test_send_audit_log_event_to_dynatrace__environment_feature_version__sends_e
 
     responses.add(
         method=responses.POST,
-        url=f"{base_url}{EVENTS_API_URI}?api-token={api_key}",
+        url=f"{base_url}/{EVENTS_API_URI}?api-token={api_key}",
         status=201,
         json={
             "reportCount": 1,
