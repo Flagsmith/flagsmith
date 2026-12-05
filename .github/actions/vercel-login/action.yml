@@ -1,0 +1,57 @@
+name: Vercel login
+description: |
+  Exchange the workflow's GitHub OIDC token for a short-lived Vercel
+  access token, so deploys do not depend on a team member's personal
+  access token.
+
+  Vercel ship login actions for the Container Registry and Turborepo but
+  not for CLI deploys, so the exchange is done here. Replace this with
+  their action once one exists.
+
+outputs:
+  token:
+    description: Short-lived Vercel access token
+    value: ${{ steps.exchange.outputs.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Request a GitHub OIDC token
+      id: oidc
+      uses: actions/github-script@v9
+      with:
+        # Default audience is https://github.com/<owner>, which the Vercel
+        # OIDC policies pin alongside the repository and the project.
+        script: |
+          const token = await core.getIDToken()
+          core.setSecret(token)
+          core.setOutput('token', token)
+
+    - name: Exchange it for a Vercel access token
+      id: exchange
+      shell: bash
+      env:
+        GITHUB_OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
+        # Built-in "Vercel CLI" app. Which repository, project and command a
+        # token is good for is decided by the team's OIDC policies, managed
+        # with `vercel oidc-policies`.
+        VERCEL_CLI_CLIENT_ID: cl_HYyOPBNtFMfHhaUn9L4QPfTZz6TP47bp
+        VERCEL_TEAM: flagsmith
+      run: |
+        response=$(curl -sS -X POST https://api.vercel.com/login/oauth/token \
+          --data 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
+          --data 'subject_token_type=urn:ietf:params:oauth:token-type:id_token' \
+          --data 'requested_token_type=urn:ietf:params:oauth:token-type:access_token' \
+          --data-urlencode "client_id=$VERCEL_CLI_CLIENT_ID" \
+          --data-urlencode "team_id_or_slug=$VERCEL_TEAM" \
+          --data-urlencode "subject_token=$GITHUB_OIDC_TOKEN")
+
+        token=$(jq -r '.access_token // empty' <<<"$response")
+        if [ -z "$token" ]; then
+          # Carries Vercel's reason, e.g. that no policy matched this workflow.
+          echo "::error::Vercel token exchange failed: $response"
+          exit 1
+        fi
+
+        echo "::add-mask::$token"
+        echo "token=$token" >> "$GITHUB_OUTPUT"
