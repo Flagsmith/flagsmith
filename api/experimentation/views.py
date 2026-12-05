@@ -877,7 +877,11 @@ class SDKExperimentationEventsView(APIView):
             "config", flat=True
         ).first()
         if not (config and is_flagsmith_database_config(config)):
-            raise NotFound("This environment does not store events in Flagsmith.")
+            raise NotFound(
+                "This environment does not store events in Flagsmith. "
+                "Enable experiment storage for this environment in "
+                "Environment Settings > Warehouse."
+            )
         batch = SDKExperimentationEventBatchSerializer(data=request.data)
         if not batch.is_valid():
             return Response(
