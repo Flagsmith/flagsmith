@@ -9,6 +9,10 @@ import Constants from 'common/constants'
 import { TagStrategy } from 'common/types/responses'
 import TagContent from 'components/tags/TagContent'
 import { BodyText } from 'components/base/typography'
+import {
+  isSpecialFilterItemVisible,
+  isTagMatchingFilter,
+} from './tagFilterHelpers'
 
 type TableFilterType = {
   projectId: number
@@ -50,11 +54,22 @@ const TableTagFilter: FC<TableFilterType> = ({
     return tags
   }, [data, isFeatureHealthEnabled, excludeTag])
 
+  const search = filter.trim().toLowerCase()
+  const isArchivedVisible = isSpecialFilterItemVisible('archived', filter)
+  const isUntaggedVisible = isSpecialFilterItemVisible('untagged', filter)
+
   const filteredTags = useMemo(() => {
-    return filter
-      ? flagGatedTags?.filter((v) => v.label.toLowerCase().includes(filter))
+    return search
+      ? flagGatedTags?.filter((v) => isTagMatchingFilter(v.label, filter))
       : flagGatedTags?.filter((tag) => tag)
-  }, [flagGatedTags, filter])
+  }, [flagGatedTags, search, filter])
+
+  const hasMatches =
+    filteredTags === undefined ||
+    filteredTags.length > 0 ||
+    isArchivedVisible ||
+    isUntaggedVisible
+
   const length = (value?.length || 0) + (showArchived ? 1 : 0)
   return (
     <div className={isLoading ? 'disabled' : ''}>
@@ -110,52 +125,56 @@ const TableTagFilter: FC<TableFilterType> = ({
               search
             />
           </div>
-          {filteredTags?.length === 0 && (
+          {!hasMatches && (
             <BodyText muted className='text-center'>
               No tags
             </BodyText>
           )}
           <div className='table-filter-list'>
-            <TableFilterItem
-              onClick={() => {
-                if (!isLoading) {
-                  onToggleArchived(!showArchived)
+            {isArchivedVisible && (
+              <TableFilterItem
+                onClick={() => {
+                  if (!isLoading) {
+                    onToggleArchived(!showArchived)
+                  }
+                }}
+                isActive={showArchived}
+                title={
+                  <Row className='overflow-hidden'>
+                    <Tag
+                      isDot
+                      selected={showArchived}
+                      className='px-2 py-2 mr-1'
+                      tag={Constants.archivedTag}
+                    />
+                    <div className='ml-2 text-overflow'>archived</div>
+                  </Row>
                 }
-              }}
-              isActive={showArchived}
-              title={
-                <Row className='overflow-hidden'>
-                  <Tag
-                    isDot
-                    selected={showArchived}
-                    className='px-2 py-2 mr-1'
-                    tag={Constants.archivedTag}
-                  />
-                  <div className='ml-2 text-overflow'>archived</div>
-                </Row>
-              }
-            />
-            <TableFilterItem
-              onClick={() => {
-                if (value?.includes('')) {
-                  onChange((value || []).filter((v) => v !== ''))
-                } else {
-                  onChange((value || []).concat(['']))
+              />
+            )}
+            {isUntaggedVisible && (
+              <TableFilterItem
+                onClick={() => {
+                  if (value?.includes('')) {
+                    onChange((value || []).filter((v) => v !== ''))
+                  } else {
+                    onChange((value || []).concat(['']))
+                  }
+                }}
+                isActive={value?.includes('')}
+                title={
+                  <Row className='overflow-hidden'>
+                    <Tag
+                      isDot
+                      selected={value?.includes('')}
+                      className='px-2 py-2 mr-1'
+                      tag={Constants.untaggedTag}
+                    />
+                    <div className='ml-2 text-overflow'>untagged</div>
+                  </Row>
                 }
-              }}
-              isActive={value?.includes('')}
-              title={
-                <Row className='overflow-hidden'>
-                  <Tag
-                    isDot
-                    selected={value?.includes('')}
-                    className='px-2 py-2 mr-1'
-                    tag={Constants.untaggedTag}
-                  />
-                  <div className='ml-2 text-overflow'>untagged</div>
-                </Row>
-              }
-            />
+              />
+            )}
             {filteredTags?.map((tag) => (
               <TableFilterItem
                 onClick={() => {
