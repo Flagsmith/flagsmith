@@ -24,6 +24,8 @@ const SdkBadge: FC<{ lang: SdkLang }> = ({ lang }) => {
 
 export type ConnectYourCodePanelProps = {
   environmentKey: string
+  // Setup still running: no environment key or flag yet.
+  loading?: boolean
   featureName: string
   onCopyInstall?: () => void
   onCopyWire?: () => void
@@ -35,6 +37,7 @@ export type ConnectYourCodePanelProps = {
 const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   environmentKey,
   featureName,
+  loading,
   onCopyInstall,
   onCopyWire,
 }) => {
@@ -95,6 +98,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
           code={sdkSnippet.wire}
           language={sdkSnippet.language}
           onCopy={onCopyWire}
+          loading={loading}
           copyLabel='Copy code snippet'
           headerLeft={<SdkBadge lang={sdkLang} />}
         />

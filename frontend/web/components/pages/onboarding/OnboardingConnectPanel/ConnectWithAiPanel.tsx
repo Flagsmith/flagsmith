@@ -2,12 +2,17 @@ import React, { FC } from 'react'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import Constants from 'common/constants'
+import CodePlaceholder from './CodePlaceholder'
 import { useCopyFeedback } from 'components/pages/onboarding/hooks/useCopyFeedback'
+
+const PROMPT_PLACEHOLDER_WIDTHS = ['70%', '90%', '55%']
 
 export type ConnectWithAiPanelProps = {
   environmentKey: string
   featureName: string
   onCopyPrompt?: () => void
+  // Setup still running: no environment key or flag yet.
+  loading?: boolean
 }
 
 // "Connect with AI" tab: an agent-agnostic prompt the user pastes into their
@@ -19,6 +24,7 @@ export type ConnectWithAiPanelProps = {
 const ConnectWithAiPanel: FC<ConnectWithAiPanelProps> = ({
   environmentKey,
   featureName,
+  loading,
   onCopyPrompt,
 }) => {
   const { copied, copy } = useCopyFeedback()
@@ -38,12 +44,20 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
         Paste this into your AI coding agent’s chat
       </span>
       <div className='bg-surface-muted p-3 d-flex align-items-start gap-3 rounded-md'>
-        <code className='onboarding-connect__prompt-text flex-fill'>
-          {aiPrompt}
-        </code>
+        {loading ? (
+          <CodePlaceholder
+            className='flex-fill'
+            widths={PROMPT_PLACEHOLDER_WIDTHS}
+          />
+        ) : (
+          <code className='onboarding-connect__prompt-text flex-fill'>
+            {aiPrompt}
+          </code>
+        )}
         <Button
           theme='outline'
           size='small'
+          disabled={loading}
           onClick={() => {
             copy(aiPrompt)
             onCopyPrompt?.()
@@ -65,7 +79,10 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
         <ul className='onboarding-connect__steps text-muted mt-2 mb-0'>
           <li>Detects your stack: language, framework and package manager.</li>
           <li>Installs the Flagsmith SDK and wires it into your code.</li>
-          <li>Uses your flag {featureName} and verifies it’s working.</li>
+          <li>
+            Uses your flag{featureName && ` ${featureName}`} and verifies it’s
+            working.
+          </li>
         </ul>
       </div>
     </>

@@ -3,6 +3,7 @@ import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import Highlight from 'components/Highlight'
 import { useCopyFeedback } from 'components/pages/onboarding/hooks/useCopyFeedback'
+import CodePlaceholder from './CodePlaceholder'
 
 export type CodeCardProps = {
   code: string
@@ -13,13 +14,18 @@ export type CodeCardProps = {
   onCopy?: () => void
   // Accessible name; the visible "Copy Code" label is identical on every card.
   copyLabel?: string
+  // Setup still running: no environment key yet.
+  loading?: boolean
 }
+
+const CODE_PLACEHOLDER_WIDTHS = ['60%', '85%', '45%', '70%']
 
 const CodeCard: FC<CodeCardProps> = ({
   code,
   copyLabel,
   headerLeft,
   language,
+  loading,
   onCopy,
 }) => {
   const { copied, copy } = useCopyFeedback()
@@ -33,6 +39,7 @@ const CodeCard: FC<CodeCardProps> = ({
           size='small'
           className='ms-auto'
           aria-label={copyLabel}
+          disabled={loading}
           onClick={() => {
             copy(code)
             onCopy?.()
@@ -47,9 +54,13 @@ const CodeCard: FC<CodeCardProps> = ({
           </span>
         </Button>
       </div>
-      <Highlight embedded forceExpanded className={language}>
-        {code}
-      </Highlight>
+      {loading ? (
+        <CodePlaceholder className='p-3' widths={CODE_PLACEHOLDER_WIDTHS} />
+      ) : (
+        <Highlight embedded forceExpanded className={language}>
+          {code}
+        </Highlight>
+      )}
     </div>
   )
 }
