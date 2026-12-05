@@ -7,6 +7,7 @@ import Constants from 'common/constants'
 import { IonIcon } from '@ionic/react'
 import { documents, lockClosed } from 'ionicons/icons'
 import classNames from 'classnames'
+import { Link } from 'react-router-dom'
 import API from 'project/api'
 
 type PlanBasedBannerType = {
@@ -198,19 +199,29 @@ const PlanBasedBanner: FC<PlanBasedBannerType> = ({ children, ...props }) => {
           : Utils.getPlanName(requiredPlan ?? Utils.getRequiredPlan(feature))}
       </>
     )
+    if (!badgeAsLink) {
+      return (
+        <div>
+          <span className={badgeClassName}>{badgeContent}</span>
+        </div>
+      )
+    }
+    const linkClassName = classNames(badgeClassName, 'cursor-pointer')
     return (
       <div>
-        {badgeAsLink ? (
+        {Utils.isSaas() ? (
+          <Link to={planUrl} className={linkClassName}>
+            {badgeContent}
+          </Link>
+        ) : (
           <a
             href={planUrl}
-            target={Utils.isSaas() ? undefined : '_blank'}
-            className={classNames(badgeClassName, 'cursor-pointer')}
+            target='_blank'
+            className={linkClassName}
             rel='noreferrer'
           >
             {badgeContent}
           </a>
-        ) : (
-          <span className={badgeClassName}>{badgeContent}</span>
         )}
       </div>
     )

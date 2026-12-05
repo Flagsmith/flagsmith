@@ -3,13 +3,12 @@ import './project/libs'
 import './project/api'
 import './project/project-components'
 import './styles/styles.scss'
-import { BrowserRouter as Router } from 'react-router-dom'
-import { createBrowserHistory } from 'history'
+import { Router } from 'react-router-dom'
+import history from 'common/history'
 import { createRoot } from 'react-dom/client'
 import ToastMessages from './project/toast'
 import routes from './routes'
 import Utils from 'common/utils/utils'
-import Project from 'common/project'
 import AccountStore from 'common/stores/account-store'
 import data from 'common/data/base/_data'
 import { isPendingAuthorisation } from 'common/utils/pendingAuthorisation'
@@ -86,10 +85,6 @@ function isPublicURL() {
 }
 
 setTimeout(() => {
-  const browserHistory = createBrowserHistory({
-    basename: Project.basename || '',
-  })
-
   // redirect before login
   if (!isPublicURL() && !AccountStore.getUser()) {
     // A consent request already waiting outranks the page being loaded. A
@@ -100,7 +95,7 @@ setTimeout(() => {
         document.location.pathname + (document.location.search || ''),
       )
     }
-    browserHistory.push(
+    history.push(
       `/?redirect=${encodeURIComponent(
         document.location.pathname + (document.location.search || ''),
       )}`,
@@ -108,7 +103,7 @@ setTimeout(() => {
   }
 
   const root = createRoot(rootElement)
-  root.render(<Router basename={Project.basename || ''}>{routes}</Router>)
+  root.render(<Router history={history}>{routes}</Router>)
 }, 1)
 
 // Setup for toast messages

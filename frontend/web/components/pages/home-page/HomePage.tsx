@@ -22,7 +22,8 @@ import InfoMessage from 'components/InfoMessage'
 import OnboardingPage from 'components/pages/OnboardingPage'
 import isFreeEmailDomain from 'common/utils/isFreeEmailDomain'
 import InputGroup from 'components/base/forms/InputGroup'
-import { Link } from 'react-router-dom'
+import { Link as RouterLink } from 'react-router-dom'
+import Link from 'components/base/link/Link'
 import Project from 'common/project'
 import API from 'project/api'
 import Utils from 'common/utils/utils'
@@ -439,11 +440,14 @@ const HomePage: React.FC = () => {
                       To join an organisation please contact your administrator
                       for an invite link.
                       <div>
-                        <Link id='existing-member-btn' to={`/login${redirect}`}>
+                        <RouterLink
+                          id='existing-member-btn'
+                          to={`/login${redirect}`}
+                        >
                           <Button theme='text' className='mt-2 pb-3 pt-2'>
                             Already a member?
                           </Button>
-                        </Link>
+                        </RouterLink>
                       </div>
                     </Card>
                   </div>
@@ -549,7 +553,7 @@ const HomePage: React.FC = () => {
                                   />
                                   {!disableForgotPassword && (
                                     <div className='d-flex justify-content-end mb-2'>
-                                      <Link
+                                      <RouterLink
                                         tabIndex={-1}
                                         to={`/password-recovery${redirect}`}
                                         onClick={showForgotPassword}
@@ -562,7 +566,7 @@ const HomePage: React.FC = () => {
                                         >
                                           Forgot password
                                         </Button>
-                                      </Link>
+                                      </RouterLink>
                                     </div>
                                   )}
                                   <div className='form-cta'>
@@ -603,7 +607,7 @@ const HomePage: React.FC = () => {
                             {!preventEmailPassword && (
                               <Row className='justify-content-center'>
                                 Creating a new account is easy{' '}
-                                <Link
+                                <RouterLink
                                   id='existing-member-btn'
                                   to={`/signup${redirect}`}
                                 >
@@ -614,7 +618,7 @@ const HomePage: React.FC = () => {
                                   >
                                     Sign up
                                   </Button>
-                                </Link>
+                                </RouterLink>
                               </Row>
                             )}
                           </div>
@@ -815,13 +819,12 @@ const HomePage: React.FC = () => {
                         </Card>
                         <Row className='justify-content-center'>
                           Have an account?{' '}
-                          <Button
-                            theme='text'
+                          <Link
                             className='ml-1 fw-bold'
-                            href={`/login${redirect}`}
+                            to={`/login${redirect}`}
                           >
                             Log in
-                          </Button>
+                          </Link>
                         </Row>
                       </>
                     )}

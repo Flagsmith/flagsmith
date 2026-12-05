@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import flagsmith from '@flagsmith/flagsmith'
+import Link from 'components/base/link/Link'
 import { useGetFeatureCodeReferencesQuery } from 'common/services/useCodeReferences'
 import RepoCodeReferencesSection from './components/RepoCodeReferencesSection'
 import { FeatureCodeReferences } from 'common/types/responses'
@@ -72,9 +73,11 @@ const FeatureCodeReferencesContainer: React.FC<
       return (
         <div className='text-center text-muted'>
           Set up{' '}
-          <a href={`/organisation/${organisationId}/integrations`}>GitHub</a> or{' '}
-          <a href={`/project/${projectId}/integrations`}>GitLab</a> integration
-          to enable code references.
+          <Link to={`/organisation/${organisationId}/integrations`}>
+            GitHub
+          </Link>{' '}
+          or <Link to={`/project/${projectId}/integrations`}>GitLab</Link>{' '}
+          integration to enable code references.
         </div>
       )
     }

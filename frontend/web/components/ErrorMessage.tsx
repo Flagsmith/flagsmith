@@ -3,6 +3,7 @@ import Icon from './icons/Icon'
 import Button from './base/forms/Button'
 import Format from 'common/utils/format'
 import Constants from 'common/constants'
+import { goTo } from 'common/history'
 
 type ErrorMessageProps = {
   enabledButton?: boolean
@@ -64,7 +65,7 @@ const ErrorMessage: FC<ErrorMessageProps> = ({
         <Button
           className='btn ml-3'
           onClick={() => {
-            document.location.replace(Constants.getUpgradeUrl())
+            goTo(Constants.getUpgradeUrl())
           }}
         >
           Upgrade plan

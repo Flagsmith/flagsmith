@@ -1,6 +1,6 @@
 import { FC } from 'react'
 import Banner from 'components/base/Banner'
-import Button from 'components/base/forms/Button'
+import Link from 'components/base/link/Link'
 import { DependenciesMode } from './dependenciesMode'
 
 type ChangeRequestNoticeProps = {
@@ -41,13 +41,11 @@ const ChangeRequestNotice: FC<ChangeRequestNoticeProps> = ({
         className='mb-3'
         title={`Read only in ${environmentName}`}
         action={
-          <Button
-            theme='outline'
-            size='small'
-            href={`/project/${projectId}/environment/${environmentId}/settings`}
+          <Link
+            to={`/project/${projectId}/environment/${environmentId}/settings`}
           >
             Enable feature versioning
-          </Button>
+          </Link>
         }
       >
         Dependency changes need feature versioning to go through a change

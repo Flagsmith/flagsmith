@@ -1,4 +1,5 @@
 import OrganisationStore from './organisation-store'
+import history from 'common/history'
 import filter from 'lodash/filter'
 import find from 'lodash/find'
 import findIndex from 'lodash/findIndex'
@@ -133,7 +134,7 @@ const controller = {
   getProject: (id, cb, force) => {
     if (!id) {
       !force && AsyncStorage.removeItem('lastEnv')
-      document.location.href = '/404'
+      history.replace('/404')
       return
     }
 
@@ -165,7 +166,7 @@ const controller = {
       })
       .catch(() => {
         AsyncStorage.removeItem('lastEnv')
-        document.location.href = '/404?entity=project'
+        history.replace('/404?entity=project')
       })
   },
 }

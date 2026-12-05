@@ -22,6 +22,7 @@ export const PaymentButton: FC<PaymentButtonProps> = ({
   const { isLoading, openCheckout } = useChargebeeCheckout({
     onSuccess: isDisableAccount
       ? () => {
+          // A full load fetches the unblocked organisation again
           window.location.href = '/organisations'
         }
       : undefined,
