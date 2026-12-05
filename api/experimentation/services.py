@@ -90,7 +90,7 @@ from features.value_types import BOOLEAN, STRING
 from features.versioning.versioning_service import get_environment_flags_list
 from integrations.flagsmith.client import get_openfeature_client
 from organisations.subscriptions.constants import PLAN_RANK, SubscriptionPlanFamily
-from segments.models import Condition, Segment, SegmentManagedBy, SegmentRule
+from segments.models import Segment, SegmentManagedBy, SegmentRule
 from segments.services import write_segment_rules
 
 # TODO: Delete alias as per https://github.com/Flagsmith/flagsmith/issues/7818
@@ -637,6 +637,8 @@ def transition_experiment_status(
             _remove_superseded_experiment_rollouts(
                 experiment, AuthorData.from_user(user)
             )
+            if (segment := experiment.rollout_segment) and segment.rules_data:
+                write_segment_rules(segment, segment.rules_data)
         elif target_status == ExperimentStatus.COMPLETED:
             if rollout_decision is None:
                 raise ValueError(
@@ -1038,9 +1040,18 @@ def _is_noop_rollout(
     } == {variant["id"]: variant["weight"] for variant in spec.variants}
 
 
+def _configured_rollout_percentage(rules_data: list[SegmentRuleType]) -> float:
+    return next(
+        float(condition["value"] or 0)
+        for condition in rules_data[0]["conditions"]
+        if condition["operator"] == PERCENTAGE_SPLIT
+    )
+
+
 def _create_rollout_segment(
     experiment: Experiment,
     rules: list[SegmentRuleType],
+    live_rules: list[SegmentRuleType],
 ) -> Segment:
     segment: Segment = Segment.objects.create(
         name=f"experiment-{experiment.id}-rollout",
@@ -1049,13 +1060,14 @@ def _create_rollout_segment(
         managed_by=SegmentManagedBy.EXPERIMENT,
         rules_data=rules,
     )
-    write_segment_rules(segment, rules)
+    write_segment_rules(segment, live_rules)
     return segment
 
 
 def _sync_rollout_segment(
     experiment: Experiment,
     rules: list[SegmentRuleType],
+    live_rules: list[SegmentRuleType],
 ) -> Segment:
     segment = experiment.rollout_segment
     if segment is not None:
@@ -1065,9 +1077,9 @@ def _sync_rollout_segment(
             return segment
         segment.rules_data = rules
         segment.save(update_fields=["rules_data"])
-        write_segment_rules(segment, rules)
+        write_segment_rules(segment, live_rules)
         return segment
-    segment = _create_rollout_segment(experiment, rules)
+    segment = _create_rollout_segment(experiment, rules, live_rules)
     experiment.rollout_segment = segment
     experiment.save()
     return segment
@@ -1156,8 +1168,15 @@ def apply_experiment_rollout(experiment: Experiment, spec: RolloutSpec) -> None:
             return
         if audience_segment_ids != stored_segment_ids:
             experiment.audience_segments.set(audience_segment_ids)
+        # Draft experiments store the configured split in Segment.rules_data
+        # while live ORM conditions stay at 0% until the experiment starts.
+        live_rules = (
+            _rollout_segment_rules(0.0, audience_rules)
+            if experiment.status == ExperimentStatus.CREATED
+            else rollout_rules
+        )
         is_first_rollout = experiment.rollout_segment_id is None
-        segment = _sync_rollout_segment(experiment, rollout_rules)
+        segment = _sync_rollout_segment(experiment, rollout_rules, live_rules)
         if is_first_rollout:
             _reset_default_allocations_to_control(experiment, spec.author)
         _write_rollout_override(
@@ -1232,15 +1251,18 @@ def get_experiment_rollout(experiment: Experiment) -> dict[str, typing.Any] | No
     if feature_state is None:
         return None
 
-    condition = Condition.objects.get(
-        rule__segment_id=segment_id, operator=PERCENTAGE_SPLIT
+    rules_data: list[SegmentRuleType] = (
+        Segment.objects.all_with_deleted()
+        .values_list("rules_data", flat=True)
+        .get(id=segment_id)
     )
+    configured = _configured_rollout_percentage(rules_data)
     str_value, value_type = _serialize_feature_state_value(
         feature_state.feature_state_value
     )
     return {
         "enabled": feature_state.enabled,
-        "rollout_percentage": float(condition.value or 0),
+        "rollout_percentage": configured,
         "feature_state_value": {"type": value_type, "value": str_value},
         "multivariate_feature_state_values": [
             {
