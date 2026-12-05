@@ -1,10 +1,11 @@
 import React, { FC } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import BreadcrumbSeparator from 'components/BreadcrumbSeparator'
-import classNames from 'classnames'
+import { Link } from 'react-router-dom'
 import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import useSelectedOrganisation from 'common/hooks/useSelectedOrganisation'
+import { BodyText } from 'components/base/typography'
+import OrganisationProjectSwitcher from './OrganisationProjectSwitcher'
+import LegacyOrgAndProjectLinks from './LegacyOrgAndProjectLinks'
 import { appLevelPaths } from './constants'
 
 type SelectOrgAndProjectType = {
@@ -18,6 +19,8 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
 }) => {
   const isAppLevelPage = appLevelPaths.includes(document.location.pathname)
   const organisation = useSelectedOrganisation()
+  const hasProject = !!activeProject && !!projectId
+  const newSwitcher = Utils.getFlagsmithHasFeature('new_project_switcher')
 
   return (
     <Row className='gap-2'>
@@ -30,46 +33,43 @@ const SelectOrgAndProject: FC<SelectOrgAndProjectType> = ({
           src='/static/images/nav-logo.png'
         />
       </Link>
-      {!isAppLevelPage && (
+      {!isAppLevelPage && !newSwitcher && (
+        <LegacyOrgAndProjectLinks
+          organisation={organisation}
+          activeProject={activeProject}
+          projectId={projectId}
+        />
+      )}
+      {!isAppLevelPage && newSwitcher && (
         <div className='d-flex gap-1 ml-1 align-items-center'>
           <div
             className={
-              !!activeProject && !!projectId ? 'd-none d-md-block' : ''
+              hasProject ? 'd-none d-md-flex align-items-center gap-1' : ''
             }
           >
-            <BreadcrumbSeparator
+            <OrganisationProjectSwitcher
+              label={organisation?.name ?? ''}
+              to={Utils.getOrganisationHomePage(
+                organisation && `${organisation.id}`,
+              )}
+              linkId='organisation-link'
               projectId={projectId}
-              hideSlash={!activeProject}
-              focus='organisation'
-            >
-              <NavLink
-                id='organisation-link'
-                data-test='organisation-link'
-                activeClassName='active'
-                className={classNames('breadcrumb-link', {
-                  active: !projectId,
-                })}
-                to={Utils.getOrganisationHomePage()}
-              >
-                <div>{organisation?.name}</div>
-              </NavLink>
-            </BreadcrumbSeparator>
+              current={!projectId}
+            />
+            {hasProject && (
+              <BodyText inline muted>
+                /
+              </BodyText>
+            )}
           </div>
-          {!!activeProject && !!projectId && (
-            <BreadcrumbSeparator
+          {hasProject && (
+            <OrganisationProjectSwitcher
+              label={activeProject.name}
+              to={`/project/${activeProject.id}`}
+              linkId='project-link'
               projectId={projectId}
-              hideSlash
-              focus='project'
-            >
-              <NavLink
-                to={`/project/${activeProject.id}`}
-                id='project-link'
-                activeClassName='active'
-                className={'breadcrumb-link active'}
-              >
-                <div>{activeProject.name}</div>
-              </NavLink>
-            </BreadcrumbSeparator>
+              current
+            />
           )}
         </div>
       )}

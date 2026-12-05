@@ -7,7 +7,7 @@ const MOVES: Partial<Record<string, Move>> = {
   Home: () => 0,
 }
 
-export const nextMenuIndex = (
+export const nextFocusIndex = (
   key: string,
   index: number,
   count: number,
