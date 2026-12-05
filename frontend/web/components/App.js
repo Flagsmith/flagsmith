@@ -3,7 +3,6 @@ import get from 'lodash/get'
 import find from 'lodash/find'
 import { matchPath, withRouter } from 'react-router-dom'
 import * as amplitude from '@amplitude/analytics-browser'
-import { sessionReplayPlugin } from '@amplitude/plugin-session-replay-browser'
 import TwoFactorPrompt from './SimpleTwoFactor/prompt'
 import Maintenance from './Maintenance'
 import Blocked from './Blocked'
@@ -17,6 +16,7 @@ import {
   resolveOnboardingVariant,
 } from 'common/utils/onboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
+import SessionReplay from './SessionReplay'
 import { Provider } from 'react-redux'
 import { getStore } from 'common/store'
 import ConfigProvider from 'common/providers/ConfigProvider'
@@ -84,16 +84,17 @@ const App = class extends Component {
   componentDidMount = () => {
     if (Project.amplitude) {
       amplitude.init(Project.amplitude, {
-        defaultTracking: true,
+        autocapture: {
+          attribution: true,
+          fileDownloads: true,
+          formInteractions: true,
+          // Rage and dead clicks, so replays can be filtered by frustration.
+          frustrationInteractions: true,
+          pageViews: true,
+          sessions: true,
+        },
         serverZone: 'EU',
       })
-      const sessionReplayTracking = sessionReplayPlugin({
-        // Replays would otherwise capture customer data on screen (flag values, segment rules, identities)
-        privacyConfig: { defaultMaskLevel: 'conservative' },
-        sampleRate: 0.5,
-        serverZone: 'EU',
-      })
-      amplitude.add(sessionReplayTracking)
     }
     getBuildVersion(getStore(), {})
     this.state.projectId = this.getProjectId(this.props)
@@ -344,6 +345,7 @@ const App = class extends Component {
     }
     return (
       <Provider store={getStore()}>
+        <SessionReplay />
         <AccountProvider
           onNoUser={this.onNoUser}
           onLogout={this.onLogout}
