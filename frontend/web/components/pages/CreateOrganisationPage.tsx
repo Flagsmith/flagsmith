@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import FieldLabel from 'components/base/forms/FieldLabel'
+import Link from 'components/base/link/Link'
 import { useHistory } from 'react-router-dom'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Constants from 'common/constants'
@@ -123,12 +124,6 @@ const CreateOrganisationPage: React.FC = () => {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (Project.capterraKey) {
-            const parts = Project.capterraKey.split(',')
-            Utils.appendImage(
-              `https://ct.capterra.com/capterra_tracker.gif?vid=${parts[0]}&vkey=${parts[1]}`,
-            )
-          }
           AppActions.createOrganisation(
             name,
             getStoredOnboardingTargetingKey() ?? undefined,
@@ -146,15 +141,14 @@ const CreateOrganisationPage: React.FC = () => {
           {showHostingPreferences && (
             <div className='form-group'>
               <FieldLabel>
-                What is your company's desired hosting option?{' '}
-                <a
-                  className='text-action'
+                What is your company's desired hosting option?
+                <Link
+                  className='ms-1'
                   href='https://docs.flagsmith.com/version-comparison'
                   target='_blank'
-                  rel='noreferrer'
                 >
                   View Docs
-                </a>
+                </Link>
               </FieldLabel>
               <CheckboxGroup
                 onChange={setHosting}

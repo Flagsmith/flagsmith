@@ -89,14 +89,14 @@ jobs:
 
     steps:
       - name: Cloning repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Set up Depot CLI
-        uses: depot/setup-action@v1
+        uses: depot/setup-action@91bc8495a33ebfc504ffc89e5674379ccf23c29c # v1.7.2
 
       - name: Login to Github Container Registry
         if: ${{ !inputs.ephemeral }}
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ inputs.registry-url }}
           username: ${{ github.actor }}
@@ -104,7 +104,7 @@ jobs:
 
       - name: Extract Docker metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: |
             ${{ inputs.registry-url }}/flagsmith/${{ inputs.image-name }}
@@ -117,7 +117,7 @@ jobs:
 
       - name: Build and push image
         id: build
-        uses: depot/build-push-action@v1
+        uses: depot/build-push-action@0f27be7c41d76663a98518dfe68f1c46582242c4 # v1.19.0
         with:
           context: .
           save: ${{ inputs.ephemeral }}
@@ -161,7 +161,7 @@ jobs:
 
       - name: Scan ${{ steps.image-tag.outputs.image-tag }} image
         id: trivy
-        uses: Flagsmith/actions/trivy-scan-image@v0.4.1
+        uses: Flagsmith/actions/trivy-scan-image@fed6e04b2a0a06e4afce260d829bae4fd00cd355 # v0.4.2
         if: inputs.scan
         with:
           image-tag: ${{ steps.image-tag.outputs.image-tag }}

@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import typing
 from dataclasses import replace
+from datetime import date, datetime, time, timedelta
+from datetime import timezone as dt_timezone
 
 import structlog
 from common.core.utils import is_saas
@@ -20,6 +22,7 @@ from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
 from cohorts.models import Cohort
 from core.dataclasses import AuthorData
+from environments.models import Environment
 from environments.tasks import rebuild_environment_document
 from experimentation.constants import (
     CONTROL_VARIANT_KEY,
@@ -42,6 +45,7 @@ from experimentation.dataclasses import (
     MetricSpec,
     ResultsAggregates,
     ResultsSummary,
+    RolloutDecisionSpec,
     RolloutSpec,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -55,9 +59,11 @@ from experimentation.models import (
     VALID_STATUS_TRANSITIONS,
     AudienceMatch,
     Experiment,
+    ExperimentationUsageDaily,
     ExperimentStatus,
     MetricAggregation,
     MetricDirection,
+    RolloutDecision,
     SDKExperimentationEvent,
     WarehouseConnection,
     WarehouseConnectionStatus,
@@ -78,8 +84,8 @@ from experimentation.warehouses.registry import get_warehouse
 from features.feature_segments.services import get_next_segment_override_priority
 from features.feature_states.models import API_VALUE_TYPES
 from features.future.services import delete_segment_override, update_flag
-from features.future.types import SegmentOverrideRequest
-from features.models import FeatureState
+from features.future.types import EnvironmentDefaultRequest, SegmentOverrideRequest
+from features.models import Feature, FeatureState
 from features.value_types import BOOLEAN, STRING
 from features.versioning.versioning_service import get_environment_flags_list
 from integrations.flagsmith.client import get_openfeature_client
@@ -92,11 +98,9 @@ from segments.types import SegmentRule as SegmentRuleType
 
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
-    from datetime import datetime
 
     from flag_engine.segments.types import ConditionOperator, RuleType
 
-    from environments.models import Environment
     from experimentation.models import Metric
     from experimentation.types import (
         ExposureGranularity,
@@ -606,7 +610,14 @@ def transition_experiment_status(
     experiment: Experiment,
     target_status: str,
     user: FFAdminUser,
+    *,
+    rollout_decision: RolloutDecisionSpec | None = None,
 ) -> Experiment:
+    from experimentation.tasks import (
+        compute_experiment_exposures,
+        compute_experiment_results,
+    )
+
     with transaction.atomic():
         experiment.refresh_from_db(from_queryset=Experiment.objects.select_for_update())
         valid_targets = VALID_STATUS_TRANSITIONS.get(experiment.status, set())
@@ -617,16 +628,114 @@ def transition_experiment_status(
 
         experiment.status = target_status
         if target_status == ExperimentStatus.RUNNING and not experiment.started_at:
+            list(
+                Feature.objects.select_for_update()
+                .filter(pk=experiment.feature_id)
+                .values("pk")
+            )
             experiment.started_at = timezone.now()
             _remove_superseded_experiment_rollouts(
                 experiment, AuthorData.from_user(user)
             )
         elif target_status == ExperimentStatus.COMPLETED:
+            if rollout_decision is None:
+                raise ValueError(
+                    "Cannot complete an experiment without a rollout decision."
+                )
             experiment.ended_at = timezone.now()
+            experiment.rollout_decision = rollout_decision.decision
+            experiment.rollout_variant_id = rollout_decision.rollout_variant_id
+            _apply_rollout_decision(
+                experiment, rollout_decision, AuthorData.from_user(user)
+            )
+            transaction.on_commit(
+                lambda: experimentation_logger.info(
+                    "experiment.completed",
+                    experiment__id=experiment.id,
+                    environment__id=experiment.environment_id,
+                    feature__id=experiment.feature_id,
+                    rollout__decision=rollout_decision.decision,
+                    variant__id=rollout_decision.rollout_variant_id,
+                )
+            )
+
+            def _compute_final_results() -> None:
+                compute_experiment_results.delay(
+                    kwargs={"experiment_id": experiment.id}
+                )
+                compute_experiment_exposures.delay(
+                    kwargs={"experiment_id": experiment.id}
+                )
+
+            transaction.on_commit(_compute_final_results)
 
         experiment.save()
         create_experiment_audit_log(experiment, user, action=target_status)
     return experiment
+
+
+def delete_experiment(experiment: Experiment, user: FFAdminUser) -> None:
+    with transaction.atomic():
+        experiment.refresh_from_db(from_queryset=Experiment.objects.select_for_update())
+        if experiment.status == ExperimentStatus.RUNNING:
+            raise ValueError(
+                "Cannot delete a running experiment. Pause or complete it first."
+            )
+        _delete_experiment_rollout_override(experiment, AuthorData.from_user(user))
+        create_experiment_audit_log(experiment, user, action="deleted")
+        experiment.delete()
+
+
+def _apply_rollout_decision(
+    experiment: Experiment,
+    rollout_decision: RolloutDecisionSpec,
+    author: AuthorData,
+) -> None:
+    """Serve the decided outcome from the environment default and remove the
+    rollout override. The rollout segment is kept: it records the audience."""
+    environment_default: EnvironmentDefaultRequest = (
+        {"enabled": False}
+        if rollout_decision.decision == RolloutDecision.DISABLE
+        else {
+            "enabled": True,
+            "variants": [
+                {
+                    "id": option_id,
+                    "weight": (
+                        100 if option_id == rollout_decision.rollout_variant_id else 0
+                    ),
+                }
+                for option_id in experiment.feature.multivariate_options.values_list(
+                    "id", flat=True
+                )
+            ],
+        }
+    )
+    update_flag(
+        environment=experiment.environment,
+        feature=experiment.feature,
+        changes={"environment_default": environment_default},
+        replace=False,
+        author=author,
+        overwrite_system_segment_overrides=True,
+    )
+    _delete_experiment_rollout_override(experiment, author)
+
+
+def _delete_experiment_rollout_override(
+    experiment: Experiment, author: AuthorData
+) -> None:
+    if (
+        segment_id := experiment.rollout_segment_id
+    ) is None or not _get_live_rollout_override(experiment):
+        return
+    delete_segment_override(
+        environment=experiment.environment,
+        feature=experiment.feature,
+        segment_id=segment_id,
+        author=author,
+        overwrite_system_segment_overrides=True,
+    )
 
 
 def _remove_superseded_experiment_rollouts(
@@ -1301,3 +1410,46 @@ def annotate_warehouse_event_stats(
         return
     if stats is not None:
         connection.event_stats = stats
+
+
+def record_usage_for_month(month_start: date) -> None:
+    """Replace a UTC calendar month's usage rows with a fresh count from the
+    managed warehouse, so recording a month again converges on the same rows."""
+    next_month_start = (month_start + timedelta(days=32)).replace(day=1)
+    window_start = datetime.combine(month_start, time(), tzinfo=dt_timezone.utc)
+    window_end = datetime.combine(next_month_start, time(), tzinfo=dt_timezone.utc)
+
+    environment_usage = flagsmith.get_daily_exposed_identifiers(
+        window_start=window_start,
+        window_end=window_end,
+    )
+    # Soft-deleted environments too, or deleting one would erase its history.
+    environments_by_key = {
+        environment.api_key: environment
+        for environment in Environment.objects.all_with_deleted()
+        .filter(api_key__in={usage.environment_key for usage in environment_usage})
+        .select_related("project")
+    }
+    rows = [
+        ExperimentationUsageDaily(
+            day=usage.day,
+            organisation_id=environment.project.organisation_id,
+            environment=environment,
+            mtu_day=usage.identifiers,
+            mtu_month_to_date=usage.identifiers_to_date,
+        )
+        for usage in environment_usage
+        if (environment := environments_by_key.get(usage.environment_key)) is not None
+    ]
+
+    with transaction.atomic():
+        ExperimentationUsageDaily.objects.filter(
+            day__gte=month_start,
+            day__lt=next_month_start,
+        ).delete()
+        ExperimentationUsageDaily.objects.bulk_create(rows)
+    experimentation_logger.info(
+        "usage.recorded",
+        month=month_start.isoformat(),
+        rows__count=len(rows),
+    )

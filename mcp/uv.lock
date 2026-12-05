@@ -802,11 +802,11 @@ server = [
 
 [[package]]
 name = "flagsmith-common"
-version = "3.16.2"
+version = "3.17.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f5/bf/d49da35fc3f1e38061db035ec34e43030e280f2f3660806615358d38356e/flagsmith_common-3.16.2.tar.gz", hash = "sha256:7af9e22d51371ef465f932bd446a2097f9a7fb722a01dfa31bc277a2a95d9ed9", size = 68718, upload-time = "2026-11-19T15:56:59.969Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c3/96/589f246c1ab701cbac52f93fed1de4c126e6bbf545dce30a4f389fd86433/flagsmith_common-3.17.1.tar.gz", hash = "sha256:a2e225ff98d6f2fade3002f0dd125070703519082a4ffa54ac8f696ae11be965", size = 70960, upload-time = "2026-11-30T17:21:38.287Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c6/7c/20a16b39d27f63291695b4bef9f1e3c26eccdf16aec4f55df0de6d276219/flagsmith_common-3.16.2-py3-none-any.whl", hash = "sha256:0d69bcfca75d920f74ed9a89f7e21c5bf49f9b6c3b5045ff02f8b99607f3f506", size = 100807, upload-time = "2026-11-19T15:56:58.651Z" },
+    { url = "https://files.pythonhosted.org/packages/48/7a/e839c1029e5c15116f6514e06e60619e752f687177d7ee0327a9412fa9fc/flagsmith_common-3.17.1-py3-none-any.whl", hash = "sha256:1849e10a884b1ac3cff792b1d37ca22f85c517b61e8f4de882bd387feb11e099", size = 103439, upload-time = "2026-11-30T17:21:36.667Z" },
 ]
 
 [package.optional-dependencies]
@@ -856,7 +856,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastmcp", specifier = ">=3.3.1,<4.0.0" },
-    { name = "flagsmith-common", extras = ["otel"], specifier = ">=3.16.2,<4.0.0" },
+    { name = "flagsmith-common", extras = ["otel"], specifier = ">=3.17.1,<4.0.0" },
     { name = "opentelemetry-instrumentation-httpx", specifier = ">=0.46b0,<1.0.0" },
     { name = "prometheus-client", specifier = ">=0.21.0,<1.0.0" },
     { name = "pydantic-settings", specifier = ">=2.0.0,<3.0.0" },
@@ -865,7 +865,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "flagsmith-common", extras = ["test-tools"], specifier = ">=3.16.2,<4.0.0" },
+    { name = "flagsmith-common", extras = ["test-tools"], specifier = ">=3.17.1,<4.0.0" },
     { name = "mypy", specifier = ">=2.1.0,<3.0.0" },
     { name = "openapi-pydantic", specifier = ">=0.5.0,<1.0.0" },
     { name = "pyfakefs", specifier = ">=6.0.0,<7.0.0" },

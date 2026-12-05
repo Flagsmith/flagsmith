@@ -105,7 +105,8 @@ class WarehouseDeliveryStatus(models.Model):
 
 
 class SDKExperimentationEvent(models.Model):
-    """Columns match experimentation/postgres/events.sql, so the same queries read both."""
+    """Columns match experimentation/warehouses/sql/postgres/events.sql, so the same
+    queries read both."""
 
     id = models.BigAutoField(primary_key=True)
     environment_key = models.TextField()
@@ -138,6 +139,12 @@ class ExperimentStatus(models.TextChoices):
     RUNNING = "running", "Running"
     PAUSED = "paused", "Paused"
     COMPLETED = "completed", "Completed"
+
+
+class RolloutDecision(models.TextChoices):
+    CONTROL = "control", "Control"
+    VARIANT = "variant", "Variant"
+    DISABLE = "disable", "Disable"
 
 
 class AudienceMatch(models.TextChoices):
@@ -175,6 +182,19 @@ class Experiment(LifecycleModelMixin, SoftDeleteExportableModel):  # type: ignor
     updated_at = models.DateTimeField(auto_now=True)
     started_at = models.DateTimeField(null=True, blank=True)
     ended_at = models.DateTimeField(null=True, blank=True)
+    rollout_decision = models.CharField(
+        max_length=50,
+        choices=RolloutDecision.choices,
+        null=True,
+        blank=True,
+    )
+    rollout_variant = models.ForeignKey(
+        "multivariate.MultivariateFeatureOption",
+        on_delete=models.SET_NULL,
+        related_name="+",
+        null=True,
+        blank=True,
+    )
     rollout_segment = models.OneToOneField(
         "segments.Segment",
         on_delete=models.SET_NULL,
@@ -339,5 +359,33 @@ class ExperimentMetric(models.Model):
             models.UniqueConstraint(
                 fields=["experiment", "metric"],
                 name="metric_attached_once_per_experiment",
+            ),
+        ]
+
+
+class ExperimentationUsageDaily(models.Model):
+    """An environment's monthly tracked users, one UTC day per row, for
+    product analytics. Rows exist only for days with exposures."""
+
+    day = models.DateField()
+    organisation = models.ForeignKey(
+        "organisations.Organisation",
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    environment = models.ForeignKey(
+        Environment,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    mtu_day = models.PositiveIntegerField()
+    mtu_month_to_date = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            # Day first, so the same index serves replacing a month's rows.
+            models.UniqueConstraint(
+                fields=["day", "environment"],
+                name="unique_environment_usage_per_day",
             ),
         ]

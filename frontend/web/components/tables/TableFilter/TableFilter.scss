@@ -1,0 +1,21 @@
+@import '../../../styles/variables';
+@import '../../../styles/mixins/custom-scrollbar';
+
+// The anchored panel; the phone sheet sizes itself
+.table-filter__panel {
+  min-width: 200px;
+  max-width: 355px;
+}
+
+// The sheet scrolls itself
+.table-filter__content--sheet .table-filter-list {
+  max-height: none;
+}
+
+.table-filter-list {
+  overflow-y: auto;
+  max-height: 350px;
+  @include customScroll();
+  text-overflow: ellipsis;
+  overflow-x: hidden;
+}

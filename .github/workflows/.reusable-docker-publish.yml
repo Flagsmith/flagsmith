@@ -8,30 +8,24 @@ on:
         type: string
         description: Source image to publish
         required: true
-      target-images:
+      target-image:
         type: string
-        description: Target image names
+        description: Target image name within the environment's registry namespace, e.g. `flagsmith-api`
         required: true
-      target-registry-url:
+      environment:
         type: string
-        description: URL of the target docker registry
-        required: false
-        default: docker.io
-      docker-username:
-        type: string
-        description: Username for docker authentication
-        required: false
-        default: ${{ vars.DOCKERHUB_USERNAME_WRITE }}
-      docker-password-secret-name:
-        type: string
-        description: The name of the secret holding the docker password
-        required: false
-        default: DOCKERHUB_TOKEN_WRITE
+        description: >-
+          GitHub environment to publish from: `dockerhub` or `quay`. Its variables set the registry
+          (`REGISTRY`, `REGISTRY_NAMESPACE`, `REGISTRY_USERNAME`), and its OIDC subject is what the registry trusts.
+        required: true
 
 jobs:
   publish:
-    name: Publish ${{ inputs.source-images }} to ${{ inputs.target-images }}
+    name: Publish ${{ inputs.source-images }} to ${{ inputs.environment }}/${{ inputs.target-image }}
     runs-on: depot-ubuntu-latest
+    # The registry's OIDC trust matches this environment's subject;
+    # the environment's deployment rules limit which refs can publish.
+    environment: ${{ inputs.environment }}
 
     permissions:
       contents: read
@@ -40,39 +34,61 @@ jobs:
 
     steps:
       - name: Cloning repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: depot.json
           sparse-checkout-cone-mode: false
 
       - name: Login to Github Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        if: vars.REGISTRY == 'docker.io'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        env:
+          DOCKERHUB_OIDC_CONNECTIONID: ${{ vars.DOCKERHUB_OIDC_CONNECTIONID }}
         with:
-          registry: ${{ inputs.target-registry-url }}
-          username: ${{ inputs.docker-username }}
-          password: ${{ secrets[inputs.docker-password-secret-name] }}
+          username: ${{ vars.REGISTRY_USERNAME }}
+
+      - name: Get a short-lived Quay robot token
+        id: quay
+        if: vars.REGISTRY == 'quay.io'
+        env:
+          QUAY_ROBOT: ${{ vars.REGISTRY_USERNAME }}
+        run: |
+          set -euo pipefail
+          oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=quay" | jq -r .value)
+          echo "::add-mask::$oidc"
+          token=$(curl -sSf -u "$QUAY_ROBOT:$oidc" https://quay.io/oauth2/federation/robot/token | jq -r .token)
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Login to Quay
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        if: vars.REGISTRY == 'quay.io'
+        with:
+          registry: quay.io
+          username: ${{ vars.REGISTRY_USERNAME }}
+          password: ${{ steps.quay.outputs.token }}
 
       - name: Docker metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
-          images: ${{ inputs.target-images }}
+          images: ${{ vars.REGISTRY }}/${{ vars.REGISTRY_NAMESPACE }}/${{ inputs.target-image }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
       # Setup Docker buildx with Depot builder so imagetools have access to Depot cache
-      - uses: depot/use-action@v1
+      - uses: depot/use-action@9bda29f1fc3163c06fc15f375887a341096a5639 # v1.3.1
 
       - name: Publish Image
-        uses: kphrx/docker-buildx-imagetools-action@v0.1.2
+        uses: kphrx/docker-buildx-imagetools-action@dc0bb0ebac7e6db5e34a0f3f51817912727216ba # v0.1.2
         with:
           sources: ${{ inputs.source-images }}
           tags: ${{ steps.meta.outputs.tags }}

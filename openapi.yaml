@@ -3622,8 +3622,8 @@ paths:
       tags:
         - mcp
     put:
-      operationId: update_experiment
-      description: (Beta) Updates an experiment's name or its hypothesis.
+      operationId: api_v1_environments_experiments_update
+      description: Manage experiments for an environment.
       parameters:
         - name: environment_api_key
           in: path
@@ -3659,10 +3659,10 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - mcp
+        - Environments
     patch:
-      operationId: api_v1_environments_experiments_partial_update
-      description: Manage experiments for an environment.
+      operationId: update_experiment
+      description: (Beta) Updates an experiment's name or its hypothesis.
       parameters:
         - name: environment_api_key
           in: path
@@ -3697,7 +3697,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Environments
+        - mcp
     delete:
       operationId: api_v1_environments_experiments_destroy
       description: Manage experiments for an environment.
@@ -3724,7 +3724,7 @@ paths:
   '/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/complete/':
     post:
       operationId: api_v1_environments_experiments_complete_create
-      description: Manage experiments for an environment.
+      description: 'Completes an experiment and decides what its feature serves afterwards: control, one variant, or the flag disabled. The rollout override is removed.'
       parameters:
         - name: environment_api_key
           in: path
@@ -3742,13 +3742,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ExperimentList'
+              $ref: '#/components/schemas/ExperimentRolloutDecision'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ExperimentList'
+              $ref: '#/components/schemas/ExperimentRolloutDecision'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ExperimentList'
+              $ref: '#/components/schemas/ExperimentRolloutDecision'
       responses:
         '200':
           description: ''
@@ -10119,7 +10119,7 @@ paths:
   '/api/v1/organisations/{organisation_pk}/groups/':
     get:
       operationId: list_organization_groups
-      description: Retrieves all permission groups within the organisation.
+      description: 'Retrieves permission groups and their members. Without the Manage user groups permission, only groups the user administers are returned; use list_organization_group_summaries to look up group IDs.'
       parameters:
         - name: organisation_pk
           in: path
@@ -10515,8 +10515,8 @@ paths:
         - Organisations
   '/api/v1/organisations/{organisation_pk}/groups/summaries/':
     get:
-      operationId: api_v1_organisations_groups_summaries_retrieve
-      description: Returns a list of summary group objects for all groups in the organisation.
+      operationId: list_organization_group_summaries
+      description: Retrieves the ID and name of every permission group in the organisation. Available to all organisation members. Use the returned IDs to assign groups as feature owners.
       parameters:
         - name: organisation_pk
           in: path
@@ -10529,12 +10529,14 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserPermissionGroupSummary'
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserPermissionGroupSummary'
       security:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Organisations
+        - mcp
   '/api/v1/organisations/{organisation_pk}/integrations/github/':
     get:
       operationId: api_v1_organisations_integrations_github_list
@@ -13908,7 +13910,8 @@ paths:
         - Permissions
   '/api/v1/organisations/{organisation_pk}/users/':
     get:
-      operationId: api_v1_organisations_users_list
+      operationId: list_organization_users
+      description: Retrieves all users in the organisation. Use the returned IDs to assign users as feature owners.
       parameters:
         - name: organisation_pk
           in: path
@@ -13928,7 +13931,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Authentication
+        - mcp
   '/api/v1/organisations/{organisation_pk}/users/{id}/update-role/':
     post:
       operationId: api_v1_organisations_users_update_role_create
@@ -16477,16 +16480,17 @@ paths:
       parameters:
         - name: aggregate_every
           in: query
+          description: 'Aggregation window, e.g. 30m, 1h or 24h.'
           schema:
             type: string
             default: 24h
             minLength: 1
+            pattern: '^[1-9]\d*[mhdw]$'
         - name: environment_id
           in: query
           required: true
           schema:
-            type: string
-            minLength: 1
+            type: integer
         - name: id
           in: path
           description: A unique integer value identifying this feature.
@@ -18281,7 +18285,8 @@ paths:
         - Segments
   '/api/v1/projects/{project_pk}/tags/':
     get:
-      operationId: api_v1_projects_tags_list
+      operationId: list_project_tags
+      description: 'Lists a project''s tags (paginated), including system tags, with their IDs and labels. Feature flags reference tags by ID, so use this to find the ID for a tag label before filtering `list_project_features` with `tags=<id>`.'
       parameters:
         - name: page
           in: query
@@ -18305,7 +18310,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Projects
+        - mcp
     post:
       operationId: api_v1_projects_tags_create
       parameters:
@@ -21828,6 +21833,16 @@ components:
             - 'null'
           format: date-time
           readOnly: true
+        rollout_decision:
+          oneOf:
+            - $ref: '#/components/schemas/RolloutDecisionEnum'
+            - $ref: '#/components/schemas/NullEnum'
+          readOnly: true
+        rollout_variant:
+          type:
+            - integer
+            - 'null'
+          readOnly: true
       required:
         - feature
         - hypothesis
@@ -21895,6 +21910,16 @@ components:
             - string
             - 'null'
           format: date-time
+          readOnly: true
+        rollout_decision:
+          oneOf:
+            - $ref: '#/components/schemas/RolloutDecisionEnum'
+            - $ref: '#/components/schemas/NullEnum'
+          readOnly: true
+        rollout_variant:
+          type:
+            - integer
+            - 'null'
           readOnly: true
       required:
         - hypothesis
@@ -21970,6 +21995,16 @@ components:
             - string
             - 'null'
           format: date-time
+          readOnly: true
+        rollout_decision:
+          oneOf:
+            - $ref: '#/components/schemas/RolloutDecisionEnum'
+            - $ref: '#/components/schemas/NullEnum'
+          readOnly: true
+        rollout_variant:
+          type:
+            - integer
+            - 'null'
           readOnly: true
       required:
         - hypothesis
@@ -22050,6 +22085,15 @@ components:
         - feature_state_value
         - multivariate_feature_state_values
         - rollout_percentage
+    ExperimentRolloutDecision:
+      type: object
+      properties:
+        rollout_decision:
+          $ref: '#/components/schemas/RolloutDecisionEnum'
+        rollout_variant:
+          type: integer
+      required:
+        - rollout_decision
     ExperimentStatistics:
       description: Serializer for statistical analysis results.
       type: object
@@ -25733,6 +25777,16 @@ components:
             - 'null'
           format: date-time
           readOnly: true
+        rollout_decision:
+          oneOf:
+            - $ref: '#/components/schemas/RolloutDecisionEnum'
+            - $ref: '#/components/schemas/NullEnum'
+          readOnly: true
+        rollout_variant:
+          type:
+            - integer
+            - 'null'
+          readOnly: true
     PatchedExperimentMetric:
       type: object
       properties:
@@ -28188,6 +28242,16 @@ components:
       required:
         - permissions
         - project
+    RolloutDecisionEnum:
+      description: |-
+        * `control` - Control
+        * `variant` - Variant
+        * `disable` - Disable
+      type: string
+      enum:
+        - control
+        - variant
+        - disable
     RudderstackConfiguration:
       type: object
       properties:

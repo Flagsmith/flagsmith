@@ -1,22 +1,28 @@
 import mcp.types as mt
 import structlog
-from fastmcp.server.dependencies import get_context
+from fastmcp.server.dependencies import get_context, get_http_headers
 from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from fastmcp.tools.base import ToolResult
+from mcp.server.streamable_http import MCP_SESSION_ID_HEADER
+
+from flagsmith_mcp.middleware import decode_session_id
 
 logger = structlog.get_logger("mcp")
 
 
 def get_client_info() -> mt.Implementation | None:
-    """The connected client's self-declared identity, captured by the
-    session during initialize."""
+    """The connected client's self-declared identity, captured during initialize."""
     try:
         client_params = get_context().session.client_params
     except RuntimeError:
         return None
-    if client_params is None:
-        return None
-    return client_params.clientInfo
+    if client_params is not None:
+        return client_params.clientInfo
+    if session_id := get_http_headers(include={MCP_SESSION_ID_HEADER}).get(
+        MCP_SESSION_ID_HEADER
+    ):
+        return decode_session_id(session_id)
+    return None
 
 
 class EventLoggingMiddleware(Middleware):

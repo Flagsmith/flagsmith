@@ -1,5 +1,5 @@
 from dataclasses import asdict, replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Callable
 from unittest.mock import MagicMock
 
@@ -31,12 +31,14 @@ from experimentation.dataclasses import (
     ConversionBucket,
     ConversionsTimeseries,
     ConversionsTimeseriesPoint,
+    DailyExposedIdentifiers,
     ExposureBucket,
     ExposuresSummary,
     ExposuresTimeseries,
     ExposuresTimeseriesPoint,
     MetricSpec,
     ResultsAggregates,
+    RolloutDecisionSpec,
     RolloutSpec,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -44,11 +46,13 @@ from experimentation.dataclasses import (
 from experimentation.models import (
     ExpectedDirection,
     Experiment,
+    ExperimentationUsageDaily,
     ExperimentMetric,
     ExperimentStatus,
     Metric,
     MetricAggregation,
     MetricDirection,
+    RolloutDecision,
     WarehouseConnection,
     WarehouseConnectionStatus,
     WarehouseDeliveryStatus,
@@ -66,7 +70,7 @@ from experimentation.warehouses.dialect import CLICKHOUSE_DIALECT
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from features.feature_segments.services import get_next_segment_override_priority
 from features.feature_types import MULTIVARIATE
-from features.future.services import update_flag
+from features.future.services import get_flag, update_flag
 from features.models import Feature, FeatureState
 from features.multivariate.models import MultivariateFeatureOption
 from features.value_types import STRING
@@ -323,22 +327,6 @@ def test_get_warehouse_event_names__connection_details_changed__cache_keyed_by_c
     # Then — a config change re-queries; a credential rotation keeps the cache
     assert result == WarehouseEventNames(events=expected_events, is_truncated=False)
     assert get_client.return_value.query.call_count == expected_query_count
-
-
-def test_get_warehouse_event_names__unsupported_type__raises(
-    environment: Environment,
-) -> None:
-    # Given
-    connection = WarehouseConnection(
-        environment=environment,
-        warehouse_type=WarehouseType.SNOWFLAKE,
-        name="Snowflake",
-        config={"account_identifier": "acme"},
-    )
-
-    # When / Then
-    with pytest.raises(UnsupportedWarehouseOperation):
-        services.get_warehouse_event_names(connection, "test-env-key")
 
 
 def test_get_exposure_buckets__day_granularity__queries_and_maps_rows(
@@ -2798,6 +2786,23 @@ def test_annotate_warehouse_event_stats__clickhouse_connection__queries_customer
     assert getattr(fresh_connection, "event_stats", None) == expected_stats
 
 
+def test_annotate_warehouse_event_stats__stats_unsupported__leaves_stats_unset(
+    clickhouse_connection: WarehouseConnection,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    get_warehouse = mocker.patch("experimentation.services.get_warehouse")
+    get_warehouse.return_value.get_event_stats.side_effect = (
+        UnsupportedWarehouseOperation()
+    )
+
+    # When
+    annotate_warehouse_event_stats(clickhouse_connection, "test-env-key")
+
+    # Then
+    assert clickhouse_connection.event_stats is None
+
+
 @pytest.mark.parametrize(
     "flag_value, expected",
     [
@@ -3749,6 +3754,134 @@ def test_transition_experiment_status__first_start__removes_superseded_rollouts(
     ]
 
 
+@pytest.mark.parametrize(
+    "environment_fixture_name",
+    ["environment", "environment_v2_versioning"],
+)
+@pytest.mark.parametrize(
+    "decision, variant_index, expected_enabled, expected_weights",
+    [
+        pytest.param(RolloutDecision.CONTROL, None, True, [0, 0, 0], id="control"),
+        pytest.param(RolloutDecision.VARIANT, 1, True, [0, 100, 0], id="variant"),
+        pytest.param(RolloutDecision.DISABLE, None, False, [30, 0, 0], id="disable"),
+    ],
+)
+def test_transition_experiment_status__complete__serves_decision_and_removes_rollout_override(  # type: ignore[no-untyped-def]
+    environment_fixture_name: str,
+    decision: RolloutDecision,
+    variant_index: int | None,
+    expected_enabled: bool,
+    expected_weights: list[float],
+    multivariate_feature: Feature,
+    multivariate_options: list[MultivariateFeatureOption],
+    admin_user: FFAdminUser,
+    rollout_spec: RolloutSpecFactory,
+    log: StructuredLogCapture,
+    request: pytest.FixtureRequest,
+    mocker: MockerFixture,
+    django_capture_on_commit_callbacks,
+) -> None:
+    # Given
+    environment: Environment = request.getfixturevalue(environment_fixture_name)
+    experiment = _experiment_with_rollout(
+        environment,
+        multivariate_feature,
+        rollout_spec,
+        status=ExperimentStatus.RUNNING,
+    )
+    rollout_segment_id = experiment.rollout_segment_id
+    compute_results = mocker.patch("experimentation.tasks.compute_experiment_results")
+    compute_exposures = mocker.patch(
+        "experimentation.tasks.compute_experiment_exposures"
+    )
+    update_flag(
+        environment=environment,
+        feature=multivariate_feature,
+        changes={
+            "environment_default": {
+                "enabled": not expected_enabled,
+                "variants": [
+                    {"id": option.id, "weight": 30 if index == 0 else 0}
+                    for index, option in enumerate(multivariate_options)
+                ],
+            }
+        },
+        replace=False,
+        author=AuthorData(user=admin_user),
+        overwrite_system_segment_overrides=False,
+    )
+    variant_id = (
+        multivariate_options[variant_index].id if variant_index is not None else None
+    )
+
+    # When
+    with django_capture_on_commit_callbacks(execute=True):
+        services.transition_experiment_status(
+            experiment,
+            ExperimentStatus.COMPLETED,
+            admin_user,
+            rollout_decision=RolloutDecisionSpec(
+                decision=decision, rollout_variant_id=variant_id
+            ),
+        )
+
+    # Then
+    environment_default = get_flag(
+        environment=environment, feature=multivariate_feature
+    )["environment_default"]
+    assert environment_default["enabled"] is expected_enabled
+    assert {
+        variant["id"]: variant["weight"] for variant in environment_default["variants"]
+    } == {
+        option.id: weight
+        for option, weight in zip(multivariate_options, expected_weights)
+    }
+    assert _live_override_segment_ids(environment, multivariate_feature) == set()
+    experiment.refresh_from_db()
+    assert experiment.rollout_decision == decision
+    assert experiment.rollout_variant_id == variant_id
+    assert experiment.rollout_segment_id == rollout_segment_id
+    assert Segment.objects.filter(id=rollout_segment_id).exists()
+    assert [
+        event for event in log.events if event["event"] == "experiment.completed"
+    ] == [
+        {
+            "level": "info",
+            "event": "experiment.completed",
+            "experiment__id": experiment.id,
+            "environment__id": environment.id,
+            "feature__id": multivariate_feature.id,
+            "rollout__decision": decision,
+            "variant__id": variant_id,
+        }
+    ]
+    compute_results.delay.assert_called_once_with(
+        kwargs={"experiment_id": experiment.id}
+    )
+    compute_exposures.delay.assert_called_once_with(
+        kwargs={"experiment_id": experiment.id}
+    )
+
+
+def test_transition_experiment_status__complete_without_rollout_decision__raises(
+    experiment: Experiment,
+    admin_user: FFAdminUser,
+) -> None:
+    # Given
+    experiment.status = ExperimentStatus.RUNNING
+    experiment.save()
+
+    # When
+    with pytest.raises(ValueError):
+        services.transition_experiment_status(
+            experiment, ExperimentStatus.COMPLETED, admin_user
+        )
+
+    # Then
+    experiment.refresh_from_db()
+    assert experiment.status == ExperimentStatus.RUNNING
+
+
 def test_get_experiment_rollout__audience__returns_segment_details(
     multi_segment_audiences: None,
     experiment: Experiment,
@@ -4051,3 +4184,157 @@ def test_annotate_warehouse_delivery_statuses__connection_not_delivered_by_servi
     # Then
     assert warehouse_connection.status == WarehouseConnectionStatus.CONNECTED
     assert warehouse_connection.status_detail is None
+
+
+JUNE_START = datetime(2026, 6, 1, tzinfo=timezone.utc)
+JULY_START = datetime(2026, 7, 1, tzinfo=timezone.utc)
+
+
+def _usage_rows() -> set[tuple[object, ...]]:
+    return set(
+        ExperimentationUsageDaily.objects.values_list(
+            "day",
+            "organisation_id",
+            "environment_id",
+            "mtu_day",
+            "mtu_month_to_date",
+        )
+    )
+
+
+def test_record_usage_for_month__exposures_in_environments__writes_environment_rows(
+    environment: Environment,
+    organisation_two_project_one_environment_one: Environment,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+) -> None:
+    # Given the warehouse saw June exposures in environments of two organisations
+    other_environment = organisation_two_project_one_environment_one
+    read = mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 3, 3),
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 3), 2, 4),
+            DailyExposedIdentifiers(other_environment.api_key, date(2026, 6, 3), 1, 1),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then the whole UTC month is read
+    read.assert_called_once_with(window_start=JUNE_START, window_end=JULY_START)
+    # And each environment's days are written under its organisation
+    organisation_id = environment.project.organisation_id
+    other_organisation_id = other_environment.project.organisation_id
+    assert _usage_rows() == {
+        (date(2026, 6, 2), organisation_id, environment.id, 3, 3),
+        (date(2026, 6, 3), organisation_id, environment.id, 2, 4),
+        (date(2026, 6, 3), other_organisation_id, other_environment.id, 1, 1),
+    }
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "usage.recorded",
+            "month": "2026-06-01",
+            "rows__count": 3,
+        }
+    ]
+
+
+def test_record_usage_for_month__environment_deleted__keeps_its_rows(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given an environment deleted after its exposures were seen
+    environment.delete()
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    assert _usage_rows() == {
+        (
+            date(2026, 6, 2),
+            environment.project.organisation_id,
+            environment.id,
+            3,
+            3,
+        ),
+    }
+
+
+def test_record_usage_for_month__key_matches_no_environment__skips_key(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given exposures under a key no environment has, e.g. a mistyped SDK key
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers("no-such-key", date(2026, 6, 2), 5, 5),
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    assert _usage_rows() == {
+        (
+            date(2026, 6, 2),
+            environment.project.organisation_id,
+            environment.id,
+            3,
+            3,
+        ),
+    }
+
+
+def test_record_usage_for_month__month_recorded_before__replaces_only_its_rows(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given June rows from an earlier recording, including a day that is now
+    # empty, and rows from the months either side
+    organisation_id = environment.project.organisation_id
+    for day, identifiers in [
+        (date(2026, 5, 31), 7),
+        (date(2026, 6, 1), 9),
+        (date(2026, 6, 30), 9),
+        (date(2026, 7, 1), 8),
+    ]:
+        ExperimentationUsageDaily.objects.create(
+            day=day,
+            organisation_id=organisation_id,
+            environment=environment,
+            mtu_day=identifiers,
+            mtu_month_to_date=identifiers,
+        )
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 1), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    assert _usage_rows() == {
+        (date(2026, 5, 31), organisation_id, environment.id, 7, 7),
+        (date(2026, 6, 1), organisation_id, environment.id, 3, 3),
+        (date(2026, 7, 1), organisation_id, environment.id, 8, 8),
+    }

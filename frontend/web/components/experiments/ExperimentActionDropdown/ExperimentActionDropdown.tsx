@@ -1,13 +1,19 @@
 import { FC, useCallback, useMemo } from 'react'
 import { ExperimentStatus } from 'common/types/responses'
 import {
-  useCompleteExperimentMutation,
   useDeleteExperimentMutation,
   usePauseExperimentMutation,
   useStartExperimentMutation,
 } from 'common/services/useExperiment'
 import { ENABLE_EXPERIMENT_LIFECYCLE } from 'components/experiments/constants'
-import DropdownMenu from 'components/base/DropdownMenu'
+import DropdownMenu, { DropdownMenuItem } from 'components/base/DropdownMenu'
+import CompleteExperimentModal from 'components/experiments/CompleteExperimentModal'
+
+type ExperimentAction = {
+  label: string
+  onClick: () => void
+  destructive?: boolean
+}
 
 type ExperimentActionDropdownProps = {
   experimentId: number
@@ -24,7 +30,6 @@ const ExperimentActionDropdown: FC<ExperimentActionDropdownProps> = ({
 }) => {
   const [startExperiment] = useStartExperimentMutation()
   const [pauseExperiment] = usePauseExperimentMutation()
-  const [completeExperiment] = useCompleteExperimentMutation()
   const [deleteExperiment] = useDeleteExperimentMutation()
 
   const params = useMemo(
@@ -51,26 +56,15 @@ const ExperimentActionDropdown: FC<ExperimentActionDropdownProps> = ({
   }, [pauseExperiment, params])
 
   const handleComplete = useCallback(() => {
-    openConfirm({
-      body: (
-        <span>
-          Are you sure you want to mark <strong>{experimentName}</strong> as
-          completed? This action cannot be undone.
-        </span>
-      ),
-      noText: 'Cancel',
-      onYes: async () => {
-        try {
-          await completeExperiment(params).unwrap()
-          toast('Experiment completed')
-        } catch {
-          toast('Failed to complete experiment', 'danger')
-        }
-      },
-      title: 'Complete experiment?',
-      yesText: 'Complete',
-    })
-  }, [completeExperiment, experimentName, params])
+    openModal(
+      'Complete experiment',
+      <CompleteExperimentModal
+        environmentId={environmentId}
+        experimentId={experimentId}
+      />,
+      'p-0',
+    )
+  }, [environmentId, experimentId])
 
   const handleDelete = useCallback(() => {
     openConfirm({
@@ -95,13 +89,13 @@ const ExperimentActionDropdown: FC<ExperimentActionDropdownProps> = ({
     })
   }, [deleteExperiment, experimentName, params])
 
-  const items = useMemo(() => {
+  const items = useMemo((): ExperimentAction[] => {
     switch (status) {
       case 'created':
         return [
           { label: 'Start Experiment', onClick: handleStart },
           {
-            className: 'text-danger',
+            destructive: true,
             label: 'Delete',
             onClick: handleDelete,
           },
@@ -121,7 +115,7 @@ const ExperimentActionDropdown: FC<ExperimentActionDropdownProps> = ({
       case 'completed':
         return [
           {
-            className: 'text-danger',
+            destructive: true,
             label: 'Delete',
             onClick: handleDelete,
           },
@@ -131,7 +125,19 @@ const ExperimentActionDropdown: FC<ExperimentActionDropdownProps> = ({
     }
   }, [status, handleStart, handlePause, handleComplete, handleDelete])
 
-  return <DropdownMenu items={items} />
+  return (
+    <DropdownMenu aria-label={`Actions for ${experimentName}`}>
+      {items.map((item) => (
+        <DropdownMenuItem
+          key={item.label}
+          destructive={item.destructive}
+          onSelect={item.onClick}
+        >
+          {item.label}
+        </DropdownMenuItem>
+      ))}
+    </DropdownMenu>
+  )
 }
 
 export default ExperimentActionDropdown

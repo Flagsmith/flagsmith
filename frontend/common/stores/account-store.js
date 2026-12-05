@@ -4,12 +4,14 @@ import find from 'lodash/find'
 import findIndex from 'lodash/findIndex'
 import get from 'lodash/get'
 import { storageGet, storageSet } from 'common/safeLocalStorage'
-import { clearOnboardingTargetingKey } from 'common/utils/onboardingEntry'
+import {
+  clearOnboardingEntry,
+  clearOnboardingTargetingKey,
+} from 'common/utils/onboardingEntry'
 import Dispatcher from 'common/dispatcher/dispatcher'
 import BaseStore from './base/_store'
 import data from 'common/data/base/_data'
 import Constants from 'common/constants'
-import dataRelay from 'data-relay'
 import { sortBy } from 'lodash'
 import Project from 'common/project'
 import { getStore } from 'common/store'
@@ -119,14 +121,6 @@ const controller = {
           AsyncStorage.setItem('user', JSON.stringify(store.model))
           store.savedId = res.id
           store.saved()
-          const relayEventKey = Utils.getFlagsmithValue('relay_events_key')
-          const sendRelayEvent =
-            Utils.getFlagsmithHasFeature('relay_events_key') && !!relayEventKey
-          if (sendRelayEvent) {
-            dataRelay.sendEvent(AccountStore.getUser(), {
-              apiKey: relayEventKey,
-            })
-          }
         }
 
         if (Project.linkedinConversionId) {
@@ -439,10 +433,11 @@ const controller = {
       if (darkMode) {
         storageSet('dark_mode', darkMode)
       }
+      // Before the token check: a 401 clears the token, then lands here.
+      clearOnboardingEntry()
       if (!data.token) {
         return
       }
-
       ;(Project.cookieAuthEnabled && !E2E
         ? data.post(`${Project.api}auth/logout/`, {})
         : Promise.resolve()

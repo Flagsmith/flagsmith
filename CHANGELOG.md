@@ -1,5 +1,190 @@
 # Changelog
 
+## [2.297.1](https://github.com/Flagsmith/flagsmith/compare/v2.297.0...v2.297.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **Dashboard:** Add CSP header to app.flagsmith.com ([#9210](https://github.com/Flagsmith/flagsmith/issues/9210)) ([99ae36d](https://github.com/Flagsmith/flagsmith/commit/99ae36d22d3c0f817d31c05b839b6a39bf792ba7))
+* **Dashboard:** Allow legitimate hosts reported as CSP violations ([#9231](https://github.com/Flagsmith/flagsmith/issues/9231)) ([0bd8593](https://github.com/Flagsmith/flagsmith/commit/0bd8593a540a960e8df05be6f704c3d783d962ce))
+* **mcp:** return 401 for expired OAuth tokens ([#9230](https://github.com/Flagsmith/flagsmith/issues/9230)) ([cb3d860](https://github.com/Flagsmith/flagsmith/commit/cb3d860b8548da0d741b0933a52e99f14e08e687))
+
+
+### Dependency Updates
+
+* **Frontend:** Update dependency http-proxy-middleware to v3.0.11 [SECURITY] ([#9212](https://github.com/Flagsmith/flagsmith/issues/9212)) ([a1372d1](https://github.com/Flagsmith/flagsmith/commit/a1372d148f6813bb8cab1055d5b504647c32ce3d))
+
+
+### CI
+
+* Add explicit GITHUB_TOKEN permissions to workflows ([#9229](https://github.com/Flagsmith/flagsmith/issues/9229)) ([98bd7bc](https://github.com/Flagsmith/flagsmith/commit/98bd7bc846768db1f4a80564092f96bc862b0f5b))
+* Log in to Docker Hub with OIDC instead of a stored token ([#9236](https://github.com/Flagsmith/flagsmith/issues/9236)) ([0f7bd79](https://github.com/Flagsmith/flagsmith/commit/0f7bd79ade955ea89aeb77023e68580f8cac0b3a))
+* Log in to Quay with OIDC robot federation and select publish targets by environment ([#9238](https://github.com/Flagsmith/flagsmith/issues/9238)) ([951d142](https://github.com/Flagsmith/flagsmith/commit/951d14275888c0e7da5b0f9ba59cee75bc00e879))
+
+
+### Performance Improvements
+
+* **Analytics:** Read usage and evaluation reports from replicas ([#9219](https://github.com/Flagsmith/flagsmith/issues/9219)) ([3333bff](https://github.com/Flagsmith/flagsmith/commit/3333bff53f26d4c1857c5a7b79f2bca44c9c86fb))
+
+## [2.297.0](https://github.com/Flagsmith/flagsmith/compare/v2.296.0...v2.297.0) (2026-12-02)
+
+
+### Features
+
+* **experimentation:** connect a Snowflake warehouse from the dashboard ([#9089](https://github.com/Flagsmith/flagsmith/issues/9089)) ([36b5c7a](https://github.com/Flagsmith/flagsmith/commit/36b5c7a70ae455b91afbcc8fc2fe073bc550382c))
+* **MCP:** List project tags ([#9160](https://github.com/Flagsmith/flagsmith/issues/9160)) ([c1c7d96](https://github.com/Flagsmith/flagsmith/commit/c1c7d96fec3995620545aec169475e782a13b002))
+
+
+### Bug Fixes
+
+* **Audit logs:** Skip creation messages for segment overrides already deleted ([#9171](https://github.com/Flagsmith/flagsmith/issues/9171)) ([7224399](https://github.com/Flagsmith/flagsmith/commit/72243996b13152b220b1a67e1d04aeafcc7e2ab8))
+* **auth:** validate Google OAuth token audience ([#9214](https://github.com/Flagsmith/flagsmith/issues/9214)) ([139faae](https://github.com/Flagsmith/flagsmith/commit/139faaeae4efa588059c5835843e3efbea95d962))
+* **docker:** set FLAGSMITH_FRONTEND_URL in docker-compose.yml ([#9181](https://github.com/Flagsmith/flagsmith/issues/9181)) ([626c400](https://github.com/Flagsmith/flagsmith/commit/626c40030b7bb0f98511bc60869c621a815c8288))
+* **mcp:** serve HTTP statelessly, carrying client info in the session ID ([#9199](https://github.com/Flagsmith/flagsmith/issues/9199)) ([70a1d13](https://github.com/Flagsmith/flagsmith/commit/70a1d13ab26ffd4623ec0aea577314dfafb2926c))
+* **mcp:** silence per-request session termination logs ([#9221](https://github.com/Flagsmith/flagsmith/issues/9221)) ([7b29cc0](https://github.com/Flagsmith/flagsmith/commit/7b29cc09dc487e315a03761e2b36260fba829762))
+
+
+### CI
+
+* **docs:** authenticate GitHub API calls in docs build ([#9216](https://github.com/Flagsmith/flagsmith/issues/9216)) ([64a9952](https://github.com/Flagsmith/flagsmith/commit/64a99529cc9ca52b16ce6c5833af29130de670af))
+* pin GitHub Actions to commit SHAs ([#9223](https://github.com/Flagsmith/flagsmith/issues/9223)) ([30183b2](https://github.com/Flagsmith/flagsmith/commit/30183b2a3a05611831ac3e0374044adf9ada46e6))
+* Pin remaining GitHub Actions to commit SHAs ([#9224](https://github.com/Flagsmith/flagsmith/issues/9224)) ([7c760cd](https://github.com/Flagsmith/flagsmith/commit/7c760cd821aa0deb9b484998cbdba0c7aa5de1cf))
+
+## [2.296.0](https://github.com/Flagsmith/flagsmith/compare/v2.295.2...v2.296.0) (2026-12-01)
+
+
+### Features
+
+* **BodyText:** add large size ([#9146](https://github.com/Flagsmith/flagsmith/issues/9146)) ([9f12873](https://github.com/Flagsmith/flagsmith/commit/9f128730e6d88591a51d381c1dc8c1a81449a288))
+* **DropdownMenu:** One menu component for actions, tabs and nav overflow ([#8996](https://github.com/Flagsmith/flagsmith/issues/8996)) ([f5e5b41](https://github.com/Flagsmith/flagsmith/commit/f5e5b4160b635bd2793b3e7d9cd975d95a52f602))
+* **DS:** Add a read-only variant to Switch ([#9088](https://github.com/Flagsmith/flagsmith/issues/9088)) ([44a3a77](https://github.com/Flagsmith/flagsmith/commit/44a3a77904564fb894242079759935fac81e22ef))
+* **DS:** Add HeadingText and BodyText ([#8709](https://github.com/Flagsmith/flagsmith/issues/8709)) ([4e2d453](https://github.com/Flagsmith/flagsmith/commit/4e2d453e4d4da4f90e96e7a0f92d91e1863e0a58))
+* **DS:** Give pages a navigable heading structure ([#9040](https://github.com/Flagsmith/flagsmith/issues/9040)) ([be9525c](https://github.com/Flagsmith/flagsmith/commit/be9525c8c7cf71364291bc2409479bebb3930c94))
+* **experimentation:** add a Snowflake statement client ([#9008](https://github.com/Flagsmith/flagsmith/issues/9008)) ([add5187](https://github.com/Flagsmith/flagsmith/commit/add5187ab7d7bb67c2ea32c96f799b24a770487e))
+* **experimentation:** add a Snowflake warehouse dialect ([#9007](https://github.com/Flagsmith/flagsmith/issues/9007)) ([e9a9550](https://github.com/Flagsmith/flagsmith/commit/e9a9550597e3ce618d7aea5c8ad8ff35288dc33c))
+* **experimentation:** add a Snowflake warehouse provider ([#9078](https://github.com/Flagsmith/flagsmith/issues/9078)) ([ea87a02](https://github.com/Flagsmith/flagsmith/commit/ea87a0242df9074a5c3d1c89876562fb456ad6ac))
+* Keep host on aggregated API usage buckets ([#8471](https://github.com/Flagsmith/flagsmith/issues/8471)) ([91eb6f7](https://github.com/Flagsmith/flagsmith/commit/91eb6f75a7f2b165086ec6575e835844a938b2be))
+* **Observability:** Bind request context for API requests ([#9041](https://github.com/Flagsmith/flagsmith/issues/9041)) ([be62f48](https://github.com/Flagsmith/flagsmith/commit/be62f48d95b967c892c59b506b967a6458d0f31b))
+* **Popover:** Open as a bottom sheet on phones ([#8995](https://github.com/Flagsmith/flagsmith/issues/8995)) ([029b425](https://github.com/Flagsmith/flagsmith/commit/029b4258ba1f0cbe351cfa3c865ebb8b9829134e))
+
+
+### Bug Fixes
+
+* .id error when &gt;1000 features in a project ([#9061](https://github.com/Flagsmith/flagsmith/issues/9061)) ([71dab51](https://github.com/Flagsmith/flagsmith/commit/71dab51b370f3678fd12d3d92d2a1d4ab53b4783))
+* **api:** block multivariate option changes during live experiments ([#8917](https://github.com/Flagsmith/flagsmith/issues/8917)) ([0294c02](https://github.com/Flagsmith/flagsmith/commit/0294c022957f67d94c32068e2685570c195d8191))
+* block framing of the dashboard to prevent clickjacking ([#8934](https://github.com/Flagsmith/flagsmith/issues/8934)) ([c10c014](https://github.com/Flagsmith/flagsmith/commit/c10c014fa6cb23699540b4a2531b73845bc5f5e1))
+* cohort sync progress counts batches applied before first poll ([#9077](https://github.com/Flagsmith/flagsmith/issues/9077)) ([4de8a9d](https://github.com/Flagsmith/flagsmith/commit/4de8a9d915eace80d0954a48e81563272bc892a6))
+* **Dashboard:** Fix HTTP headers in app.flagsmith.com ([#9116](https://github.com/Flagsmith/flagsmith/issues/9116)) ([88daa4a](https://github.com/Flagsmith/flagsmith/commit/88daa4ac0d495ccfde0ef526c77ef41a73edc44c))
+* **Documentation:** New stale feature tagging behaviour ([#9027](https://github.com/Flagsmith/flagsmith/issues/9027)) ([6d9cb9d](https://github.com/Flagsmith/flagsmith/commit/6d9cb9dbddafe9caeaa5b416a3283357cdfb9bdc))
+* **DS:** make the modal close control a real button ([#9093](https://github.com/Flagsmith/flagsmith/issues/9093)) ([437cead](https://github.com/Flagsmith/flagsmith/commit/437ceadde674a385860d9252d0c460621b40dbd0))
+* **experimentation:** compute final results when an experiment is completed ([#9140](https://github.com/Flagsmith/flagsmith/issues/9140)) ([10483a0](https://github.com/Flagsmith/flagsmith/commit/10483a0dccfb6b26ad8fe895e8e609fc72349305))
+* **experimentation:** Expose update_experiment to MCP as PATCH ([#9138](https://github.com/Flagsmith/flagsmith/issues/9138)) ([960b71e](https://github.com/Flagsmith/flagsmith/commit/960b71e4f5122653d06a9c0f6f1b074c47833bf9))
+* **Experiments:** Experiments page says "Data warehouse not configured" when the user only lacks environment admin ([#9193](https://github.com/Flagsmith/flagsmith/issues/9193)) ([2983978](https://github.com/Flagsmith/flagsmith/commit/2983978421a374d436a13bbceb7e6c7df554baa8))
+* **feature-health:** accept webhook reasons missing text or url blocks ([#9110](https://github.com/Flagsmith/flagsmith/issues/9110)) ([0c37fca](https://github.com/Flagsmith/flagsmith/commit/0c37fca299b94d54760fe7fa76818d19f05bf639))
+* **Features:** Show validation errors when a versioned save fails ([#9090](https://github.com/Flagsmith/flagsmith/issues/9090)) ([181a4f6](https://github.com/Flagsmith/flagsmith/commit/181a4f6c335055bdca6b6b80e70692f36037a07f))
+* **frontend:** respect v2 feature versioning in onboarding toggle ([#9086](https://github.com/Flagsmith/flagsmith/issues/9086)) ([c28d9ca](https://github.com/Flagsmith/flagsmith/commit/c28d9ca560d47bd0c561d2c4e676775bbe082504))
+* **frontend:** restore the View Docs colour in dark mode ([#9083](https://github.com/Flagsmith/flagsmith/issues/9083)) ([1b19b09](https://github.com/Flagsmith/flagsmith/commit/1b19b0959f60ec3aa8e9a469eb1f7c79bf4c86e7))
+* **frontend:** show payment warning with environment banner ([#9051](https://github.com/Flagsmith/flagsmith/issues/9051)) ([d8225b3](https://github.com/Flagsmith/flagsmith/commit/d8225b3704d18ba167b1e0147d0e3417cdeb460d))
+* **frontend:** theme dark mode switch icons ([#9053](https://github.com/Flagsmith/flagsmith/issues/9053)) ([41085fe](https://github.com/Flagsmith/flagsmith/commit/41085feff70aa6749fd1452dfb47160a3948acf8))
+* **Mobile:** Fix the feature drawer layout on phones ([#8994](https://github.com/Flagsmith/flagsmith/issues/8994)) ([899aa38](https://github.com/Flagsmith/flagsmith/commit/899aa383636d28d426e8e0645d0f06c9e63f60f0))
+* revert run experimentation tests on SaaS ([#9106](https://github.com/Flagsmith/flagsmith/issues/9106)) ([#9111](https://github.com/Flagsmith/flagsmith/issues/9111)) ([836147b](https://github.com/Flagsmith/flagsmith/commit/836147bbb6b780ceb27dc26b7b8b6d53ed4b38d1))
+* **Tabs:** Keep the overflow button in view when a tab grows after load ([#9094](https://github.com/Flagsmith/flagsmith/issues/9094)) ([5d0fdfd](https://github.com/Flagsmith/flagsmith/commit/5d0fdfdcd39ca1268da7b7b9a0865406c48e3630))
+
+
+### Dependency Updates
+
+* **api:** update dependency datamodel-code-generator to &gt;=0.81,&lt;0.82 [security] ([#8707](https://github.com/Flagsmith/flagsmith/issues/8707)) ([1abe8c2](https://github.com/Flagsmith/flagsmith/commit/1abe8c232a1e54d1241619bfa9539ea7f663b695))
+* **api:** update dependency flagsmith-private to &gt;=0.16.1,&lt;1 ([#9091](https://github.com/Flagsmith/flagsmith/issues/9091)) ([35c32ed](https://github.com/Flagsmith/flagsmith/commit/35c32edee47c6094ab053915b0fcaf39c0a4b70c))
+* **api:** update dependency flagsmith-private to &gt;=0.17.1,&lt;1 ([#9201](https://github.com/Flagsmith/flagsmith/issues/9201)) ([d71d350](https://github.com/Flagsmith/flagsmith/commit/d71d3504481dbb1f508404d611fd500afb5198fe))
+* **docs:** update dependency @flagsmith/flagsmith to v12.6.0 ([#9139](https://github.com/Flagsmith/flagsmith/issues/9139)) ([bd88de1](https://github.com/Flagsmith/flagsmith/commit/bd88de1ce5c5930362d55597c40a4cce775e0d9a))
+* **mcp:** update dependency flagsmith-common to v3.17.1 ([#9202](https://github.com/Flagsmith/flagsmith/issues/9202)) ([290a7b5](https://github.com/Flagsmith/flagsmith/commit/290a7b5b95d86d0364ce5067daf4c169f11cacb6))
+
+
+### CI
+
+* Replace long-lived creds with OIDC ([#9130](https://github.com/Flagsmith/flagsmith/issues/9130)) ([cd4a9b0](https://github.com/Flagsmith/flagsmith/commit/cd4a9b08479be82107b3c00ef79b28ef92fdd029))
+* Run flagsmith-private's tests from its wheel ([#9197](https://github.com/Flagsmith/flagsmith/issues/9197)) ([cc2a10e](https://github.com/Flagsmith/flagsmith/commit/cc2a10e5c2a82cc6006ad1a59711edd3f00a7599))
+
+
+### Docs
+
+* **experimentation:** describe choosing the rollout when ending an experiment ([#9141](https://github.com/Flagsmith/flagsmith/issues/9141)) ([f4de714](https://github.com/Flagsmith/flagsmith/commit/f4de714504934be8b5dd4308aa9e1fbab44d05ee))
+* **Experimentation:** Recommend flushing over max_buffer_items=1 for short Python scripts ([#9167](https://github.com/Flagsmith/flagsmith/issues/9167)) ([5395bf7](https://github.com/Flagsmith/flagsmith/commit/5395bf79c592952e09ac8c7182669afb3aeefa8e))
+* **experimentation:** say what pausing an experiment does ([#9189](https://github.com/Flagsmith/flagsmith/issues/9189)) ([56cc342](https://github.com/Flagsmith/flagsmith/commit/56cc3421bf3532aa544825f6a98c363f9d76489a))
+
+
+### Refactoring
+
+* Move telemetry reports to the telemetry app ([#9015](https://github.com/Flagsmith/flagsmith/issues/9015)) ([228e5bb](https://github.com/Flagsmith/flagsmith/commit/228e5bb8889dc56b08c36afa5cb28fa3570efec6))
+
+
+### Tests
+
+* **e2e:** cover experimentation critical paths ([#9031](https://github.com/Flagsmith/flagsmith/issues/9031)) ([1ec9fd3](https://github.com/Flagsmith/flagsmith/commit/1ec9fd3affd12e4825f0965a3b44838ae6cd4c76))
+* **e2e:** enable experimentation and seed an experiments project ([#9030](https://github.com/Flagsmith/flagsmith/issues/9030)) ([02dd781](https://github.com/Flagsmith/flagsmith/commit/02dd781c660ee73d9d14f2b3282e692897a4e8f4))
+* **e2e:** run experimentation tests on SaaS ([#9106](https://github.com/Flagsmith/flagsmith/issues/9106)) ([fde64ba](https://github.com/Flagsmith/flagsmith/commit/fde64ba68cf8018d5fdc37c0a8211994b56e2fa9))
+* **e2e:** seed a managed warehouse connection on SaaS ([#9105](https://github.com/Flagsmith/flagsmith/issues/9105)) ([cba977a](https://github.com/Flagsmith/flagsmith/commit/cba977a6ce9db476ffa22f5ba0a3f48c1b7c15d5))
+* **Onboarding:** Cover the flag toggle on a v2 environment ([#9095](https://github.com/Flagsmith/flagsmith/issues/9095)) ([5882ead](https://github.com/Flagsmith/flagsmith/commit/5882eadde0bec83c41e0b392e554b7576dcae911))
+* Share the API test fixtures as a pytest plugin ([#9196](https://github.com/Flagsmith/flagsmith/issues/9196)) ([26005da](https://github.com/Flagsmith/flagsmith/commit/26005dafcafb27ed3980faffde73dd5ae9dbf47d))
+
+## [2.295.2](https://github.com/Flagsmith/flagsmith/compare/v2.295.1...v2.295.2) (2026-11-23)
+
+
+### Bug Fixes
+
+* **experimentation:** remove the experiment_rollout_decision flag ([#9058](https://github.com/Flagsmith/flagsmith/issues/9058)) ([f02c65d](https://github.com/Flagsmith/flagsmith/commit/f02c65d408c1f2f63311442e52444c3aaa1e5c76))
+
+## [2.295.1](https://github.com/Flagsmith/flagsmith/compare/v2.295.0...v2.295.1) (2026-11-23)
+
+
+### CI
+
+* Drop the update-charts job ([#9034](https://github.com/Flagsmith/flagsmith/issues/9034)) ([935c48d](https://github.com/Flagsmith/flagsmith/commit/935c48d5766fc331e4957b1dff9b26c676b6ade1))
+
+## [2.295.0](https://github.com/Flagsmith/flagsmith/compare/v2.294.0...v2.295.0) (2026-11-23)
+
+
+### Features
+
+* **experimentation:** choose the rollout when completing an experiment ([#9021](https://github.com/Flagsmith/flagsmith/issues/9021)) ([f5274bf](https://github.com/Flagsmith/flagsmith/commit/f5274bfebd57305a817c12a93dca51cc36666e98))
+* **experimentation:** decide the rollout when completing an experiment ([#9018](https://github.com/Flagsmith/flagsmith/issues/9018)) ([7052cea](https://github.com/Flagsmith/flagsmith/commit/7052ceae549f9bf8886e7b98230bcb41849feca6))
+
+
+### Bug Fixes
+
+* **DS:** load the SemiBold file for weight 600 ([#9039](https://github.com/Flagsmith/flagsmith/issues/9039)) ([b6f30a1](https://github.com/Flagsmith/flagsmith/commit/b6f30a12809d4d4ec768720bb54deb289d014581))
+* **DS:** replace undefined and hardcoded colour tokens ([#9035](https://github.com/Flagsmith/flagsmith/issues/9035)) ([60db0b6](https://github.com/Flagsmith/flagsmith/commit/60db0b60cd79d941cb1577d8bcde89117de2fef0))
+* **DS:** use theme tokens for secondary icon colours ([#9036](https://github.com/Flagsmith/flagsmith/issues/9036)) ([7334064](https://github.com/Flagsmith/flagsmith/commit/7334064a4da788a1ca1aba73ba676e358eb53ea7))
+* **E2E:** fix failing tests in CI ([#9043](https://github.com/Flagsmith/flagsmith/issues/9043)) ([be2bd72](https://github.com/Flagsmith/flagsmith/commit/be2bd72f1f61f3903704ba9eec9fb8c92fe98568))
+* **Onboarding:** Keep new users on their assigned flow ([#9017](https://github.com/Flagsmith/flagsmith/issues/9017)) ([71c831c](https://github.com/Flagsmith/flagsmith/commit/71c831c3f85fc404e8935ec27b59c24e9fa7ea77))
+
+
+### Dependency Updates
+
+* **mcp:** update dependency flagsmith-common to v3.17.0 ([#9038](https://github.com/Flagsmith/flagsmith/issues/9038)) ([51ed597](https://github.com/Flagsmith/flagsmith/commit/51ed597a1c5b3447503a5ef0d0ec33ab5ac76c3a))
+
+
+### Docs
+
+* **experimentation:** Drop the remote-evaluation-only note ([#9055](https://github.com/Flagsmith/flagsmith/issues/9055)) ([141b97f](https://github.com/Flagsmith/flagsmith/commit/141b97fe8b52ce0d2decc779be85abab21b5ab26))
+
+## [2.294.0](https://github.com/Flagsmith/flagsmith/compare/v2.293.0...v2.294.0) (2026-11-20)
+
+
+### Features
+
+* **SDK:** Surface engine reasons in flag responses ([#8944](https://github.com/Flagsmith/flagsmith/issues/8944)) ([9a69843](https://github.com/Flagsmith/flagsmith/commit/9a69843d3cfdb65c3b2b2f769e3a129d4d481621))
+
+
+### Bug Fixes
+
+* **tabs:** measure real CSS gaps so modal tabs overflow into the menu ([#9029](https://github.com/Flagsmith/flagsmith/issues/9029)) ([85f8d1d](https://github.com/Flagsmith/flagsmith/commit/85f8d1da003b99ab3ec95ecbdc3fc92bb656d752))
+
+
+### Docs
+
+* add self-hosted upgrade and rollback guide ([#8890](https://github.com/Flagsmith/flagsmith/issues/8890)) ([6e0f9da](https://github.com/Flagsmith/flagsmith/commit/6e0f9da6f8a6aed7052a35f5f00fdeb313e7ed3b))
+
 ## [2.293.0](https://github.com/Flagsmith/flagsmith/compare/v2.292.0...v2.293.0) (2026-11-19)
 
 

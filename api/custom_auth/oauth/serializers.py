@@ -146,7 +146,7 @@ class GoogleLoginSerializer(OAuthLoginSerializer):
     user_model_id_attribute = "google_user_id"
 
     def get_user_info(self):  # type: ignore[no-untyped-def]
-        return get_user_info(self.validated_data["access_token"])  # type: ignore[no-untyped-call]
+        return get_user_info(self.validated_data["access_token"])
 
 
 class GithubLoginSerializer(OAuthLoginSerializer):

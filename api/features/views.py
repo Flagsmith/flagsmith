@@ -4,6 +4,7 @@ from datetime import timedelta
 from functools import reduce
 
 from common.core.utils import is_database_replica_setup, using_database_replica
+from common.environments.permissions import VIEW_ENVIRONMENT
 from common.projects.permissions import VIEW_PROJECT
 from django.conf import settings
 from django.core.cache import caches
@@ -560,10 +561,13 @@ class FeatureViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
     )
     @action(detail=True, methods=["GET"], url_path="influx-data")
     def get_influx_data(self, request, pk, project_pk):  # type: ignore[no-untyped-def]
-        feature = get_object_or_404(Feature, pk=pk)
+        feature = self.get_object()
 
         query_serializer = GetInfluxDataQuerySerializer(data=request.query_params)
         query_serializer.is_valid(raise_exception=True)
+        environment = self._get_permitted_environment(
+            feature, query_serializer.validated_data["environment_id"]
+        )
         period = query_serializer.data["period"]
         now = timezone.now()
         if period.endswith("h"):
@@ -576,7 +580,7 @@ class FeatureViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
         events_list = get_multiple_event_list_for_feature(
             feature_name=feature.name,
             date_start=date_start,
-            environment_id=query_serializer.data["environment_id"],
+            environment_id=environment.id,
             aggregate_every=query_serializer.data["aggregate_every"],
         )
         serializer = FeatureInfluxDataSerializer(instance={"events_list": events_list})
@@ -592,10 +596,13 @@ class FeatureViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
     @action(detail=True, methods=["GET"], url_path="evaluation-data")
     @throttle_classes([InfluxQueryThrottle])
     def get_evaluation_data(self, request, pk, project_pk):  # type: ignore[no-untyped-def]
-        feature = get_object_or_404(Feature, pk=pk)
+        feature = self.get_object()
 
         filters = GetUsageDataQuerySerializer(data=request.query_params)
         filters.is_valid(raise_exception=True)
+        self._get_permitted_environment(
+            feature, filters.validated_data["environment_id"]
+        )
 
         usage_data = get_feature_evaluation_data(
             feature=feature, **filters.validated_data
@@ -603,6 +610,21 @@ class FeatureViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
         serializer = FeatureEvaluationDataSerializer(usage_data, many=True)
 
         return Response(serializer.data)
+
+    def _get_permitted_environment(
+        self,
+        feature: Feature,
+        environment_id: int,
+    ) -> Environment:
+        # `request.user` is typed to include `AnonymousUser`, which
+        # `FeaturePermissions` already rules out.
+        permitted_environments = self.request.user.get_permitted_environments(  # type: ignore[union-attr]
+            VIEW_ENVIRONMENT, project=feature.project
+        )
+        environment: Environment = get_object_or_404(
+            permitted_environments, pk=environment_id
+        )
+        return environment
 
     def filter_owners_and_group_owners(
         self,

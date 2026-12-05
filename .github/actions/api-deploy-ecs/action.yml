@@ -2,11 +2,8 @@ name: API Deploy to ECS
 description: Deploy the Flagsmith API to ECS
 
 inputs:
-  aws_access_key_id:
-    description: The AWS access key ID to use for deploying to ECS.
-    required: true
-  aws_secret_access_key:
-    description: The AWS secret access key to use for deploying to ECS.
+  aws_role_arn:
+    description: The ARN of the AWS role to use for deploying to ECS
     required: true
   # TODO: do we need cluster name and ARN
   aws_ecs_cluster_name:
@@ -53,15 +50,14 @@ runs:
 
   steps:
     - name: Configure AWS Credentials
-      uses: aws-actions/configure-aws-credentials@v4
+      uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
       with:
-        aws-access-key-id: ${{ inputs.aws_access_key_id }}
-        aws-secret-access-key: ${{ inputs.aws_secret_access_key }}
+        role-to-assume: ${{ inputs.aws_role_arn }}
         aws-region: eu-west-2
 
     - name: Render SDK API task definition
       id: task-def-sdk-api
-      uses: aws-actions/amazon-ecs-render-task-definition@v1
+      uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
       with:
         task-definition: ${{ inputs.aws_task_definitions_directory_path }}/ecs-task-definition-sdk-api.json
         container-name: flagsmith-api
@@ -69,7 +65,7 @@ runs:
 
     - name: Render Admin API task definition
       id: task-def-admin-api
-      uses: aws-actions/amazon-ecs-render-task-definition@v1
+      uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
       with:
         task-definition: ${{ inputs.aws_task_definitions_directory_path }}/ecs-task-definition-admin-api.json
         container-name: flagsmith-api
@@ -78,7 +74,7 @@ runs:
     # This is used in both the SQL migrations and the Dynamo Identity Migrations
     - name: Fill in the new image ID in the Amazon ECS migration task definition
       id: task-def-migration
-      uses: aws-actions/amazon-ecs-render-task-definition@v1
+      uses: aws-actions/amazon-ecs-render-task-definition@8d79160660ad39c402a16e5fc7cd2a32e8f7d6b7 # v1.9.1
       with:
         task-definition: ${{ inputs.aws_task_definitions_directory_path }}/ecs-task-definition-migration.json
         container-name: flagsmith-api-migration
@@ -87,9 +83,6 @@ runs:
     - name: Register and perform SQL schema migration
       id: register-migrate-task
       env:
-        AWS_ACCESS_KEY_ID: ${{ inputs.aws_access_key_id }}
-        AWS_SECRET_ACCESS_KEY: ${{ inputs.aws_secret_access_key }}
-        AWS_DEFAULT_REGION: eu-west-2
         TASK_DEFINITION: ${{ steps.task-def-migration.outputs.task-definition }}
       run: |
         echo "task_definition_arn=$(aws ecs register-task-definition --cli-input-json file://$TASK_DEFINITION | jq '.taskDefinition.taskDefinitionArn')" >> $GITHUB_OUTPUT
@@ -103,7 +96,7 @@ runs:
 
     - name: Deploy new Task Definition to ECS Admin API service
       id: deploy-admin-api-task-definition
-      uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+      uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
       with:
         cluster: ${{ inputs.aws_ecs_cluster_name }}
         service: ${{ inputs.aws_ecs_service_name }}
@@ -111,7 +104,7 @@ runs:
 
     - name: Deploy new Task Definition to ECS SDK API service
       id: deploy-sdk-api-task-definition
-      uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+      uses: aws-actions/amazon-ecs-deploy-task-definition@a00d4d57ac0de1a99b39fe469f3d898d38717c2b # v2.6.4
       with:
         cluster: ${{ inputs.aws_ecs_cluster_name }}
         service: ${{ inputs.aws_ecs_sdk_service_name }}

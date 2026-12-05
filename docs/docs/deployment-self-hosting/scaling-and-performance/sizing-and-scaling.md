@@ -352,6 +352,10 @@ Set the connection URLs via environment variables on the API:
 `REPLICA_DATABASE_URLS` and `CROSS_REGION_REPLICA_DATABASE_URLS` can be set together or independently. Both strategies
 apply to both sets.
 
+When analytics data shares the main database, usage and flag evaluation reports also read from these replicas. With a
+separate analytics database (`ANALYTICS_DATABASE_URL`), reports keep reading from it, since these replicas do not copy
+it.
+
 Example:
 
 ```

@@ -93,6 +93,16 @@ class AdminInitView(View):
         )
 
 
+@extend_schema_view(
+    list=extend_schema(
+        tags=["mcp"],
+        operation_id="list_organization_users",
+        description=(
+            "Retrieves all users in the organisation. Use the returned IDs to "
+            "assign users as feature owners."
+        ),
+    ),
+)
 class FFAdminUserViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):  # type: ignore[type-arg]
     permission_classes = (IsAuthenticated, OrganisationUsersPermission)
     pagination_class = None
@@ -164,7 +174,21 @@ def password_reset_redirect(
     list=extend_schema(
         tags=["mcp"],
         operation_id="list_organization_groups",
-        description="Retrieves all permission groups within the organisation.",
+        description=(
+            "Retrieves permission groups and their members. Without the Manage user "
+            "groups permission, only groups the user administers are returned; use "
+            "list_organization_group_summaries to look up group IDs."
+        ),
+    ),
+    summaries=extend_schema(
+        tags=["mcp"],
+        operation_id="list_organization_group_summaries",
+        description=(
+            "Retrieves the ID and name of every permission group in the "
+            "organisation. Available to all organisation members. Use the "
+            "returned IDs to assign groups as feature owners."
+        ),
+        responses={200: UserPermissionGroupSummarySerializer(many=True)},
     ),
 )
 class UserPermissionGroupViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
@@ -202,11 +226,6 @@ class UserPermissionGroupViewSet(viewsets.ModelViewSet):  # type: ignore[type-ar
             )
 
         return qs
-
-    def paginate_queryset(self, queryset: QuerySet) -> list[UserPermissionGroup] | None:  # type: ignore[override,type-arg]  # noqa: E501
-        if self.action == "summaries":
-            return None
-        return super().paginate_queryset(queryset)  # type: ignore[return-value]
 
     def get_serializer_class(self):  # type: ignore[no-untyped-def]
         if self.action == "retrieve":
@@ -285,7 +304,7 @@ class UserPermissionGroupViewSet(viewsets.ModelViewSet):  # type: ignore[type-ar
         """
         return self.list(request, organisation_pk)
 
-    @action(detail=False, methods=["GET"])
+    @action(detail=False, methods=["GET"], pagination_class=None)
     def summaries(self, request: Request, organisation_pk: int) -> Response:
         """
         Returns a list of summary group objects for all groups in the organisation.

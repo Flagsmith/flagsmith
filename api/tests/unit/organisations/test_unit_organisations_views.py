@@ -24,6 +24,7 @@ from rest_framework.test import (  # type: ignore[attr-defined]
     override_settings,
 )
 
+from api_keys.models import MasterAPIKey
 from environments.models import Environment
 from environments.permissions.models import UserEnvironmentPermission
 from features.models import Feature
@@ -1973,6 +1974,48 @@ def test_list_group_summaries__user_from_other_org__returns_403(
 
     # Then
     assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+def test_list_group_summaries__non_admin_master_api_key__returns_all_groups(
+    organisation: Organisation,
+    master_api_key: tuple[MasterAPIKey, str],
+    api_client: APIClient,
+) -> None:
+    # Given
+    group = UserPermissionGroup.objects.create(organisation=organisation, name="group")
+    api_client.credentials(HTTP_AUTHORIZATION=f"Api-Key {master_api_key[1]}")
+
+    url = reverse(
+        "api-v1:organisations:organisation-groups-summaries", args=[organisation.id]
+    )
+
+    # When
+    response = api_client.get(url)
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == [{"id": group.id, "name": group.name}]
+
+
+def test_list_organisation_users__non_admin_master_api_key__returns_users(
+    organisation: Organisation,
+    staff_user: FFAdminUser,
+    master_api_key: tuple[MasterAPIKey, str],
+    api_client: APIClient,
+) -> None:
+    # Given
+    api_client.credentials(HTTP_AUTHORIZATION=f"Api-Key {master_api_key[1]}")
+
+    url = reverse(
+        "api-v1:organisations:organisation-users-list", args=[organisation.id]
+    )
+
+    # When
+    response = api_client.get(url)
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert staff_user.id in {user["id"] for user in response.json()}
 
 
 def test_get_api_usage_notifications__no_subscription_cache__returns_empty(

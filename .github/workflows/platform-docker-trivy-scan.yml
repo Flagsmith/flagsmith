@@ -52,10 +52,10 @@ jobs:
 
     steps:
       - name: Prepare oras CLI
-        uses: oras-project/setup-oras@v1
+        uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6 # v1.2.4
 
       - name: Pull and republish Trivy databases
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           shell: bash
           command: |
@@ -92,7 +92,7 @@ jobs:
 
     steps:
       - name: Checkout trivy.yaml
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           sparse-checkout: |
             trivy.yaml
@@ -101,7 +101,7 @@ jobs:
 
       - name: Scan ${{ matrix.image-name }}:main image
         id: trivy
-        uses: Flagsmith/actions/trivy-scan-image@v0.4.1
+        uses: Flagsmith/actions/trivy-scan-image@fed6e04b2a0a06e4afce260d829bae4fd00cd355 # v0.4.2
         with:
           image-tag: ${{ env.REGISTRY_URL }}/flagsmith/${{ matrix.image-name }}:main
           category: ${{ matrix.image-name }}
