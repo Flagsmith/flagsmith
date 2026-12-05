@@ -1,5 +1,39 @@
 # Changelog
 
+## [2.298.0](https://github.com/Flagsmith/flagsmith/compare/v2.297.1...v2.298.0) (2026-12-05)
+
+
+### Features
+
+* Exclude verified Edge Proxy requests from API usage tracking ([#8407](https://github.com/Flagsmith/flagsmith/issues/8407)) ([6a650a2](https://github.com/Flagsmith/flagsmith/commit/6a650a2f020a32b2d2b391d58c752a18dcffe92b))
+* **Experimentation:** Record daily tracked users per environment ([#9244](https://github.com/Flagsmith/flagsmith/issues/9244)) ([a4e020a](https://github.com/Flagsmith/flagsmith/commit/a4e020a19277071f491e20639b4a91d2649527b5))
+* **MCP:** Expose group summaries and organisation users as MCP tools ([#9251](https://github.com/Flagsmith/flagsmith/issues/9251)) ([37c373d](https://github.com/Flagsmith/flagsmith/commit/37c373d60b2f47956eba286c62201624367bc57e))
+* **Tables:** Open table filters as a popover, a bottom sheet on phones ([#8997](https://github.com/Flagsmith/flagsmith/issues/8997)) ([4d2cc23](https://github.com/Flagsmith/flagsmith/commit/4d2cc23cb9c6a2e60c194e3612594cd6d6876749))
+* **Tabs:** Scroll tabs sideways on phones ([#9115](https://github.com/Flagsmith/flagsmith/issues/9115)) ([8e1e5d7](https://github.com/Flagsmith/flagsmith/commit/8e1e5d7318158d60bbe624b80412923b6c545ac6))
+
+
+### Bug Fixes
+
+* **api:** lock the feature row without a LIMIT so Oracle supports it ([#9195](https://github.com/Flagsmith/flagsmith/issues/9195)) ([6a9020f](https://github.com/Flagsmith/flagsmith/commit/6a9020fee27d02af709be1a0ccd870f6da4a589c))
+* **Audit:** Time out slow audit log searches ([#8847](https://github.com/Flagsmith/flagsmith/issues/8847)) ([8564a4d](https://github.com/Flagsmith/flagsmith/commit/8564a4da46a967e5e71a338fb7219fdca3290a1f))
+* **Dashboard:** Allow remaining Google and LinkedIn hosts reported as CSP violations ([#9235](https://github.com/Flagsmith/flagsmith/issues/9235)) ([7002909](https://github.com/Flagsmith/flagsmith/commit/7002909f1e65ebc7be83a079126c48b13be51521))
+* **Dashboard:** Tweak allowed CSP hosts ([#9257](https://github.com/Flagsmith/flagsmith/issues/9257)) ([50ab9a7](https://github.com/Flagsmith/flagsmith/commit/50ab9a761d0729ef93f5fa12d9ae3ad2329e01cf))
+* **Experimentation:** Reject exposure events without an identifier ([#9246](https://github.com/Flagsmith/flagsmith/issues/9246)) ([175b117](https://github.com/Flagsmith/flagsmith/commit/175b1172f0bb9ce6290ddfff6ad025b9ee1e1335))
+* **Features:** Check permissions on feature evaluation data endpoints ([#9249](https://github.com/Flagsmith/flagsmith/issues/9249)) ([8d68f84](https://github.com/Flagsmith/flagsmith/commit/8d68f846dd61f933dd483c41f298c5454999ac8f))
+* **Onboarding:** Keep the chosen SDK when switching connect tabs ([#9252](https://github.com/Flagsmith/flagsmith/issues/9252)) ([f13195f](https://github.com/Flagsmith/flagsmith/commit/f13195f9121c58dfd5f33da1e4ccff56058ab25f))
+* **SSO:** Entering an email address at sign-in contacts an unrelated website ([#9241](https://github.com/Flagsmith/flagsmith/issues/9241)) ([6917bd2](https://github.com/Flagsmith/flagsmith/commit/6917bd29b6f8caec7eb2ae7c8f29feaf788fc5fd))
+
+
+### CI
+
+* Update Flagsmith/actions to v0.4.2 ([#9256](https://github.com/Flagsmith/flagsmith/issues/9256)) ([23adf3a](https://github.com/Flagsmith/flagsmith/commit/23adf3a27a4817a18ae01e721e667eafa453b1ca))
+* Update Flagsmith/ci to v1.0.2 ([#9261](https://github.com/Flagsmith/flagsmith/issues/9261)) ([e45e4f1](https://github.com/Flagsmith/flagsmith/commit/e45e4f1aaf4ccff489e1b29f362150630d62d7c0))
+
+
+### Performance Improvements
+
+* **Analytics:** Add lookup index for feature evaluation buckets ([#9218](https://github.com/Flagsmith/flagsmith/issues/9218)) ([f455569](https://github.com/Flagsmith/flagsmith/commit/f455569408c100009c826e769d3dbd562201700f))
+
 ## [2.297.1](https://github.com/Flagsmith/flagsmith/compare/v2.297.0...v2.297.1) (2026-12-03)
 
 
