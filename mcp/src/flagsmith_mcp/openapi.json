@@ -3890,6 +3890,69 @@
           "feature"
         ]
       },
+      "CreateNestedMultivariateFeatureOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "type": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Type975Enum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "integer_value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "maximum": 2147483647,
+            "minimum": -2147483648
+          },
+          "string_value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          },
+          "boolean_value": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "default_percentage_allocation": {
+            "type": "number",
+            "format": "double",
+            "maximum": 100,
+            "minimum": 0
+          },
+          "key": {
+            "description": "A stable, human-readable identifier for the variant.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255,
+            "pattern": "^[-a-zA-Z0-9_]+$"
+          }
+        }
+      },
       "CurrentBillingPeriod": {
         "type": "object",
         "properties": {
@@ -5863,7 +5926,7 @@
           "multivariate_options": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/NestedMultivariateFeatureOption"
+              "$ref": "#/components/schemas/CreateNestedMultivariateFeatureOption"
             }
           },
           "is_archived": {
