@@ -2,9 +2,10 @@ import json
 import logging
 
 from django.conf import settings
-from django.http import HttpResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.template import loader
 from django.views.decorators.csrf import csrf_exempt
+from django.views.defaults import page_not_found
 from rest_framework.request import Request
 
 logger = logging.getLogger(__name__)
@@ -23,6 +24,12 @@ def index(request: Request) -> HttpResponse:
         template.render(request=request),
         headers={"Content-Security-Policy": "frame-ancestors 'none'"},
     )
+
+
+def handler404(request: HttpRequest, exception: Exception) -> HttpResponse:
+    if request.path_info == "/api" or request.path_info.startswith("/api/"):
+        return JsonResponse({"detail": "Not found."}, status=404)
+    return page_not_found(request, exception=exception)
 
 
 def project_overrides(request: Request) -> HttpResponse:
