@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from contextlib import contextmanager
 from importlib import reload
 from typing import Any
 
@@ -15,13 +16,29 @@ import app.urls as app_urls
 from app.views import handler404, index
 
 
+@contextmanager
+def _override_serve_fe_assets(
+    settings: SettingsWrapper,
+    *,
+    enabled: bool,
+) -> Iterator[None]:
+    original = settings.SERVE_FE_ASSETS
+    settings.SERVE_FE_ASSETS = enabled
+    reload(app_urls)
+    clear_url_caches()
+    try:
+        yield
+    finally:
+        settings.SERVE_FE_ASSETS = original
+        reload(app_urls)
+        clear_url_caches()
+
+
 @pytest.fixture()
 def serve_fe_assets(
     settings: SettingsWrapper,
     mocker: MockerFixture,
 ) -> Iterator[None]:
-    original = settings.SERVE_FE_ASSETS
-    settings.SERVE_FE_ASSETS = True
     real_get_template = loader.get_template
 
     def _get_template(template_name: str, using: str | None = None) -> Any:
@@ -32,14 +49,16 @@ def serve_fe_assets(
         return real_get_template(template_name, using=using)
 
     mocker.patch("app.views.loader.get_template", side_effect=_get_template)
-    reload(app_urls)
-    clear_url_caches()
-    try:
+    with _override_serve_fe_assets(settings, enabled=True):
         yield
-    finally:
-        settings.SERVE_FE_ASSETS = original
-        reload(app_urls)
-        clear_url_caches()
+
+
+@pytest.fixture()
+def disable_fe_assets(
+    settings: SettingsWrapper,
+) -> Iterator[None]:
+    with _override_serve_fe_assets(settings, enabled=False):
+        yield
 
 
 def test_index__get_request__denies_framing(
@@ -86,6 +105,7 @@ def test_handler404__unknown_api_path_with_fe_assets__returns_json_404(
 
 def test_handler404__unknown_api_path_without_fe_assets__returns_json_404(
     client: Client,
+    disable_fe_assets: None,
 ) -> None:
     # Given / When
     response = client.get("/api/v1/does-not-exist/")
