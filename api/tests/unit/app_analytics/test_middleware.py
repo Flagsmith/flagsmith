@@ -136,23 +136,21 @@ def test_api_usage_middleware__request_not_tracked__not_calls_expected(
 
 
 @pytest.mark.parametrize(
-    "edge_control_plane_installed, saas, expect_wired",
+    "edge_control_plane_installed, expect_wired",
     [
-        (True, False, True),
-        (True, True, False),
-        (False, False, False),
+        pytest.param(True, True, id="self-hosted"),
+        pytest.param(True, True, id="saas", marks=pytest.mark.saas_mode),
+        pytest.param(False, False, id="not-installed"),
     ],
 )
-def test_api_usage_middleware__deployment_type__edge_proxy_request_verified_only_on_self_hosted_with_control_plane(
+def test_api_usage_middleware__deployment_type__edge_proxy_request_verified_only_with_control_plane(
     mocker: MockerFixture,
     settings: SettingsWrapper,
     edge_control_plane_installed: bool,
-    saas: bool,
     expect_wired: bool,
 ) -> None:
     # Given a deployment with/without the private edge_control_plane app
     settings.EDGE_CONTROL_PLANE_INSTALLED = edge_control_plane_installed
-    mocker.patch("app_analytics.middleware.is_saas", return_value=saas)
     is_valid_edge_proxy_request = mocker.MagicMock()
     mocker.patch.dict(
         sys.modules,
@@ -167,8 +165,8 @@ def test_api_usage_middleware__deployment_type__edge_proxy_request_verified_only
     # When
     middleware = APIUsageMiddleware(mocker.MagicMock())
 
-    # Then the verifier is wired only where the proxy reports usage
-    # itself: a non-SaaS deployment with the edge_control_plane app installed
+    # Then the verifier is wired wherever the edge_control_plane app is
+    # installed, SaaS included, since the proxy reports its own usage there
     assert (
         middleware.is_valid_edge_proxy_request is is_valid_edge_proxy_request
     ) is expect_wired
