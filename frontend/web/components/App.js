@@ -14,7 +14,7 @@ import ProjectStore from 'common/stores/project-store'
 import {
   decideOnboardingEntry,
   getStoredOnboardingVariant,
-  isNewSignup,
+  isInvitedUser,
   resolveOnboardingVariant,
 } from 'common/utils/onboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
@@ -160,19 +160,18 @@ const App = class extends Component {
       // New users with no organisation go through the single-page onboarding
       // flow when it's enabled - it creates the organisation itself, so it
       // replaces the legacy /create page. Everyone else still gets /create.
-      // The entry decision is made under a server-assigned anonymous
-      // identity whose identifier later becomes the organisation's
-      // targeting key, so bucketing never diverges from this decision.
+      // The entry decision is made under an identifier derived from the
+      // user, which later becomes the organisation's targeting key, so
+      // bucketing never diverges from this decision.
       // Capped at 2s: a degraded flags API falls back to the legacy page
       // instead of blocking the redirect.
       const storedVariant = getStoredOnboardingVariant()
-      const deciding = !storedVariant && isNewSignup(AccountStore.getUser())
+      const user = AccountStore.getUser()
+      const deciding = !storedVariant && !!user && !isInvitedUser(user)
       let timedOut = false
       Promise.race([
         deciding
-          ? decideOnboardingEntry(AccountStore.getUser()?.email).catch(
-              () => null,
-            )
+          ? decideOnboardingEntry(user.id, user.email).catch(() => null)
           : Promise.resolve(null),
         new Promise((resolve) =>
           setTimeout(() => {

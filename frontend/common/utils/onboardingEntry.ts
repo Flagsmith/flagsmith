@@ -4,38 +4,25 @@ import { storageGet, storageRemove, storageSet } from 'common/safeLocalStorage'
 
 const TARGETING_KEY_STORAGE_KEY = 'onboarding_targeting_key'
 const VARIANT_STORAGE_KEY = 'onboarding_variant'
-const NEW_SIGNUP_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 
-// A new signup gets an onboarding entry decision. The login mark is only set
-// when logging in from the activation page or through a new OAuth account, so
-// a recent date_joined also counts: the first login often comes from another
-// tab or device. Invited users are left out, since the invite cookie that
-// joins them to their organisation is missing on another device.
-export const isNewSignup = (
-  user:
-    | Pick<User, 'date_joined' | 'isGettingStarted' | 'sign_up_type'>
-    | undefined,
-  now = Date.now(),
-): boolean => {
-  if (!user || (user.sign_up_type && user.sign_up_type !== 'NO_INVITE')) {
-    return false
-  }
-  return (
-    !!user.isGettingStarted ||
-    (!!user.date_joined &&
-      now - new Date(user.date_joined).getTime() < NEW_SIGNUP_WINDOW_MS)
-  )
-}
+// Invited users join their organisation through the invite, so they never
+// get an entry decision. The invite cookie is missing on another device, so
+// this reads how the account was created instead.
+export const isInvitedUser = (
+  user: Pick<User, 'sign_up_type'> | undefined,
+): boolean => !!user?.sign_up_type && user.sign_up_type !== 'NO_INVITE'
 
 export type OnboardingEntryDecision = {
   variant: OnboardingVariant
-  targetingKey: string | null
+  targetingKey: string
 }
 
 /**
  * Decide which onboarding flow a new user enters, before their organisation
- * exists. Identifies with an empty identifier so the API assigns a
- * pseudorandom one and reads the flag under it (recording the exposure).
+ * exists. Reads the flag under an identifier derived from the user (recording
+ * the exposure), so every decision for that user lands in the same variant on
+ * any device, and the organisation gets the same identifier as its targeting
+ * key.
  *
  * Persists nothing: the caller races this against a timeout, and a late
  * decision must not be stored — by then the SDK identity may already be
@@ -43,43 +30,35 @@ export type OnboardingEntryDecision = {
  * Call `resolveOnboardingVariant` with the result.
  */
 export async function decideOnboardingEntry(
+  userId: number,
   email?: string,
 ): Promise<OnboardingEntryDecision> {
-  // Only used to match segment overrides, not for bucketing. An override on
-  // another trait needs that trait passed here too.
+  const identifier = `onboarding.${userId}`
+  // The email is only used to match segment overrides, not for bucketing. An
+  // override on another trait needs that trait passed here too.
   // @ts-expect-error transient is missing from the SDK's identify type
-  await flagsmith.identify('', email ? { email } : {}, true)
+  await flagsmith.identify(identifier, email ? { email } : {}, true)
   const flag = flagsmith.getExperimentFlag('onboarding_quickstart_flow')
-  const identifier = flagsmith.getContext().identity?.identifier
   const variant: OnboardingVariant =
     flag?.enabled && flag.variant !== 'control' ? 'single_page' : 'control'
-  return { targetingKey: identifier ? String(identifier) : null, variant }
+  return { targetingKey: identifier, variant }
 }
 
 /**
  * Store an accepted entry decision. The identifier becomes the
  * organisation's `targeting_key` at creation, pinning its bucketing to
- * this decision. Returns the effective variant: a non-control variant
- * without an assigned identifier cannot be pinned, so it downgrades to
- * `control`.
+ * this decision.
  */
 export function persistOnboardingEntry(
   decision: OnboardingEntryDecision,
 ): OnboardingVariant {
-  const variant =
-    decision.variant !== 'control' && !decision.targetingKey
-      ? 'control'
-      : decision.variant
-  if (decision.targetingKey) {
-    storageSet(TARGETING_KEY_STORAGE_KEY, decision.targetingKey)
-  }
-  storageSet(VARIANT_STORAGE_KEY, variant)
-  return variant
+  storageSet(TARGETING_KEY_STORAGE_KEY, decision.targetingKey)
+  storageSet(VARIANT_STORAGE_KEY, decision.variant)
+  return decision.variant
 }
 
-// A stored variant wins over a new decision. A reload during onboarding logs
-// in again without isGettingStarted, and must not send a single_page user to
-// /create.
+// A stored variant wins over a new decision, so a reload during onboarding
+// routes without asking the flags API again.
 export const resolveOnboardingVariant = (
   stored: OnboardingVariant | null,
   decision: OnboardingEntryDecision | null,

@@ -488,8 +488,6 @@ export type User = {
   last_login: string
   uuid: string
   onboarding: Onboarding
-  // Returned for the logged-in user and for organisation members.
-  date_joined?: string
   // Only returned for the logged-in user. Blank or null for older accounts.
   sign_up_type?: SignupType | '' | null
   // Set client-side at login, not returned by the API.

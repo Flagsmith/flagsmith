@@ -4,13 +4,12 @@ import {
   decideOnboardingEntry,
   getStoredOnboardingTargetingKey,
   getStoredOnboardingVariant,
-  isNewSignup,
+  isInvitedUser,
   persistOnboardingEntry,
   resolveOnboardingVariant,
 } from 'common/utils/onboardingEntry'
 
 jest.mock('@flagsmith/flagsmith', () => ({
-  getContext: jest.fn(),
   getExperimentFlag: jest.fn(),
   identify: jest.fn(),
 }))
@@ -29,9 +28,6 @@ describe('decideOnboardingEntry', () => {
     storage.clear()
     jest.resetAllMocks()
     mockFlagsmith.identify.mockResolvedValue(undefined)
-    mockFlagsmith.getContext.mockReturnValue({
-      identity: { identifier: 'anon-123' },
-    })
   })
 
   it('returns the decision without persisting anything', async () => {
@@ -43,12 +39,12 @@ describe('decideOnboardingEntry', () => {
     })
 
     // When
-    const decision = await decideOnboardingEntry()
+    const decision = await decideOnboardingEntry(42, 'jane@example.com')
 
     // Then
     // A decision losing the caller's timeout race must leave no trace.
     expect(decision).toEqual({
-      targetingKey: 'anon-123',
+      targetingKey: 'onboarding.42',
       variant: 'single_page',
     })
     expect(getStoredOnboardingVariant()).toBeNull()
@@ -63,10 +59,31 @@ describe('decideOnboardingEntry', () => {
     })
 
     // When
-    const decision = await decideOnboardingEntry()
+    const decision = await decideOnboardingEntry(42)
 
     // Then
     expect(decision.variant).toBe('control')
+  })
+
+  it('reads the flag under the same identifier for the same user', async () => {
+    // Given
+    mockFlagsmith.getExperimentFlag.mockReturnValue({
+      enabled: true,
+      value: null,
+      variant: 'single_page',
+    })
+
+    // When
+    await decideOnboardingEntry(42, 'jane@example.com')
+    await decideOnboardingEntry(42, 'jane@example.com')
+
+    // Then
+    // Bucketing hashes the identifier, so the same user always lands in the
+    // same variant, on any device.
+    expect(mockFlagsmith.identify.mock.calls).toEqual([
+      ['onboarding.42', { email: 'jane@example.com' }, true],
+      ['onboarding.42', { email: 'jane@example.com' }, true],
+    ])
   })
 })
 
@@ -86,19 +103,6 @@ describe('persistOnboardingEntry', () => {
     expect(variant).toBe('single_page')
     expect(getStoredOnboardingVariant()).toBe('single_page')
     expect(getStoredOnboardingTargetingKey()).toBe('anon-123')
-  })
-
-  it('downgrades a non-control variant without an identifier to control', () => {
-    // When
-    const variant = persistOnboardingEntry({
-      targetingKey: null,
-      variant: 'single_page',
-    })
-
-    // Then
-    expect(variant).toBe('control')
-    expect(getStoredOnboardingVariant()).toBe('control')
-    expect(getStoredOnboardingTargetingKey()).toBeNull()
   })
 })
 
@@ -147,27 +151,18 @@ describe('resolveOnboardingVariant', () => {
   })
 })
 
-describe('isNewSignup', () => {
-  const now = new Date('2026-12-08T12:00:00Z').getTime()
-
+describe('isInvitedUser', () => {
   it.each`
-    user                                                                     | expected
-    ${undefined}                                                             | ${false}
-    ${{}}                                                                    | ${false}
-    ${{ isGettingStarted: true }}                                            | ${true}
-    ${{ date_joined: '2024-01-01T00:00:00Z', isGettingStarted: true }}       | ${true}
-    ${{ date_joined: '2026-12-08T11:59:00Z' }}                               | ${true}
-    ${{ date_joined: '2026-12-08T12:02:00Z' }}                               | ${true}
-    ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: 'NO_INVITE' }}    | ${true}
-    ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: null }}           | ${true}
-    ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: '' }}             | ${true}
-    ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: 'INVITE_EMAIL' }} | ${false}
-    ${{ isGettingStarted: true, sign_up_type: 'INVITE_LINK' }}               | ${false}
-    ${{ date_joined: '2026-12-01T12:00:01Z' }}                               | ${true}
-    ${{ date_joined: '2026-12-01T12:00:00Z' }}                               | ${false}
-    ${{ date_joined: '2024-01-01T00:00:00Z' }}                               | ${false}
-  `('$user is a new signup: $expected', ({ expected, user }) => {
-    expect(isNewSignup(user, now)).toBe(expected)
+    user                                | expected
+    ${undefined}                        | ${false}
+    ${{}}                               | ${false}
+    ${{ sign_up_type: null }}           | ${false}
+    ${{ sign_up_type: '' }}             | ${false}
+    ${{ sign_up_type: 'NO_INVITE' }}    | ${false}
+    ${{ sign_up_type: 'INVITE_EMAIL' }} | ${true}
+    ${{ sign_up_type: 'INVITE_LINK' }}  | ${true}
+  `('$user is invited: $expected', ({ expected, user }) => {
+    expect(isInvitedUser(user)).toBe(expected)
   })
 })
 
