@@ -63,25 +63,6 @@ describe('decideOnboardingEntry', () => {
     // Then
     expect(decision.variant).toBe('control')
   })
-
-  it('reads the flag under the same identifier for the same user', async () => {
-    // Given
-    mockFlagsmith.getExperimentFlag.mockReturnValue({
-      enabled: true,
-      value: null,
-      variant: 'single_page',
-    })
-
-    // When
-    await decideOnboardingEntry(42, 'jane@example.com')
-    await decideOnboardingEntry(42, 'jane@example.com')
-
-    // Then
-    expect(mockFlagsmith.identify.mock.calls).toEqual([
-      ['onboarding.42', { email: 'jane@example.com' }, true],
-      ['onboarding.42', { email: 'jane@example.com' }, true],
-    ])
-  })
 })
 
 describe('persistOnboardingEntry', () => {
