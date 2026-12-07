@@ -70,6 +70,7 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
         : null,
       scriptSrc: [
         "'self'",
+        "'report-sample'", // Script excerpt in violation reports
         ...hubspotSources.scriptSrc, // HubSpot
         'static.reo.dev', // Reo.dev visitor tracking
         'cdn.headwayapp.co', // Headway changelog widget
