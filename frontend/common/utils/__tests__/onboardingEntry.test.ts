@@ -4,6 +4,7 @@ import {
   decideOnboardingEntry,
   getStoredOnboardingTargetingKey,
   getStoredOnboardingVariant,
+  isNewSignup,
   persistOnboardingEntry,
   resolveOnboardingVariant,
 } from 'common/utils/onboardingEntry'
@@ -143,6 +144,24 @@ describe('resolveOnboardingVariant', () => {
     // Then
     expect(getStoredOnboardingVariant()).toBe('single_page')
     expect(getStoredOnboardingTargetingKey()).toBe('anon-3')
+  })
+})
+
+describe('isNewSignup', () => {
+  const now = new Date('2026-12-08T12:00:00Z').getTime()
+
+  it.each`
+    user                                                               | expected
+    ${undefined}                                                       | ${false}
+    ${{}}                                                              | ${false}
+    ${{ isGettingStarted: true }}                                      | ${true}
+    ${{ date_joined: '2024-01-01T00:00:00Z', isGettingStarted: true }} | ${true}
+    ${{ date_joined: '2026-12-08T11:59:00Z' }}                         | ${true}
+    ${{ date_joined: '2026-12-01T12:00:01Z' }}                         | ${true}
+    ${{ date_joined: '2026-12-01T12:00:00Z' }}                         | ${false}
+    ${{ date_joined: '2024-01-01T00:00:00Z' }}                         | ${false}
+  `('$user is a new signup: $expected', ({ expected, user }) => {
+    expect(isNewSignup(user, now)).toBe(expected)
   })
 })
 

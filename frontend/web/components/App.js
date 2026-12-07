@@ -14,6 +14,7 @@ import ProjectStore from 'common/stores/project-store'
 import {
   decideOnboardingEntry,
   getStoredOnboardingVariant,
+  isNewSignup,
   resolveOnboardingVariant,
 } from 'common/utils/onboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
@@ -165,8 +166,7 @@ const App = class extends Component {
       // Capped at 2s: a degraded flags API falls back to the legacy page
       // instead of blocking the redirect.
       const storedVariant = getStoredOnboardingVariant()
-      const deciding =
-        !storedVariant && !!AccountStore.getUser()?.isGettingStarted
+      const deciding = !storedVariant && isNewSignup(AccountStore.getUser())
       let timedOut = false
       Promise.race([
         deciding
