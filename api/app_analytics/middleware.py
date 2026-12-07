@@ -1,6 +1,5 @@
 from typing import Callable
 
-from common.core.utils import is_saas
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 
@@ -39,7 +38,7 @@ class APIUsageMiddleware:
         self.is_valid_edge_proxy_request: Callable[[HttpRequest], bool] = lambda _: (
             False
         )
-        if settings.EDGE_CONTROL_PLANE_INSTALLED and not is_saas():
+        if settings.EDGE_CONTROL_PLANE_INSTALLED:
             from edge_control_plane.authentication import (
                 is_valid_edge_proxy_request,
             )
