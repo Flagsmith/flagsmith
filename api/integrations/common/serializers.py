@@ -3,9 +3,18 @@ import typing
 from django.db.models import Model
 from rest_framework.serializers import ModelSerializer
 
+from integrations.common.constants import SECRET_FIELD_NAMES
+
 
 class _BaseIntegrationModelSerializer(ModelSerializer):  # type: ignore[type-arg]
     one_to_one_field_name = None
+
+    def to_representation(self, instance: Model) -> dict[str, typing.Any]:
+        representation: dict[str, typing.Any] = super().to_representation(instance)
+        if not self.context.get("can_view_secrets"):
+            for field_name in SECRET_FIELD_NAMES:
+                representation.pop(field_name, None)
+        return representation
 
     def create(self, validated_data):  # type: ignore[no-untyped-def]
         if existing_obj := self._get_existing_integration_model_obj(validated_data):
