@@ -8,7 +8,15 @@ const securityHeaders = require('./middleware/security-headers-middleware')
 const path = require('path')
 const app = express()
 
-app.use(securityHeaders(process.env))
+const readDeployedCommitSha = () => {
+  try {
+    return fs.readFileSync('CI_COMMIT_SHA', 'utf8').trim()
+  } catch (err) {
+    return undefined
+  }
+}
+
+app.use(securityHeaders(process.env, readDeployedCommitSha()))
 
 const SLACK_TOKEN = process.env.SLACK_TOKEN
 const slackClient = SLACK_TOKEN && require('./slack-client')
