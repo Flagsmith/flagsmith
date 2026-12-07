@@ -96,7 +96,7 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
     useDefaults: false,
   })
 
-module.exports = (env) => [
+module.exports = (env, deployedCommitSha) => [
   helmet.contentSecurityPolicy({
     directives: {
       defaultSrc: helmet.contentSecurityPolicy.dangerouslyDisableDefaultSrc,
@@ -105,12 +105,7 @@ module.exports = (env) => [
     useDefaults: false,
   }),
   ...(env.VERCEL_ENV === 'production'
-    ? [
-        productionAllowlistReportOnly(
-          env.SENTRY_API_KEY,
-          env.VERCEL_GIT_COMMIT_SHA,
-        ),
-      ]
+    ? [productionAllowlistReportOnly(env.SENTRY_API_KEY, deployedCommitSha)]
     : []),
   helmet.xFrameOptions({ action: 'deny' }),
   helmet.xContentTypeOptions(),
