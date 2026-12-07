@@ -1444,6 +1444,24 @@ def test_get_flags__expired_server_api_key__returns_forbidden(
     assert response.status_code == status.HTTP_403_FORBIDDEN
 
 
+def test_get_flags__server_api_key_with_future_expiry__returns_ok(
+    api_client: APIClient,
+    environment_api_key: EnvironmentAPIKey,
+) -> None:
+    # Given
+    environment_api_key.expires_at = timezone.now() + timedelta(days=1)
+    environment_api_key.save()
+
+    url = reverse("api-v1:flags")
+
+    # When
+    api_client.credentials(HTTP_X_ENVIRONMENT_KEY=environment_api_key.key)
+    response = api_client.get(url)
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+
+
 def test_get_flags__server_api_key_deactivated_after_cache_warm__returns_forbidden(
     api_client: APIClient,
     environment_api_key: EnvironmentAPIKey,
