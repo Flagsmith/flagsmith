@@ -93,7 +93,6 @@ Flagsmith validates the name of every new flag, whether it is created in the das
 
 - Flag names cannot contain whitespace.
 - Flag names must be lower case, unless **Case sensitive features** is enabled in **Project Settings** → **General**.
-- Flag names must match the project's regex, if one is configured.
 
 These rules only apply when a flag is created. Existing flags keep their names and can still be updated.
 
