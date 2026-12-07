@@ -126,8 +126,8 @@ if settings.EDGE_CONTROL_PLANE_INSTALLED:  # pragma: no cover
     urlpatterns += [
         path("api/v1/proxy/", include("edge_control_plane.urls")),
     ]
-    # SaaS images ship the private wheel too. On SaaS, proxy keys are made in
-    # Django admin, so customers must not be able to manage them via the API.
+    # SaaS images ship the private wheel too, but managing proxy keys via the
+    # API is not released on SaaS yet. Until then, keys are made in Django admin.
     if not is_saas():
         urlpatterns += [
             path(
