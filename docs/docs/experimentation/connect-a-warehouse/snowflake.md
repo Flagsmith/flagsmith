@@ -26,7 +26,7 @@ there. Each environment has one [warehouse connection](/experimentation/connect-
 Flagsmith signs in to Snowflake with a key pair. Run these commands on your machine:
 
 ```bash
-openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out flagsmith_key.p8 -nocrypt
+openssl genrsa 4096 | openssl pkcs8 -topk8 -inform PEM -out flagsmith_key.p8 -nocrypt
 chmod 600 flagsmith_key.p8
 openssl rsa -in flagsmith_key.p8 -pubout -out flagsmith_key.pub
 ```
