@@ -4,9 +4,8 @@ import {
   decideOnboardingEntry,
   getStoredOnboardingTargetingKey,
   getStoredOnboardingVariant,
-  isInvitedUser,
   persistOnboardingEntry,
-  resolveOnboardingVariant,
+  shouldDecideOnboardingEntry,
 } from 'common/utils/onboardingEntry'
 
 jest.mock('@flagsmith/flagsmith', () => ({
@@ -104,63 +103,17 @@ describe('persistOnboardingEntry', () => {
   })
 })
 
-describe('resolveOnboardingVariant', () => {
-  beforeEach(() => {
-    storage.clear()
-  })
-
-  it.each`
-    stored           | decision                                          | expected
-    ${'single_page'} | ${{ targetingKey: 'anon-1', variant: 'control' }} | ${'single_page'}
-    ${'single_page'} | ${null}                                           | ${'single_page'}
-    ${null}          | ${null}                                           | ${'control'}
-  `(
-    'stored $stored with decision $decision routes as $expected',
-    ({ decision, expected, stored }) => {
-      expect(resolveOnboardingVariant(stored, decision)).toBe(expected)
-    },
-  )
-
-  it('keeps the stored variant instead of persisting a new decision', () => {
-    // Given
-    storage.set('onboarding_variant', 'single_page')
-
-    // When
-    resolveOnboardingVariant('single_page', {
-      targetingKey: 'anon-2',
-      variant: 'control',
-    })
-
-    // Then
-    expect(getStoredOnboardingVariant()).toBe('single_page')
-    expect(getStoredOnboardingTargetingKey()).toBeNull()
-  })
-
-  it('persists a new decision when nothing is stored', () => {
-    // When
-    resolveOnboardingVariant(null, {
-      targetingKey: 'anon-3',
-      variant: 'single_page',
-    })
-
-    // Then
-    expect(getStoredOnboardingVariant()).toBe('single_page')
-    expect(getStoredOnboardingTargetingKey()).toBe('anon-3')
-  })
-})
-
-describe('isInvitedUser', () => {
+describe('shouldDecideOnboardingEntry', () => {
   it.each`
     user                                | expected
-    ${undefined}                        | ${false}
-    ${{}}                               | ${false}
-    ${{ sign_up_type: null }}           | ${false}
-    ${{ sign_up_type: '' }}             | ${false}
-    ${{ sign_up_type: 'NO_INVITE' }}    | ${false}
-    ${{ sign_up_type: 'INVITE_EMAIL' }} | ${true}
-    ${{ sign_up_type: 'INVITE_LINK' }}  | ${true}
-  `('$user is invited: $expected', ({ expected, user }) => {
-    expect(isInvitedUser(user)).toBe(expected)
+    ${{}}                               | ${true}
+    ${{ sign_up_type: null }}           | ${true}
+    ${{ sign_up_type: '' }}             | ${true}
+    ${{ sign_up_type: 'NO_INVITE' }}    | ${true}
+    ${{ sign_up_type: 'INVITE_EMAIL' }} | ${false}
+    ${{ sign_up_type: 'INVITE_LINK' }}  | ${false}
+  `('$user decides: $expected', ({ expected, user }) => {
+    expect(shouldDecideOnboardingEntry(user)).toBe(expected)
   })
 })
 

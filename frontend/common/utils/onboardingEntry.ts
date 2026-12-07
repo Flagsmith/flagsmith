@@ -5,11 +5,11 @@ import { storageGet, storageRemove, storageSet } from 'common/safeLocalStorage'
 const TARGETING_KEY_STORAGE_KEY = 'onboarding_targeting_key'
 const VARIANT_STORAGE_KEY = 'onboarding_variant'
 
-// The invite cookie is missing on another device, so this reads how the
-// account was created.
-export const isInvitedUser = (
-  user: Pick<User, 'sign_up_type'> | undefined,
-): boolean => !!user?.sign_up_type && user.sign_up_type !== 'NO_INVITE'
+// Invited users are left out through sign_up_type, since the invite cookie is
+// missing on another device.
+export const shouldDecideOnboardingEntry = (
+  user: Pick<User, 'sign_up_type'>,
+): boolean => !user.sign_up_type || user.sign_up_type === 'NO_INVITE'
 
 export type OnboardingEntryDecision = {
   variant: OnboardingVariant
@@ -24,7 +24,7 @@ export type OnboardingEntryDecision = {
  * Persists nothing: the caller races this against a timeout, and a late
  * decision must not be stored — by then the SDK identity may already be
  * the logged-in user, and the routing it should have driven has happened.
- * Call `resolveOnboardingVariant` with the result.
+ * Pass an accepted result to `persistOnboardingEntry`.
  */
 export async function decideOnboardingEntry(
   userId: number,
@@ -54,14 +54,6 @@ export function persistOnboardingEntry(
   return decision.variant
 }
 
-// A stored variant wins over a new decision, so a reload during onboarding
-// routes without asking the flags API again.
-export const resolveOnboardingVariant = (
-  stored: OnboardingVariant | null,
-  decision: OnboardingEntryDecision | null,
-): OnboardingVariant =>
-  stored ?? (decision ? persistOnboardingEntry(decision) : 'control')
-
 export const getStoredOnboardingVariant = (): OnboardingVariant | null => {
   const variant = storageGet(VARIANT_STORAGE_KEY)
   return variant === 'single_page' || variant === 'control' ? variant : null
@@ -70,8 +62,8 @@ export const getStoredOnboardingVariant = (): OnboardingVariant | null => {
 export const getStoredOnboardingTargetingKey = (): string | null =>
   storageGet(TARGETING_KEY_STORAGE_KEY)
 
-// Called once an organisation owns the key; a later organisation must not
-// reuse it, or two organisations would share one experiment subject.
+// Called once an organisation owns the key, so the user's later organisations
+// get their own default key.
 export const clearOnboardingTargetingKey = (): void =>
   storageRemove(TARGETING_KEY_STORAGE_KEY)
 
