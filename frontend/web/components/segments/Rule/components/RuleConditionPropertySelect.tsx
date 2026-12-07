@@ -10,6 +10,7 @@ import SearchableSelect, {
 interface RuleConditionPropertySelectProps {
   ruleIndex: number
   propertyValue: string
+  dataTest: string
   setRuleProperty: (
     index: number,
     property: string,
@@ -22,6 +23,7 @@ interface RuleConditionPropertySelectProps {
 
 const RuleConditionPropertySelect = ({
   allowedContextValues,
+  dataTest,
   isValueFromContext,
   operator,
   propertyValue,
@@ -91,7 +93,7 @@ const RuleConditionPropertySelect = ({
   return (
     <>
       <SearchableSelect
-        aria-label='Trait / Context value'
+        dataTest={dataTest}
         value={propertyValue}
         isClearable={true}
         placeholder={'Trait / Context value'}

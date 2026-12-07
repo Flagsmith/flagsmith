@@ -28,12 +28,10 @@ test.describe('Environment Permission Tests', () => {
       logout,
       openFeatureTab,
       setUserPermission,
-      selectEnvironment,
       toggleFeature,
       waitForElementClickable,
       waitForElementNotClickable,
       waitForElementNotExist,
-      waitForEnvironmentSelect,
       waitForElementVisible,
       waitForFeatureSwitchClickable,
     } = createHelpers(page);
@@ -72,18 +70,15 @@ test.describe('Environment Permission Tests', () => {
     log('Create new environment')
     await login(E2E_USER, PASSWORD)
     await gotoProject(PROJECT_NAME)
-    await waitForEnvironmentSelect()
+    await waitForElementVisible(byId('switch-environment-development'))
     await click('#create-env-link')
     await createEnvironment('Production')
     await logout()
     log('User without permissions cannot see environment')
     await login(E2E_NON_ADMIN_USER_WITH_ENV_PERMISSIONS, PASSWORD)
     await gotoProject(PROJECT_NAME)
-    await waitForEnvironmentSelect()
-    await page.getByRole('combobox', { name: 'Environment' }).click()
-    await expect(page.getByRole('option', { name: 'Development', exact: true })).toBeVisible()
-    await expect(page.getByRole('option', { name: 'Production', exact: true })).toHaveCount(0)
-    await page.keyboard.press('Escape')
+    await waitForElementVisible(byId('switch-environment-development'))
+    await waitForElementNotExist(byId('switch-environment-production'))
     await logout()
 
     log('Grant view environment permission')
@@ -93,7 +88,7 @@ test.describe('Environment Permission Tests', () => {
     log('User with permissions can see environment')
     await login(E2E_NON_ADMIN_USER_WITH_ENV_PERMISSIONS, PASSWORD)
     await gotoProject(PROJECT_NAME)
-    await selectEnvironment('Production')
+    await waitForElementVisible(byId('switch-environment-production'))
     await logout()
 
     log('User with permissions can update feature state')
@@ -127,7 +122,7 @@ test.describe('Environment Permission Tests', () => {
     await login(E2E_NON_ADMIN_USER_WITH_ENV_PERMISSIONS, PASSWORD)
     await gotoProject(PROJECT_NAME)
     await waitForFeatureSwitchClickable('test_feature', 'on', true)
-    await selectEnvironment('Production')
+    await click(byId('switch-environment-production'))
     await waitForFeatureSwitchClickable('test_feature', 'off', false)
     await gotoFeature('test_feature')
     await waitForElementNotClickable(byId('update-feature-btn'))

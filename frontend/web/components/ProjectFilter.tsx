@@ -52,7 +52,7 @@ const ProjectFilter: FC<ProjectFilterType> = ({
         onChange(value.value || '', value.label || '')
       }
       inputId={inputId}
-      aria-label={ariaLabel || 'Project'}
+      aria-label={ariaLabel}
       data-test='project-select'
     />
   )

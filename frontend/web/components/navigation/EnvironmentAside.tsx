@@ -163,8 +163,11 @@ const EnvironmentAside: FC<HomeAsideType> = ({ environmentId, projectId }) => {
                         <div className='full-width'>
                           {!!environment && (
                             <EnvironmentSelect
-                              aria-label='Environment'
+                              dataTest={({ label }) =>
+                                `switch-environment-${label.toLowerCase()}`
+                              }
                               id='environment-select'
+                              data-test={`switch-environment-${environment.name.toLowerCase()}-active`}
                               styles={{
                                 container: (base: any) => ({
                                   ...base,
