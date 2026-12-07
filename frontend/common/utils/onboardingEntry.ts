@@ -5,9 +5,8 @@ import { storageGet, storageRemove, storageSet } from 'common/safeLocalStorage'
 const TARGETING_KEY_STORAGE_KEY = 'onboarding_targeting_key'
 const VARIANT_STORAGE_KEY = 'onboarding_variant'
 
-// Invited users join their organisation through the invite, so they never
-// get an entry decision. The invite cookie is missing on another device, so
-// this reads how the account was created instead.
+// The invite cookie is missing on another device, so this reads how the
+// account was created.
 export const isInvitedUser = (
   user: Pick<User, 'sign_up_type'> | undefined,
 ): boolean => !!user?.sign_up_type && user.sign_up_type !== 'NO_INVITE'
@@ -19,10 +18,8 @@ export type OnboardingEntryDecision = {
 
 /**
  * Decide which onboarding flow a new user enters, before their organisation
- * exists. Reads the flag under an identifier derived from the user (recording
- * the exposure), so every decision for that user lands in the same variant on
- * any device, and the organisation gets the same identifier as its targeting
- * key.
+ * exists. The identifier keeps the same user in the same variant on any device,
+ * and becomes the organisation's targeting key.
  *
  * Persists nothing: the caller races this against a timeout, and a late
  * decision must not be stored — by then the SDK identity may already be
@@ -34,8 +31,8 @@ export async function decideOnboardingEntry(
   email?: string,
 ): Promise<OnboardingEntryDecision> {
   const identifier = `onboarding.${userId}`
-  // The email is only used to match segment overrides, not for bucketing. An
-  // override on another trait needs that trait passed here too.
+  // Only used to match segment overrides, not for bucketing. An override on
+  // another trait needs that trait passed here too.
   // @ts-expect-error transient is missing from the SDK's identify type
   await flagsmith.identify(identifier, email ? { email } : {}, true)
   const flag = flagsmith.getExperimentFlag('onboarding_quickstart_flow')

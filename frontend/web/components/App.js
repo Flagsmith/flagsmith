@@ -160,9 +160,6 @@ const App = class extends Component {
       // New users with no organisation go through the single-page onboarding
       // flow when it's enabled - it creates the organisation itself, so it
       // replaces the legacy /create page. Everyone else still gets /create.
-      // The entry decision is made under an identifier derived from the
-      // user, which later becomes the organisation's targeting key, so
-      // bucketing never diverges from this decision.
       // Capped at 2s: a degraded flags API falls back to the legacy page
       // instead of blocking the redirect.
       const storedVariant = getStoredOnboardingVariant()

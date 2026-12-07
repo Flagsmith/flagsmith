@@ -78,8 +78,6 @@ describe('decideOnboardingEntry', () => {
     await decideOnboardingEntry(42, 'jane@example.com')
 
     // Then
-    // Bucketing hashes the identifier, so the same user always lands in the
-    // same variant, on any device.
     expect(mockFlagsmith.identify.mock.calls).toEqual([
       ['onboarding.42', { email: 'jane@example.com' }, true],
       ['onboarding.42', { email: 'jane@example.com' }, true],
