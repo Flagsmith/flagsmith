@@ -30,7 +30,7 @@ relevant section below for more details.
 - `ENV`: The environment the application is running in, e.g. "prod".
 - `SENTRY_DSN`: If you want to send errors to Sentry, specify the DSN here.
 - `SENTRY_TRACE_SAMPLE_RATE`: The percentage of transactions to trace in Sentry. See
-  [Sentry's documentation](https://docs.sentry.io/platforms/python/performance/instrumentation/django/#configure) for
+  [Sentry's documentation](https://docs.sentry.io/platforms/python/configuration/options/#traces_sample_rate) for
   more info.
 - `LOG_LEVEL`: The log level to output at. One of `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`.
 - `LOG_FORMAT`: The format to use for logging. One of `generic` or `json`.
