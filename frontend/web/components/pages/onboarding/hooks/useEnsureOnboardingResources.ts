@@ -6,6 +6,13 @@ import { useGetProfileQuery } from 'common/services/useProfile'
 import { Environment } from 'common/types/responses'
 import { useSmartDefaults } from './useSmartDefaults'
 import { bootstrapOnboarding } from './bootstrapOnboarding'
+import API from 'project/api'
+import Constants from 'common/constants'
+import {
+  elapsedMs,
+  setupFailedExtra,
+  setupFinishedExtra,
+} from './onboardingEvents'
 
 export type OnboardingResourcesStatus = 'creating' | 'ready' | 'error'
 
@@ -53,6 +60,9 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
   const [caseSensitive, setCaseSensitive] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const ranRef = useRef(false)
+  // The wait the user sees starts on page load, before the profile and
+  // organisations arrive, not when setup starts.
+  const openedAt = useRef(performance.now())
 
   useEffect(() => {
     // Run once, and only after the profile + organisations have loaded so the
@@ -69,8 +79,22 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
       ? { id: existing.id, name: existing.name }
       : undefined
 
+    const durationMs = () => elapsedMs(openedAt.current, performance.now())
+    const newOrganisation = !existingOrg
     bootstrapOnboarding(getStore(), { defaults, existingOrg })
       .then((res) => {
+        API.trackEvent({
+          ...Constants.events.ONBOARDING_SETUP_FINISHED,
+          extra: setupFinishedExtra(
+            {
+              environmentId: res.environment.id,
+              organisationId: res.organisationId,
+              projectId: res.project.id,
+            },
+            newOrganisation,
+            durationMs(),
+          ),
+        })
         setOrganisationId(res.organisationId)
         setOrganisationName(res.organisationName)
         setProjectName(res.project.name)
@@ -82,6 +106,10 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
         setStatus('ready')
       })
       .catch((e) => {
+        API.trackEvent({
+          ...Constants.events.ONBOARDING_SETUP_FAILED,
+          extra: setupFailedExtra(newOrganisation, durationMs()),
+        })
         setError(e)
         setStatus('error')
       })
