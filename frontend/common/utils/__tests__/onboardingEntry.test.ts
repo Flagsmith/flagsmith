@@ -159,6 +159,8 @@ describe('isNewSignup', () => {
     ${{ date_joined: '2026-12-08T11:59:00Z' }}                               | ${true}
     ${{ date_joined: '2026-12-08T12:02:00Z' }}                               | ${true}
     ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: 'NO_INVITE' }}    | ${true}
+    ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: null }}           | ${true}
+    ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: '' }}             | ${true}
     ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: 'INVITE_EMAIL' }} | ${false}
     ${{ isGettingStarted: true, sign_up_type: 'INVITE_LINK' }}               | ${false}
     ${{ date_joined: '2026-12-01T12:00:01Z' }}                               | ${true}
