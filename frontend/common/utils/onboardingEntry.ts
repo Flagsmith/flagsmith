@@ -9,14 +9,23 @@ const NEW_SIGNUP_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 // A new signup gets an onboarding entry decision. The login mark is only set
 // when logging in from the activation page or through a new OAuth account, so
 // a recent date_joined also counts: the first login often comes from another
-// tab or device.
+// tab or device. Invited users are left out, since the invite cookie that
+// joins them to their organisation is missing on another device.
 export const isNewSignup = (
-  user: Pick<User, 'date_joined' | 'isGettingStarted'> | undefined,
+  user:
+    | Pick<User, 'date_joined' | 'isGettingStarted' | 'sign_up_type'>
+    | undefined,
   now = Date.now(),
-): boolean =>
-  !!user?.isGettingStarted ||
-  (!!user?.date_joined &&
-    now - new Date(user.date_joined).getTime() < NEW_SIGNUP_WINDOW_MS)
+): boolean => {
+  if (!user || (user.sign_up_type && user.sign_up_type !== 'NO_INVITE')) {
+    return false
+  }
+  return (
+    !!user.isGettingStarted ||
+    (!!user.date_joined &&
+      now - new Date(user.date_joined).getTime() < NEW_SIGNUP_WINDOW_MS)
+  )
+}
 
 export type OnboardingEntryDecision = {
   variant: OnboardingVariant

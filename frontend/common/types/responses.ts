@@ -490,6 +490,8 @@ export type User = {
   onboarding: Onboarding
   // Returned for the logged-in user and for organisation members.
   date_joined?: string
+  // Only returned for the logged-in user.
+  sign_up_type?: SignupType
   // Set client-side at login, not returned by the API.
   isGettingStarted?: boolean
   // TODO: Use enum

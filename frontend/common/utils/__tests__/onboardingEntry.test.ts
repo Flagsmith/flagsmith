@@ -151,15 +151,19 @@ describe('isNewSignup', () => {
   const now = new Date('2026-12-08T12:00:00Z').getTime()
 
   it.each`
-    user                                                               | expected
-    ${undefined}                                                       | ${false}
-    ${{}}                                                              | ${false}
-    ${{ isGettingStarted: true }}                                      | ${true}
-    ${{ date_joined: '2024-01-01T00:00:00Z', isGettingStarted: true }} | ${true}
-    ${{ date_joined: '2026-12-08T11:59:00Z' }}                         | ${true}
-    ${{ date_joined: '2026-12-01T12:00:01Z' }}                         | ${true}
-    ${{ date_joined: '2026-12-01T12:00:00Z' }}                         | ${false}
-    ${{ date_joined: '2024-01-01T00:00:00Z' }}                         | ${false}
+    user                                                                     | expected
+    ${undefined}                                                             | ${false}
+    ${{}}                                                                    | ${false}
+    ${{ isGettingStarted: true }}                                            | ${true}
+    ${{ date_joined: '2024-01-01T00:00:00Z', isGettingStarted: true }}       | ${true}
+    ${{ date_joined: '2026-12-08T11:59:00Z' }}                               | ${true}
+    ${{ date_joined: '2026-12-08T12:02:00Z' }}                               | ${true}
+    ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: 'NO_INVITE' }}    | ${true}
+    ${{ date_joined: '2026-12-08T11:59:00Z', sign_up_type: 'INVITE_EMAIL' }} | ${false}
+    ${{ isGettingStarted: true, sign_up_type: 'INVITE_LINK' }}               | ${false}
+    ${{ date_joined: '2026-12-01T12:00:01Z' }}                               | ${true}
+    ${{ date_joined: '2026-12-01T12:00:00Z' }}                               | ${false}
+    ${{ date_joined: '2024-01-01T00:00:00Z' }}                               | ${false}
   `('$user is a new signup: $expected', ({ expected, user }) => {
     expect(isNewSignup(user, now)).toBe(expected)
   })
