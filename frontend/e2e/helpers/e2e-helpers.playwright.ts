@@ -1080,7 +1080,8 @@ export class E2EHelpers {
     const level = permissionsMap[permission] || entityLevel;
     await this.click(byId(`${level}-permissions-tab`));
     if (parentName) {
-      await this.clickByText(parentName, 'a');
+      await this.page.getByRole('dialog').getByRole('combobox', { name: 'Project' }).click();
+      await this.page.getByRole('option', { name: parentName, exact: true }).click();
     }
     if (entityName) {
       await this.click(byId(`permissions-${entityName.toLowerCase()}`));
