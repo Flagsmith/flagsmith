@@ -4,11 +4,7 @@ import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import { DropdownMenuCloseProvider } from './DropdownMenuContext'
 import DropdownMenuTrigger from './DropdownMenuTrigger'
-import {
-  listRowsClassName,
-  moveFocus,
-  setTabStop,
-} from 'components/base/ListRow'
+import List from 'components/base/List'
 
 export type DropdownMenuProps = {
   // Names the menu, and the default trigger
@@ -39,16 +35,14 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
   >
     {(close, asSheet) => (
       <DropdownMenuCloseProvider value={close}>
-        <div
-          ref={setTabStop}
+        <List
+          asSheet={asSheet}
           // On desktop the popover panel is the menu; the sheet holds one
           role={asSheet ? 'menu' : undefined}
           aria-label={asSheet ? ariaLabel : undefined}
-          className={listRowsClassName(asSheet)}
-          onKeyDown={moveFocus}
         >
           {children}
-        </div>
+        </List>
       </DropdownMenuCloseProvider>
     )}
   </Popover>

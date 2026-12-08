@@ -1,9 +1,9 @@
-// A list of rows (menu items, select options) sets the row size
-.ds-list-rows {
-  --ds-list-row-height: 36px;
-  --ds-list-row-font: var(--font-size-body-md);
-  --ds-list-row-icon: 16px;
-  --ds-list-row-gap: 12px;
+// The list sets the row size; the phone sheet gets larger rows
+.ds-list {
+  --ds-list-item-height: 36px;
+  --ds-list-item-font: var(--font-size-body-md);
+  --ds-list-item-icon: 16px;
+  --ds-list-item-gap: 12px;
 
   display: flex;
   flex-direction: column;
@@ -12,33 +12,33 @@
   min-width: 200px;
 
   &--sheet {
-    --ds-list-row-height: 48px;
-    --ds-list-row-font: var(--font-size-body-lg);
-    --ds-list-row-icon: 20px;
+    --ds-list-item-height: 48px;
+    --ds-list-item-font: var(--font-size-body-lg);
+    --ds-list-item-icon: 20px;
   }
 }
 
-.ds-list-row {
-  --ds-list-row-text: var(--color-text-default);
-  --ds-list-row-icon-color: var(--color-icon-secondary);
+.ds-list-item {
+  --ds-list-item-text: var(--color-text-default);
+  --ds-list-item-icon-color: var(--color-icon-secondary);
 
   display: flex;
-  min-height: var(--ds-list-row-height);
+  min-height: var(--ds-list-item-height);
   border-radius: var(--radius-md);
   align-items: center;
-  gap: var(--ds-list-row-gap);
+  gap: var(--ds-list-item-gap);
   width: 100%;
   padding: 6px 12px;
-  font-size: var(--ds-list-row-font);
+  font-size: var(--ds-list-item-font);
   text-align: left;
   text-decoration: none;
 
   // Scoped to outrank the global link colours (body.dark a), as rows can be
   // links
-  .ds-list-rows &,
-  .ds-list-rows &:hover,
-  .ds-list-rows &:focus {
-    color: var(--ds-list-row-text);
+  .ds-list &,
+  .ds-list &:hover,
+  .ds-list &:focus {
+    color: var(--ds-list-item-text);
   }
 
   // Touch screens keep :hover after a tap, so only devices that can hover
@@ -59,21 +59,21 @@
   &[aria-checked='true'],
   &[aria-selected='true'],
   &[aria-current='page'] {
-    --ds-list-row-text: var(--color-text-action);
-    --ds-list-row-icon-color: var(--color-icon-action);
+    --ds-list-item-text: var(--color-text-action);
+    --ds-list-item-icon-color: var(--color-icon-action);
 
     font-weight: var(--font-weight-semibold);
     background: var(--color-surface-action-subtle);
   }
 
   &--destructive {
-    --ds-list-row-text: var(--color-text-danger);
-    --ds-list-row-icon-color: var(--color-icon-danger);
+    --ds-list-item-text: var(--color-text-danger);
+    --ds-list-item-icon-color: var(--color-icon-danger);
   }
 
   &[aria-disabled='true'] {
-    --ds-list-row-text: var(--color-text-disabled);
-    --ds-list-row-icon-color: var(--color-icon-disabled);
+    --ds-list-item-text: var(--color-text-disabled);
+    --ds-list-item-icon-color: var(--color-icon-disabled);
 
     cursor: not-allowed;
   }
@@ -88,19 +88,19 @@
   &__label {
     display: flex;
     align-items: center;
-    gap: var(--ds-list-row-gap);
+    gap: var(--ds-list-item-gap);
   }
 
   &__label > svg,
   &__check {
     flex-shrink: 0;
-    width: var(--ds-list-row-icon);
-    height: var(--ds-list-row-icon);
-    color: var(--ds-list-row-icon-color);
+    width: var(--ds-list-item-icon);
+    height: var(--ds-list-item-icon);
+    color: var(--ds-list-item-icon-color);
   }
 
   // Lines up with the text, not the icon
   &__label:has(> svg) + &__description {
-    padding-left: calc(var(--ds-list-row-icon) + var(--ds-list-row-gap));
+    padding-left: calc(var(--ds-list-item-icon) + var(--ds-list-item-gap));
   }
 }
