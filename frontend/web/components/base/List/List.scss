@@ -3,12 +3,10 @@
   --ds-list-item-height: 36px;
   --ds-list-item-font: var(--font-size-body-md);
   --ds-list-item-icon: 16px;
-  --ds-list-item-gap: 12px;
+  --ds-list-item-gap: 8px;
 
-  display: flex;
+  // Not .flex-column: the global one adds side margins
   flex-direction: column;
-  gap: 2px;
-  padding: 4px;
   min-width: 200px;
 
   &--sheet {

@@ -3,16 +3,10 @@
   --ds-list-item-text: var(--color-text-default);
   --ds-list-item-icon-color: var(--color-icon-secondary);
 
-  display: flex;
-  align-items: center;
   gap: var(--ds-list-item-gap);
-  width: 100%;
   min-height: var(--ds-list-item-height);
-  padding: 6px 12px;
   border-radius: var(--radius-md);
   font-size: var(--ds-list-item-font);
-  text-align: left;
-  text-decoration: none;
 
   // Scoped to outrank the global link colours (body.dark a), as rows can be
   // links
@@ -62,15 +56,11 @@
 
   // Parts drawn by ListItem
   &__content {
-    display: flex;
-    flex: 1;
     flex-direction: column;
     min-width: 0;
   }
 
   &__label {
-    display: flex;
-    align-items: center;
     gap: var(--ds-list-item-gap);
   }
 

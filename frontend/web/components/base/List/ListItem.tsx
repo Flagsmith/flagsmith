@@ -14,7 +14,10 @@ type ListItemProps = {
 
 // For the row element: a button, link or option
 export const listItemClassName = (destructive = false) =>
-  classNames('ds-list-item', { 'ds-list-item--destructive': destructive })
+  classNames(
+    'ds-list-item d-flex align-items-center w-100 py-1 px-3 text-start text-decoration-none',
+    { 'ds-list-item--destructive': destructive },
+  )
 
 // The inside of a row
 const ListItem: FC<ListItemProps> = ({
@@ -24,8 +27,11 @@ const ListItem: FC<ListItemProps> = ({
   selected,
 }) => (
   <>
-    <span className='ds-list-item__content'>
-      <span id={`${id}-label`} className='ds-list-item__label'>
+    <span className='ds-list-item__content d-flex flex-fill'>
+      <span
+        id={`${id}-label`}
+        className='ds-list-item__label d-flex align-items-center'
+      >
         {children}
       </span>
       {description && (

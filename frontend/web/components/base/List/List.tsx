@@ -21,7 +21,7 @@ const List: FC<ListProps> = ({ asSheet, children, className, ...rest }) => {
       {...rest}
       ref={ref}
       className={classNames(
-        'ds-list',
+        'ds-list d-flex gap-1 p-1',
         { 'ds-list--sheet': asSheet },
         className,
       )}
