@@ -1,2 +1,3 @@
 export { default } from './Select'
-export type { SelectOption, SelectProps, SelectValue } from './Select'
+export type { SelectProps } from './Select'
+export type { SelectOption, SelectValue } from './types'

@@ -1,0 +1,19 @@
+.ds-select-trigger {
+  min-height: 44px;
+  border: 1px solid var(--color-border-default);
+  color: var(--color-text-default);
+  font-weight: var(--font-weight-medium);
+
+  &:disabled {
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  &--open {
+    border-color: var(--color-border-action);
+  }
+
+  &__chevron {
+    color: var(--color-icon-secondary);
+  }
+}
