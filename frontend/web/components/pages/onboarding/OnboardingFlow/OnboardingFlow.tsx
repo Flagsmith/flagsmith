@@ -264,7 +264,10 @@ const OnboardingFlow: FC = () => {
     )
   }
 
-  if (status === 'creating' || leavingForConsent) {
+  // The page shows while setup runs; only the key and flag wait for it.
+  const loading = status === 'creating'
+
+  if (leavingForConsent) {
     return (
       <div className='onboarding-flow mx-auto text-center'>
         <Loader />
@@ -291,6 +294,7 @@ const OnboardingFlow: FC = () => {
         <ThemeToggle />
       </div>
       <OnboardingHeader
+        loading={loading}
         organisationName={organisationDisplayName}
         projectName={projectDisplayName}
         featureName={featureName}
@@ -300,6 +304,7 @@ const OnboardingFlow: FC = () => {
         onRenameFeature={renameFeature}
       />
       <OnboardingConnectPanel
+        loading={loading}
         environmentKey={environmentKey}
         featureName={featureName}
         onCopyInstall={handleCopyInstall}
@@ -316,6 +321,7 @@ const OnboardingFlow: FC = () => {
         sdkLabel={connection.sdkLabel}
       />
       <OnboardingFlagsTable
+        loading={loading}
         status={connection.status === 'connected' ? 'connected' : 'waiting'}
         flags={[
           {
@@ -334,7 +340,7 @@ const OnboardingFlow: FC = () => {
         onSelect={goToNextStep}
       />
       <div className='d-flex justify-content-end'>
-        <Button theme='text' onClick={skipToApp}>
+        <Button theme='text' disabled={loading} onClick={skipToApp}>
           <span className='d-inline-flex align-items-center gap-1'>
             Skip onboarding, I’m a pro
             <Icon name='arrow-right' width={14} />
