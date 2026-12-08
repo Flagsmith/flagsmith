@@ -1,7 +1,7 @@
 import classNames from 'classnames'
 import BareButton from 'components/base/forms/BareButton'
 import { PopoverTriggerProps } from 'components/base/Popover'
-import ChevronDownIcon from 'components/icons/ChevronDownIcon'
+import { ChevronDownIcon } from 'components/icons'
 import './SelectTrigger.scss'
 
 type SelectTriggerProps = {
