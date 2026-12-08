@@ -2,6 +2,7 @@ import classNames from 'classnames'
 import BareButton from 'components/base/forms/BareButton'
 import { PopoverTriggerProps } from 'components/base/Popover'
 import { ChevronDownIcon } from 'components/icons'
+import { colorIconDisabled, colorIconSecondary } from 'common/theme/tokens'
 import './SelectTrigger.scss'
 
 type SelectTriggerProps = {
@@ -52,7 +53,8 @@ const SelectTrigger = ({
     </span>
     <ChevronDownIcon
       width={20}
-      className='ds-select-trigger__chevron flex-shrink-0'
+      fill={disabled ? colorIconDisabled : colorIconSecondary}
+      className='flex-shrink-0'
     />
   </BareButton>
 )

@@ -13,12 +13,4 @@
   &--open {
     border-color: var(--color-border-action);
   }
-
-  &__chevron {
-    color: var(--color-icon-secondary);
-  }
-
-  &:disabled &__chevron {
-    color: var(--color-icon-disabled);
-  }
 }
