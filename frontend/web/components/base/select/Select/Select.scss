@@ -1,8 +1,6 @@
 .ds-select__trigger {
   min-height: 44px;
   border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-default);
   color: var(--color-text-default);
   font-weight: var(--font-weight-medium);
 
@@ -17,7 +15,6 @@
 }
 
 .ds-select__chevron {
-  flex-shrink: 0;
   color: var(--color-icon-secondary);
 }
 

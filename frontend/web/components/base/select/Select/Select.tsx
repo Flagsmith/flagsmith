@@ -49,7 +49,7 @@ const Select = <V extends SelectValue>({
           // Read as the name, then the value
           aria-labelledby={`${id}-name ${id}-value`}
           className={classNames(
-            'ds-select__trigger d-flex align-items-center justify-content-between gap-2 w-100 px-3 text-start',
+            'ds-select__trigger d-flex align-items-center justify-content-between gap-2 w-100 px-3 rounded-md bg-surface-default text-start',
             { 'ds-select__trigger--open': isOpen },
           )}
         >
@@ -66,7 +66,10 @@ const Select = <V extends SelectValue>({
           >
             {selected?.label ?? placeholder}
           </span>
-          <ChevronDownIcon width={20} className='ds-select__chevron' />
+          <ChevronDownIcon
+            width={20}
+            className='ds-select__chevron flex-shrink-0'
+          />
         </BareButton>
       )}
     >
