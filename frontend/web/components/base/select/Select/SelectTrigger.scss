@@ -5,6 +5,7 @@
   font-weight: var(--font-weight-medium);
 
   &:disabled {
+    border-color: var(--color-border-disabled);
     color: var(--color-text-disabled);
     cursor: not-allowed;
   }
@@ -15,5 +16,9 @@
 
   &__chevron {
     color: var(--color-icon-secondary);
+  }
+
+  &:disabled &__chevron {
+    color: var(--color-icon-disabled);
   }
 }
