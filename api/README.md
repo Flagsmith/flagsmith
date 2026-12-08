@@ -37,7 +37,7 @@ We enforce the `test_{subject}__{condition}__{expected outcome}` template for te
 
 We use the Given When Then structure in all our tests.
 
-In API tests, call endpoints by their literal URL, e.g. `f"/api/v1/projects/{project.id}/features/"`, and pass the payload inline instead of using `reverse()`. This exercises the real URL and keeps tests easier to read.
+In API tests, call endpoints by their literal URL, e.g. `f"/api/v1/projects/{project.id}/features/"`, rather than using `reverse()`, and pass request payloads inline. This keeps the public route and request data explicit and makes tests easier to read.
 
 ### Code guidelines: metrics
 
