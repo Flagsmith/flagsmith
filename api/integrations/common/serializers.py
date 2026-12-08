@@ -9,7 +9,7 @@ from integrations.common.constants import SECRET_FIELD_NAMES
 class _BaseIntegrationModelSerializer(ModelSerializer):  # type: ignore[type-arg]
     one_to_one_field_name = None
 
-    def to_representation(self, instance: Model) -> dict[str, typing.Any]:
+    def to_representation(self, instance: typing.Any) -> dict[str, typing.Any]:
         representation: dict[str, typing.Any] = super().to_representation(instance)
         if not self.context.get("can_view_secrets"):
             for field_name in SECRET_FIELD_NAMES:
