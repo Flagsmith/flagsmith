@@ -1,5 +1,5 @@
-// Sets the size of the rows inside
 .ds-list {
+  // Row sizes, read by .ds-list-item
   --ds-list-item-height: 36px;
   --ds-list-item-font: var(--font-size-body-md);
   --ds-list-item-icon: 16px;

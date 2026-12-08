@@ -1,14 +1,15 @@
 .ds-list-item {
+  // Colours, changed by the states below
   --ds-list-item-text: var(--color-text-default);
   --ds-list-item-icon-color: var(--color-icon-secondary);
 
   display: flex;
-  min-height: var(--ds-list-item-height);
-  border-radius: var(--radius-md);
   align-items: center;
   gap: var(--ds-list-item-gap);
   width: 100%;
+  min-height: var(--ds-list-item-height);
   padding: 6px 12px;
+  border-radius: var(--radius-md);
   font-size: var(--ds-list-item-font);
   text-align: left;
   text-decoration: none;
@@ -51,6 +52,7 @@
     --ds-list-item-icon-color: var(--color-icon-danger);
   }
 
+  // Last, so it wins over the states above
   &[aria-disabled='true'] {
     --ds-list-item-text: var(--color-text-disabled);
     --ds-list-item-icon-color: var(--color-icon-disabled);
@@ -58,6 +60,7 @@
     cursor: not-allowed;
   }
 
+  // Parts drawn by ListItem
   &__content {
     display: flex;
     flex: 1;
@@ -71,6 +74,7 @@
     gap: var(--ds-list-item-gap);
   }
 
+  // The label's icon and the tick
   &__label > svg,
   &__check {
     flex-shrink: 0;
