@@ -2276,11 +2276,12 @@ def test_create_feature__invalid_name_format__returns_400(
     project.only_allow_lower_case_feature_names = only_allow_lower_case_feature_names
     project.save()
 
-    url = reverse("api-v1:projects:project-features-list", args=[project.id])
-    data = {"name": feature_name, "type": STANDARD, "project": project.id}
-
     # When
-    response = admin_client_new.post(url, data=data)
+    response = admin_client_new.post(
+        f"/api/v1/projects/{project.id}/features/",
+        data={"name": feature_name, "type": "STANDARD", "project": project.id},
+        format="json",
+    )
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
@@ -2304,11 +2305,12 @@ def test_create_feature__valid_name_format__returns_201(
     project.only_allow_lower_case_feature_names = only_allow_lower_case_feature_names
     project.save()
 
-    url = reverse("api-v1:projects:project-features-list", args=[project.id])
-    data = {"name": feature_name, "type": STANDARD, "project": project.id}
-
     # When
-    response = admin_client_new.post(url, data=data)
+    response = admin_client_new.post(
+        f"/api/v1/projects/{project.id}/features/",
+        data={"name": feature_name, "type": "STANDARD", "project": project.id},
+        format="json",
+    )
 
     # Then
     assert response.status_code == status.HTTP_201_CREATED
@@ -2327,13 +2329,12 @@ def test_update_feature__existing_name_violates_format__returns_200(
     project.feature_name_regex = "^[a-z_]+$"
     project.save()
 
-    url = reverse(
-        "api-v1:projects:project-features-detail", args=[project.id, feature.id]
-    )
-    data = {"name": feature.name, "description": "Updated"}
-
     # When
-    response = admin_client_new.put(url, data=data)
+    response = admin_client_new.put(
+        f"/api/v1/projects/{project.id}/features/{feature.id}/",
+        data={"name": feature.name, "description": "Updated"},
+        format="json",
+    )
 
     # Then
     assert response.status_code == status.HTTP_200_OK
