@@ -17,6 +17,7 @@ import Button from 'components/base/forms/Button'
 import JSONReference from 'components/JSONReference'
 import Utils from 'common/utils/utils'
 import Icon from 'components/icons/Icon'
+import Select, { SelectOption } from 'components/base/select/Select'
 import PageTitle from 'components/PageTitle'
 import IdentifierString from 'components/IdentifierString'
 import CodeHelp from 'components/CodeHelp'
@@ -29,7 +30,9 @@ interface RouteParams {
   projectId: string
 }
 
-const searchTypes = [
+type SearchType = 'id' | 'alias'
+
+const searchTypes: SelectOption<SearchType>[] = [
   { label: 'ID', value: 'id' },
   { label: 'Alias', value: 'alias' },
 ]
@@ -85,7 +88,7 @@ const IdentitiesPage: FC<{ props: any }> = (props) => {
   const isEdge = Utils.getIsEdge()
   const showAliases = isEdge
 
-  const [searchType, setSearchType] = useState<'id' | 'alias'>(() => {
+  const [searchType, setSearchType] = useState<SearchType>(() => {
     if (!showAliases) return 'id'
     return localStorage.getItem('identity_search_type') === 'alias'
       ? 'alias'
@@ -186,11 +189,10 @@ const IdentitiesPage: FC<{ props: any }> = (props) => {
               showAliases && (
                 <div className='ms-2' style={{ width: 100 }}>
                   <Select
+                    aria-label='Search by'
                     options={searchTypes}
-                    value={searchTypes.find((v) => v.value === searchType)}
-                    onChange={(v: { value: 'id' | 'alias' }) => {
-                      setSearchType(v.value)
-                    }}
+                    value={searchType}
+                    onChange={setSearchType}
                   />
                 </div>
               )

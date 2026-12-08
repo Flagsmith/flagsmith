@@ -38,8 +38,8 @@ export type PopoverProps = {
   // A function gets close, and whether the panel is the phone sheet
   children: ReactNode | ((close: () => void, asSheet: boolean) => ReactNode)
   placement?: PopoverPlacement
-  // The phone sheet is always a dialog; a menu goes inside it
-  role?: 'dialog' | 'menu'
+  // The phone sheet is always a dialog; a menu or listbox goes inside it
+  role?: 'dialog' | 'menu' | 'listbox'
   // Applies to the desktop panel only; the phone sheet sizes itself.
   className?: string
 }
@@ -72,10 +72,14 @@ const Popover: FC<PopoverProps> = ({
       shift({ padding: WINDOW_PADDING }),
       // Caps the panel at the space left in the window; it scrolls past that.
       size({
-        apply({ availableHeight, elements }) {
+        apply({ availableHeight, elements, rects }) {
           elements.floating.style.setProperty(
             '--ds-popover-max-height',
             `${Math.max(0, availableHeight)}px`,
+          )
+          elements.floating.style.setProperty(
+            '--ds-popover-trigger-width',
+            `${rects.reference.width}px`,
           )
         },
         padding: WINDOW_PADDING,
