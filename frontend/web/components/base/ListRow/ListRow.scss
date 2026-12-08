@@ -1,0 +1,106 @@
+// A list of rows (menu items, select options) sets the row size
+.ds-list-rows {
+  --ds-list-row-height: 36px;
+  --ds-list-row-font: var(--font-size-body-md);
+  --ds-list-row-icon: 16px;
+  --ds-list-row-gap: 12px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  min-width: 200px;
+
+  &--sheet {
+    --ds-list-row-height: 48px;
+    --ds-list-row-font: var(--font-size-body-lg);
+    --ds-list-row-icon: 20px;
+  }
+}
+
+.ds-list-row {
+  --ds-list-row-text: var(--color-text-default);
+  --ds-list-row-icon-color: var(--color-icon-secondary);
+
+  display: flex;
+  min-height: var(--ds-list-row-height);
+  border-radius: var(--radius-md);
+  align-items: center;
+  gap: var(--ds-list-row-gap);
+  width: 100%;
+  padding: 6px 12px;
+  font-size: var(--ds-list-row-font);
+  text-align: left;
+  text-decoration: none;
+
+  // Scoped to outrank the global link colours (body.dark a), as rows can be
+  // links
+  .ds-list-rows &,
+  .ds-list-rows &:hover,
+  .ds-list-rows &:focus {
+    color: var(--ds-list-row-text);
+  }
+
+  // Touch screens keep :hover after a tap, so only devices that can hover
+  // get it
+  @media (hover: hover) {
+    &:not([aria-disabled='true']):hover {
+      background: var(--color-surface-hover);
+    }
+  }
+
+  // Inset, so the ring stays inside the row and keeps its corners. Set here
+  // too, as link rows don't get BareButton's ring
+  &:focus-visible {
+    outline: 2px solid var(--color-border-action);
+    outline-offset: -2px;
+  }
+
+  &[aria-checked='true'],
+  &[aria-selected='true'],
+  &[aria-current='page'] {
+    --ds-list-row-text: var(--color-text-action);
+    --ds-list-row-icon-color: var(--color-icon-action);
+
+    font-weight: var(--font-weight-semibold);
+    background: var(--color-surface-action-subtle);
+  }
+
+  &--destructive {
+    --ds-list-row-text: var(--color-text-danger);
+    --ds-list-row-icon-color: var(--color-icon-danger);
+  }
+
+  &[aria-disabled='true'] {
+    --ds-list-row-text: var(--color-text-disabled);
+    --ds-list-row-icon-color: var(--color-icon-disabled);
+
+    cursor: not-allowed;
+  }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-list-row-gap);
+  }
+
+  &__label > svg,
+  &__check {
+    flex-shrink: 0;
+    width: var(--ds-list-row-icon);
+    height: var(--ds-list-row-icon);
+    color: var(--ds-list-row-icon-color);
+  }
+
+  // Lines up with the text, not the icon
+  &__label:has(> svg) + &__description {
+    padding-left: calc(var(--ds-list-row-icon) + var(--ds-list-row-gap));
+  }
+}
