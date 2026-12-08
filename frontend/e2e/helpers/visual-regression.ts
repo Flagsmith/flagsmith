@@ -3,8 +3,8 @@ import * as fs from 'fs'
 import * as path from 'path'
 
 /**
- * CSS injected before every visual snapshot to hide dynamic content
- * that changes between runs. Playwright's toHaveScreenshot() already
+ * CSS applied only while each visual snapshot is taken, to hide dynamic
+ * content that changes between runs. Playwright's toHaveScreenshot() already
  * handles animations (animations: 'disabled') and caret (caret: 'hide'),
  * so we only target app-specific volatile elements here.
  */
@@ -68,8 +68,6 @@ export function isVisualRegressionEnabled(): boolean {
  * Wait for the page to settle before taking a screenshot.
  */
 async function preparePage(page: Page): Promise<void> {
-  await page.addStyleTag({ content: STABILISING_CSS })
-
   // Wait for images to finish loading
   await page
     .evaluate(() => {
@@ -136,5 +134,6 @@ export async function visualSnapshot(
     animations: 'disabled',
     caret: 'hide',
     scale: 'css',
+    style: STABILISING_CSS,
   })
 }
