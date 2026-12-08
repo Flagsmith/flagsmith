@@ -1,3 +1,5 @@
+from typing import Any
+
 from common.environments.permissions import (
     VIEW_ENVIRONMENT,
 )
@@ -15,6 +17,7 @@ from environments.permissions.permissions import NestedEnvironmentPermissions
 from organisations.permissions.permissions import (
     NestedOrganisationEntityPermission,
 )
+from projects.models import Project
 from projects.permissions import NestedProjectPermissions
 
 
@@ -43,6 +46,14 @@ class EnvironmentIntegrationCommonViewSet(viewsets.ModelViewSet):  # type: ignor
                 action_permission_map={"retrieve": VIEW_ENVIRONMENT},
             ),
         ]
+
+    def get_serializer_context(self) -> dict[str, Any]:
+        context = super().get_serializer_context()
+        if not getattr(self, "swagger_fake_view", False):
+            context["can_view_secrets"] = self.request.user.is_environment_admin(  # type: ignore[union-attr]
+                self.request.environment
+            )
+        return context
 
     def perform_create(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         if self.get_queryset().exists():
@@ -73,6 +84,14 @@ class ProjectIntegrationBaseViewSet(viewsets.ModelViewSet):  # type: ignore[type
             ),
         ]
 
+    def get_serializer_context(self) -> dict[str, Any]:
+        context = super().get_serializer_context()
+        if not getattr(self, "swagger_fake_view", False):
+            context["can_view_secrets"] = self.request.user.is_project_admin(  # type: ignore[union-attr]
+                Project.objects.get(pk=self.kwargs["project_pk"])
+            )
+        return context
+
     def perform_create(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         if self.get_queryset().exists():
             raise ValidationError("This integration already exists for this project.")
@@ -88,6 +107,11 @@ class OrganisationIntegrationBaseViewSet(viewsets.ModelViewSet):  # type: ignore
     model_class = None
 
     permission_classes = [IsAuthenticated, NestedOrganisationEntityPermission]
+
+    def get_serializer_context(self) -> dict[str, Any]:
+        context = super().get_serializer_context()
+        context["can_view_secrets"] = True
+        return context
 
     def get_queryset(self) -> QuerySet:  # type: ignore[type-arg]
         if getattr(self, "swagger_fake_view", False):

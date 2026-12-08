@@ -357,6 +357,14 @@ class WebhookViewSet(
     model_class: Type[Webhook] = Webhook
     webhook_type: WebhookType = WebhookType.ENVIRONMENT
 
+    def get_serializer_context(self) -> dict[str, Any]:
+        context = super().get_serializer_context()
+        if not getattr(self, "swagger_fake_view", False):
+            context["can_view_secrets"] = self.request.user.is_environment_admin(  # type: ignore[union-attr]
+                self._get_environment()
+            )
+        return context
+
 
 class EnvironmentAPIKeyViewSet(
     NestedEnvironmentViewSet[EnvironmentAPIKey],

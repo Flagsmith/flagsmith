@@ -488,6 +488,8 @@ export type User = {
   last_login: string
   uuid: string
   onboarding: Onboarding
+  // Only returned for the logged-in user. Blank or null for older accounts.
+  sign_up_type?: SignupType | '' | null
   // Set client-side at login, not returned by the API.
   isGettingStarted?: boolean
   // TODO: Use enum

@@ -24,9 +24,13 @@ const SdkBadge: FC<{ lang: SdkLang }> = ({ lang }) => {
 
 export type ConnectYourCodePanelProps = {
   environmentKey: string
+  // Setup still running: no environment key or flag yet.
+  loading?: boolean
   featureName: string
-  onCopyInstall?: () => void
-  onCopyWire?: () => void
+  // Each callback gets the chosen SDK's label.
+  onCopyInstall?: (sdk: string) => void
+  onCopyWire?: (sdk: string) => void
+  onSelectSdk?: (sdk: string) => void
 }
 
 // "Connect your code" tab: pick an SDK, then copy the install + wire snippets,
@@ -35,8 +39,10 @@ export type ConnectYourCodePanelProps = {
 const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   environmentKey,
   featureName,
+  loading,
   onCopyInstall,
   onCopyWire,
+  onSelectSdk,
 }) => {
   const [sdkLang, setSdkLang] = useState<SdkLang>(SDK_LANGS[0])
   const [installPm, setInstallPm] = useState<PackageManager>('npm')
@@ -49,7 +55,14 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
 
   return (
     <>
-      <SdkPicker selected={sdkLang} onSelect={setSdkLang} />
+      <SdkPicker
+        selected={sdkLang}
+        onSelect={(lang) => {
+          if (lang.label === sdkLang.label) return
+          setSdkLang(lang)
+          onSelectSdk?.(lang.label)
+        }}
+      />
       <div>
         <div className='onboarding-connect__step-head d-flex align-items-center gap-2 mb-2'>
           <span className='onboarding-connect__step-num'>1</span>
@@ -60,7 +73,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
         <CodeCard
           code={installCode}
           language='bash'
-          onCopy={onCopyInstall}
+          onCopy={() => onCopyInstall?.(sdkLang.label)}
           copyLabel='Copy install command'
           headerLeft={
             sdkSnippet.installYarn ? (
@@ -94,7 +107,8 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
         <CodeCard
           code={sdkSnippet.wire}
           language={sdkSnippet.language}
-          onCopy={onCopyWire}
+          onCopy={() => onCopyWire?.(sdkLang.label)}
+          loading={loading}
           copyLabel='Copy code snippet'
           headerLeft={<SdkBadge lang={sdkLang} />}
         />

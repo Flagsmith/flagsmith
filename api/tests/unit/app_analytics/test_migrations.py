@@ -202,3 +202,45 @@ def test_0008_labels_jsonb__hstore_columns__converts_to_jsonb(
         .labels
         == expected_labels
     )
+
+
+def test_0010_featureevaluationbucket_lookup_idx__applied__creates_index(
+    analytics_migrator: Migrator,
+) -> None:
+    # Given
+    analytics_migrator.apply_initial_migration(
+        ("app_analytics", "0009_apiusagebucket_host"),
+    )
+
+    # When
+    analytics_migrator.apply_tested_migration(
+        ("app_analytics", "0010_featureevaluationbucket_lookup_idx"),
+    )
+
+    # Then
+    with connections["analytics"].cursor() as cursor:
+        indexes = connections["analytics"].introspection.get_constraints(
+            cursor, "app_analytics_featureevaluationbucket"
+        )
+    assert "fe_bucket_lookup_idx" in indexes
+
+
+def test_0010_featureevaluationbucket_lookup_idx__reversed__drops_index(
+    analytics_migrator: Migrator,
+) -> None:
+    # Given
+    analytics_migrator.apply_initial_migration(
+        ("app_analytics", "0010_featureevaluationbucket_lookup_idx"),
+    )
+
+    # When
+    analytics_migrator.apply_tested_migration(
+        ("app_analytics", "0009_apiusagebucket_host"),
+    )
+
+    # Then
+    with connections["analytics"].cursor() as cursor:
+        indexes = connections["analytics"].introspection.get_constraints(
+            cursor, "app_analytics_featureevaluationbucket"
+        )
+    assert "fe_bucket_lookup_idx" not in indexes

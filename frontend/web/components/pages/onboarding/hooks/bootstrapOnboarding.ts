@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/browser'
 import AppActions from 'common/dispatcher/app-actions'
 import { getStore } from 'common/store'
 import { organisationService } from 'common/services/useOrganisation'
@@ -38,6 +39,7 @@ const ONBOARDING_TAG = {
 }
 
 type ExistingOrg = { id: number; name: string }
+type EnsuredOrg = ExistingOrg & { isNew: boolean }
 
 export type BootstrapInput = {
   defaults: SmartDefaults
@@ -55,11 +57,11 @@ export type OnboardingBootstrap = {
 async function ensureOrganisation(
   store: Store,
   { defaults, existingOrg }: BootstrapInput,
-): Promise<ExistingOrg> {
+): Promise<EnsuredOrg> {
   // Create only when the user has none: the plan org cap rejects extra creates
   // with a 403. Goes through AccountStore so the shell adopts the new org.
   if (existingOrg) {
-    return existingOrg
+    return { ...existingOrg, isNew: false }
   }
   const name = defaults.orgName || DEFAULT_ORG_NAME
   const id = await createOrganisationViaAccountStore(name)
@@ -69,21 +71,73 @@ async function ensureOrganisation(
       { id: 'LIST', type: 'Organisation' },
     ]),
   )
-  return { id, name }
+  return { id, isNew: true, name }
 }
 
-async function ensureProject(
+async function findExistingProject(
+  store: Store,
+  organisation: EnsuredOrg,
+): Promise<ProjectSummary | undefined> {
+  // A brand-new organisation has no projects, so skip the round trip.
+  if (organisation.isNew) {
+    return undefined
+  }
+  const projects = await store
+    .dispatch(
+      projectService.endpoints.getProjects.initiate({
+        organisationId: organisation.id,
+      }),
+    )
+    .unwrap()
+  return projects?.[0]
+}
+
+function createEnvironment(
+  store: Store,
+  projectId: number,
+  name: string,
+): Promise<Environment> {
+  return store
+    .dispatch(
+      environmentService.endpoints.createEnvironment.initiate({
+        name,
+        project: projectId,
+      }),
+    )
+    .unwrap()
+}
+
+async function createOnboardingTag(
+  store: Store,
+  projectId: number,
+): Promise<Tag | undefined> {
+  try {
+    return await store
+      .dispatch(
+        tagService.endpoints.createTag.initiate({
+          projectId,
+          tag: ONBOARDING_TAG,
+        }),
+      )
+      .unwrap()
+  } catch {
+    // Cosmetic: tagging must never block onboarding.
+    return undefined
+  }
+}
+
+// New project: create what the page needs in as few round trips as possible.
+// The flag waits for Development: a feature created alongside an environment
+// can miss its state there. Production comes last and gets the flag's defaults.
+async function setUpNewProject(
   store: Store,
   organisationId: number,
   defaults: SmartDefaults,
-): Promise<ProjectSummary> {
-  const projects = await store
-    .dispatch(projectService.endpoints.getProjects.initiate({ organisationId }))
-    .unwrap()
-  const existing = projects?.[0]
-  if (existing) {
-    return existing
-  }
+): Promise<{
+  project: ProjectSummary
+  environment: Environment
+  flag: ProjectFlag
+}> {
   const project = await store
     .dispatch(
       projectService.endpoints.createProject.initiate({
@@ -93,23 +147,21 @@ async function ensureProject(
     )
     .unwrap()
   API.trackEvent(Constants.events.CREATE_FIRST_PROJECT)
-  await store
-    .dispatch(
-      environmentService.endpoints.createEnvironment.initiate({
-        name: DEV_ENVIRONMENT_NAME,
-        project: project.id,
-      }),
-    )
-    .unwrap()
-  await store
-    .dispatch(
-      environmentService.endpoints.createEnvironment.initiate({
-        name: PROD_ENVIRONMENT_NAME,
-        project: project.id,
-      }),
-    )
-    .unwrap()
-  return project
+  const [environment, tag] = await Promise.all([
+    createEnvironment(store, project.id, DEV_ENVIRONMENT_NAME),
+    createOnboardingTag(store, project.id),
+  ])
+  const flag = await createOnboardingFlag(store, {
+    name: FLAG_NAME,
+    projectId: project.id,
+    tags: tag ? [tag.id] : undefined,
+  })
+  API.trackEvent(Constants.events.CREATE_FIRST_FEATURE)
+  // Not awaited: the page only needs Development. A failure is only reported.
+  createEnvironment(store, project.id, PROD_ENVIRONMENT_NAME).catch((error) =>
+    Sentry.captureException(error),
+  )
+  return { environment, flag, project }
 }
 
 async function ensureEnvironments(
@@ -120,9 +172,10 @@ async function ensureEnvironments(
     projectId: project.id,
   })) as { data?: PagedResponse<Environment> }
   const environments = envResult?.data?.results ?? []
+  // Never hand back Production: after a partial setup it can be the only one.
   const devEnvironment =
     environments.find((env) => env.name === DEV_ENVIRONMENT_NAME) ??
-    environments[0]
+    environments.find((env) => env.name !== PROD_ENVIRONMENT_NAME)
   if (devEnvironment) {
     return devEnvironment
   }
@@ -211,17 +264,32 @@ async function ensureOnboardingTag(
   }
 }
 
-export async function bootstrapOnboarding(
+// Returning user with a project: reuse what exists, create only what is missing.
+async function resumeExistingProject(
   store: Store,
-  input: BootstrapInput,
-): Promise<OnboardingBootstrap> {
-  const organisation = await ensureOrganisation(store, input)
-  const project = await ensureProject(store, organisation.id, input.defaults)
+  project: ProjectSummary,
+): Promise<{
+  project: ProjectSummary
+  environment: Environment
+  flag: ProjectFlag | undefined
+}> {
   const environment = await ensureEnvironments(store, project)
   const flag = await ensureFlag(store, project)
   if (flag) {
     await ensureOnboardingTag(store, project, flag)
   }
+  return { environment, flag, project }
+}
+
+export async function bootstrapOnboarding(
+  store: Store,
+  input: BootstrapInput,
+): Promise<OnboardingBootstrap> {
+  const organisation = await ensureOrganisation(store, input)
+  const existingProject = await findExistingProject(store, organisation)
+  const { environment, flag, project } = existingProject
+    ? await resumeExistingProject(store, existingProject)
+    : await setUpNewProject(store, organisation.id, input.defaults)
   AppActions.refreshOrganisation()
   return {
     environment,

@@ -32,11 +32,13 @@ describe('securityHeadersMiddleware', () => {
     const next = jest.fn()
 
     // When
-    securityHeadersMiddleware({
-      SENTRY_API_KEY: 'https://examplePublicKey@o0.ingest.sentry.io/0',
-      VERCEL_ENV: 'production',
-      VERCEL_GIT_COMMIT_SHA: 'abc123',
-    }).forEach((middleware) => middleware(req, res, next))
+    securityHeadersMiddleware(
+      {
+        SENTRY_API_KEY: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+        VERCEL_ENV: 'production',
+      },
+      'abc123',
+    ).forEach((middleware) => middleware(req, res, next))
 
     // Then
     expect(res.getHeaders()).toEqual({
