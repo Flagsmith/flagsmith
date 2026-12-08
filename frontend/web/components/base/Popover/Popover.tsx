@@ -16,6 +16,7 @@ import {
 } from '@floating-ui/react'
 import { useBreakpoint } from 'common/hooks/useBreakpoint'
 import BottomSheet from './BottomSheet'
+import showInTopLayer from './showInTopLayer'
 import './Popover.scss'
 
 export type PopoverTriggerProps = Record<string, unknown> & {
@@ -91,6 +92,8 @@ const Popover: FC<PopoverProps> = ({
     },
     open: isOpen,
     placement,
+    // The top layer positions against the window
+    strategy: 'fixed',
     // Position with top/left so the CSS entry animation owns `transform`.
     transform: false,
     whileElementsMounted: autoUpdate,
@@ -139,7 +142,11 @@ const Popover: FC<PopoverProps> = ({
           <FloatingPortal>
             <FloatingFocusManager context={context} modal={false}>
               <div
-                ref={refs.setFloating}
+                ref={(node) => {
+                  refs.setFloating(node)
+                  showInTopLayer(node)
+                }}
+                popover='manual'
                 // Runtime position from Floating UI.
                 style={{
                   '--ds-popover-x': `${x}px`,
