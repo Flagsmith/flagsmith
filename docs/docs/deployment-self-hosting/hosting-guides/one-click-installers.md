@@ -20,7 +20,7 @@ This guide provides instructions for deploying Flagsmith using one-click install
 
 ## Deploy on Weeny Cloud
 
-[![Deploy on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/flagsmith)
+[![Deploy on Weeny Cloud](/img/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/flagsmith)
 
 ## Deploy to Fly.io
 
