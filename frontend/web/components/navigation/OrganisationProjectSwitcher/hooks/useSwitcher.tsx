@@ -78,7 +78,12 @@ const useSwitcher = (close: () => void) => {
     openModal('Create Organisation', <CreateOrganisationModal />, 'side-modal')
   }
   const createProject = () => {
-    document.location = `/organisation/${organisationId}/projects/?create=1`
+    if (!organisationId) return
+    AppActions.selectOrganisation(organisationId)
+    AppActions.getOrganisation(organisationId)
+    // ProjectManageWidget opens the create modal from this state
+    history.push(`/organisation/${organisationId}/projects`, { create: true })
+    close()
   }
 
   return {
