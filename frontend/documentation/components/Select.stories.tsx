@@ -6,9 +6,17 @@ import Select, { SelectOption } from 'components/base/select/Select'
 
 const meta: Meta<typeof Select> = {
   component: Select,
+  // The field fills its container, so stories give it one
+  decorators: [
+    (Story) => (
+      <div className='col-12 col-md-4'>
+        <Story />
+      </div>
+    ),
+  ],
   parameters: {
     docs: { story: { height: '320px' } },
-    layout: 'centered',
+    layout: 'padded',
   },
   title: 'Components/Forms/Select',
 }
@@ -36,15 +44,13 @@ const ENVIRONMENTS: SelectOption<string>[] = [
 const PeriodSelect = ({ initial }: { initial: string | null }) => {
   const [value, setValue] = useState(initial)
   return (
-    <div className='docs-field-width'>
-      <Select
-        aria-label='Period'
-        options={PERIODS}
-        value={value}
-        onChange={setValue}
-        placeholder='Select a period'
-      />
-    </div>
+    <Select
+      aria-label='Period'
+      options={PERIODS}
+      value={value}
+      onChange={setValue}
+      placeholder='Select a period'
+    />
   )
 }
 
@@ -63,15 +69,13 @@ export const Placeholder: Story = {
 
 export const Disabled: Story = {
   render: () => (
-    <div className='docs-field-width'>
-      <Select
-        aria-label='Period'
-        disabled
-        options={PERIODS}
-        value='current'
-        onChange={() => undefined}
-      />
-    </div>
+    <Select
+      aria-label='Period'
+      disabled
+      options={PERIODS}
+      value='current'
+      onChange={() => undefined}
+    />
   ),
 }
 
@@ -88,14 +92,12 @@ export const WithDescriptions: Story = {
   play: ({ canvasElement }: { canvasElement: HTMLElement }) =>
     openSelect(canvasElement, /Environment/),
   render: () => (
-    <div className='docs-field-width'>
-      <Select
-        aria-label='Environment'
-        options={ENVIRONMENTS}
-        value='prod'
-        onChange={() => undefined}
-      />
-    </div>
+    <Select
+      aria-label='Environment'
+      options={ENVIRONMENTS}
+      value='prod'
+      onChange={() => undefined}
+    />
   ),
 }
 
