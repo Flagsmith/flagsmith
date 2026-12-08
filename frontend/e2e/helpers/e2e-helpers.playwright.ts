@@ -3,6 +3,7 @@ import { Locator, Page, expect } from '@playwright/test';
 // A CSS/data-test string, or a Locator built from role and accessible name.
 type SelectorOrLocator = string | Locator;
 import { LONG_TIMEOUT, SHORT_TIMEOUT, byId, log, logUsingLastSection, getFlagsmith } from './utils.playwright';
+import { readSession } from '../sessions';
 
 // Re-export for backwards compatibility
 export { LONG_TIMEOUT, SHORT_TIMEOUT, byId, log, logUsingLastSection, getFlagsmith };
@@ -212,10 +213,25 @@ export class E2EHelpers {
     await this.waitForPageFullyLoaded();
   }
 
+  // Reuses the session saved in global setup when there is one, so most
+  // logins skip the form. Login itself is covered by login-test.
   async login(
     email: string = process.env.E2E_USER || '',
     password: string = process.env.E2E_PASS || '',
   ) {
+    const session = readSession(email, password);
+    if (!session) {
+      await this.loginWithForm(email, password);
+      return;
+    }
+    const context = this.page.context();
+    await context.clearCookies();
+    await context.addCookies(session.cookies);
+    await this.page.goto('/login', { waitUntil: 'domcontentloaded' });
+    await this.waitForLoggedIn();
+  }
+
+  async loginWithForm(email: string, password: string) {
     for (let i = 0; i < 3; i++) {
       if (this.page.url().includes('/login')) break;
       try {
@@ -230,6 +246,10 @@ export class E2EHelpers {
     await this.setText('[name="email"]', email);
     await this.setText('[name="password"]', password);
     await this.click('#login-btn');
+    await this.waitForLoggedIn();
+  }
+
+  private async waitForLoggedIn() {
     // Wait for navigation to complete - either to an organization or create page
     await this.page.waitForURL((url) => {
       return url.pathname.includes('/organisation/') || url.pathname.includes('/create');
