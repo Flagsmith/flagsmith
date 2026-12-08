@@ -1,4 +1,4 @@
-import { nextListIndex } from 'components/base/List/listFocus'
+import { nextListIndex, tabStopIndex } from 'components/base/List/listFocus'
 
 describe('nextListIndex', () => {
   it.each`
@@ -17,6 +17,20 @@ describe('nextListIndex', () => {
     '$key from $index of $count: $expected',
     ({ count, expected, index, key }) => {
       expect(nextListIndex(key, index, count)).toBe(expected)
+    },
+  )
+})
+
+describe('tabStopIndex', () => {
+  it.each`
+    focused | chosen | expected
+    ${2}    | ${1}   | ${2}
+    ${-1}   | ${1}   | ${1}
+    ${-1}   | ${-1}  | ${0}
+  `(
+    'focused $focused, chosen $chosen: $expected',
+    ({ chosen, expected, focused }) => {
+      expect(tabStopIndex(focused, chosen)).toBe(expected)
     },
   )
 })

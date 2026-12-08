@@ -1,6 +1,8 @@
 import { FC, ReactNode } from 'react'
+import classNames from 'classnames'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
+import './ListItem.scss'
 
 type ListItemProps = {
   // Prefix for the label and description ids
@@ -10,7 +12,11 @@ type ListItemProps = {
   selected?: boolean
 }
 
-// The inside of a row; the row element itself takes the ds-list-item class
+// For the row element: a button, link or option
+export const listItemClassName = (destructive = false) =>
+  classNames('ds-list-item', { 'ds-list-item--destructive': destructive })
+
+// The inside of a row
 const ListItem: FC<ListItemProps> = ({
   children,
   description,

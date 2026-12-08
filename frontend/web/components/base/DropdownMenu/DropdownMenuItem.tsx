@@ -1,8 +1,7 @@
 import { FC, ReactNode, useId } from 'react'
-import classNames from 'classnames'
 import BareButton from 'components/base/forms/BareButton'
 import { useCloseDropdownMenu } from './DropdownMenuContext'
-import { ListItem } from 'components/base/List'
+import { ListItem, listItemClassName } from 'components/base/List'
 
 export type DropdownMenuItemProps = {
   // The label, with an optional icon first: <Icon name='copy' /> Copy
@@ -30,9 +29,7 @@ const DropdownMenuItem: FC<DropdownMenuItemProps> = ({
   // Named by the label alone, so the description is read once
   return (
     <BareButton
-      className={classNames('ds-list-item', {
-        'ds-list-item--destructive': destructive,
-      })}
+      className={listItemClassName(destructive)}
       role={isOption ? 'menuitemradio' : 'menuitem'}
       aria-checked={isOption ? selected : undefined}
       aria-disabled={disabled || undefined}

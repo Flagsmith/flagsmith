@@ -24,13 +24,17 @@ const isChosen = (row: HTMLElement) =>
   row.getAttribute('aria-checked') === 'true' ||
   row.getAttribute('aria-selected') === 'true'
 
-// One row is the list's Tab stop: the focused one, else the chosen one, else
-// the first
+// The Tab stop: the focused row, else the chosen one, else the first
+export const tabStopIndex = (focused: number, chosen: number) =>
+  focused >= 0 ? focused : Math.max(chosen, 0)
+
 export const setTabStop = (list: HTMLElement | null) => {
   if (!list) return
   const rows = rowsOf(list)
-  const focused = rows.findIndex((row) => row === document.activeElement)
-  const stop = focused >= 0 ? focused : Math.max(rows.findIndex(isChosen), 0)
+  const stop = tabStopIndex(
+    rows.findIndex((row) => row === document.activeElement),
+    rows.findIndex(isChosen),
+  )
   rows.forEach((row, i) => (row.tabIndex = i === stop ? 0 : -1))
 }
 

@@ -12,7 +12,6 @@ type ListProps = {
   className?: string
 }
 
-// Arrow keys, Home and End move between the rows
 const List: FC<ListProps> = ({ asSheet, children, className, ...rest }) => {
   const ref = useRef<HTMLDivElement>(null)
   // After every render, as rows can change while the list is open
