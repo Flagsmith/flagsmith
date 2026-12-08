@@ -1,4 +1,4 @@
-import { nextListIndex } from './..'
+import { nextListIndex } from 'components/base/ListRow/listFocus'
 
 describe('nextListIndex', () => {
   it.each`
