@@ -425,7 +425,13 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
                   <Button
                     theme='outline'
                     onClick={() => {
-                      document.location = `/organisation/${hoveredOrganisation.id}/projects/?create=1`
+                      AppActions.selectOrganisation(hoveredOrganisation.id)
+                      AppActions.getOrganisation(hoveredOrganisation.id)
+                      history.push(
+                        `/organisation/${hoveredOrganisation.id}/projects`,
+                        { create: true },
+                      )
+                      setOpen(false)
                     }}
                     id='create-organisation-link'
                     size='small'
