@@ -11,6 +11,8 @@ describe('nextListIndex', () => {
     ${'Home'}      | ${2}  | ${3}  | ${0}
     ${'End'}       | ${0}  | ${3}  | ${2}
     ${'Tab'}       | ${0}  | ${3}  | ${null}
+    ${'ArrowDown'} | ${-1} | ${0}  | ${null}
+    ${'End'}       | ${-1} | ${0}  | ${null}
   `(
     '$key from $index of $count: $expected',
     ({ count, expected, index, key }) => {
