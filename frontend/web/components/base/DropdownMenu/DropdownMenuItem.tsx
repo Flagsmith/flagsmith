@@ -29,7 +29,7 @@ const DropdownMenuItem: FC<DropdownMenuItemProps> = ({
   // Named by the label alone, so the description is read once
   return (
     <BareButton
-      className={listItemClassName(destructive)}
+      className={listItemClassName({ destructive })}
       role={isOption ? 'menuitemradio' : 'menuitem'}
       aria-checked={isOption ? selected : undefined}
       aria-disabled={disabled || undefined}

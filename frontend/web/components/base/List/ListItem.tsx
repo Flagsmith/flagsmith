@@ -13,7 +13,7 @@ type ListItemProps = {
 }
 
 // For the row element: a button, link or option
-export const listItemClassName = (destructive = false) =>
+export const listItemClassName = ({ destructive = false } = {}) =>
   classNames(
     'ds-list-item d-flex align-items-center w-100 py-1 px-3 text-start text-decoration-none',
     { 'ds-list-item--destructive': destructive },
