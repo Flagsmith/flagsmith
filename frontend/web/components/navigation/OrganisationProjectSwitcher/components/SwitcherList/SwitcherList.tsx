@@ -129,7 +129,9 @@ const SwitcherList: FC<SwitcherListProps> = ({
       rowsRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
     )
     const row =
-      e.key === 'ArrowUp' ? rows.at(-1) : rows.find((r) => r.tabIndex === 0)
+      e.key === 'ArrowUp'
+        ? rows[rows.length - 1]
+        : rows.find((r) => r.tabIndex === 0)
     if (!row) return
     e.preventDefault()
     rows.forEach((r) => (r.tabIndex = r === row ? 0 : -1))
