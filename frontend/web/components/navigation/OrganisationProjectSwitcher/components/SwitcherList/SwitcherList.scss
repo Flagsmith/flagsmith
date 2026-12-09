@@ -1,0 +1,10 @@
+// The rows scroll; the search and the create action stay in view
+.switcher-list__rows {
+  flex: 1;
+  min-height: 0;
+  max-height: 320px;
+
+  .switcher-list--touch & {
+    max-height: none;
+  }
+}
