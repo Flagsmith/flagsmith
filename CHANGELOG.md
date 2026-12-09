@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.298.1](https://github.com/Flagsmith/flagsmith/compare/v2.298.0...v2.298.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* match integrations payloads with user permissions ([#9273](https://github.com/Flagsmith/flagsmith/issues/9273)) ([298a2ca](https://github.com/Flagsmith/flagsmith/commit/298a2ca58da8c202228c8617e044927f6e6418d0))
+
+
+### Dependency Updates
+
+* **API:** Update dependency flagsmith-private to &gt;=0.18.0,&lt;1 ([#9286](https://github.com/Flagsmith/flagsmith/issues/9286)) ([7531a8a](https://github.com/Flagsmith/flagsmith/commit/7531a8a7561bfc59a6133970dd1c181d9afef4b9))
+
+
+### Refactoring
+
+* **DropdownMenu:** Share its list as a List component on the spacing scale ([#9281](https://github.com/Flagsmith/flagsmith/issues/9281)) ([2f95905](https://github.com/Flagsmith/flagsmith/commit/2f95905c2c450afaa82ff03929ac8ce06c59f5ff))
+
 ## [2.298.0](https://github.com/Flagsmith/flagsmith/compare/v2.297.1...v2.298.0) (2026-12-08)
 
 
