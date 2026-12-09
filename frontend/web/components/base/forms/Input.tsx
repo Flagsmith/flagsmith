@@ -159,7 +159,11 @@ const Input: React.FC<InputProps> = ({
         </button>
       )}
       {search && (
-        <span className={cn({ 'input-icon-right': true }, sizeClassName)}>
+        // Clicks pass through to the input underneath, so they focus it
+        <span
+          aria-hidden
+          className={cn('input-icon-right pe-none', sizeClassName)}
+        >
           <Icon name='search' width={iconWidth} />
         </span>
       )}
