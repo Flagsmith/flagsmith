@@ -121,12 +121,18 @@ const SwitcherList: FC<SwitcherListProps> = ({
     )
   }
 
-  // Arrow Down moves from the search to the list's Tab stop
+  // From the search, Arrow Down moves to the list's Tab stop and Arrow Up to
+  // the last row
   const focusRows = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'ArrowDown') return
-    const row = rowsRef.current?.querySelector<HTMLElement>('[tabindex="0"]')
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    const rows = Array.from(
+      rowsRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
+    )
+    const row =
+      e.key === 'ArrowUp' ? rows.at(-1) : rows.find((r) => r.tabIndex === 0)
     if (!row) return
     e.preventDefault()
+    rows.forEach((r) => (r.tabIndex = r === row ? 0 : -1))
     row.focus()
   }
 
