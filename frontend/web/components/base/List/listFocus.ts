@@ -38,12 +38,44 @@ export const setTabStop = (list: HTMLElement | null) => {
   rows.forEach((row, i) => (row.tabIndex = i === stop ? 0 : -1))
 }
 
+const focusRow = (rows: HTMLElement[], index: number) => {
+  rows.forEach((row, i) => (row.tabIndex = i === index ? 0 : -1))
+  rows[index].focus()
+}
+
 export const moveFocus = (e: KeyboardEvent<HTMLElement>) => {
   const rows = rowsOf(e.currentTarget)
   const index = rows.findIndex((row) => row === document.activeElement)
   const next = nextListIndex(e.key, index, rows.length)
   if (next === null) return
   e.preventDefault()
-  rows.forEach((row, i) => (row.tabIndex = i === next ? 0 : -1))
-  rows[next].focus()
+  focusRow(rows, next)
+}
+
+// The row an arrow key enters from a control outside the list, such as a
+// search field: Arrow Down the Tab stop, Arrow Up the last row
+export const entryIndex = (
+  key: string,
+  tabStop: number,
+  count: number,
+): number | null => {
+  if (!count) return null
+  if (key === 'ArrowDown') return Math.max(tabStop, 0)
+  if (key === 'ArrowUp') return count - 1
+  return null
+}
+
+export const enterList = (
+  e: KeyboardEvent<HTMLElement>,
+  list: HTMLElement | null,
+) => {
+  const rows = list ? rowsOf(list) : []
+  const index = entryIndex(
+    e.key,
+    rows.findIndex((row) => row.tabIndex === 0),
+    rows.length,
+  )
+  if (index === null) return
+  e.preventDefault()
+  focusRow(rows, index)
 }

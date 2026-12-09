@@ -1,12 +1,12 @@
-import { FC, KeyboardEvent, ReactNode, useId, useRef, useState } from 'react'
+import { FC, ReactNode, useRef, useState } from 'react'
 import classNames from 'classnames'
 import Input from 'components/base/forms/Input'
 import { BodyText } from 'components/base/typography'
 import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
-import BareButton from 'components/base/forms/BareButton'
-import List, { ListItem, listItemClassName } from 'components/base/List'
+import { enterList } from 'components/base/List/listFocus'
+import SwitcherOptions from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherOptions'
 import {
   filterByName,
   listState,
@@ -50,7 +50,6 @@ const SwitcherList: FC<SwitcherListProps> = ({
   onSelect,
   selectedId,
 }) => {
-  const id = useId()
   const rowsRef = useRef<HTMLDivElement>(null)
   const [search, setSearch] = useState('')
   const matches = filterByName(items, search)
@@ -102,40 +101,14 @@ const SwitcherList: FC<SwitcherListProps> = ({
       )
     }
     return (
-      <List asSheet={asSheet} role='listbox' aria-label={label}>
-        {matches.map((item) => (
-          <BareButton
-            key={item.id}
-            className={listItemClassName()}
-            role='option'
-            aria-selected={item.id === selectedId}
-            title={item.name}
-            onClick={() => onSelect(item)}
-          >
-            <ListItem id={`${id}-${item.id}`} selected={item.id === selectedId}>
-              <span className='text-truncate'>{item.name}</span>
-            </ListItem>
-          </BareButton>
-        ))}
-      </List>
+      <SwitcherOptions
+        label={label}
+        items={matches}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        asSheet={asSheet}
+      />
     )
-  }
-
-  // From the search, Arrow Down moves to the list's Tab stop and Arrow Up to
-  // the last row
-  const focusRows = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return
-    const rows = Array.from(
-      rowsRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
-    )
-    const row =
-      e.key === 'ArrowUp'
-        ? rows[rows.length - 1]
-        : rows.find((r) => r.tabIndex === 0)
-    if (!row) return
-    e.preventDefault()
-    rows.forEach((r) => (r.tabIndex = r === row ? 0 : -1))
-    row.focus()
   }
 
   return (
@@ -151,7 +124,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
         onChange={(e: { target: { value: string } }) =>
           setSearch(e.target.value)
         }
-        onKeyDown={focusRows}
+        onKeyDown={(e) => enterList(e, rowsRef.current)}
         size='small'
         placeholder={`Search ${itemName}`}
         aria-label={`Search ${itemName}`}
