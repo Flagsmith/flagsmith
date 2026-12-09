@@ -56,7 +56,8 @@ const PeriodSelect = ({ initial }: { initial: string | null }) => {
 
 const openSelect = async (canvasElement: HTMLElement, name: RegExp) => {
   await userEvent.click(within(canvasElement).getByRole('combobox', { name }))
-  await screen.findByRole('listbox')
+  // Every open panel has a status line, even with no options
+  await screen.findByRole('status')
 }
 
 export const Default: Story = {
@@ -111,4 +112,102 @@ export const MobileSheet: Story = {
   play: ({ canvasElement }: { canvasElement: HTMLElement }) =>
     openSelect(canvasElement, /Period/),
   render: () => <PeriodSelect initial='current' />,
+}
+
+const TIMEZONES: SelectOption<string>[] = [
+  'Africa/Lagos',
+  'America/New_York',
+  'America/Sao_Paulo',
+  'Asia/Kolkata',
+  'Asia/Tokyo',
+  'Australia/Sydney',
+  'Europe/Berlin',
+  'Europe/Lisbon',
+  'Europe/London',
+  'Pacific/Auckland',
+].map((zone) => ({ label: zone, value: zone }))
+
+const TimezoneSelect = () => {
+  const [value, setValue] = useState<string | null>('Europe/London')
+  return (
+    <Select
+      aria-label='Timezone'
+      options={TIMEZONES}
+      value={value}
+      onChange={setValue}
+      searchable
+    />
+  )
+}
+
+const searchFor = async (canvasElement: HTMLElement, text: string) => {
+  await userEvent.click(
+    within(canvasElement).getByRole('combobox', { name: /Timezone/ }),
+  )
+  await userEvent.type(await screen.findByRole('searchbox'), text)
+}
+
+// Long lists get a field that filters the options
+export const Searchable: Story = {
+  parameters: { chromatic: { delay: 300 } },
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) =>
+    searchFor(canvasElement, 'europe'),
+  render: () => <TimezoneSelect />,
+}
+
+export const SearchWithNoResults: Story = {
+  parameters: { chromatic: { delay: 300 } },
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) =>
+    searchFor(canvasElement, 'mars'),
+  render: () => <TimezoneSelect />,
+}
+
+const ClearablePeriodSelect = () => {
+  const [value, setValue] = useState<string | null>('previous')
+  return (
+    <Select
+      aria-label='Period'
+      clearable
+      options={PERIODS}
+      value={value}
+      onChange={setValue}
+      placeholder='Any period'
+    />
+  )
+}
+
+// A clear button empties the field and hands back null
+export const Clearable: Story = {
+  render: () => <ClearablePeriodSelect />,
+}
+
+// While options are fetched
+export const Loading: Story = {
+  parameters: { chromatic: { delay: 300 } },
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) =>
+    openSelect(canvasElement, /Project/),
+  render: () => (
+    <Select
+      aria-label='Project'
+      isLoading
+      options={[]}
+      onChange={() => undefined}
+      placeholder='Select a project'
+    />
+  ),
+}
+
+export const Empty: Story = {
+  parameters: { chromatic: { delay: 300 } },
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) =>
+    openSelect(canvasElement, /Project/),
+  render: () => (
+    <Select
+      aria-label='Project'
+      emptyMessage='No projects yet'
+      options={[]}
+      onChange={() => undefined}
+      placeholder='Select a project'
+    />
+  ),
 }

@@ -10,6 +10,16 @@
     cursor: not-allowed;
   }
 
+  // Room for the clear button before the chevron
+  &--clearable {
+    padding-right: 76px;
+  }
+
+  // Sits left of the chevron: padding 12 + chevron 20 + gap 8
+  &__clear {
+    right: 40px;
+  }
+
   &--open {
     border-color: var(--color-border-action);
   }
