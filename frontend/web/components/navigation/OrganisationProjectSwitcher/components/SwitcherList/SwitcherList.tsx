@@ -124,7 +124,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
   // From the search, Arrow Down moves to the list's Tab stop and Arrow Up to
   // the last row
   const focusRows = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return
     const rows = Array.from(
       rowsRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
     )
