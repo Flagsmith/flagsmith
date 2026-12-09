@@ -77,7 +77,8 @@ function InlinePillToggle<T extends string>({
             className={cn('inline-pill-toggle__option', {
               'inline-pill-toggle__option--active': isActive,
             })}
-            onClick={() => onChange(option.value)}
+            // Choosing the current option is not a change
+            onClick={() => !isActive && onChange(option.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
           >
             {option.label}
