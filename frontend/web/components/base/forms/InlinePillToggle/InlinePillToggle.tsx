@@ -9,9 +9,12 @@ type Option<T extends string> = {
   value: T
 }
 
-type InlinePillToggleProps<T extends string> = {
-  // Names the group; match the visible text next to it
-  'aria-label': string
+// Names the group: the id of visible text next to it, or a label that matches it
+type GroupName =
+  | { 'aria-labelledby': string; 'aria-label'?: never }
+  | { 'aria-label': string; 'aria-labelledby'?: never }
+
+type InlinePillToggleProps<T extends string> = GroupName & {
   options: Option<T>[]
   value: T
   onChange: (value: T) => void
@@ -22,6 +25,7 @@ type InlinePillToggleProps<T extends string> = {
 
 function InlinePillToggle<T extends string>({
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   className,
   'data-test': dataTest,
   onChange,
@@ -55,6 +59,7 @@ function InlinePillToggle<T extends string>({
       data-test={dataTest}
       role='radiogroup'
       aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
     >
       {options.map((option, index) => {
         const isActive = value === option.value

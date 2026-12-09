@@ -86,14 +86,12 @@ const TimeIntervalInput: React.FC<TimeIntervalInputProps> = ({
         className='mb-0'
       />
 
-      <div>
-        <InlinePillToggle
-          aria-label='Time unit'
-          options={TIME_UNIT_OPTIONS}
-          value={selectedTimeUnit}
-          onChange={(unit) => handleChange(amountOfTime, unit)}
-        />
-      </div>
+      <InlinePillToggle
+        aria-label='Time unit'
+        options={TIME_UNIT_OPTIONS}
+        value={selectedTimeUnit}
+        onChange={(unit) => handleChange(amountOfTime, unit)}
+      />
     </div>
   )
 }

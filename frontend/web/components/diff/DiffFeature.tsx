@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from 'react'
+import React, { FC, useEffect, useId, useState } from 'react'
 import {
   FeatureConflict,
   FeatureStateWithConflict,
@@ -74,6 +74,7 @@ const DiffFeature: FC<FeatureDiffType> = ({
   const { conflict: valueConflict, totalChanges } = diff
   const [value, setValue] = useState(0)
   const [viewMode, setViewMode] = useState<ViewMode>('combined')
+  const viewLabelId = useId()
 
   const { data: segments } = useGetSegmentsQuery({
     include_feature_specific: true,
@@ -151,9 +152,9 @@ const DiffFeature: FC<FeatureDiffType> = ({
             value={value}
             cta={
               <div className='d-flex align-items-center gap-2'>
-                <span>View</span>
+                <span id={viewLabelId}>View</span>
                 <InlinePillToggle
-                  aria-label='View'
+                  aria-labelledby={viewLabelId}
                   options={viewOptions}
                   value={viewMode}
                   onChange={setViewMode}

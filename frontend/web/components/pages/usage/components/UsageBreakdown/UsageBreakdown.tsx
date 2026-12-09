@@ -34,9 +34,9 @@ const UsageBreakdown: FC<UsageBreakdownProps> = ({
         {scope && <div className='fs-captionSmall text-secondary'>{scope}</div>}
       </div>
       <div className='usage-breakdown__dimension'>
-        <FieldLabel>Break down by</FieldLabel>
+        <FieldLabel id='usage-breakdown-dimension'>Break down by</FieldLabel>
         <InlinePillToggle
-          aria-label='Break down by'
+          aria-labelledby='usage-breakdown-dimension'
           options={BREAKDOWN_DIMENSIONS}
           value={dimension}
           onChange={onChangeDimension}
