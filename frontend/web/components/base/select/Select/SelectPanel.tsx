@@ -1,8 +1,9 @@
 import { KeyboardEvent, useRef, useState } from 'react'
-import classNames from 'classnames'
 import List from 'components/base/List'
 import SelectOption from './SelectOption'
 import SelectSearch from './SelectSearch'
+import SelectStatus from './SelectStatus'
+import { panelStatus } from './panelStatus'
 import { filterOptions } from './filterOptions'
 import { optionClick } from './optionClick'
 import { SelectOption as Option, SelectValue } from './types'
@@ -16,6 +17,8 @@ type SelectPanelProps<V extends SelectValue> = {
   close: () => void
   asSheet: boolean
   searchable: boolean
+  isLoading: boolean
+  emptyMessage: string
 }
 
 // Mounts on open, so the search starts empty each time
@@ -23,7 +26,9 @@ const SelectPanel = <V extends SelectValue>({
   'aria-label': ariaLabel,
   asSheet,
   close,
+  emptyMessage,
   id,
+  isLoading,
   onChange,
   options,
   searchable,
@@ -32,6 +37,7 @@ const SelectPanel = <V extends SelectValue>({
   const [query, setQuery] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
   const shown = filterOptions(options, query)
+  const status = panelStatus(isLoading, options.length, shown.length)
 
   const onSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
@@ -40,7 +46,8 @@ const SelectPanel = <V extends SelectValue>({
     }
     if (e.key === 'Enter') {
       e.preventDefault()
-      const first = shown.find((option) => !option.disabled)
+      const first =
+        status === 'options' && shown.find((option) => !option.disabled)
       if (!first) return
       const isSelected = first.value === value
       if (optionClick(false, isSelected) === 'change') onChange(first.value)
@@ -58,7 +65,7 @@ const SelectPanel = <V extends SelectValue>({
           onKeyDown={onSearchKeyDown}
         />
       )}
-      <div ref={listRef} hidden={!shown.length}>
+      <div ref={listRef} hidden={status !== 'options'}>
         <List
           asSheet={asSheet}
           sheetRole='listbox'
@@ -77,16 +84,11 @@ const SelectPanel = <V extends SelectValue>({
           ))}
         </List>
       </div>
-      {searchable && (
-        <p
-          role='status'
-          className={classNames('px-3 py-2 mb-0 text-secondary', {
-            'visually-hidden': shown.length > 0,
-          })}
-        >
-          {shown.length ? `${shown.length} results` : 'No results'}
-        </p>
-      )}
+      <SelectStatus
+        status={status}
+        count={searchable ? shown.length : null}
+        emptyMessage={emptyMessage}
+      />
     </>
   )
 }

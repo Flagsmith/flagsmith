@@ -20,6 +20,11 @@
   transform-origin: top left;
   animation: ds-popover-in var(--duration-normal) var(--easing-entrance);
 
+  // Focused itself only when nothing inside can take focus (loading, empty)
+  &:focus {
+    outline: none;
+  }
+
   &[data-placement$='end'] {
     transform-origin: top right;
   }
