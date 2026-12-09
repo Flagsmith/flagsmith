@@ -43,7 +43,7 @@ const SwitcherStepsPanel: FC<SwitcherPanelProps> = ({
         </IconButton>
         <SwitcherList
           {...organisations}
-          variant='touch'
+          asSheet
           onSelect={(organisation) => {
             pickOrganisation(organisation)
             setStep('projects')
@@ -81,7 +81,7 @@ const SwitcherStepsPanel: FC<SwitcherPanelProps> = ({
       <SwitcherList
         key={organisation?.id}
         {...projectListProps}
-        variant='touch'
+        asSheet
         label='Projects'
         footer={
           !!projectListProps.items?.length && (

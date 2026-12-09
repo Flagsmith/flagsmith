@@ -1,22 +1,20 @@
-import { FC, KeyboardEvent, ReactNode, useState } from 'react'
+import { FC, ReactNode, useRef, useState } from 'react'
 import classNames from 'classnames'
 import Input from 'components/base/forms/Input'
 import { BodyText } from 'components/base/typography'
 import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
-import { nextListIndex } from 'components/base/List/listFocus'
-import SwitcherItem, {
-  SwitcherVariant,
-} from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherItem'
+import { enterList } from 'components/base/List/listFocus'
+import SwitcherOptions, {
+  SwitcherListItem,
+} from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherOptions'
 import {
   filterByName,
   listState,
 } from 'components/navigation/OrganisationProjectSwitcher/utils/listState'
 
 import './SwitcherList.scss'
-
-export type SwitcherListItem = { id: number; name: string }
 
 export type SwitcherListProps = {
   label: string
@@ -33,29 +31,13 @@ export type SwitcherListProps = {
   empty?: ReactNode
   footer?: ReactNode
   // Taller rows and no height cap on the phone sheet
-  variant?: SwitcherVariant
+  asSheet?: boolean
 }
 
 const SKELETON_WIDTHS = [180, 140, 200]
 
-// Arrow keys move from the search into the rows and between rows. Home and
-// End stay with the search caret, and the footer keeps its own keys.
-const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
-  const rows = Array.from(
-    e.currentTarget.querySelectorAll<HTMLElement>('[data-switcher-item]'),
-  )
-  const index = rows.findIndex((row) => row === e.target)
-  const fromSearch =
-    e.target instanceof HTMLInputElement &&
-    (e.key === 'ArrowDown' || e.key === 'ArrowUp')
-  if (index === -1 && !fromSearch) return
-  const next = nextListIndex(e.key, index, rows.length)
-  if (next === null || !rows.length) return
-  e.preventDefault()
-  rows[next].focus()
-}
-
 const SwitcherList: FC<SwitcherListProps> = ({
+  asSheet = false,
   autoFocus,
   empty,
   footer,
@@ -67,8 +49,8 @@ const SwitcherList: FC<SwitcherListProps> = ({
   onRetry,
   onSelect,
   selectedId,
-  variant = 'compact',
 }) => {
+  const rowsRef = useRef<HTMLDivElement>(null)
   const [search, setSearch] = useState('')
   const matches = filterByName(items, search)
   const state = listState({
@@ -118,23 +100,22 @@ const SwitcherList: FC<SwitcherListProps> = ({
         />
       )
     }
-    return matches.map((item) => (
-      <SwitcherItem
-        key={item.id}
-        name={item.name}
-        selected={item.id === selectedId}
-        variant={variant}
-        onSelect={() => onSelect(item)}
+    return (
+      <SwitcherOptions
+        label={label}
+        items={matches}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        asSheet={asSheet}
       />
-    ))
+    )
   }
 
   return (
     <div
-      className={classNames('d-flex flex-column gap-1 h-100', {
-        'switcher-list--touch': variant === 'touch',
+      className={classNames('switcher-list d-flex gap-1 h-100', {
+        'switcher-list--sheet': asSheet,
       })}
-      onKeyDown={moveFocus}
     >
       <Input
         search
@@ -143,6 +124,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
         onChange={(e: { target: { value: string } }) =>
           setSearch(e.target.value)
         }
+        onKeyDown={(e) => enterList(e, rowsRef.current)}
         size='small'
         placeholder={`Search ${itemName}`}
         aria-label={`Search ${itemName}`}
@@ -156,10 +138,8 @@ const SwitcherList: FC<SwitcherListProps> = ({
         {label}
       </BodyText>
       <div
-        className='switcher-list__rows d-flex flex-column gap-1 overflow-y-auto'
-        aria-busy={state === 'loading'}
-        aria-label={label}
-        role='group'
+        ref={rowsRef}
+        className='switcher-list__rows d-flex gap-1 overflow-y-auto'
       >
         {renderContent()}
       </div>
