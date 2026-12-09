@@ -1403,8 +1403,8 @@ requires-dist = [
     { name = "flagsmith-common", extras = ["common-core", "flagsmith-schemas", "task-processor"], specifier = ">=3.17.1,<4" },
     { name = "flagsmith-common", extras = ["test-tools"], marker = "extra == 'dev'" },
     { name = "flagsmith-flag-engine", specifier = ">=11.1.0,<12.0.0" },
-    { name = "flagsmith-private", marker = "extra == 'private'", specifier = ">=0.17.1,<1", index = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/" },
-    { name = "flagsmith-private", extras = ["test"], marker = "extra == 'private-tests'", specifier = ">=0.17.1,<1", index = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/" },
+    { name = "flagsmith-private", marker = "extra == 'private'", specifier = ">=0.18.0,<1", index = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/" },
+    { name = "flagsmith-private", extras = ["test"], marker = "extra == 'private-tests'", specifier = ">=0.18.0,<1", index = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/" },
     { name = "flagsmith-sql-flag-engine", specifier = ">=0.2.0,<0.3.0" },
     { name = "google-api-python-client", specifier = ">=1.12.5,<1.13.0" },
     { name = "google-re2", specifier = ">=1.0,<2.0.0" },
@@ -1541,7 +1541,7 @@ wheels = [
 
 [[package]]
 name = "flagsmith-private"
-version = "0.17.1"
+version = "0.18.0"
 source = { registry = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/" }
 dependencies = [
     { name = "cryptography" },
@@ -1552,9 +1552,9 @@ dependencies = [
     { name = "pysaml2" },
     { name = "scim2-filter-parser" },
 ]
-sdist = { url = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/flagsmith-private/0.17.1/flagsmith_private-0.17.1.tar.gz", hash = "sha512:9974fe840a5b7b5d7889625c56477074e6c37a2246cf3526a51e6959752074fec2716b94121023d96523113b60474412f096bba9381f4f32493d2fe3e15f40e3", size = 165095, upload-time = "2026-12-01T13:05:05.937Z" }
+sdist = { url = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/flagsmith-private/0.18.0/flagsmith_private-0.18.0.tar.gz", hash = "sha512:d38119e37790046a57119720f897e6c6b8c45286fa8da948de9fe1f989712d6583e6dbf6421755ed4970f7a8a708e49d3b05289335a1f1cc7437d7e6c85c7ed2", size = 165149, upload-time = "2026-12-09T08:43:57.596Z" }
 wheels = [
-    { url = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/flagsmith-private/0.17.1/flagsmith_private-0.17.1-py3-none-any.whl", hash = "sha512:6abe9ce07502823e336ee8d89edd579b0644fbf458c504fcd009d1d44837b0659d38b4b4ffa4c6aaa8f85976f8933405662ba0cee0a6b40777c580b32ba49220", size = 247496, upload-time = "2026-12-01T13:05:05.522Z" },
+    { url = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/flagsmith-private/0.18.0/flagsmith_private-0.18.0-py3-none-any.whl", hash = "sha512:c6a9b7c24258da828855857ae161d63bcd75f681b099b9876a5b48f36a563800c316252e783570da5a3388fd6545b44c3ef73cea541390ee066230cd76efb859", size = 247537, upload-time = "2026-12-09T08:43:57.157Z" },
 ]
 
 [package.optional-dependencies]
