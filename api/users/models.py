@@ -502,8 +502,8 @@ class UserPermissionGroup(models.Model):
         ordering = ("id",)  # explicit ordering to prevent pagination warnings
         unique_together = ("organisation", "external_id")
 
-    def add_users_by_id(self, user_ids: list[int]) -> None:
-        unique_user_ids = set(user_ids)
+    def add_users_by_id(self, user_ids: list[int | str]) -> None:
+        unique_user_ids = {int(uid) for uid in user_ids}
         users_to_add = list(
             FFAdminUser.objects.filter(
                 id__in=unique_user_ids, organisations=self.organisation
