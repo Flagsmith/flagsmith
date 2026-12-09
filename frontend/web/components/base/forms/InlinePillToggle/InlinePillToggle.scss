@@ -38,20 +38,20 @@
 
     .inline-pill-toggle--small & {
       padding: 0 6px;
-      font-size: $font-caption-xs;
+      font-size: 11px;
       line-height: 18px;
     }
 
     .inline-pill-toggle--medium & {
       padding: 1px 8px;
-      font-size: $font-caption-sm;
+      font-size: var(--font-size-body-xs);
       line-height: 20px;
     }
 
     .inline-pill-toggle--large & {
       padding: 2px 12px;
-      font-size: $font-caption;
-      line-height: $btn-line-height-sm;
+      font-size: var(--font-size-body-sm);
+      line-height: 40px;
     }
 
     &--active {

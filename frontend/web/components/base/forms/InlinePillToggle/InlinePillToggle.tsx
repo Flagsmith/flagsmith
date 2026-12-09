@@ -1,5 +1,6 @@
 import React, { useRef } from 'react'
 import cn from 'classnames'
+import './InlinePillToggle.scss'
 
 type InlinePillToggleSize = 'small' | 'medium' | 'large'
 
@@ -9,6 +10,8 @@ type Option<T extends string> = {
 }
 
 type InlinePillToggleProps<T extends string> = {
+  // Names the group; match the visible text next to it
+  'aria-label': string
   options: Option<T>[]
   value: T
   onChange: (value: T) => void
@@ -18,6 +21,7 @@ type InlinePillToggleProps<T extends string> = {
 }
 
 function InlinePillToggle<T extends string>({
+  'aria-label': ariaLabel,
   className,
   'data-test': dataTest,
   onChange,
@@ -50,6 +54,7 @@ function InlinePillToggle<T extends string>({
       )}
       data-test={dataTest}
       role='radiogroup'
+      aria-label={ariaLabel}
     >
       {options.map((option, index) => {
         const isActive = value === option.value
