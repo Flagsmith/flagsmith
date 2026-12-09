@@ -132,7 +132,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
 
   return (
     <div
-      className={classNames('d-flex flex-column gap-1 h-100', {
+      className={classNames('switcher-list d-flex gap-1 h-100', {
         'switcher-list--sheet': asSheet,
       })}
     >
@@ -158,7 +158,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
       </BodyText>
       <div
         ref={rowsRef}
-        className='switcher-list__rows d-flex flex-column gap-1 overflow-y-auto'
+        className='switcher-list__rows d-flex gap-1 overflow-y-auto'
       >
         {renderContent()}
       </div>

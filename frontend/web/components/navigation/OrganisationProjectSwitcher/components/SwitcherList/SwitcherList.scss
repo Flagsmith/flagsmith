@@ -1,3 +1,9 @@
+// Not .flex-column: its side margins narrow the column below List's minimum
+.switcher-list,
+.switcher-list__rows {
+  flex-direction: column;
+}
+
 // The rows scroll; the search and the create action stay in view
 .switcher-list__rows {
   flex: 1;
