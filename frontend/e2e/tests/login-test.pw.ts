@@ -1,10 +1,10 @@
-import { test, expect } from '../test-setup';
-import { createHelpers, log } from '../helpers';
-import { E2E_USER, PASSWORD } from '../config';
+import { test, expect } from '../test-setup'
+import { createHelpers, log } from '../helpers'
+import { E2E_USER, PASSWORD } from '../config'
 
 test.describe('Login Tests', () => {
   test('Users can log in with the form and log out @oss', async ({ page }) => {
-    const { loginWithForm, logout, setText, click } = createHelpers(page);
+    const { loginWithForm, logout, setText, click } = createHelpers(page)
 
     log('Wrong password shows an error')
     await page.goto('/login', { waitUntil: 'domcontentloaded' })
@@ -20,5 +20,5 @@ test.describe('Login Tests', () => {
     log('Logging out returns to the login page')
     await logout()
     await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible()
-  });
-});
+  })
+})
