@@ -14,6 +14,3 @@ const matches = (pathname: string, path: string): boolean =>
 
 export const isAllowedWhileBlocked = (pathname: string): boolean =>
   ALLOWED_WHILE_BLOCKED.some((path) => matches(pathname, path))
-
-export const isOrganisationUsage = (pathname: string): boolean =>
-  matches(pathname, ORGANISATION_USAGE)

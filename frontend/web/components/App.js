@@ -18,7 +18,6 @@ import { Provider } from 'react-redux'
 import { getStore } from 'common/store'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import AccountStore from 'common/stores/account-store'
-import OrganisationLimit from './OrganisationLimit'
 import OrganisationStore from 'common/stores/organisation-store'
 import ScrollToTop from './ScrollToTop'
 import AnnouncementPerPage from './AnnouncementPerPage'
@@ -26,7 +25,7 @@ import Announcement from './Announcement'
 import { getBuildVersion } from 'common/services/useBuildVersion'
 import AccountProvider from 'common/providers/AccountProvider'
 import Nav from './navigation/Nav'
-import { isAllowedWhileBlocked, isOrganisationUsage } from 'web/routePaths'
+import { isAllowedWhileBlocked } from 'web/routePaths'
 import 'project/darkMode'
 
 const App = class extends Component {
@@ -247,12 +246,6 @@ const App = class extends Component {
       pathname === '/getting-started' &&
       getStoredOnboardingVariant() === 'single_page'
 
-    // The usage dashboard says the same thing in its own banner, with the
-    // detail this one cannot reach.
-    const hasOwnQuotaBanner =
-      isOrganisationUsage(pathname) &&
-      Utils.getFlagsmithHasFeature('usage_dashboard')
-
     const projectId = this.getProjectId(this.props)
     const environmentId = this.getEnvironmentId(this.props)
 
@@ -348,22 +341,12 @@ const App = class extends Component {
                       }
                     />
                     {user && (
-                      <>
-                        {!hasOwnQuotaBanner && (
-                          <OrganisationLimit
-                            id={AccountStore.getOrganisation()?.id}
-                            organisationPlan={
-                              AccountStore.getOrganisation()?.subscription.plan
-                            }
-                          />
-                        )}
-                        <div className='container announcement-container'>
-                          <div>
-                            <Announcement />
-                            <AnnouncementPerPage pathname={pathname} />
-                          </div>
+                      <div className='container announcement-container'>
+                        <div>
+                          <Announcement />
+                          <AnnouncementPerPage pathname={pathname} />
                         </div>
-                      </>
+                      </div>
                     )}
                   </>
                 }
