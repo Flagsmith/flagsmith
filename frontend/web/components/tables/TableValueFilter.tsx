@@ -3,6 +3,7 @@ import TableFilter from './TableFilter'
 import Utils from 'common/utils/utils'
 import InputGroup from 'components/base/forms/InputGroup'
 import useDebouncedSearch from 'common/useDebouncedSearch'
+import InlinePillToggle from 'components/base/forms/InlinePillToggle'
 
 type TableFilterType = {
   value: {
@@ -14,20 +15,22 @@ type TableFilterType = {
   className?: string
 }
 
-const enabledOptions = [
-  {
-    label: 'Any',
-    value: null,
-  },
-  {
-    label: 'Enabled',
-    value: true,
-  },
-  {
-    label: 'Disabled',
-    value: false,
-  },
+type EnabledState = 'any' | 'enabled' | 'disabled'
+
+const ENABLED_OPTIONS: { label: string; value: EnabledState }[] = [
+  { label: 'Any', value: 'any' },
+  { label: 'Enabled', value: 'enabled' },
+  { label: 'Disabled', value: 'disabled' },
 ]
+
+// The filter stores null for any, so the toggle maps to and from it
+const toEnabledState = (enabled: boolean | null | undefined): EnabledState => {
+  if (enabled === true) return 'enabled'
+  if (enabled === false) return 'disabled'
+  return 'any'
+}
+const fromEnabledState = (state: EnabledState) =>
+  state === 'any' ? null : state === 'enabled'
 const TableTagFilter: FC<TableFilterType> = ({
   className,
   isLoading,
@@ -66,22 +69,17 @@ const TableTagFilter: FC<TableFilterType> = ({
               title='Enabled State'
               className='mt-2'
               component={
-                <Select
-                  size='select-xxsm'
-                  styles={{
-                    control: (base) => ({
-                      ...base,
-                      height: 18,
-                    }),
-                  }}
-                  onChange={(e: (typeof enabledOptions)[number]) => {
+                <InlinePillToggle
+                  aria-label='Enabled state'
+                  size='small'
+                  options={ENABLED_OPTIONS}
+                  value={toEnabledState(value.enabled)}
+                  onChange={(state) =>
                     onChange({
-                      enabled: e.value,
+                      enabled: fromEnabledState(state),
                       valueSearch: value.valueSearch,
                     })
-                  }}
-                  value={enabledOptions.find((v) => v.value === value.enabled)}
-                  options={enabledOptions}
+                  }
                 />
               }
             />
