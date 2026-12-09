@@ -31,6 +31,7 @@ from experimentation.feature_state_metadata import (
     get_live_experiment,
     live_experiment_error,
 )
+from integrations.flagsmith.client import get_openfeature_client
 from integrations.vcs.services import dispatch_vcs_on_feature_state_changed
 from metadata.serializers import MetadataSerializer, MetadataSerializerMixin
 from projects.code_references.serializers import (
@@ -402,6 +403,18 @@ class CreateFeatureSerializer(DeleteBeforeUpdateWritableNestedModelSerializer):
 
         project = self.context["project"]
         feature_name_regex = project.feature_name_regex
+
+        if get_openfeature_client().get_boolean_value(
+            "feature_name_validation",
+            default_value=False,
+            evaluation_context=project.organisation.openfeature_evaluation_context,
+        ):
+            if any(char.isspace() for char in name):
+                raise serializers.ValidationError(
+                    "Feature name cannot contain whitespace."
+                )
+            if project.only_allow_lower_case_feature_names and name != name.lower():
+                raise serializers.ValidationError("Feature name must be lower case.")
 
         if not project.is_feature_name_valid(name):
             raise serializers.ValidationError(
