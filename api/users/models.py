@@ -502,12 +502,18 @@ class UserPermissionGroup(models.Model):
         ordering = ("id",)  # explicit ordering to prevent pagination warnings
         unique_together = ("organisation", "external_id")
 
-    def add_users_by_id(self, user_ids: list):  # type: ignore[no-untyped-def,type-arg]
+    def add_users_by_id(self, user_ids: list[int]) -> None:
+        unique_user_ids = set(user_ids)
         users_to_add = list(
-            FFAdminUser.objects.filter(id__in=user_ids, organisations=self.organisation)
+            FFAdminUser.objects.filter(
+                id__in=unique_user_ids, organisations=self.organisation
+            )
         )
-        if len(user_ids) != len(users_to_add):
-            missing_ids = set(users_to_add).difference({u.id for u in users_to_add})
+        if len(unique_user_ids) != len(users_to_add):
+            missing_ids = sorted(
+                str(uid)
+                for uid in unique_user_ids.difference(u.id for u in users_to_add)
+            )
             raise FFAdminUser.DoesNotExist(
                 "Users %s do not exist in this organisation" % ", ".join(missing_ids)
             )
