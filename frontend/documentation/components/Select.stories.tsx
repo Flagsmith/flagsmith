@@ -112,3 +112,51 @@ export const MobileSheet: Story = {
     openSelect(canvasElement, /Period/),
   render: () => <PeriodSelect initial='current' />,
 }
+
+const TIMEZONES: SelectOption<string>[] = [
+  'Africa/Lagos',
+  'America/New_York',
+  'America/Sao_Paulo',
+  'Asia/Kolkata',
+  'Asia/Tokyo',
+  'Australia/Sydney',
+  'Europe/Berlin',
+  'Europe/Lisbon',
+  'Europe/London',
+  'Pacific/Auckland',
+].map((zone) => ({ label: zone, value: zone }))
+
+const TimezoneSelect = () => {
+  const [value, setValue] = useState<string | null>('Europe/London')
+  return (
+    <Select
+      aria-label='Timezone'
+      options={TIMEZONES}
+      value={value}
+      onChange={setValue}
+      searchable
+    />
+  )
+}
+
+const searchFor = async (canvasElement: HTMLElement, text: string) => {
+  await userEvent.click(
+    within(canvasElement).getByRole('combobox', { name: /Timezone/ }),
+  )
+  await userEvent.type(await screen.findByRole('searchbox'), text)
+}
+
+// Long lists get a field that filters the options
+export const Searchable: Story = {
+  parameters: { chromatic: { delay: 300 } },
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) =>
+    searchFor(canvasElement, 'europe'),
+  render: () => <TimezoneSelect />,
+}
+
+export const SearchWithNoResults: Story = {
+  parameters: { chromatic: { delay: 300 } },
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) =>
+    searchFor(canvasElement, 'mars'),
+  render: () => <TimezoneSelect />,
+}

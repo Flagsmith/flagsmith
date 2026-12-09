@@ -1,8 +1,7 @@
 import { useId } from 'react'
 import Popover from 'components/base/Popover'
-import List from 'components/base/List'
 import SelectTrigger from './SelectTrigger'
-import SelectOption from './SelectOption'
+import SelectPanel from './SelectPanel'
 import { SelectOption as Option, SelectValue } from './types'
 import './Select.scss'
 
@@ -13,6 +12,8 @@ export type SelectProps<V extends SelectValue> = {
   onChange: (value: V) => void
   placeholder?: string
   disabled?: boolean
+  // Adds a field that filters the options by label
+  searchable?: boolean
 }
 
 const Select = <V extends SelectValue>({
@@ -21,6 +22,7 @@ const Select = <V extends SelectValue>({
   onChange,
   options,
   placeholder = 'Select…',
+  searchable = false,
   value,
 }: SelectProps<V>) => {
   const id = useId()
@@ -29,7 +31,9 @@ const Select = <V extends SelectValue>({
   return (
     <Popover
       aria-label={ariaLabel}
-      role='listbox'
+      className='ds-select__panel'
+      // The search field can't sit inside a listbox, so the panel is a dialog
+      role={searchable ? 'dialog' : 'listbox'}
       renderTrigger={(props, isOpen) => (
         <SelectTrigger
           popoverProps={props}
@@ -43,23 +47,16 @@ const Select = <V extends SelectValue>({
       )}
     >
       {(close, asSheet) => (
-        <List
-          asSheet={asSheet}
-          sheetRole='listbox'
+        <SelectPanel
           aria-label={ariaLabel}
-          className='ds-select__list'
-        >
-          {options.map((option, index) => (
-            <SelectOption
-              key={option.value}
-              option={option}
-              id={`${id}-${index}`}
-              isSelected={option.value === value}
-              onChange={onChange}
-              close={close}
-            />
-          ))}
-        </List>
+          id={id}
+          options={options}
+          value={value}
+          onChange={onChange}
+          close={close}
+          asSheet={asSheet}
+          searchable={searchable}
+        />
       )}
     </Popover>
   )
