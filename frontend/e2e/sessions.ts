@@ -29,6 +29,8 @@ export function readSession(email: string, password: string): Session | undefine
 }
 
 // Teardown recreates the seeded users and their tokens, so this runs after it, every round.
+// Tests can log out and reuse these sessions after, because logout in E2E
+// keeps the token (account-store skips auth/logout/ when E2E is set).
 export async function saveSessions(config: FullConfig) {
   fs.rmSync(SESSIONS_DIR, { force: true, recursive: true });
   fs.mkdirSync(SESSIONS_DIR, { recursive: true });
