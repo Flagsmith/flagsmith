@@ -4,6 +4,11 @@ import Utils from 'common/utils/utils'
 import InputGroup from 'components/base/forms/InputGroup'
 import useDebouncedSearch from 'common/useDebouncedSearch'
 import InlinePillToggle from 'components/base/forms/InlinePillToggle'
+import {
+  ENABLED_OPTIONS,
+  fromEnabledState,
+  toEnabledState,
+} from './enabledState'
 
 type TableFilterType = {
   value: {
@@ -15,22 +20,6 @@ type TableFilterType = {
   className?: string
 }
 
-type EnabledState = 'any' | 'enabled' | 'disabled'
-
-const ENABLED_OPTIONS: { label: string; value: EnabledState }[] = [
-  { label: 'Any', value: 'any' },
-  { label: 'Enabled', value: 'enabled' },
-  { label: 'Disabled', value: 'disabled' },
-]
-
-// The filter stores null for any, so the toggle maps to and from it
-const toEnabledState = (enabled: boolean | null | undefined): EnabledState => {
-  if (enabled === true) return 'enabled'
-  if (enabled === false) return 'disabled'
-  return 'any'
-}
-const fromEnabledState = (state: EnabledState) =>
-  state === 'any' ? null : state === 'enabled'
 const TableTagFilter: FC<TableFilterType> = ({
   className,
   isLoading,

@@ -64,7 +64,6 @@ const TimeIntervalInput: React.FC<TimeIntervalInputProps> = ({
   }, [interval])
 
   return (
-    // The toggle sits under the input: the stage cards are too narrow for both
     <div className={`${className} d-grid gap-2`}>
       <InputGroup
         title={title}

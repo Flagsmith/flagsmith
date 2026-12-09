@@ -7,7 +7,6 @@ import {
   BreakdownRow,
   BreakdownStatus,
 } from './utils'
-import './UsageBreakdown.scss'
 import InlinePillToggle from 'components/base/forms/InlinePillToggle'
 
 export type UsageBreakdownProps = {
@@ -33,7 +32,7 @@ const UsageBreakdown: FC<UsageBreakdownProps> = ({
         <strong>Where the usage came from</strong>
         {scope && <div className='fs-captionSmall text-secondary'>{scope}</div>}
       </div>
-      <div className='usage-breakdown__dimension'>
+      <div>
         <FieldLabel id='usage-breakdown-dimension'>Break down by</FieldLabel>
         <InlinePillToggle
           aria-labelledby='usage-breakdown-dimension'

@@ -1,6 +1,5 @@
 .inline-pill-toggle {
   display: inline-flex;
-  // Keeps its own width as a grid item; flex rows ignore it
   justify-self: start;
   background-color: var(--color-surface-muted);
   border-radius: var(--radius-lg);
