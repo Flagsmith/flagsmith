@@ -1,13 +1,14 @@
 import { FC, useId } from 'react'
 import BareButton from 'components/base/forms/BareButton'
 import List, { ListItem, listItemClassName } from 'components/base/List'
-import type { SwitcherListProps } from './SwitcherList'
 
-type SwitcherOptionsProps = Pick<
-  SwitcherListProps,
-  'label' | 'selectedId' | 'onSelect'
-> & {
-  items: NonNullable<SwitcherListProps['items']>
+export type SwitcherListItem = { id: number; name: string }
+
+type SwitcherOptionsProps = {
+  label: string
+  items: SwitcherListItem[]
+  selectedId: number | undefined
+  onSelect: (item: SwitcherListItem) => void
   asSheet: boolean
 }
 

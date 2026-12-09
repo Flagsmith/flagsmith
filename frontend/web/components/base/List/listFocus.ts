@@ -28,6 +28,10 @@ const isChosen = (row: HTMLElement) =>
 export const tabStopIndex = (focused: number, chosen: number) =>
   focused >= 0 ? focused : Math.max(chosen, 0)
 
+// Only one row is reachable with Tab
+const makeTabStop = (rows: HTMLElement[], index: number) =>
+  rows.forEach((row, i) => (row.tabIndex = i === index ? 0 : -1))
+
 export const setTabStop = (list: HTMLElement | null) => {
   if (!list) return
   const rows = rowsOf(list)
@@ -35,11 +39,11 @@ export const setTabStop = (list: HTMLElement | null) => {
     rows.findIndex((row) => row === document.activeElement),
     rows.findIndex(isChosen),
   )
-  rows.forEach((row, i) => (row.tabIndex = i === stop ? 0 : -1))
+  makeTabStop(rows, stop)
 }
 
 const focusRow = (rows: HTMLElement[], index: number) => {
-  rows.forEach((row, i) => (row.tabIndex = i === index ? 0 : -1))
+  makeTabStop(rows, index)
   rows[index].focus()
 }
 

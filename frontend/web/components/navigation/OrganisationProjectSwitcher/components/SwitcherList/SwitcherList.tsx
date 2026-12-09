@@ -6,15 +6,15 @@ import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
 import { enterList } from 'components/base/List/listFocus'
-import SwitcherOptions from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherOptions'
+import SwitcherOptions, {
+  SwitcherListItem,
+} from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherOptions'
 import {
   filterByName,
   listState,
 } from 'components/navigation/OrganisationProjectSwitcher/utils/listState'
 
 import './SwitcherList.scss'
-
-export type SwitcherListItem = { id: number; name: string }
 
 export type SwitcherListProps = {
   label: string
