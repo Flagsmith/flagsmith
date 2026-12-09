@@ -1,14 +1,12 @@
-import { FC, KeyboardEvent, ReactNode, useState } from 'react'
+import { FC, KeyboardEvent, ReactNode, useId, useRef, useState } from 'react'
 import classNames from 'classnames'
 import Input from 'components/base/forms/Input'
 import { BodyText } from 'components/base/typography'
 import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
-import { nextListIndex } from 'components/base/List/listFocus'
-import SwitcherItem, {
-  SwitcherVariant,
-} from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherItem'
+import BareButton from 'components/base/forms/BareButton'
+import List, { ListItem, listItemClassName } from 'components/base/List'
 import {
   filterByName,
   listState,
@@ -33,29 +31,13 @@ export type SwitcherListProps = {
   empty?: ReactNode
   footer?: ReactNode
   // Taller rows and no height cap on the phone sheet
-  variant?: SwitcherVariant
+  asSheet?: boolean
 }
 
 const SKELETON_WIDTHS = [180, 140, 200]
 
-// Arrow keys move from the search into the rows and between rows. Home and
-// End stay with the search caret, and the footer keeps its own keys.
-const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
-  const rows = Array.from(
-    e.currentTarget.querySelectorAll<HTMLElement>('[data-switcher-item]'),
-  )
-  const index = rows.findIndex((row) => row === e.target)
-  const fromSearch =
-    e.target instanceof HTMLInputElement &&
-    (e.key === 'ArrowDown' || e.key === 'ArrowUp')
-  if (index === -1 && !fromSearch) return
-  const next = nextListIndex(e.key, index, rows.length)
-  if (next === null || !rows.length) return
-  e.preventDefault()
-  rows[next].focus()
-}
-
 const SwitcherList: FC<SwitcherListProps> = ({
+  asSheet = false,
   autoFocus,
   empty,
   footer,
@@ -67,8 +49,9 @@ const SwitcherList: FC<SwitcherListProps> = ({
   onRetry,
   onSelect,
   selectedId,
-  variant = 'compact',
 }) => {
+  const id = useId()
+  const rowsRef = useRef<HTMLDivElement>(null)
   const [search, setSearch] = useState('')
   const matches = filterByName(items, search)
   const state = listState({
@@ -118,23 +101,40 @@ const SwitcherList: FC<SwitcherListProps> = ({
         />
       )
     }
-    return matches.map((item) => (
-      <SwitcherItem
-        key={item.id}
-        name={item.name}
-        selected={item.id === selectedId}
-        variant={variant}
-        onSelect={() => onSelect(item)}
-      />
-    ))
+    return (
+      <List asSheet={asSheet} role='listbox' aria-label={label}>
+        {matches.map((item) => (
+          <BareButton
+            key={item.id}
+            className={listItemClassName()}
+            role='option'
+            aria-selected={item.id === selectedId}
+            title={item.name}
+            onClick={() => onSelect(item)}
+          >
+            <ListItem id={`${id}-${item.id}`} selected={item.id === selectedId}>
+              <span className='text-truncate'>{item.name}</span>
+            </ListItem>
+          </BareButton>
+        ))}
+      </List>
+    )
+  }
+
+  // Arrow Down moves from the search to the list's Tab stop
+  const focusRows = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'ArrowDown') return
+    const row = rowsRef.current?.querySelector<HTMLElement>('[tabindex="0"]')
+    if (!row) return
+    e.preventDefault()
+    row.focus()
   }
 
   return (
     <div
       className={classNames('d-flex flex-column gap-1 h-100', {
-        'switcher-list--touch': variant === 'touch',
+        'switcher-list--sheet': asSheet,
       })}
-      onKeyDown={moveFocus}
     >
       <Input
         search
@@ -143,6 +143,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
         onChange={(e: { target: { value: string } }) =>
           setSearch(e.target.value)
         }
+        onKeyDown={focusRows}
         size='small'
         placeholder={`Search ${itemName}`}
         aria-label={`Search ${itemName}`}
@@ -156,10 +157,8 @@ const SwitcherList: FC<SwitcherListProps> = ({
         {label}
       </BodyText>
       <div
+        ref={rowsRef}
         className='switcher-list__rows d-flex flex-column gap-1 overflow-y-auto'
-        aria-busy={state === 'loading'}
-        aria-label={label}
-        role='group'
       >
         {renderContent()}
       </div>
