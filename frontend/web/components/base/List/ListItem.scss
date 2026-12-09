@@ -1,0 +1,80 @@
+.ds-list-item {
+  // Colours, changed by the states below
+  --ds-list-item-text: var(--color-text-default);
+  --ds-list-item-icon-color: var(--color-icon-secondary);
+
+  gap: var(--ds-list-item-gap);
+  min-height: var(--ds-list-item-height);
+  border-radius: var(--radius-md);
+  font-size: var(--ds-list-item-font);
+
+  // Scoped to outrank the global link colours (body.dark a), as rows can be
+  // links
+  .ds-list &,
+  .ds-list &:hover,
+  .ds-list &:focus {
+    color: var(--ds-list-item-text);
+  }
+
+  // Touch screens keep :hover after a tap, so only devices that can hover
+  // get it
+  @media (hover: hover) {
+    &:not([aria-disabled='true']):hover {
+      background: var(--color-surface-hover);
+    }
+  }
+
+  // Inset, so the ring stays inside the row and keeps its corners. Set here
+  // too, as link rows don't get BareButton's ring
+  &:focus-visible {
+    outline: 2px solid var(--color-border-action);
+    outline-offset: -2px;
+  }
+
+  &[aria-checked='true'],
+  &[aria-selected='true'],
+  &[aria-current='page'] {
+    --ds-list-item-text: var(--color-text-action);
+    --ds-list-item-icon-color: var(--color-icon-action);
+
+    font-weight: var(--font-weight-semibold);
+    background: var(--color-surface-action-subtle);
+  }
+
+  &--destructive {
+    --ds-list-item-text: var(--color-text-danger);
+    --ds-list-item-icon-color: var(--color-icon-danger);
+  }
+
+  // Last, so it wins over the states above
+  &[aria-disabled='true'] {
+    --ds-list-item-text: var(--color-text-disabled);
+    --ds-list-item-icon-color: var(--color-icon-disabled);
+
+    cursor: not-allowed;
+  }
+
+  // Parts drawn by ListItem
+  &__content {
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__label {
+    gap: var(--ds-list-item-gap);
+  }
+
+  // The label's icon and the tick
+  &__label > svg,
+  &__check {
+    flex-shrink: 0;
+    width: var(--ds-list-item-icon);
+    height: var(--ds-list-item-icon);
+    color: var(--ds-list-item-icon-color);
+  }
+
+  // Lines up with the text, not the icon
+  &__label:has(> svg) + &__description {
+    padding-left: calc(var(--ds-list-item-icon) + var(--ds-list-item-gap));
+  }
+}

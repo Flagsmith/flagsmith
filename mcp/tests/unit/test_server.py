@@ -7,9 +7,10 @@ from fastmcp import Client
 from mcp.types import ToolAnnotations
 from pyfakefs.fake_filesystem import FakeFilesystem
 from pytest_mock import MockerFixture
+from respx import MockRouter
 
 from flagsmith_mcp import config, constants, server
-from flagsmith_mcp.middleware import RootRouterMiddleware
+from flagsmith_mcp.middleware import ClientInfoSessionMiddleware, RootRouterMiddleware
 
 
 @pytest.mark.parametrize(
@@ -124,6 +125,31 @@ async def test_create_server__untagged_route__excluded_from_tools(
     assert names == {"tagged"}
 
 
+async def test_list_project_tags__bundled_tool__returns_tag_labels_read_only(
+    respx_mock: MockRouter,
+) -> None:
+    # Given
+    tags = {
+        "count": 1,
+        "next": None,
+        "previous": None,
+        "results": [{"id": 7, "label": "stale", "color": "#ff0000"}],
+    }
+    list_tags = respx_mock.get(
+        "https://api.flagsmith.com/api/v1/projects/1/tags/"
+    ).respond(200, json=tags)
+
+    # When
+    async with Client(transport=server.create_server(config.Settings())) as client:
+        tools = {tool.name: tool for tool in await client.list_tools()}
+        result = await client.call_tool("list_project_tags", {"project_pk": 1})
+
+    # Then
+    assert tools["list_project_tags"].annotations.readOnlyHint is True
+    assert list_tags.called
+    assert result.structured_content == tags
+
+
 def test_run__configured_transport__runs_server_with_it(
     mocker: MockerFixture,
 ) -> None:
@@ -182,7 +208,7 @@ def test_run__metrics_port_set__metrics_server_started_with_it(
     start_http_server_mock.assert_called_once_with(9464)
 
 
-def test_run__http_transport__banner_off_uvicorn_logs_propagated(
+def test_run__http_transport__stateless_banner_off_uvicorn_logs_propagated(
     mocker: MockerFixture,
 ) -> None:
     # Given
@@ -193,12 +219,15 @@ def test_run__http_transport__banner_off_uvicorn_logs_propagated(
     # When
     server.run()
 
-    # Then the server is served on the streamable HTTP path, with logs
-    # propagated and the root router installed
+    # Then the server is served statelessly on the streamable HTTP path, with
+    # logs propagated and the root router and client info sessions installed
     _, kwargs = create_server_mock.return_value.run.call_args
     assert kwargs["transport"] == "http"
     assert kwargs["show_banner"] is False
     assert kwargs["path"] == constants.STREAMABLE_HTTP_PATH
+    assert kwargs["stateless_http"] is True
     assert kwargs["uvicorn_config"] == {"log_config": None}
-    (root_router,) = kwargs["middleware"]
-    assert root_router.cls is RootRouterMiddleware
+    assert [middleware.cls for middleware in kwargs["middleware"]] == [
+        RootRouterMiddleware,
+        ClientInfoSessionMiddleware,
+    ]

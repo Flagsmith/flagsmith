@@ -1,12 +1,10 @@
-import { FC, KeyboardEvent, ReactElement, ReactNode } from 'react'
+import { FC, ReactElement, ReactNode } from 'react'
 import Popover from 'components/base/Popover'
 import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
-import classNames from 'classnames'
 import { DropdownMenuCloseProvider } from './DropdownMenuContext'
 import DropdownMenuTrigger from './DropdownMenuTrigger'
-import { nextFocusIndex } from 'common/utils/listFocus'
-import './DropdownMenu.scss'
+import List from 'components/base/List'
 
 export type DropdownMenuProps = {
   // Names the menu, and the default trigger
@@ -14,30 +12,6 @@ export type DropdownMenuProps = {
   // Keeps its own handlers and ref
   trigger?: ReactElement
   children: ReactNode
-}
-
-const rowsOf = (menu: HTMLElement) =>
-  Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'))
-
-// One row is the menu's Tab stop: the chosen option, else the first
-const setTabStop = (menu: HTMLElement | null) => {
-  if (!menu) return
-  const rows = rowsOf(menu)
-  const stop = Math.max(
-    rows.findIndex((row) => row.getAttribute('aria-checked') === 'true'),
-    0,
-  )
-  rows.forEach((row, i) => (row.tabIndex = i === stop ? 0 : -1))
-}
-
-const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
-  const rows = rowsOf(e.currentTarget)
-  const index = rows.findIndex((row) => row === document.activeElement)
-  const next = nextFocusIndex(e.key, index, rows.length)
-  if (next === null || !rows.length) return
-  e.preventDefault()
-  rows.forEach((row, i) => (row.tabIndex = i === next ? 0 : -1))
-  rows[next].focus()
 }
 
 const DropdownMenu: FC<DropdownMenuProps> = ({
@@ -61,18 +35,14 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
   >
     {(close, asSheet) => (
       <DropdownMenuCloseProvider value={close}>
-        <div
-          ref={setTabStop}
+        <List
+          asSheet={asSheet}
           // On desktop the popover panel is the menu; the sheet holds one
           role={asSheet ? 'menu' : undefined}
           aria-label={asSheet ? ariaLabel : undefined}
-          className={classNames('ds-dropdown-menu', {
-            'ds-dropdown-menu--sheet': asSheet,
-          })}
-          onKeyDown={moveFocus}
         >
           {children}
-        </div>
+        </List>
       </DropdownMenuCloseProvider>
     )}
   </Popover>

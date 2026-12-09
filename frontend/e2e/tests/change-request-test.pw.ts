@@ -28,6 +28,7 @@ test.describe('Change Request Tests', () => {
       logout,
       openChangeRequest,
       publishChangeRequest,
+      selectEnvironment,
       tryItExpect,
       setText,
       setUserPermission,
@@ -105,7 +106,7 @@ test.describe('Change Request Tests', () => {
     await gotoProject(projectName)
 
     log(`Switch to ${environmentName} environment`)
-    await page.click(`text="${environmentName}"`)
+    await selectEnvironment(environmentName)
 
     log('Go to change requests')
     await gotoChangeRequests()

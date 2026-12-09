@@ -1,0 +1,17 @@
+.ds-list {
+  // Row sizes, read by .ds-list-item
+  --ds-list-item-height: 36px;
+  --ds-list-item-font: var(--font-size-body-md);
+  --ds-list-item-icon: 16px;
+  --ds-list-item-gap: 8px;
+
+  // Not .flex-column: the global one adds side margins
+  flex-direction: column;
+  min-width: 200px;
+
+  &--sheet {
+    --ds-list-item-height: 48px;
+    --ds-list-item-font: var(--font-size-body-lg);
+    --ds-list-item-icon: 20px;
+  }
+}

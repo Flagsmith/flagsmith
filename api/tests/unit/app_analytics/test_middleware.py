@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 from django.test import RequestFactory
 from pytest_django.fixtures import SettingsWrapper
@@ -131,3 +133,120 @@ def test_api_usage_middleware__request_not_tracked__not_calls_expected(
 
     # Then
     mocked_track_request.delay.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "edge_control_plane_installed, expect_wired",
+    [
+        pytest.param(True, True, id="self-hosted"),
+        pytest.param(True, True, id="saas", marks=pytest.mark.saas_mode),
+        pytest.param(False, False, id="not-installed"),
+    ],
+)
+def test_api_usage_middleware__deployment_type__edge_proxy_request_verified_only_with_control_plane(
+    mocker: MockerFixture,
+    settings: SettingsWrapper,
+    edge_control_plane_installed: bool,
+    expect_wired: bool,
+) -> None:
+    # Given a deployment with/without the private edge_control_plane app
+    settings.EDGE_CONTROL_PLANE_INSTALLED = edge_control_plane_installed
+    is_valid_edge_proxy_request = mocker.MagicMock()
+    mocker.patch.dict(
+        sys.modules,
+        {
+            "edge_control_plane": mocker.MagicMock(),
+            "edge_control_plane.authentication": mocker.MagicMock(
+                is_valid_edge_proxy_request=is_valid_edge_proxy_request
+            ),
+        },
+    )
+
+    # When
+    middleware = APIUsageMiddleware(mocker.MagicMock())
+
+    # Then the verifier is wired wherever the edge_control_plane app is
+    # installed, SaaS included, since the proxy reports its own usage there
+    assert (
+        middleware.is_valid_edge_proxy_request is is_valid_edge_proxy_request
+    ) is expect_wired
+
+
+@pytest.mark.parametrize(
+    "is_verified_proxy_request, expected_track_calls",
+    [(True, 0), (False, 1)],
+)
+def test_api_usage_middleware__edge_control_plane_installed__only_unverified_edge_proxy_request_tracked(
+    rf: RequestFactory,
+    mocker: MockerFixture,
+    settings: SettingsWrapper,
+    is_verified_proxy_request: bool,
+    expected_track_calls: int,
+) -> None:
+    # Given a request bearing proxy headers the edge_control_plane app does or
+    # does not verify
+    headers = {"HTTP_X-Environment-Key": "test", "HTTP_X-Proxy-Key": "pk.key"}
+    request = rf.get("/api/v1/environment-document", **headers)  # type: ignore[arg-type]
+    settings.EDGE_CONTROL_PLANE_INSTALLED = False
+    mocked_track_usage = mocker.patch(
+        "app_analytics.middleware.track_usage_by_resource_host_and_environment"
+    )
+    is_valid_edge_proxy_request = mocker.MagicMock(
+        return_value=is_verified_proxy_request
+    )
+    middleware = APIUsageMiddleware(mocker.MagicMock())
+    middleware.is_valid_edge_proxy_request = is_valid_edge_proxy_request
+
+    # When
+    middleware(request)
+
+    # Then only a verified proxy request is exempt — a spoofed header is not
+    is_valid_edge_proxy_request.assert_called_once_with(request)
+    assert mocked_track_usage.call_count == expected_track_calls
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/api/v1/flags", "/api/v1/identities", "/api/v1/traits"],
+)
+def test_api_usage_middleware__verified_edge_proxy_request_for_other_resource__tracked(
+    rf: RequestFactory,
+    mocker: MockerFixture,
+    path: str,
+) -> None:
+    # Given
+    headers = {"HTTP_X-Environment-Key": "test", "HTTP_X-Proxy-Key": "pk.key"}
+    request = rf.get(path, **headers)  # type: ignore[arg-type]
+    mocked_track_usage = mocker.patch(
+        "app_analytics.middleware.track_usage_by_resource_host_and_environment"
+    )
+    middleware = APIUsageMiddleware(mocker.MagicMock())
+    middleware.is_valid_edge_proxy_request = mocker.MagicMock(return_value=True)
+
+    # When
+    middleware(request)
+
+    # Then
+    mocked_track_usage.assert_called_once()
+
+
+def test_api_usage_middleware__edge_control_plane_not_installed__edge_proxy_request_tracked(
+    rf: RequestFactory,
+    mocker: MockerFixture,
+    settings: SettingsWrapper,
+) -> None:
+    # Given a request bearing an X-Proxy-Key on a deployment with no
+    # edge_control_plane app to verify it
+    headers = {"HTTP_X-Environment-Key": "test", "HTTP_X-Proxy-Key": "pk.key"}
+    request = rf.get("/api/v1/environment-document", **headers)  # type: ignore[arg-type]
+    settings.EDGE_CONTROL_PLANE_INSTALLED = False
+    mocked_track_usage = mocker.patch(
+        "app_analytics.middleware.track_usage_by_resource_host_and_environment"
+    )
+
+    # When
+    middleware = APIUsageMiddleware(mocker.MagicMock())
+    middleware(request)
+
+    # Then
+    mocked_track_usage.assert_called_once()

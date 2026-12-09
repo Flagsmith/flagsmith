@@ -1617,7 +1617,7 @@
     "/api/v1/organisations/{organisation_pk}/groups/": {
       "get": {
         "operationId": "list_organization_groups",
-        "description": "Retrieves all permission groups within the organisation.",
+        "description": "Retrieves permission groups and their members. Without the Manage user groups permission, only groups the user administers are returned; use list_organization_group_summaries to look up group IDs.",
         "parameters": [
           {
             "name": "organisation_pk",
@@ -1644,6 +1644,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaginatedListUserPermissionGroupList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenAuth": []
+          },
+          {
+            "Master API Key": []
+          }
+        ],
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_pk}/groups/summaries/": {
+      "get": {
+        "operationId": "list_organization_group_summaries",
+        "description": "Retrieves the ID and name of every permission group in the organisation. Available to all organisation members. Use the returned IDs to assign groups as feature owners.",
+        "parameters": [
+          {
+            "name": "organisation_pk",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserPermissionGroupSummary"
+                  }
                 }
               }
             }
@@ -1797,6 +1839,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaginatedRoleList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenAuth": []
+          },
+          {
+            "Master API Key": []
+          }
+        ],
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_pk}/users/": {
+      "get": {
+        "operationId": "list_organization_users",
+        "description": "Retrieves all users in the organisation. Use the returned IDs to assign users as feature owners.",
+        "parameters": [
+          {
+            "name": "organisation_pk",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserList"
+                  }
                 }
               }
             }
@@ -3379,6 +3463,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Segment"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenAuth": []
+          },
+          {
+            "Master API Key": []
+          }
+        ],
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_pk}/tags/": {
+      "get": {
+        "operationId": "list_project_tags",
+        "description": "Lists a project's tags (paginated), including system tags, with their IDs and labels. Feature flags reference tags by ID, so use this to find the ID for a tag label before filtering `list_project_features` with `tags=<id>`.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "project_pk",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedTagList"
                 }
               }
             }
@@ -6749,6 +6881,37 @@
           "results"
         ]
       },
+      "PaginatedTagList": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ]
+      },
       "PatchedExperiment": {
         "type": "object",
         "properties": {
@@ -7776,6 +7939,74 @@
           }
         }
       },
+      "Tag": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "color": {
+            "description": "Hexadecimal value of the tag color",
+            "type": "string",
+            "maxLength": 10
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          },
+          "project": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "is_permanent": {
+            "description": "When applied to a feature, it means this feature should be excluded from stale flags logic.",
+            "type": "boolean"
+          },
+          "is_system_tag": {
+            "description": "Indicates that a tag was created by the system, not the user.",
+            "type": "boolean",
+            "default": false,
+            "readOnly": true
+          },
+          "type": {
+            "description": "Field used to provide a consistent identifier for the FE and API to use for business logic.\n\n* `NONE` - None\n* `STALE` - Stale\n* `GITHUB` - Github\n* `UNHEALTHY` - Unhealthy\n* `GITLAB` - Gitlab",
+            "default": "NONE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TagTypeEnum"
+              }
+            ],
+            "readOnly": true
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "TagTypeEnum": {
+        "description": "* `NONE` - None\n* `STALE` - Stale\n* `GITHUB` - Github\n* `UNHEALTHY` - Unhealthy\n* `GITLAB` - Gitlab",
+        "type": "string",
+        "enum": [
+          "NONE",
+          "STALE",
+          "GITHUB",
+          "UNHEALTHY",
+          "GITLAB"
+        ]
+      },
       "TriggerTypeEnum": {
         "description": "* `ON_ENTER` - Trigger when flag enters stage\n* `WAIT_FOR` - Trigger after waiting for x amount of time",
         "type": "string",
@@ -8015,6 +8246,19 @@
           "first_name",
           "last_name"
         ]
+      },
+      "UserPermissionGroupSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          }
+        }
       },
       "V1EnvironmentDocumentResponseSegmentCondition": {
         "description": "Represents a condition within a segment rule used by Flagsmith engine.",

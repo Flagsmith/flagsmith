@@ -63,6 +63,7 @@ from projects.models import Project, UserProjectPermission
 from projects.tags.models import Tag
 from segments.models import Condition, Segment, SegmentRule
 from tests.types import (
+    EnableFeaturesFixture,
     WithEnvironmentPermissionsCallable,
     WithProjectPermissionsCallable,
 )
@@ -542,7 +543,7 @@ def test_get_influx_data__default_period__calls_with_one_day(
     assert response.status_code == status.HTTP_200_OK
     mock_get_event_list.assert_called_once_with(
         feature_name=feature.name,
-        environment_id=str(environment.id),  # provided as a GET param
+        environment_id=environment.id,  # provided as a GET param
         date_start=one_day_ago,  # this is the default but can be provided as a GET param
         aggregate_every="24h",  # this is the default but can be provided as a GET param
     )
@@ -579,7 +580,7 @@ def test_get_influx_data__two_week_period__calls_with_fourteen_days(
     assert response.status_code == status.HTTP_200_OK
     mock_get_event_list.assert_called_once_with(
         feature_name=feature.name,
-        environment_id=str(environment.id),
+        environment_id=environment.id,
         date_start=date_start,
         aggregate_every="24h",
     )
@@ -605,6 +606,212 @@ def test_get_influx_data__malformed_period__returns_400(
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert response.data[0] == "Malformed period supplied"
+
+
+@pytest.mark.parametrize(
+    "aggregate_every",
+    ["24", "h", "0h", "1y", "24h)", "24h |> drop()"],
+)
+def test_get_influx_data__invalid_aggregate_every__returns_400(
+    feature: Feature,
+    project: Project,
+    environment: Environment,
+    admin_client_new: APIClient,
+    mocker: MockerFixture,
+    aggregate_every: str,
+) -> None:
+    # Given
+    mock_get_event_list = mocker.patch(
+        "features.views.get_multiple_event_list_for_feature"
+    )
+    url = reverse(
+        "api-v1:projects:project-features-get-influx-data",
+        args=[project.id, feature.id],
+    )
+
+    # When
+    response = admin_client_new.get(
+        url,
+        {"environment_id": environment.id, "aggregate_every": aggregate_every},
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert "aggregate_every" in response.json()
+    mock_get_event_list.assert_not_called()
+
+
+@pytest.mark.freeze_time("2023-01-19T09:09:47.325132+00:00")
+@pytest.mark.parametrize(
+    "aggregate_every",
+    ["30m", "1h", "7d", "1w"],
+)
+def test_get_influx_data__valid_aggregate_every__calls_with_aggregate_every(
+    feature: Feature,
+    project: Project,
+    environment: Environment,
+    admin_client_new: APIClient,
+    mocker: MockerFixture,
+    aggregate_every: str,
+) -> None:
+    # Given
+    mock_get_event_list = mocker.patch(
+        "features.views.get_multiple_event_list_for_feature",
+        return_value=[],
+    )
+    url = reverse(
+        "api-v1:projects:project-features-get-influx-data",
+        args=[project.id, feature.id],
+    )
+
+    # When
+    response = admin_client_new.get(
+        url,
+        {"environment_id": environment.id, "aggregate_every": aggregate_every},
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    mock_get_event_list.assert_called_once_with(
+        feature_name=feature.name,
+        environment_id=environment.id,
+        date_start=timezone.now() - timedelta(days=1),
+        aggregate_every=aggregate_every,
+    )
+
+
+FEATURE_ANALYTICS_URL_NAMES = [
+    "api-v1:projects:project-features-get-influx-data",
+    "api-v1:projects:project-features-get-evaluation-data",
+]
+
+
+@pytest.fixture()
+def mock_feature_analytics(mocker: MockerFixture) -> list[mock.MagicMock]:
+    return [
+        mocker.patch(
+            "features.views.get_multiple_event_list_for_feature", return_value=[]
+        ),
+        mocker.patch("features.views.get_feature_evaluation_data", return_value=[]),
+    ]
+
+
+@pytest.mark.parametrize("url_name", FEATURE_ANALYTICS_URL_NAMES)
+def test_feature_analytics__view_project_and_environment_permissions__returns_200(
+    staff_client: APIClient,
+    with_project_permissions: WithProjectPermissionsCallable,
+    with_environment_permissions: WithEnvironmentPermissionsCallable,
+    project: Project,
+    feature: Feature,
+    environment: Environment,
+    mock_feature_analytics: list[mock.MagicMock],
+    url_name: str,
+) -> None:
+    # Given
+    with_project_permissions([VIEW_PROJECT])  # type: ignore[call-arg]
+    with_environment_permissions([VIEW_ENVIRONMENT])  # type: ignore[call-arg]
+    url = reverse(url_name, args=[project.id, feature.id])
+
+    # When
+    response = staff_client.get(url, {"environment_id": environment.id})
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert any(mocked.called for mocked in mock_feature_analytics)
+
+
+@pytest.mark.parametrize("url_name", FEATURE_ANALYTICS_URL_NAMES)
+def test_feature_analytics__no_project_permission__returns_404(
+    staff_client: APIClient,
+    with_environment_permissions: WithEnvironmentPermissionsCallable,
+    project: Project,
+    feature: Feature,
+    environment: Environment,
+    mock_feature_analytics: list[mock.MagicMock],
+    url_name: str,
+) -> None:
+    # Given
+    with_environment_permissions([VIEW_ENVIRONMENT])  # type: ignore[call-arg]
+    url = reverse(url_name, args=[project.id, feature.id])
+
+    # When
+    response = staff_client.get(url, {"environment_id": environment.id})
+
+    # Then
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert not any(mocked.called for mocked in mock_feature_analytics)
+
+
+@pytest.mark.parametrize("url_name", FEATURE_ANALYTICS_URL_NAMES)
+def test_feature_analytics__feature_outside_project__returns_404(
+    admin_client_new: APIClient,
+    project: Project,
+    environment: Environment,
+    organisation_two_project_one: Project,
+    mock_feature_analytics: list[mock.MagicMock],
+    url_name: str,
+) -> None:
+    # Given
+    other_feature = Feature.objects.create(
+        name="other_feature", project=organisation_two_project_one
+    )
+    url = reverse(url_name, args=[project.id, other_feature.id])
+
+    # When
+    response = admin_client_new.get(url, {"environment_id": environment.id})
+
+    # Then
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert not any(mocked.called for mocked in mock_feature_analytics)
+
+
+@pytest.mark.parametrize("url_name", FEATURE_ANALYTICS_URL_NAMES)
+@pytest.mark.parametrize(
+    "other_environment",
+    [
+        lazy_fixture("project_two_environment"),
+        lazy_fixture("organisation_two_project_one_environment_one"),
+    ],
+)
+def test_feature_analytics__environment_outside_feature_project__returns_404(
+    admin_client_new: APIClient,
+    project: Project,
+    feature: Feature,
+    other_environment: Environment,
+    mock_feature_analytics: list[mock.MagicMock],
+    url_name: str,
+) -> None:
+    # Given
+    url = reverse(url_name, args=[project.id, feature.id])
+
+    # When
+    response = admin_client_new.get(url, {"environment_id": other_environment.id})
+
+    # Then
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert not any(mocked.called for mocked in mock_feature_analytics)
+
+
+@pytest.mark.parametrize("url_name", FEATURE_ANALYTICS_URL_NAMES)
+def test_feature_analytics__no_environment_permission__returns_404(
+    staff_client: APIClient,
+    with_project_permissions: WithProjectPermissionsCallable,
+    project: Project,
+    feature: Feature,
+    environment: Environment,
+    mock_feature_analytics: list[mock.MagicMock],
+    url_name: str,
+) -> None:
+    # Given
+    with_project_permissions([VIEW_PROJECT])  # type: ignore[call-arg]
+    url = reverse(url_name, args=[project.id, feature.id])
+
+    # When
+    response = staff_client.get(url, {"environment_id": environment.id})
+
+    # Then
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert not any(mocked.called for mocked in mock_feature_analytics)
 
 
 def test_create_feature__regular_user_with_mv_options__returns_403(
@@ -2252,6 +2459,93 @@ def test_create_feature__name_does_not_match_regex__returns_400(
         response.json()["name"][0]
         == f"Feature name must match regex: {project.feature_name_regex}"
     )
+
+
+@pytest.mark.parametrize(
+    "only_allow_lower_case_feature_names, feature_name, expected_error",
+    [
+        (False, "my feature", "Feature name cannot contain whitespace."),
+        (False, "my\tfeature", "Feature name cannot contain whitespace."),
+        (True, "My_Feature", "Feature name must be lower case."),
+    ],
+)
+def test_create_feature__invalid_name_format__returns_400(
+    admin_client_new: APIClient,
+    project: Project,
+    enable_features: EnableFeaturesFixture,
+    only_allow_lower_case_feature_names: bool,
+    feature_name: str,
+    expected_error: str,
+) -> None:
+    # Given
+    enable_features("feature_name_validation")
+    project.only_allow_lower_case_feature_names = only_allow_lower_case_feature_names
+    project.save()
+
+    # When
+    response = admin_client_new.post(
+        f"/api/v1/projects/{project.id}/features/",
+        data={"name": feature_name, "type": "STANDARD", "project": project.id},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["name"] == [expected_error]
+    assert not Feature.objects.filter(project=project, name=feature_name).exists()
+
+
+@pytest.mark.parametrize(
+    "only_allow_lower_case_feature_names, feature_name",
+    [(False, "My_Feature"), (True, "my_feature")],
+)
+def test_create_feature__valid_name_format__returns_201(
+    admin_client_new: APIClient,
+    project: Project,
+    enable_features: EnableFeaturesFixture,
+    only_allow_lower_case_feature_names: bool,
+    feature_name: str,
+) -> None:
+    # Given
+    enable_features("feature_name_validation")
+    project.only_allow_lower_case_feature_names = only_allow_lower_case_feature_names
+    project.save()
+
+    # When
+    response = admin_client_new.post(
+        f"/api/v1/projects/{project.id}/features/",
+        data={"name": feature_name, "type": "STANDARD", "project": project.id},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["name"] == feature_name
+
+
+def test_update_feature__existing_name_violates_format__returns_200(
+    admin_client_new: APIClient,
+    project: Project,
+    enable_features: EnableFeaturesFixture,
+) -> None:
+    # Given
+    enable_features("feature_name_validation")
+    feature = Feature.objects.create(name="Legacy Feature", project=project)
+    project.only_allow_lower_case_feature_names = True
+    project.feature_name_regex = "^[a-z_]+$"
+    project.save()
+
+    # When
+    response = admin_client_new.put(
+        f"/api/v1/projects/{project.id}/features/{feature.id}/",
+        data={"name": feature.name, "description": "Updated"},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    feature.refresh_from_db()
+    assert feature.description == "Updated"
 
 
 def test_create_feature__valid_data__creates_audit_log(

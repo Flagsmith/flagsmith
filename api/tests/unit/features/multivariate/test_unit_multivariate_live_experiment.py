@@ -1,7 +1,9 @@
 from typing import Any
 
 import pytest
+from django.db import connection
 from django.urls import reverse
+from pytest_mock import MockerFixture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -459,3 +461,50 @@ def test_update_feature__live_experiment__unchanged_keyed_options_preserved(
         list(multivariate_feature.multivariate_options.values_list("id", flat=True))
         == stored_option_ids
     )
+
+
+@pytest.mark.parametrize(
+    "method, target, expected_status_code",
+    [
+        ("patch", "feature", status.HTTP_200_OK),
+        ("post", "options", status.HTTP_201_CREATED),
+        ("delete", "option", status.HTTP_204_NO_CONTENT),
+    ],
+)
+def test_feature_write__database_without_locking_limit__succeeds(
+    admin_client: APIClient,
+    project: Project,
+    multivariate_feature: Feature,
+    mocker: MockerFixture,
+    method: str,
+    target: str,
+    expected_status_code: int,
+) -> None:
+    # Given
+    mocker.patch.object(
+        connection.features, "supports_select_for_update_with_limit", False
+    )
+    option = multivariate_feature.multivariate_options.first()
+    assert option is not None
+    url, data = {
+        "feature": (
+            f"/api/v1/projects/{project.id}/features/{multivariate_feature.id}/",
+            {"description": "updated"},
+        ),
+        "options": (
+            _options_url(project, multivariate_feature),
+            {
+                "feature": multivariate_feature.id,
+                "type": "unicode",
+                "string_value": "new option",
+                "default_percentage_allocation": 0,
+            },
+        ),
+        "option": (f"{_options_url(project, multivariate_feature)}{option.id}/", None),
+    }[target]
+
+    # When
+    response = getattr(admin_client, method)(url, data=data, format="json")
+
+    # Then
+    assert response.status_code == expected_status_code

@@ -1,8 +1,10 @@
 from datetime import timedelta
+from typing import Any
 
 import pytest
 from django.urls import reverse
 from django.utils import timezone
+from pytest_lazy_fixtures import lf, lfc
 from pytest_mock import MockerFixture
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -12,9 +14,9 @@ from organisations.models import (
     OrganisationRole,
     UserOrganisation,
 )
-from projects.models import Project
+from projects.models import Project, UserPermissionGroupProjectPermission
 from tests.types import WithOrganisationPermissionsCallable
-from users.models import FFAdminUser
+from users.models import FFAdminUser, UserPermissionGroup
 
 
 @pytest.fixture()
@@ -23,6 +25,31 @@ def deactivated_staff_user(
 ) -> FFAdminUser:
     staff_user.set_organisation_membership_active(organisation, is_active=False)
     return staff_user
+
+
+@pytest.fixture()
+def deactivated_group_admin_group(
+    organisation: Organisation,
+    project: Project,
+    deactivated_staff_user: FFAdminUser,
+) -> UserPermissionGroup:
+    group: UserPermissionGroup = UserPermissionGroup.objects.create(
+        organisation=organisation, name="Project admins"
+    )
+    group.users.add(deactivated_staff_user)
+    deactivated_staff_user.make_group_admin(group.id)
+    UserPermissionGroupProjectPermission.objects.create(
+        group=group, project=project, admin=True
+    )
+    return group
+
+
+@pytest.fixture()
+def deactivated_group_admin_group_path(
+    organisation: Organisation,
+    deactivated_group_admin_group: UserPermissionGroup,
+) -> str:
+    return f"/api/v1/organisations/{organisation.id}/groups/{deactivated_group_admin_group.id}/"
 
 
 def test_user_organisation__default__is_active(
@@ -328,3 +355,81 @@ def test_cancel_users__no_active_memberships__is_a_noop(
     # Then
     assert organisation.num_seats == 0
     assert UserOrganisation.objects.filter(organisation=organisation).count() == 2
+
+
+@pytest.mark.parametrize("is_active, expected", [(True, True), (False, False)])
+def test_is_group_admin__membership_active_state__returns_expected(
+    organisation: Organisation,
+    deactivated_staff_user: FFAdminUser,
+    deactivated_group_admin_group: UserPermissionGroup,
+    is_active: bool,
+    expected: bool,
+) -> None:
+    # Given
+    deactivated_staff_user.set_organisation_membership_active(
+        organisation, is_active=is_active
+    )
+
+    # When
+    result = deactivated_staff_user.is_group_admin(deactivated_group_admin_group.id)
+
+    # Then
+    assert result is expected
+
+
+def test_add_users_to_group__deactivated_group_admin__returns_403(
+    staff_client: APIClient,
+    organisation: Organisation,
+    project: Project,
+    deactivated_group_admin_group: UserPermissionGroup,
+) -> None:
+    # Given
+    beneficiary = FFAdminUser.objects.create(email="beneficiary@example.com")
+    beneficiary.add_organisation(organisation)
+
+    # When
+    response = staff_client.post(
+        f"/api/v1/organisations/{organisation.id}/groups/{deactivated_group_admin_group.id}/add-users/",
+        data={"user_ids": [beneficiary.id]},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert not deactivated_group_admin_group.users.filter(id=beneficiary.id).exists()
+    assert list(beneficiary.get_permitted_projects("VIEW_PROJECT")) == []
+
+
+@pytest.mark.parametrize(
+    "method, path, data",
+    [
+        ("get", lf("deactivated_group_admin_group_path"), None),
+        ("put", lf("deactivated_group_admin_group_path"), {"name": "Renamed"}),
+        ("patch", lf("deactivated_group_admin_group_path"), {"name": "Renamed"}),
+        ("delete", lf("deactivated_group_admin_group_path"), None),
+        (
+            "post",
+            lfc("{}remove-users/".format, lf("deactivated_group_admin_group_path")),
+            {"user_ids": [lf("admin_user.id")]},
+        ),
+    ],
+)
+def test_group_detail_action__deactivated_group_admin__returns_403(
+    staff_client: APIClient,
+    admin_user: FFAdminUser,
+    deactivated_group_admin_group: UserPermissionGroup,
+    method: str,
+    path: str,
+    data: dict[str, Any] | None,
+) -> None:
+    # Given
+    deactivated_group_admin_group.users.add(admin_user)
+
+    # When
+    response = getattr(staff_client, method)(path, data=data, format="json")
+
+    # Then
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+    deactivated_group_admin_group.refresh_from_db()
+    assert deactivated_group_admin_group.name == "Project admins"
+    assert deactivated_group_admin_group.users.filter(id=admin_user.id).exists()

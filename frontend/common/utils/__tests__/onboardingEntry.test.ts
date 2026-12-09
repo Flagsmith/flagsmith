@@ -5,11 +5,10 @@ import {
   getStoredOnboardingTargetingKey,
   getStoredOnboardingVariant,
   persistOnboardingEntry,
-  resolveOnboardingVariant,
+  shouldDecideOnboardingEntry,
 } from 'common/utils/onboardingEntry'
 
 jest.mock('@flagsmith/flagsmith', () => ({
-  getContext: jest.fn(),
   getExperimentFlag: jest.fn(),
   identify: jest.fn(),
 }))
@@ -28,9 +27,6 @@ describe('decideOnboardingEntry', () => {
     storage.clear()
     jest.resetAllMocks()
     mockFlagsmith.identify.mockResolvedValue(undefined)
-    mockFlagsmith.getContext.mockReturnValue({
-      identity: { identifier: 'anon-123' },
-    })
   })
 
   it('returns the decision without persisting anything', async () => {
@@ -42,12 +38,12 @@ describe('decideOnboardingEntry', () => {
     })
 
     // When
-    const decision = await decideOnboardingEntry()
+    const decision = await decideOnboardingEntry(42, 'jane@example.com')
 
     // Then
     // A decision losing the caller's timeout race must leave no trace.
     expect(decision).toEqual({
-      targetingKey: 'anon-123',
+      targetingKey: 'onboarding.42',
       variant: 'single_page',
     })
     expect(getStoredOnboardingVariant()).toBeNull()
@@ -62,7 +58,7 @@ describe('decideOnboardingEntry', () => {
     })
 
     // When
-    const decision = await decideOnboardingEntry()
+    const decision = await decideOnboardingEntry(42)
 
     // Then
     expect(decision.variant).toBe('control')
@@ -86,63 +82,19 @@ describe('persistOnboardingEntry', () => {
     expect(getStoredOnboardingVariant()).toBe('single_page')
     expect(getStoredOnboardingTargetingKey()).toBe('anon-123')
   })
-
-  it('downgrades a non-control variant without an identifier to control', () => {
-    // When
-    const variant = persistOnboardingEntry({
-      targetingKey: null,
-      variant: 'single_page',
-    })
-
-    // Then
-    expect(variant).toBe('control')
-    expect(getStoredOnboardingVariant()).toBe('control')
-    expect(getStoredOnboardingTargetingKey()).toBeNull()
-  })
 })
 
-describe('resolveOnboardingVariant', () => {
-  beforeEach(() => {
-    storage.clear()
-  })
-
+describe('shouldDecideOnboardingEntry', () => {
   it.each`
-    stored           | decision                                          | expected
-    ${'single_page'} | ${{ targetingKey: 'anon-1', variant: 'control' }} | ${'single_page'}
-    ${'single_page'} | ${null}                                           | ${'single_page'}
-    ${null}          | ${null}                                           | ${'control'}
-  `(
-    'stored $stored with decision $decision routes as $expected',
-    ({ decision, expected, stored }) => {
-      expect(resolveOnboardingVariant(stored, decision)).toBe(expected)
-    },
-  )
-
-  it('keeps the stored variant instead of persisting a new decision', () => {
-    // Given
-    storage.set('onboarding_variant', 'single_page')
-
-    // When
-    resolveOnboardingVariant('single_page', {
-      targetingKey: 'anon-2',
-      variant: 'control',
-    })
-
-    // Then
-    expect(getStoredOnboardingVariant()).toBe('single_page')
-    expect(getStoredOnboardingTargetingKey()).toBeNull()
-  })
-
-  it('persists a new decision when nothing is stored', () => {
-    // When
-    resolveOnboardingVariant(null, {
-      targetingKey: 'anon-3',
-      variant: 'single_page',
-    })
-
-    // Then
-    expect(getStoredOnboardingVariant()).toBe('single_page')
-    expect(getStoredOnboardingTargetingKey()).toBe('anon-3')
+    user                                | expected
+    ${{}}                               | ${true}
+    ${{ sign_up_type: null }}           | ${true}
+    ${{ sign_up_type: '' }}             | ${true}
+    ${{ sign_up_type: 'NO_INVITE' }}    | ${true}
+    ${{ sign_up_type: 'INVITE_EMAIL' }} | ${false}
+    ${{ sign_up_type: 'INVITE_LINK' }}  | ${false}
+  `('$user decides: $expected', ({ expected, user }) => {
+    expect(shouldDecideOnboardingEntry(user)).toBe(expected)
   })
 })
 

@@ -1,6 +1,10 @@
-from starlette.datastructures import Headers
+import base64
+
+import mcp.types as mt
+from mcp.server.streamable_http import MCP_SESSION_ID_HEADER
+from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import RedirectResponse
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from flagsmith_mcp import constants
 
@@ -38,3 +42,77 @@ class RootRouterMiddleware:
                 "raw_path": self.mcp_path.encode(),
             }
         await self.app(scope, receive, send)
+
+
+INITIALIZE_MAX_BODY_SIZE = 64 * 1024
+
+
+class ClientInfoSessionMiddleware:
+    """Carry the client's identity across stateless requests in the session ID."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if (
+            scope["type"] != "http"
+            or scope["method"] != "POST"
+            or MCP_SESSION_ID_HEADER in Headers(scope=scope)
+        ):
+            await self.app(scope, receive, send)
+            return
+
+        messages, body = await _buffer_body(receive)
+
+        async def replay() -> Message:
+            return messages.pop(0) if messages else await receive()
+
+        client_info = None if body is None else _get_initialize_client_info(body)
+        if client_info is None:
+            await self.app(scope, replay, send)
+            return
+
+        async def send_with_session_id(message: Message) -> None:
+            if message["type"] == "http.response.start" and message["status"] == 200:
+                MutableHeaders(scope=message).append(
+                    MCP_SESSION_ID_HEADER, encode_session_id(client_info)
+                )
+            await send(message)
+
+        await self.app(scope, replay, send_with_session_id)
+
+
+def encode_session_id(client_info: mt.Implementation) -> str:
+    payload = client_info.model_dump_json(include={"name", "version"})
+    return base64.urlsafe_b64encode(payload.encode()).decode()
+
+
+def decode_session_id(session_id: str) -> mt.Implementation | None:
+    try:
+        return mt.Implementation.model_validate_json(
+            base64.urlsafe_b64decode(session_id)
+        )
+    except ValueError:
+        return None
+
+
+async def _buffer_body(receive: Receive) -> tuple[list[Message], bytes | None]:
+    messages: list[Message] = []
+    size = 0
+    while True:
+        messages.append(message := await receive())
+        size += len(message.get("body", b""))
+        if size > INITIALIZE_MAX_BODY_SIZE:
+            return messages, None
+        if not message.get("more_body", False):
+            return messages, b"".join(m.get("body", b"") for m in messages)
+
+
+def _get_initialize_client_info(body: bytes) -> mt.Implementation | None:
+    try:
+        message = mt.JSONRPCRequest.model_validate_json(body)
+        if message.method != "initialize":
+            return None
+        return mt.InitializeRequestParams.model_validate(message.params).clientInfo
+    except ValueError:
+        return None

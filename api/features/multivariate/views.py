@@ -98,7 +98,11 @@ class MultivariateFeatureOptionViewSet(viewsets.ModelViewSet):  # type: ignore[t
             pk=self.kwargs["feature_pk"],
         )
         with transaction.atomic():
-            Feature.objects.select_for_update().filter(pk=url_feature.pk).exists()
+            list(
+                Feature.objects.select_for_update()
+                .filter(pk=url_feature.pk)
+                .values("pk")
+            )
             check_no_live_experiment(url_feature.id)
             super().perform_create(serializer)
 
@@ -128,7 +132,11 @@ class MultivariateFeatureOptionViewSet(viewsets.ModelViewSet):  # type: ignore[t
 
     def perform_destroy(self, instance):  # type: ignore[no-untyped-def]
         with transaction.atomic():
-            Feature.objects.select_for_update().filter(pk=instance.feature_id).exists()
+            list(
+                Feature.objects.select_for_update()
+                .filter(pk=instance.feature_id)
+                .values("pk")
+            )
             check_no_live_experiment(instance.feature_id)
             super().perform_destroy(instance)
 

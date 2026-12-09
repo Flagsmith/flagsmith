@@ -5,7 +5,7 @@ import { BodyText } from 'components/base/typography'
 import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
-import { nextFocusIndex } from 'common/utils/listFocus'
+import { nextListIndex } from 'components/base/List/listFocus'
 import SwitcherItem, {
   SwitcherVariant,
 } from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherItem'
@@ -49,7 +49,7 @@ const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
     e.target instanceof HTMLInputElement &&
     (e.key === 'ArrowDown' || e.key === 'ArrowUp')
   if (index === -1 && !fromSearch) return
-  const next = nextFocusIndex(e.key, index, rows.length)
+  const next = nextListIndex(e.key, index, rows.length)
   if (next === null || !rows.length) return
   e.preventDefault()
   rows[next].focus()

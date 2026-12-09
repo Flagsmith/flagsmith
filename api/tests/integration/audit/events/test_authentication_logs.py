@@ -254,11 +254,21 @@ def test_login__with_google_sso__creates_audit_log(
     organisation: Organisation,
     other_organisation: Organisation,
     user: FFAdminUser,
+    settings: SettingsWrapper,
 ) -> None:
     # Given
+    settings.GOOGLE_OAUTH_CLIENT_ID = "flagsmith-client-id"
+    responses.get(
+        "https://oauth2.googleapis.com/tokeninfo",
+        json={"aud": "flagsmith-client-id"},
+    )
     responses.get(
         "https://www.googleapis.com/oauth2/v1/userinfo",
-        json={"id": "google-user-id", "email": "alice@example.com"},
+        json={
+            "id": "google-user-id",
+            "email": "alice@example.com",
+            "verified_email": True,
+        },
     )
 
     # When

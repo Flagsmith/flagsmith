@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import TYPE_CHECKING
 
 from core.dataclasses import AuthorData
@@ -72,6 +72,18 @@ class ExposuresTimeseries:
 class ExposuresSummary:
     excluded_identities: int
     timeseries: ExposuresTimeseries
+
+
+@dataclass(frozen=True)
+class DailyExposedIdentifiers:
+    """Unique identifiers exposed in one environment on one UTC day of a
+    window."""
+
+    environment_key: str
+    day: date
+    identifiers: int
+    # Unique from the window's start to the end of ``day``.
+    identifiers_to_date: int
 
 
 @dataclass(frozen=True)

@@ -11,7 +11,9 @@ from django.conf import settings
 from django.core.cache import cache
 from rest_framework import serializers
 
+from experimentation.constants import EXPOSURE_EVENT_NAME
 from experimentation.dataclasses import (
+    DailyExposedIdentifiers,
     WarehouseEventNames,
     WarehouseEventStats,
 )
@@ -135,6 +137,68 @@ def get_results_aggregates(
             specs=specs,
             granularity=granularity,
         )
+
+
+# Per environment and UTC day: that day's unique identifiers, and the running
+# count of new ones, each identifier counted on its first day.
+_DAILY_EXPOSED_IDENTIFIERS_QUERY = """
+SELECT
+    environment_key,
+    day,
+    identifiers,
+    sum(new_identifiers) OVER (PARTITION BY environment_key ORDER BY day) AS identifiers_to_date
+FROM (
+    SELECT
+        environment_key,
+        day,
+        count() AS identifiers,
+        countIf(day = first_day) AS new_identifiers
+    FROM (
+        SELECT
+            environment_key,
+            identifier,
+            groupUniqArray(toDate(timestamp, 'UTC')) AS days,
+            arrayMin(days) AS first_day
+        FROM events
+        WHERE event = %(exposure_event)s
+            -- Exposures sent without an identifier are stored with a blank
+            -- one, and would all count as a single user.
+            AND trim(identifier) != ''
+            AND timestamp >= %(window_start)s
+            AND timestamp < %(window_end)s
+        GROUP BY environment_key, identifier
+    )
+    ARRAY JOIN days AS day
+    GROUP BY environment_key, day
+)
+ORDER BY environment_key, day
+"""
+
+
+def get_daily_exposed_identifiers(
+    *,
+    window_start: datetime,
+    window_end: datetime,
+) -> list[DailyExposedIdentifiers]:
+    """Read exposed identifiers per environment and UTC day in the window."""
+    with _background_query_runner() as run_query:
+        rows, _columns = run_query(
+            _DAILY_EXPOSED_IDENTIFIERS_QUERY,
+            {
+                "exposure_event": EXPOSURE_EVENT_NAME,
+                "window_start": window_start,
+                "window_end": window_end,
+            },
+        )
+    return [
+        DailyExposedIdentifiers(
+            environment_key=environment_key,
+            day=day,
+            identifiers=int(identifiers),
+            identifiers_to_date=int(identifiers_to_date),
+        )
+        for environment_key, day, identifiers, identifiers_to_date in rows
+    ]
 
 
 class FlagsmithWarehouse:
