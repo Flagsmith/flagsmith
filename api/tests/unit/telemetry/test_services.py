@@ -159,7 +159,7 @@ def test_push_usage_snapshots__first_push__sends_last_24_hours_and_records_state
 
 
 @freeze_time("2026-01-14T09:30:00Z")
-def test_push_usage_snapshots__previous_push_missed__sends_from_last_reported(
+def test_push_usage_snapshots__previous_pushes_missed__sends_one_snapshot_per_day(
     settings: SettingsWrapper,
     mocker: MockerFixture,
     requests_mock: RequestsMocker,
@@ -168,11 +168,11 @@ def test_push_usage_snapshots__previous_push_missed__sends_from_last_reported(
     # Given
     _enable_telemetry(settings)
     _license_organisations(mocker, organisation)
-    reported_until = datetime(2026, 1, 11, 9, tzinfo=timezone.utc)
     UsageReportingState.objects.create(
-        organisation=organisation, reported_until=reported_until
+        organisation=organisation,
+        reported_until=datetime(2026, 1, 11, 9, tzinfo=timezone.utc),
     )
-    get_usage_data_for_window = mocker.patch(
+    mocker.patch(
         "telemetry.services.get_usage_data_for_window",
         return_value=[fake_usage_data()],
     )
@@ -182,13 +182,67 @@ def test_push_usage_snapshots__previous_push_missed__sends_from_last_reported(
     push_usage_snapshots()
 
     # Then
-    get_usage_data_for_window.assert_called_once_with(
-        organisation, reported_until, WINDOW_END
-    )
-    assert requests_mock.last_request
-    assert requests_mock.last_request.json()["timestamp"] == "2026-01-11T09:00:00Z"
+    assert [
+        request.json()["timestamp"] for request in requests_mock.request_history
+    ] == [
+        "2026-01-11T09:00:00Z",
+        "2026-01-12T09:00:00Z",
+        "2026-01-13T09:00:00Z",
+    ]
     state = UsageReportingState.objects.get(organisation=organisation)
     assert state.reported_until == WINDOW_END
+
+
+@freeze_time("2026-01-14T09:30:00Z")
+def test_push_usage_snapshots__push_fails_mid_catch_up__keeps_sent_days(
+    settings: SettingsWrapper,
+    mocker: MockerFixture,
+    requests_mock: RequestsMocker,
+    organisation: Organisation,
+) -> None:
+    # Given
+    _enable_telemetry(settings)
+    _license_organisations(mocker, organisation)
+    UsageReportingState.objects.create(
+        organisation=organisation,
+        reported_until=datetime(2026, 1, 11, 9, tzinfo=timezone.utc),
+    )
+    mocker.patch(
+        "telemetry.services.get_usage_data_for_window",
+        return_value=[fake_usage_data()],
+    )
+    requests_mock.post(USAGE_URL, [{"status_code": 200}, {"status_code": 500}])
+
+    # When
+    push_usage_snapshots()
+
+    # Then
+    state = UsageReportingState.objects.get(organisation=organisation)
+    assert state.reported_until == datetime(2026, 1, 12, 9, tzinfo=timezone.utc)
+
+
+@freeze_time("2026-01-14T09:30:00Z")
+def test_push_usage_snapshots__day_not_over__sends_nothing(
+    settings: SettingsWrapper,
+    mocker: MockerFixture,
+    requests_mock: RequestsMocker,
+    organisation: Organisation,
+) -> None:
+    # Given
+    _enable_telemetry(settings)
+    _license_organisations(mocker, organisation)
+    reported_until = datetime(2026, 1, 13, 15, tzinfo=timezone.utc)
+    UsageReportingState.objects.create(
+        organisation=organisation, reported_until=reported_until
+    )
+
+    # When
+    push_usage_snapshots()
+
+    # Then
+    assert not requests_mock.called
+    state = UsageReportingState.objects.get(organisation=organisation)
+    assert state.reported_until == reported_until
 
 
 @freeze_time("2026-01-14T09:30:00Z")
@@ -211,14 +265,6 @@ def test_push_usage_snapshots__window_already_reported__skips_organisation(
 
     # Then
     assert not requests_mock.called
-    assert log.events == [
-        {
-            "event": "snapshot.skipped",
-            "organisation__id": organisation.id,
-            "level": "debug",
-            "reason": "empty_window",
-        }
-    ]
 
 
 @freeze_time("2026-01-14T09:30:00Z")

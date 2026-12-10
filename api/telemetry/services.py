@@ -38,21 +38,23 @@ def push_usage_snapshots() -> None:
         with structlog.contextvars.bound_contextvars(organisation__id=organisation.id):
             try:
                 window_start = get_window_start(organisation, window_end)
-                if window_start >= window_end:
-                    logger.warning("snapshot.skipped", reason="empty_window")
-                    continue
 
-                post_usage_snapshot(
-                    base_url=base_url,
-                    snapshot=_get_usage_snapshot(
-                        organisation, window_start, window_end
-                    ),
-                    signature_b64=organisation.licence.signature,
-                )
+                while (slice_end := window_start + timedelta(hours=24)) <= window_end:
+                    post_usage_snapshot(
+                        base_url=base_url,
+                        snapshot=_get_usage_snapshot(
+                            organisation,
+                            window_start,
+                            slice_end,
+                        ),
+                        signature_b64=organisation.licence.signature,
+                    )
 
-                UsageReportingState.objects.filter(
-                    organisation=organisation, reported_until__lt=window_end
-                ).update(reported_until=window_end)
+                    UsageReportingState.objects.filter(
+                        organisation=organisation, reported_until__lt=slice_end
+                    ).update(reported_until=slice_end)
+
+                    window_start = slice_end
 
             except Exception as e:
                 logger.exception("snapshot.errored", reason=e)
