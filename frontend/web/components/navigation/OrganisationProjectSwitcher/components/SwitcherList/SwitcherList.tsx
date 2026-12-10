@@ -32,6 +32,8 @@ export type SwitcherListProps = {
   footer?: ReactNode
   // Taller rows and no height cap on the phone sheet
   asSheet?: boolean
+  // When a heading above already names the list
+  hideLabel?: boolean
 }
 
 const SKELETON_WIDTHS = [180, 140, 200]
@@ -41,6 +43,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
   autoFocus,
   empty,
   footer,
+  hideLabel,
   isError,
   isLoading,
   itemName,
@@ -52,7 +55,11 @@ const SwitcherList: FC<SwitcherListProps> = ({
 }) => {
   const rowsRef = useRef<HTMLDivElement>(null)
   const [search, setSearch] = useState('')
-  const matches = filterByName(items, search)
+  // Phones skip it for short lists, which are quicker to scan. Loading counts
+  // as short, so it doesn't show and then go.
+  const hasSearch = !asSheet || (items?.length ?? 0) > 5
+  // A hidden search never filters
+  const matches = filterByName(items, hasSearch ? search : '')
   const state = listState({
     isError,
     isLoading,
@@ -117,26 +124,30 @@ const SwitcherList: FC<SwitcherListProps> = ({
         'switcher-list--sheet': asSheet,
       })}
     >
-      <Input
-        search
-        autoFocus={autoFocus}
-        value={search}
-        onChange={(e: { target: { value: string } }) =>
-          setSearch(e.target.value)
-        }
-        onKeyDown={(e) => enterList(e, rowsRef.current)}
-        size='small'
-        placeholder={`Search ${itemName}`}
-        aria-label={`Search ${itemName}`}
-      />
-      <BodyText
-        size='xs'
-        weight='semibold'
-        muted
-        className='pt-2 pb-1 px-3 text-truncate'
-      >
-        {label}
-      </BodyText>
+      {hasSearch && (
+        <Input
+          search
+          autoFocus={autoFocus}
+          value={search}
+          onChange={(e: { target: { value: string } }) =>
+            setSearch(e.target.value)
+          }
+          onKeyDown={(e) => enterList(e, rowsRef.current)}
+          size='small'
+          placeholder={`Search ${itemName}`}
+          aria-label={`Search ${itemName}`}
+        />
+      )}
+      {!hideLabel && (
+        <BodyText
+          size='xs'
+          weight='semibold'
+          muted
+          className='pt-2 pb-1 px-3 text-truncate'
+        >
+          {label}
+        </BodyText>
+      )}
       <div
         ref={rowsRef}
         className='switcher-list__rows d-flex gap-1 overflow-y-auto'

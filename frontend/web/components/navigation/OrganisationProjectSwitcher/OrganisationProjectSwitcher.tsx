@@ -2,10 +2,9 @@ import { FC } from 'react'
 import { NavLink } from 'react-router-dom'
 import classNames from 'classnames'
 import Popover from 'components/base/Popover'
-import BareButton from 'components/base/forms/BareButton'
-import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
 import SwitcherContainer from './components/SwitcherContainer'
+import SwitcherTrigger from './components/SwitcherTrigger'
 import './OrganisationProjectSwitcher.scss'
 
 type OrganisationProjectSwitcherProps = {
@@ -34,7 +33,7 @@ const OrganisationProjectSwitcher: FC<OrganisationProjectSwitcherProps> = ({
       id={linkId}
       data-test={linkId}
       to={to}
-      className='organisation-project-switcher__link d-flex ps-2 py-1 rounded-md text-default'
+      className='organisation-project-switcher__link d-none d-md-flex ps-2 py-1 rounded-md text-default'
     >
       <BodyText inline weight='semibold' className='text-truncate'>
         {label}
@@ -42,16 +41,7 @@ const OrganisationProjectSwitcher: FC<OrganisationProjectSwitcherProps> = ({
     </NavLink>
     <Popover
       aria-label='Switch organisation or project'
-      renderTrigger={(props) => (
-        <BareButton
-          {...props}
-          aria-label={`Switch from ${label}`}
-          className='organisation-project-switcher__toggle d-flex flex-column px-1 py-1 rounded-md icon-secondary'
-        >
-          <Icon name='chevron-up' width={10} />
-          <Icon name='chevron-down' width={10} />
-        </BareButton>
-      )}
+      renderTrigger={(props) => <SwitcherTrigger {...props} label={label} />}
     >
       {(close, asSheet) => (
         <SwitcherContainer
