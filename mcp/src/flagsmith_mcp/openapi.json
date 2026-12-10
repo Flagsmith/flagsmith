@@ -2313,10 +2313,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": [
-                "integer",
-                "null"
-              ]
+              "type": "integer"
             }
           },
           {
@@ -2374,10 +2371,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": [
-                "integer",
-                "null"
-              ]
+              "type": "integer"
             }
           }
         ],

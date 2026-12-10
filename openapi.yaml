@@ -14982,9 +14982,7 @@ paths:
           in: path
           required: true
           schema:
-            type:
-              - integer
-              - 'null'
+            type: integer
         - name: search
           in: query
           schema:
@@ -15019,9 +15017,7 @@ paths:
           in: path
           required: true
           schema:
-            type:
-              - integer
-              - 'null'
+            type: integer
       responses:
         '200':
           description: ''
