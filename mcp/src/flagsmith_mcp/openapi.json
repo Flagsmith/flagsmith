@@ -1614,6 +1614,168 @@
         ]
       }
     },
+    "/api/v1/organisations/{organisation_pk}/audit/": {
+      "get": {
+        "operationId": "list_organization_audit_logs",
+        "description": "Retrieves audit log entries for the organisation and its projects, newest first. Requires organisation admin.",
+        "parameters": [
+          {
+            "name": "environments",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "name": "is_organisation_level",
+            "in": "query",
+            "description": "Filter on events unrelated to projects or environments.",
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "is_system_event",
+            "in": "query",
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "organisation",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "organisation_pk",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 3
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAuditLogListList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenAuth": []
+          },
+          {
+            "Master API Key": []
+          }
+        ],
+        "tags": [
+          "mcp",
+          "Audit"
+        ]
+      }
+    },
+    "/api/v1/organisations/{organisation_pk}/audit/{id}/": {
+      "get": {
+        "operationId": "get_organization_audit_log",
+        "description": "Retrieves an organisation audit log entry, including the fields that changed and their old and new values.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "A unique integer value identifying this audit log.",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "organisation_pk",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogRetrieve"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenAuth": []
+          },
+          {
+            "Master API Key": []
+          }
+        ],
+        "tags": [
+          "mcp",
+          "Audit"
+        ]
+      }
+    },
     "/api/v1/organisations/{organisation_pk}/groups/": {
       "get": {
         "operationId": "list_organization_groups",
@@ -2074,6 +2236,168 @@
         ],
         "tags": [
           "mcp"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_pk}/audit/": {
+      "get": {
+        "operationId": "list_project_audit_logs",
+        "description": "Retrieves audit log entries for the project, newest first. Requires the View audit log project permission.",
+        "parameters": [
+          {
+            "name": "environments",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "name": "is_organisation_level",
+            "in": "query",
+            "description": "Filter on events unrelated to projects or environments.",
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "is_system_event",
+            "in": "query",
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "organisation",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "project_pk",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 3
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAuditLogListList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenAuth": []
+          },
+          {
+            "Master API Key": []
+          }
+        ],
+        "tags": [
+          "mcp",
+          "Audit"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_pk}/audit/{id}/": {
+      "get": {
+        "operationId": "get_project_audit_log",
+        "description": "Retrieves a project audit log entry, including the fields that changed and their old and new values.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "A unique integer value identifying this audit log.",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "project_pk",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogRetrieve"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenAuth": []
+          },
+          {
+            "Master API Key": []
+          }
+        ],
+        "tags": [
+          "mcp",
+          "Audit"
         ]
       }
     },
@@ -3553,6 +3877,208 @@
           "occurrence"
         ]
       },
+      "AuditLogList": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "created_date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "DateCreated"
+          },
+          "log": {
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserList"
+          },
+          "organisation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OrganisationSerializerBasic"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EnvironmentSerializerLight"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProjectList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "related_object_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "maximum": 2147483647,
+            "minimum": -2147483648
+          },
+          "related_object_uuid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 36
+          },
+          "related_object_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20
+          },
+          "is_system_event": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "author",
+          "created_date",
+          "environment",
+          "log",
+          "organisation",
+          "project"
+        ]
+      },
+      "AuditLogRetrieve": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "created_date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "DateCreated"
+          },
+          "log": {
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserList"
+          },
+          "organisation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OrganisationSerializerBasic"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EnvironmentSerializerLight"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProjectList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "related_object_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "maximum": 2147483647,
+            "minimum": -2147483648
+          },
+          "related_object_uuid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 36
+          },
+          "related_object_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20
+          },
+          "is_system_event": {
+            "type": "boolean"
+          },
+          "change_details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "old": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "new": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "readOnly": true
+          },
+          "change_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChangeTypeEnum"
+              }
+            ],
+            "readOnly": true
+          }
+        },
+        "required": [
+          "author",
+          "created_date",
+          "environment",
+          "log",
+          "organisation",
+          "project"
+        ]
+      },
       "BillingStatusEnum": {
         "description": "* `ACTIVE` - Active\n* `DUNNING` - Dunning",
         "type": "string",
@@ -3789,6 +4315,15 @@
             "readOnly": true
           }
         }
+      },
+      "ChangeTypeEnum": {
+        "type": "string",
+        "enum": [
+          "CREATE",
+          "UPDATE",
+          "DELETE",
+          "UNKNOWN"
+        ]
       },
       "Condition": {
         "type": "object",
@@ -4542,6 +5077,103 @@
             "format": "date-time"
           }
         }
+      },
+      "EnvironmentSerializerLight": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "api_key": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          },
+          "project": {
+            "description": "Changing the project selected will remove all previous Feature States for the previously associated projects Features that are related to this Environment. New default Feature States will be created for the new selected projects Features for this Environment.",
+            "type": "integer"
+          },
+          "minimum_change_request_approvals": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "maximum": 2147483647,
+            "minimum": -2147483648
+          },
+          "allow_client_traits": {
+            "description": "Allows clients using the client API key to set traits.",
+            "type": "boolean"
+          },
+          "banner_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255
+          },
+          "banner_colour": {
+            "description": "hex code for the banner colour",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 7
+          },
+          "hide_disabled_flags": {
+            "description": "If true will exclude flags from SDK which are disabled. NOTE: If set, this will override the project `hide_disabled_flags`",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "use_mv_v2_evaluation": {
+            "description": "To avoid breaking the API, we return this field as well.\n\nWarning: this will still mean that sending the `use_mv_v2_evaluation` field\n(e.g. in a PUT request) will not behave as expected but, since this is a minor\nissue, I think we can ignore.",
+            "type": "boolean",
+            "readOnly": true
+          },
+          "use_identity_composite_key_for_hashing": {
+            "description": "Enable this to have consistent multivariate and percentage split evaluations across all SDKs (in local and server side mode)",
+            "type": "boolean"
+          },
+          "hide_sensitive_data": {
+            "description": "If true, will hide sensitive data(e.g: traits, description etc) from the SDK endpoints",
+            "type": "boolean"
+          },
+          "use_v2_feature_versioning": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "use_identity_overrides_in_local_eval": {
+            "description": "When enabled, identity overrides will be included in the environment document",
+            "type": "boolean"
+          },
+          "is_creating": {
+            "description": "Attribute used to indicate when an environment is still being created (via clone for example)",
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "name",
+          "project"
+        ]
       },
       "EnvironmentSerializerWithMetadata": {
         "description": "Functionality for serializers that need to handle metadata",
@@ -6325,6 +6957,22 @@
           "IN"
         ]
       },
+      "OrganisationSerializerBasic": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "OrganisationSerializerFull": {
         "type": "object",
         "properties": {
@@ -6414,6 +7062,37 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "PaginatedAuditLogListList": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4",
+            "nullable": true
+          },
+          "previous": {
+            "type": "string",
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogList"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "results"
         ]
       },
       "PaginatedEnvironmentFeatureVersionList": {
