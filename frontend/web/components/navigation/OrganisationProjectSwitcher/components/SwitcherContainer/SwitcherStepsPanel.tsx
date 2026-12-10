@@ -31,19 +31,22 @@ const SwitcherStepsPanel: FC<SwitcherPanelProps> = ({
   if (step === 'organisations') {
     return (
       <div className='d-flex flex-column gap-1'>
-        <IconButton
-          autoFocus
-          variant='ghost'
-          size='small'
-          className='align-self-start'
-          aria-label='Back to projects'
-          onClick={() => setStep('projects')}
-        >
-          <Icon name='arrow-left' width={16} />
-        </IconButton>
+        <div className='d-flex align-items-center gap-1'>
+          <IconButton
+            autoFocus
+            variant='ghost'
+            size='small'
+            aria-label='Back to projects'
+            onClick={() => setStep('projects')}
+          >
+            <Icon name='arrow-left' width={16} />
+          </IconButton>
+          <BodyText weight='semibold'>{organisations.label}</BodyText>
+        </div>
         <SwitcherList
           {...organisations}
           asSheet
+          hideLabel
           onSelect={(organisation) => {
             pickOrganisation(organisation)
             setStep('projects')
