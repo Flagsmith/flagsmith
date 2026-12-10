@@ -133,7 +133,6 @@ const SwitcherList: FC<SwitcherListProps> = ({
             setSearch(e.target.value)
           }
           onKeyDown={(e) => enterList(e, rowsRef.current)}
-          // Lighter on desktop; the sheet keeps the full field for fingers
           size={asSheet ? 'small' : 'xSmall'}
           underline={!asSheet}
           placeholder={`Search ${itemName}`}
