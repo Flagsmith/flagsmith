@@ -286,6 +286,15 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding AI connect used',
     },
+    // On the features page. action: 'add_sdk' | 'hide' | 'show'.
+    'ONBOARDING_CONNECT_BANNER_ACTION': {
+      'category': 'Onboarding',
+      'event': 'Onboarding connect banner action',
+    },
+    'ONBOARDING_CONNECT_BANNER_VIEWED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding connect banner viewed',
+    },
     // tab: 'manual' | 'ai'.
     'ONBOARDING_CONNECT_TAB_SELECTED': {
       'category': 'Onboarding',

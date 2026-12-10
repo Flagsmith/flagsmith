@@ -20,6 +20,7 @@ import {
   FeaturesTableFilters,
   FeaturesSDKIntegration,
 } from './components'
+import ConnectBanner from './components/ConnectBanner'
 import { useDeepLinkedFeature } from './hooks/useDeepLinkedFeature'
 import { useFeatureFilters } from './hooks/useFeatureFilters'
 import { useRemoveFeatureWithToast } from './hooks/useRemoveFeatureWithToast'
@@ -393,6 +394,8 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
               projectId={projectId}
               title={pageTitle}
             />
+
+            <ConnectBanner key={environmentId} environmentKey={environmentId} />
 
             <FormGroup className='mb-4'>{renderFeaturesList()}</FormGroup>
 
