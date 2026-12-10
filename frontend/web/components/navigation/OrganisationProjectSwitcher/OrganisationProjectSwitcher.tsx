@@ -33,7 +33,7 @@ const OrganisationProjectSwitcher: FC<OrganisationProjectSwitcherProps> = ({
       id={linkId}
       data-test={linkId}
       to={to}
-      className='organisation-project-switcher__link d-none d-md-flex ps-2 py-1 rounded-md text-default'
+      className='organisation-project-switcher__link d-none d-md-flex px-2 py-1 rounded-md text-default'
     >
       <BodyText inline weight='semibold' className='text-truncate'>
         {label}
