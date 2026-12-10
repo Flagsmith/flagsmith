@@ -384,3 +384,30 @@ def test_api_key_user__get_organisation_role_with_non_admin_key__returns_user(
 
     # Returns None for other organisation
     assert user.get_organisation_role(organisation_two) is None
+
+
+def test_api_key_user__get_admin_organisations_with_admin_key__returns_associated_organisation(
+    admin_master_api_key_object: MasterAPIKey,
+    organisation: Organisation,
+) -> None:
+    # Given
+    user = APIKeyUser(admin_master_api_key_object)
+
+    # When
+    organisations = user.get_admin_organisations()
+
+    # Then
+    assert list(organisations) == [organisation]
+
+
+def test_api_key_user__get_admin_organisations_with_non_admin_key__returns_empty(
+    master_api_key_object: MasterAPIKey,
+) -> None:
+    # Given
+    user = APIKeyUser(master_api_key_object)
+
+    # When
+    organisations = user.get_admin_organisations()
+
+    # Then
+    assert list(organisations) == []
