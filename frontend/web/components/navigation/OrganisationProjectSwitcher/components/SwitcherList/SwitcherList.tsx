@@ -55,17 +55,17 @@ const SwitcherList: FC<SwitcherListProps> = ({
 }) => {
   const rowsRef = useRef<HTMLDivElement>(null)
   const [search, setSearch] = useState('')
-  const matches = filterByName(items, search)
+  // Phones skip it for short lists, which are quicker to scan. Loading counts
+  // as short, so it doesn't show and then go.
+  const hasSearch = !asSheet || (items?.length ?? 0) > 5
+  // A hidden search never filters
+  const matches = filterByName(items, hasSearch ? search : '')
   const state = listState({
     isError,
     isLoading,
     itemCount: items?.length ?? 0,
     matchCount: matches.length,
   })
-
-  // Phones skip it for short lists, which are quicker to scan. Loading counts
-  // as short, so it doesn't show and then go.
-  const hasSearch = !asSheet || (items?.length ?? 0) > 5
 
   const renderContent = () => {
     if (state === 'loading') {
