@@ -215,6 +215,13 @@ const OnboardingFlow: FC = () => {
         performance.now(),
       ),
     )
+    // Land on the features page, where the connect banner picks up from here.
+    if (projectId !== null && environmentKey) {
+      history.push(
+        `/project/${projectId}/environment/${environmentKey}/features`,
+      )
+      return
+    }
     history.push(
       organisationId !== null
         ? `/organisation/${organisationId}/projects`
