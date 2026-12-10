@@ -9,10 +9,6 @@ from users.models import FFAdminUser
 
 
 class UsageReportingState(models.Model):
-    """
-    End of the last window pushed successfully
-    """
-
     organisation = models.OneToOneField(
         Organisation, on_delete=models.CASCADE, related_name="usage_reporting_state"
     )
