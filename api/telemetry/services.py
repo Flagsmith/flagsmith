@@ -39,7 +39,7 @@ def push_usage_snapshots() -> None:
             try:
                 window_start = get_window_start(organisation, window_end)
                 if window_start >= window_end:
-                    logger.debug("snapshot.skipped", reason="empty_window")
+                    logger.warning("snapshot.skipped", reason="empty_window")
                     continue
 
                 post_usage_snapshot(
