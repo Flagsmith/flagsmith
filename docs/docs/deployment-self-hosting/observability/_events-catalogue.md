@@ -1051,7 +1051,7 @@ Attributes:
 ### `usage_reporting.snapshot.errored`
 
 Logged at `exception` from:
- - `api/telemetry/services.py:58`
+ - `api/telemetry/services.py:60`
 
 Attributes:
  - `reason`
@@ -1063,14 +1063,6 @@ Logged at `info` from:
 
 Attributes:
  - `status_code`
-
-### `usage_reporting.snapshot.skipped`
-
-Logged at `debug` from:
- - `api/telemetry/services.py:42`
-
-Attributes:
- - `reason`
 
 ### `warehouse.connection.connected`
 
