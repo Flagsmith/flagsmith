@@ -9832,6 +9832,7 @@ paths:
         - Master API Key: []
       tags:
         - mcp
+        - Audit
   '/api/v1/organisations/{organisation_pk}/audit/{id}/':
     get:
       operationId: get_organization_audit_log
@@ -9860,6 +9861,7 @@ paths:
         - Master API Key: []
       tags:
         - mcp
+        - Audit
   '/api/v1/organisations/{organisation_pk}/edge-proxy/keys/':
     get:
       operationId: api_v1_organisations_edge_proxy_keys_list
@@ -15001,6 +15003,7 @@ paths:
         - Master API Key: []
       tags:
         - mcp
+        - Audit
   '/api/v1/projects/{project_pk}/audit/{id}/':
     get:
       operationId: get_project_audit_log
@@ -15031,6 +15034,7 @@ paths:
         - Master API Key: []
       tags:
         - mcp
+        - Audit
   '/api/v1/projects/{project_pk}/change-requests/':
     get:
       operationId: list_project_change_requests
