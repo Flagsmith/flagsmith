@@ -205,6 +205,11 @@ class OrganisationAuditLogViewSet(_BaseAuditLogViewSet):
         )
 
 
+@extend_schema(
+    parameters=[
+        OpenApiParameter("project_pk", OpenApiTypes.INT, OpenApiParameter.PATH),
+    ],
+)
 @extend_schema_view(
     list=extend_schema(
         tags=["mcp", "Audit"],
