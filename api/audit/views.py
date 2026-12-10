@@ -170,7 +170,7 @@ class AllAuditLogViewSet(_BaseAuditLogViewSet):
 )
 @extend_schema_view(
     list=extend_schema(
-        tags=["mcp"],
+        tags=["mcp", "Audit"],
         operation_id="list_organization_audit_logs",
         description=(
             "Retrieves audit log entries for the organisation and its projects, "
@@ -178,7 +178,7 @@ class AllAuditLogViewSet(_BaseAuditLogViewSet):
         ),
     ),
     retrieve=extend_schema(
-        tags=["mcp"],
+        tags=["mcp", "Audit"],
         operation_id="get_organization_audit_log",
         description=(
             "Retrieves an organisation audit log entry, including the fields "
@@ -207,7 +207,7 @@ class OrganisationAuditLogViewSet(_BaseAuditLogViewSet):
 
 @extend_schema_view(
     list=extend_schema(
-        tags=["mcp"],
+        tags=["mcp", "Audit"],
         operation_id="list_project_audit_logs",
         description=(
             "Retrieves audit log entries for the project, newest first. "
@@ -215,7 +215,7 @@ class OrganisationAuditLogViewSet(_BaseAuditLogViewSet):
         ),
     ),
     retrieve=extend_schema(
-        tags=["mcp"],
+        tags=["mcp", "Audit"],
         operation_id="get_project_audit_log",
         description=(
             "Retrieves a project audit log entry, including the fields that "
