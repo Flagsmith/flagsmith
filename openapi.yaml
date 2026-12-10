@@ -9766,7 +9766,8 @@ paths:
         - Organisations
   '/api/v1/organisations/{organisation_pk}/audit/':
     get:
-      operationId: api_v1_organisations_audit_list
+      operationId: list_organization_audit_logs
+      description: 'Retrieves audit log entries for the organisation and its projects, newest first. Requires organisation admin.'
       parameters:
         - name: environments
           in: query
@@ -9830,10 +9831,11 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Audit
+        - mcp
   '/api/v1/organisations/{organisation_pk}/audit/{id}/':
     get:
-      operationId: api_v1_organisations_audit_retrieve
+      operationId: get_organization_audit_log
+      description: 'Retrieves an organisation audit log entry, including the fields that changed and their old and new values.'
       parameters:
         - name: id
           in: path
@@ -9857,7 +9859,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Audit
+        - mcp
   '/api/v1/organisations/{organisation_pk}/edge-proxy/keys/':
     get:
       operationId: api_v1_organisations_edge_proxy_keys_list
@@ -14931,7 +14933,8 @@ paths:
         - Projects
   '/api/v1/projects/{project_pk}/audit/':
     get:
-      operationId: api_v1_projects_audit_list
+      operationId: list_project_audit_logs
+      description: 'Retrieves audit log entries for the project, newest first. Requires the View audit log project permission.'
       parameters:
         - name: environments
           in: query
@@ -14997,10 +15000,11 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Audit
+        - mcp
   '/api/v1/projects/{project_pk}/audit/{id}/':
     get:
-      operationId: api_v1_projects_audit_retrieve
+      operationId: get_project_audit_log
+      description: 'Retrieves a project audit log entry, including the fields that changed and their old and new values.'
       parameters:
         - name: id
           in: path
@@ -15026,7 +15030,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Audit
+        - mcp
   '/api/v1/projects/{project_pk}/change-requests/':
     get:
       operationId: list_project_change_requests
