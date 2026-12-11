@@ -4,6 +4,11 @@
   flex-direction: column;
 }
 
+// Shrinks to the phone sheet, so its rows scroll there too
+.switcher-list--sheet {
+  min-height: 0;
+}
+
 // The rows scroll; the search and the create action stay in view
 .switcher-list__rows {
   flex: 1;

@@ -6,6 +6,7 @@ import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
 import SwitcherList from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherList'
 import { SwitcherPanelProps } from 'components/navigation/OrganisationProjectSwitcher/types'
+import './SwitcherStepsPanel.scss'
 
 const StepsCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   label,
@@ -30,7 +31,7 @@ const SwitcherStepsPanel: FC<SwitcherPanelProps> = ({
 
   if (step === 'organisations') {
     return (
-      <div className='d-flex flex-column gap-1'>
+      <div className='switcher-steps-panel d-flex flex-column gap-1'>
         <div className='d-flex align-items-center gap-1'>
           <IconButton
             autoFocus
@@ -63,7 +64,7 @@ const SwitcherStepsPanel: FC<SwitcherPanelProps> = ({
   }
 
   return (
-    <div className='d-flex flex-column gap-1'>
+    <div className='switcher-steps-panel d-flex flex-column gap-1'>
       <BareButton
         className='d-flex align-items-center gap-2 w-100 px-3 py-2 rounded-md bg-surface-subtle text-start'
         onClick={() => setStep('organisations')}

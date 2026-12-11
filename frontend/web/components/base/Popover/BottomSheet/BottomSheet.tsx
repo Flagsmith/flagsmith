@@ -84,7 +84,7 @@ const BottomSheet: FC<BottomSheetProps> = ({
                 <Icon name='close' width={20} />
               </IconButton>
             </div>
-            {children}
+            <div className='ds-bottom-sheet__body'>{children}</div>
           </div>
         </FloatingFocusManager>
       </FloatingOverlay>

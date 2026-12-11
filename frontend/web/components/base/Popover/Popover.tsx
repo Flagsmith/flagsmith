@@ -64,6 +64,9 @@ const Popover: FC<PopoverProps> = ({
     window.addEventListener('popstate', closeOnPop)
     return () => window.removeEventListener('popstate', closeOnPop)
   }, [])
+  // Crossing the phone breakpoint swaps the sheet for the panel, and the
+  // trigger it anchors to may be hidden on the other side
+  useEffect(() => setIsOpen(false), [asSheet])
 
   const { context, refs, x, y } = useFloating({
     middleware: [
