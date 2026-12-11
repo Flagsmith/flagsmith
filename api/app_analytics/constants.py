@@ -47,7 +47,6 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "unknown",
         "2.24.0",
         "2.24.1",
-    
     ],
     "flagsmith-elixir-sdk": [
         "unknown",
