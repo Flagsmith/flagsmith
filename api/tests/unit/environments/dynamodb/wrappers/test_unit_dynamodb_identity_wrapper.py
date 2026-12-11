@@ -965,3 +965,35 @@ def test_iter_items_by_composite_keys__keys_never_processed__skips_final_backoff
 
     # Then
     assert sleep_mock.call_count == BATCH_GET_ITEM_MAX_ATTEMPTS - 1
+
+
+def test_iter_items_by_composite_keys__keys_processed_on_retry__yields_documents(
+    dynamodb_identity_wrapper: DynamoIdentityWrapper,
+    mocker: MockerFixture,
+) -> None:
+    """
+    A key DynamoDB declines to read is retried, not reported as a missing document.
+    """
+    # Given
+    mocker.patch("environments.dynamodb.wrappers.identity_wrapper.sleep")
+    resource_mock = mocker.patch.object(
+        DynamoIdentityWrapper, "resource", new_callable=mocker.PropertyMock
+    ).return_value
+    document = {"composite_key": "api-key_user-1", "identifier": "user-1"}
+    resource_mock.batch_get_item.side_effect = [
+        {
+            "Responses": {},
+            "UnprocessedKeys": {
+                "flagsmith_identities": {"Keys": [{"composite_key": "api-key_user-1"}]}
+            },
+        },
+        {"Responses": {"flagsmith_identities": [document]}, "UnprocessedKeys": {}},
+    ]
+
+    # When
+    documents = list(
+        dynamodb_identity_wrapper.iter_items_by_composite_keys(["api-key_user-1"])
+    )
+
+    # Then
+    assert documents == [document]
