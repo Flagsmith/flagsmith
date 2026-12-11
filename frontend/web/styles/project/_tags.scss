@@ -63,20 +63,6 @@
     }
   }
 }
-.tag-list {
-  max-height: 230px;
-  overflow-y: auto;
-  user-select: none;
-  margin-right: -1.5rem;
-  padding-right: 1.5rem;
-
-  -moz-user-select: none;
-  -ms-user-select: none;
-  -webkit-user-select: none;
-  &:last-child {
-  }
-}
-
 .dark {
   .tag {
     border-color: transparent;
@@ -87,10 +73,4 @@
   width: 16px;
   height: 16px;
   border-radius: 8px;
-}
-
-.truncated-tag {
-  max-width: 100px;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }

@@ -1130,47 +1130,25 @@ export class E2EHelpers {
     await this.click('#show-create-feature-btn');
     await this.waitForElementVisible('#create-feature-modal');
 
-    // Click the "Add Tag" button to open tag interface
+    // Open the tag picker
     await this.page.waitForLoadState('networkidle');
-    const addTagButton = this.page.locator('button').filter({ hasText: 'Add Tag' });
+    const addTagButton = this.page.getByRole('button', { name: 'Add Tag', exact: true });
     await addTagButton.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
     await addTagButton.scrollIntoViewIfNeeded();
     await addTagButton.click();
 
-    // Wait for either the create tag modal or the "Add New Tag" button
-    const addNewTagButton = this.page.locator('button').filter({ hasText: 'Add New Tag' });
-    const tagLabelInput = this.page.locator(byId('tag-label'));
-
-    // Wait for one of them to appear
-    await Promise.race([
-      addNewTagButton.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {}),
-      tagLabelInput.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {})
-    ]);
-
-    // If "Add New Tag" button is visible, click it
-    const hasAddNewTagButton = await addNewTagButton.isVisible().catch(() => false);
-    if (hasAddNewTagButton) {
-      await addNewTagButton.click();
-    }
-
-    // Fill in tag details
-    await this.setText(byId('tag-label'), label);
-    await this.page.waitForTimeout(300);
-
-    // Click the first available color
-    const firstColor = this.page.locator('.tag--select').first();
-    await firstColor.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
-    await firstColor.click();
-    await this.page.waitForTimeout(300);
-
-    // Save the tag
-    const saveButton = this.page.locator('button').filter({ hasText: 'Save Tag' });
-    await saveButton.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
+    // Create it from the picker's form
+    const picker = this.page.getByRole('dialog', { name: 'Tags' });
+    await picker.getByRole('button', { name: 'New tag' }).click();
+    await picker.getByLabel('Name').fill(label);
+    await picker.getByRole('radio').first().click();
+    const saveButton = picker.getByRole('button', { name: 'Save Tag' });
     await expect(saveButton).toBeEnabled({ timeout: LONG_TIMEOUT });
     await saveButton.click();
-    await this.page.waitForTimeout(1000);
 
-    // Close the modals by clicking outside
+    // Saving goes back to the list, with the new tag in it
+    await picker.getByRole('checkbox', { name: label, exact: true }).waitFor({ timeout: LONG_TIMEOUT });
+    await this.page.keyboard.press('Escape');
     await this.closeModal();
   }
 
@@ -1189,49 +1167,19 @@ export class E2EHelpers {
       await this.page.waitForTimeout(500);
     }
 
-    // Click the "Add Tag" button to open tag selection
-    const addTagButton = this.page.locator('button').filter({ hasText: 'Add Tag' });
+    // Open the tag picker
+    const addTagButton = this.page.getByRole('button', { name: 'Add Tag', exact: true });
     await addTagButton.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
     await addTagButton.scrollIntoViewIfNeeded();
     await addTagButton.click();
 
-    // Wait for tag list to appear
-    const tagList = this.page.locator('.tag-list');
-    await tagList.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
-
-    // Find and click the tag using JavaScript to bypass visibility checks
-    await this.page.evaluate((label) => {
-      const tagList = document.querySelector('.tag-list');
-      if (!tagList) return false;
-
-      // Find the element containing the tag text
-      const elements = Array.from(tagList.querySelectorAll('*'));
-      const tagElement = elements.find(el =>
-        el.textContent?.trim() === label || el.textContent?.includes(label)
-      );
-
-      if (tagElement) {
-        // Scroll it into view within the container
-        tagElement.scrollIntoView({ block: 'center', behavior: 'auto' });
-
-        // Find the clickable parent (usually has cursor:pointer or is a checkbox)
-        let clickable = tagElement;
-        let current = tagElement;
-        while (current && current !== tagList) {
-          const style = window.getComputedStyle(current);
-          if (style.cursor === 'pointer' || current.tagName === 'INPUT') {
-            clickable = current;
-            break;
-          }
-          current = current.parentElement;
-        }
-
-        // Click it
-        clickable.click();
-        return true;
-      }
-      return false;
-    }, tagLabel);
+    // Tick the tag, then close the picker
+    const picker = this.page.getByRole('dialog', { name: 'Tags' });
+    const tag = picker.getByRole('checkbox', { name: tagLabel, exact: true });
+    await tag.click();
+    await expect(tag).toHaveAttribute('aria-checked', 'true');
+    await this.page.keyboard.press('Escape');
+    await expect(picker).toBeHidden();
   }
 
   // Archive a feature (must be called when feature modal is open)

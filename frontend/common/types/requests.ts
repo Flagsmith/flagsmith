@@ -369,7 +369,7 @@ export type Req = {
   }
   createTag: {
     projectId: number
-    tag: Omit<Tag, 'id' | 'project' | 'type' | 'is_system_tag' | 'is_permanent'>
+    tag: Omit<Tag, 'id' | 'project' | 'type' | 'is_system_tag'>
   }
   getSegment: { projectId: number; id: number }
   getSegmentMembers: PagedRequest<{

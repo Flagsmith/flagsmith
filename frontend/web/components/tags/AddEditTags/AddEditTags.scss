@@ -1,0 +1,45 @@
+@import '../../../styles/variables';
+@import '../../../styles/mixins/custom-scrollbar';
+
+// Fixed, so the panel keeps its size between the list and the form
+.tag-picker__panel {
+  width: 300px;
+}
+
+.tag-picker {
+  padding: 8px;
+
+  // The sheet pads itself
+  &--sheet {
+    padding: 0;
+  }
+}
+
+// Not .flex-column: its side margins narrow the column
+.tag-list {
+  flex-direction: column;
+}
+
+// The rows scroll; the search and the create action stay in view
+.tag-list__rows {
+  max-height: 280px;
+  // A styled scrollbar takes its own width, so it can't cover the edit buttons
+  @include customScroll();
+
+  .tag-picker--sheet & {
+    max-height: none;
+  }
+}
+
+// An edge, so dark colours still show on the dark theme
+.tag-option__dot {
+  box-shadow: 0 0 0 1px var(--color-border-strong);
+}
+
+.tag-colour {
+  padding: 2px;
+
+  &[aria-checked='true'] {
+    outline: 2px solid var(--color-border-action);
+  }
+}
