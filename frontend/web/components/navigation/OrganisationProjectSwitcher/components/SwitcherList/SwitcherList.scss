@@ -4,7 +4,7 @@
   flex-direction: column;
 }
 
-// Shrinks to the phone sheet with the steps panel
+// Shrinks to the phone sheet, so its rows scroll there too
 .switcher-list--sheet {
   min-height: 0;
 }
