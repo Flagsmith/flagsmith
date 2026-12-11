@@ -1,0 +1,4 @@
+// At least as wide as the field on desktop
+.ds-select__list {
+  min-width: var(--ds-popover-trigger-width, 200px);
+}

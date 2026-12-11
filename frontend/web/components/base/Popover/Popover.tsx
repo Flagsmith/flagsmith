@@ -16,6 +16,7 @@ import {
 } from '@floating-ui/react'
 import { useBreakpoint } from 'common/hooks/useBreakpoint'
 import BottomSheet from './BottomSheet'
+import showInTopLayer from './showInTopLayer'
 import './Popover.scss'
 
 export type PopoverTriggerProps = Record<string, unknown> & {
@@ -38,8 +39,8 @@ export type PopoverProps = {
   // A function gets close, and whether the panel is the phone sheet
   children: ReactNode | ((close: () => void, asSheet: boolean) => ReactNode)
   placement?: PopoverPlacement
-  // The phone sheet is always a dialog; a menu goes inside it
-  role?: 'dialog' | 'menu'
+  // The phone sheet is always a dialog; a menu or listbox goes inside it
+  role?: 'dialog' | 'menu' | 'listbox'
   // Applies to the desktop panel only; the phone sheet sizes itself.
   className?: string
 }
@@ -72,10 +73,14 @@ const Popover: FC<PopoverProps> = ({
       shift({ padding: WINDOW_PADDING }),
       // Caps the panel at the space left in the window; it scrolls past that.
       size({
-        apply({ availableHeight, elements }) {
+        apply({ availableHeight, elements, rects }) {
           elements.floating.style.setProperty(
             '--ds-popover-max-height',
             `${Math.max(0, availableHeight)}px`,
+          )
+          elements.floating.style.setProperty(
+            '--ds-popover-trigger-width',
+            `${rects.reference.width}px`,
           )
         },
         padding: WINDOW_PADDING,
@@ -87,6 +92,8 @@ const Popover: FC<PopoverProps> = ({
     },
     open: isOpen,
     placement,
+    // The top layer positions against the window
+    strategy: 'fixed',
     // Position with top/left so the CSS entry animation owns `transform`.
     transform: false,
     whileElementsMounted: autoUpdate,
@@ -135,7 +142,11 @@ const Popover: FC<PopoverProps> = ({
           <FloatingPortal>
             <FloatingFocusManager context={context} modal={false}>
               <div
-                ref={refs.setFloating}
+                ref={(node) => {
+                  refs.setFloating(node)
+                  showInTopLayer(node)
+                }}
+                popover='manual'
                 // Runtime position from Floating UI.
                 style={{
                   '--ds-popover-x': `${x}px`,
