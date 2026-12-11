@@ -153,6 +153,11 @@ if settings.WORKFLOWS_LOGIC_INSTALLED:  # pragma: no cover
     ]
 
 
-if settings.SERVE_FE_ASSETS:  # pragma: no cover
-    # add route to serve FE assets for any unrecognised paths
-    urlpatterns.append(re_path(r"^.*$", views.index, name="index"))
+handler404 = views.handler404
+
+if settings.SERVE_FE_ASSETS:
+    # Serve FE assets for unrecognised paths, excluding backend prefixes so
+    # unknown API, admin, and OAuth routes return 404 instead of index.html.
+    urlpatterns.append(
+        re_path(r"^(?!(?:api|admin|o)(?:/|$)).*$", views.index, name="index")
+    )
