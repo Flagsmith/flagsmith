@@ -1,7 +1,7 @@
 import { FC, ReactNode, useId } from 'react'
 import BareButton from 'components/base/forms/BareButton'
 import { useCloseDropdownMenu } from './DropdownMenuContext'
-import { ListItem, listItemClassName } from 'components/base/List'
+import { ListItem, listItemClassName, useListRow } from 'components/base/List'
 
 export type DropdownMenuItemProps = {
   // The label, with an optional icon first: <Icon name='copy' /> Copy
@@ -24,11 +24,13 @@ const DropdownMenuItem: FC<DropdownMenuItemProps> = ({
 }) => {
   const close = useCloseDropdownMenu()
   const id = useId()
+  const rowRef = useListRow()
   const isOption = selected !== undefined
   // aria-disabled keeps it focusable, so the description stays reachable.
   // Named by the label alone, so the description is read once
   return (
     <BareButton
+      ref={rowRef}
       className={listItemClassName({ destructive })}
       role={isOption ? 'menuitemradio' : 'menuitem'}
       aria-checked={isOption ? selected : undefined}
