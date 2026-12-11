@@ -133,6 +133,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "9.3.0",
         "9.4.0",
         "9.5.0",
+        "9.6.0",
     ],
     "flagsmith-php-sdk": [
         "unknown",
