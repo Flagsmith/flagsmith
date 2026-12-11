@@ -938,3 +938,30 @@ def test_iter_items_by_composite_keys__keys_never_processed__raises_expected(
     with pytest.raises(BatchGetItemAttemptsExhausted):
         list(dynamodb_identity_wrapper.iter_items_by_composite_keys(["api-key_x"]))
     assert resource_mock.batch_get_item.call_count == BATCH_GET_ITEM_MAX_ATTEMPTS
+
+
+def test_iter_items_by_composite_keys__keys_never_processed__skips_final_backoff(
+    dynamodb_identity_wrapper: DynamoIdentityWrapper,
+    mocker: MockerFixture,
+) -> None:
+    """
+    Backing off after the last attempt delays the error without a retry to wait for.
+    """
+    # Given
+    sleep_mock = mocker.patch("environments.dynamodb.wrappers.identity_wrapper.sleep")
+    resource_mock = mocker.patch.object(
+        DynamoIdentityWrapper, "resource", new_callable=mocker.PropertyMock
+    ).return_value
+    resource_mock.batch_get_item.return_value = {
+        "Responses": {},
+        "UnprocessedKeys": {
+            "flagsmith_identities": {"Keys": [{"composite_key": "api-key_x"}]}
+        },
+    }
+
+    # When
+    with pytest.raises(BatchGetItemAttemptsExhausted):
+        list(dynamodb_identity_wrapper.iter_items_by_composite_keys(["api-key_x"]))
+
+    # Then
+    assert sleep_mock.call_count == BATCH_GET_ITEM_MAX_ATTEMPTS - 1

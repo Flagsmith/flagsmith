@@ -123,7 +123,8 @@ class DynamoIdentityWrapper(BaseDynamoWrapper):
                 # throttled calls but not this partial success.
                 if not (request_items := response.get("UnprocessedKeys")):  # type: ignore[assignment]
                     break
-                sleep(uniform(0, 2**attempt * BATCH_GET_ITEM_BACKOFF_SECONDS))
+                if attempt + 1 < BATCH_GET_ITEM_MAX_ATTEMPTS:
+                    sleep(uniform(0, 2**attempt * BATCH_GET_ITEM_BACKOFF_SECONDS))
             else:
                 raise BatchGetItemAttemptsExhausted(table_name)
 
