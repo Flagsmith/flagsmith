@@ -1,5 +1,3 @@
-from enum import Enum
-
 from organisations.subscriptions.constants import CHARGEBEE
 from organisations.subscriptions.metadata import BaseSubscriptionMetadata
 
@@ -14,8 +12,3 @@ class ChargebeeObjMetadata(BaseSubscriptionMetadata):
         return ChargebeeObjMetadata(
             **{k: v * other if v else v for k, v in self.__dict__.items()}
         )
-
-
-class ChargebeeItem(Enum):
-    PLAN = "Plan"
-    ADDON = "Addon"

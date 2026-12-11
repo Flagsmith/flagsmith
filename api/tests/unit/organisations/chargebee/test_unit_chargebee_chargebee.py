@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 import pytest
 from chargebee import APIError  # type: ignore[import-untyped]
@@ -43,6 +44,9 @@ from organisations.subscriptions.exceptions import (
     UpgradeAPIUsagePaymentFailure,
     UpgradeSeatsError,
 )
+
+if TYPE_CHECKING:
+    from tests.unit.organisations.chargebee.conftest import ChargebeeCacheMocker
 
 
 class MockChargeBeePlanResponse:
@@ -380,6 +384,37 @@ def test_extract_subscription_metadata__empty_addon_list__returns_plan_metadata_
     assert subscription_metadata.api_calls == chargebee_object_metadata.api_calls
     assert subscription_metadata.projects == chargebee_object_metadata.projects
     assert subscription_metadata.chargebee_email == customer_email
+
+
+def test_extract_subscription_metadata__plan_without_audit_log_limit__stays_unlimited(
+    chargebee_cache_mocker: "ChargebeeCacheMocker",
+) -> None:
+    # Given
+    plan_id = "plan-id"
+    addon_id = "addon-id"
+    customer_email = "test@example.com"
+
+    chargebee_cache_mocker(
+        {plan_id: ChargebeeObjMetadata(seats=10, audit_log_visibility_days="")},
+        {addon_id: ChargebeeObjMetadata(seats=1, audit_log_visibility_days=14)},
+    )
+
+    subscription = {
+        "status": "active",
+        "id": "subscription-id",
+        "plan_id": plan_id,
+        "addons": [{"id": addon_id, "quantity": 2}],
+    }
+
+    # When
+    subscription_metadata = extract_subscription_metadata(
+        subscription,
+        customer_email,
+    )
+
+    # Then
+    assert subscription_metadata.seats == 12
+    assert subscription_metadata.audit_log_visibility_days is None
 
 
 def test_get_subscription_metadata_from_id__valid_subscription_with_addons__returns_metadata(

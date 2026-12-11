@@ -801,6 +801,62 @@ def test_chargebee_webhook__active_or_trial_subscription__updates_cache(
     assert subscription_cache.allowed_seats == seats
 
 
+def test_chargebee_webhook__plan_without_visibility_limits__stores_no_limit(
+    staff_user: FFAdminUser,
+    staff_client: APIClient,
+    subscription: Subscription,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    plan_id = "plan-id"
+    mocked_chargebee_cache = mocker.patch(
+        "organisations.chargebee.chargebee.ChargebeeCache", autospec=True
+    )
+    mocked_chargebee_cache.return_value.plans = {
+        plan_id: ChargebeeObjMetadata(
+            seats=10,
+            api_calls=1000000,
+            projects="",
+            audit_log_visibility_days="",
+            feature_history_visibility_days="",
+        )
+    }
+    mocked_chargebee_cache.return_value.addons = {}
+
+    subscription.subscription_id = "subscription-id"
+    subscription.plan = plan_id
+    subscription.save()
+    data = {
+        "content": {
+            "subscription": {
+                "status": "active",
+                "id": subscription.subscription_id,
+                "plan_id": plan_id,
+            },
+            "customer": {"email": staff_user.email},
+        }
+    }
+
+    # When
+    response = staff_client.post(
+        reverse("api-v1:chargebee-webhook"),
+        data=json.dumps(data),
+        content_type="application/json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+
+    subscription_cache = OrganisationSubscriptionInformationCache.objects.get(
+        organisation=subscription.organisation
+    )
+    assert subscription_cache.allowed_seats == 10
+    assert subscription_cache.allowed_30d_api_calls == 1000000
+    assert subscription_cache.allowed_projects is None
+    assert subscription_cache.audit_log_visibility_days is None
+    assert subscription_cache.feature_history_visibility_days is None
+
+
 @mock.patch("organisations.models.cancel_chargebee_subscription")
 def test_chargebee_webhook__non_renewing_subscription__sets_cancellation_date_and_sends_alert(
     mocked_cancel_chargebee_subscription: MagicMock,

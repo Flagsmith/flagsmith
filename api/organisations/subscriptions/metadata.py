@@ -2,6 +2,8 @@ import typing
 
 from features.versioning.constants import DEFAULT_VERSION_LIMIT_DAYS
 
+NO_LIMIT_VALUES = frozenset({"", "unlimited"})
+
 
 class BaseSubscriptionMetadata:
     payment_source = None
@@ -10,18 +12,24 @@ class BaseSubscriptionMetadata:
         self,
         seats: int = 0,
         api_calls: int = 0,
-        projects: None | int = None,
+        projects: None | int | str = None,
         chargebee_email: None | str = None,
-        audit_log_visibility_days: int | None = 0,
-        feature_history_visibility_days: int | None = DEFAULT_VERSION_LIMIT_DAYS,
+        audit_log_visibility_days: int | str | None = 0,
+        feature_history_visibility_days: (
+            int | str | None
+        ) = DEFAULT_VERSION_LIMIT_DAYS,
         **kwargs,  # allows for extra unknown attrs from CB json metadata
     ) -> None:
         self.seats = seats
         self.api_calls = api_calls
-        self.projects = projects
+        self.projects = _parse_nullable_limit_attribute(projects)
         self.chargebee_email = chargebee_email
-        self.audit_log_visibility_days = audit_log_visibility_days
-        self.feature_history_visibility_days = feature_history_visibility_days
+        self.audit_log_visibility_days = _parse_nullable_limit_attribute(
+            audit_log_visibility_days
+        )
+        self.feature_history_visibility_days = _parse_nullable_limit_attribute(
+            feature_history_visibility_days
+        )
 
     def __add__(self, other: "BaseSubscriptionMetadata"):  # type: ignore[no-untyped-def]
         if self.payment_source != other.payment_source:
@@ -79,6 +87,17 @@ class BaseSubscriptionMetadata:
             and self.feature_history_visibility_days
             == other.feature_history_visibility_days
         )
+
+
+def _parse_nullable_limit_attribute(value: int | str | None) -> int | None:
+    """
+    Parse a limit attribute where None implies no limit (and hence is the maximum
+    value). Billing metadata cannot always express None, so an empty or "unlimited"
+    value means no limit, and a numeric string is read as a number.
+    """
+    if isinstance(value, str) and value.strip().lower() in NO_LIMIT_VALUES:
+        return None
+    return None if value is None else int(value)
 
 
 def _add_nullable_limit_attributes(

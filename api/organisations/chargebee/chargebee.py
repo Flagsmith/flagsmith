@@ -160,7 +160,7 @@ def extract_subscription_metadata(
     customer_email: str,
 ) -> ChargebeeObjMetadata:
     chargebee_addons = chargebee_subscription.get("addons", [])
-    chargebee_cache = ChargebeeCache()  # type: ignore[no-untyped-call]
+    chargebee_cache = ChargebeeCache()
     subscription_metadata: ChargebeeObjMetadata = chargebee_cache.plans[
         chargebee_subscription["plan_id"]
     ]
