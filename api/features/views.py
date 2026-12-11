@@ -334,6 +334,7 @@ class FeatureViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
                 environment=self.environment,
                 additional_filters=feature_states_query,
                 additional_select_related_args=["feature_state_value", "feature"],
+                additional_prefetch_related_args=["multivariate_feature_state_values"],
             )
             self._feature_states = {fs.feature_id: fs for fs in feature_states}
 
@@ -347,6 +348,9 @@ class FeatureViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
                     environment=self.environment,
                     additional_filters=segment_query,
                     additional_select_related_args=["feature_state_value", "feature"],
+                    additional_prefetch_related_args=[
+                        "multivariate_feature_state_values"
+                    ],
                 )
                 self._segment_feature_states = {
                     fs.feature_id: fs for fs in segment_feature_states
