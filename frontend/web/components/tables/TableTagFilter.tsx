@@ -13,6 +13,8 @@ import {
   isSpecialFilterItemVisible,
   isTagMatchingFilter,
 } from './tagFilterHelpers'
+import InlinePillToggle from 'components/base/forms/InlinePillToggle'
+import { TAG_STRATEGY_OPTIONS } from 'components/tags/tagStrategyOptions'
 
 type TableFilterType = {
   projectId: number
@@ -85,31 +87,12 @@ const TableTagFilter: FC<TableFilterType> = ({
       >
         <div className='d-flex flex-column mx-0 py-0'>
           <div className='px-3 pt-2'>
-            <Select
-              size='select-xxsm'
-              styles={{
-                control: (base) => ({
-                  ...base,
-                  height: 18,
-                }),
-              }}
-              onChange={(v) => {
-                if (v) onChangeStrategy(v.value)
-              }}
-              value={{
-                label: tagStrategy === 'INTERSECTION' ? 'Has all' : 'Has some',
-                value: tagStrategy,
-              }}
-              options={[
-                {
-                  label: 'Has all',
-                  value: 'INTERSECTION',
-                },
-                {
-                  label: 'Has some',
-                  value: 'UNION',
-                },
-              ]}
+            <InlinePillToggle
+              aria-label='Match tags'
+              size='small'
+              options={TAG_STRATEGY_OPTIONS}
+              value={tagStrategy}
+              onChange={onChangeStrategy}
             />
           </div>
           <div className='px-3 my-2'>

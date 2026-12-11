@@ -108,9 +108,7 @@
     background-color:$pill-bg;
     border-radius: $border-radius-xlg;
     display: inline-block;
-    button,
-    button.btn,
-    button.btn-primary {
+    .btn-tab {
       padding: 0px 16px;
       margin: 4px;
       border-radius: $border-radius-lg;

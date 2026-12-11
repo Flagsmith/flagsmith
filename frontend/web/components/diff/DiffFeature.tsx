@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from 'react'
+import React, { FC, useEffect, useId, useState } from 'react'
 import {
   FeatureConflict,
   FeatureStateWithConflict,
@@ -23,6 +23,7 @@ import WarningMessage from 'components/WarningMessage'
 import { Link } from 'react-router-dom'
 import Banner from 'components/base/Banner'
 import DependencyChangesTable from 'components/feature-dependencies/DependencyChangesTable'
+import InlinePillToggle from 'components/base/forms/InlinePillToggle'
 
 type FeatureDiffType = {
   oldState: FeatureStateWithConflict[]
@@ -73,6 +74,7 @@ const DiffFeature: FC<FeatureDiffType> = ({
   const { conflict: valueConflict, totalChanges } = diff
   const [value, setValue] = useState(0)
   const [viewMode, setViewMode] = useState<ViewMode>('combined')
+  const viewLabelId = useId()
 
   const { data: segments } = useGetSegmentsQuery({
     include_feature_specific: true,
@@ -112,12 +114,11 @@ const DiffFeature: FC<FeatureDiffType> = ({
   }, [firstChangedTab])
   const hideValue =
     !totalChanges && (diff.newValue === null || diff.newValue === undefined)
-  const viewOptions = [
+  const viewOptions: { label: string; value: ViewMode }[] = [
     { label: 'Combined Diff', value: 'combined' },
     { label: newEnvName || 'New Value', value: 'new' },
     { label: oldEnvName || 'Old Value', value: 'old' },
   ]
-  const selectedOption = viewOptions.find((v) => v.value === viewMode)
   return (
     <div>
       {!feature ? (
@@ -151,15 +152,13 @@ const DiffFeature: FC<FeatureDiffType> = ({
             value={value}
             cta={
               <div className='d-flex align-items-center gap-2'>
-                <label className='mb-0'>View</label>
-                <div style={{ width: 150 }}>
-                  <Select
-                    size='select-xsm'
-                    value={selectedOption}
-                    options={viewOptions}
-                    onChange={(option) => setViewMode(option.value as ViewMode)}
-                  />
-                </div>
+                <span id={viewLabelId}>View</span>
+                <InlinePillToggle
+                  aria-labelledby={viewLabelId}
+                  options={viewOptions}
+                  value={viewMode}
+                  onChange={setViewMode}
+                />
               </div>
             }
           >

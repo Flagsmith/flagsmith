@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
-import Input from 'components/base/forms/Input'
 
 import Utils from 'common/utils/utils'
 import { TIME_UNIT_OPTIONS, TimeUnit } from './constants'
 import moment from 'moment'
 import InputGroup from 'components/base/forms/InputGroup'
+import InlinePillToggle from 'components/base/forms/InlinePillToggle'
 
 type TimeUnitType = (typeof TimeUnit)[keyof typeof TimeUnit]
 
@@ -64,7 +64,7 @@ const TimeIntervalInput: React.FC<TimeIntervalInputProps> = ({
   }, [interval])
 
   return (
-    <Row className={`${className} gap-2 align-items-end`}>
+    <div className={`${className} d-grid gap-2`}>
       <InputGroup
         title={title}
         value={`${amountOfTime}`}
@@ -82,19 +82,16 @@ const TimeIntervalInput: React.FC<TimeIntervalInputProps> = ({
         }}
         type='number'
         placeholder='Amount of time'
-        className='flex-1 mb-0 flex'
+        className='mb-0'
       />
 
-      <div className='w-50'>
-        <Select
-          value={Utils.toSelectedValue(selectedTimeUnit, TIME_UNIT_OPTIONS)}
-          options={TIME_UNIT_OPTIONS}
-          onChange={(option: { value: string; label: string }) =>
-            handleChange(amountOfTime, option.value as TimeUnit)
-          }
-        />
-      </div>
-    </Row>
+      <InlinePillToggle
+        aria-label='Time unit'
+        options={TIME_UNIT_OPTIONS}
+        value={selectedTimeUnit}
+        onChange={(unit) => handleChange(amountOfTime, unit)}
+      />
+    </div>
   )
 }
 
