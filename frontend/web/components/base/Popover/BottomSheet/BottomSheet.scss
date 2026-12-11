@@ -12,8 +12,8 @@
   max-height: 80vh;
   max-height: 80dvh;
   overflow-y: auto;
-  // Content scrolls as a whole; a child with min-height: 0 shrinks to fit
-  // instead, so it can keep parts of itself in view, as in .ds-popover
+  // A child with min-height: 0 shrinks to fit, so it can keep parts of
+  // itself in view, as in .ds-popover
   display: flex;
   flex-direction: column;
   padding: 8px 12px calc(16px + env(safe-area-inset-bottom));
