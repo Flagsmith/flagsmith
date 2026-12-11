@@ -9,8 +9,12 @@
 .tag-picker {
   padding: 8px;
 
-  // The sheet pads itself
+  // The sheet pads itself. It shrinks to the sheet, so the search and the
+  // create action stay in view and only the rows scroll
   &--sheet {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     padding: 0;
   }
 }
@@ -21,12 +25,18 @@
 }
 
 // The rows scroll; the search and the create action stay in view
+.tag-picker--sheet .tag-list {
+  min-height: 0;
+}
+
 .tag-list__rows {
   max-height: 280px;
   // A styled scrollbar takes its own width, so it can't cover the edit buttons
   @include customScroll();
 
   .tag-picker--sheet & {
+    flex: 1;
+    min-height: 0;
     max-height: none;
   }
 }

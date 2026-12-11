@@ -46,7 +46,7 @@ const AddEditTags: FC<AddEditTagsProps> = ({
 
   return (
     // The button comes first, so the chips added after it don't move the panel
-    <Row className='inline-tags mt-2'>
+    <Row className='inline-tags mt-2 gap-2'>
       {!readOnly && (
         <Popover
           aria-label='Tags'

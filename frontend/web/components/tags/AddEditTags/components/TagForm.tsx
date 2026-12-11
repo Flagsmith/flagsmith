@@ -8,8 +8,7 @@ import {
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
 import Banner from 'components/base/Banner'
-import { BodyText } from 'components/base/typography'
-import Switch from 'components/Switch'
+import SettingRow from 'components/SettingRow'
 import { findTagByLabel } from 'components/tags/AddEditTags/utils/tagSearch'
 import TagColours from './TagColours'
 import TagFormHeader from './TagFormHeader'
@@ -96,17 +95,12 @@ const TagForm: FC<TagFormProps> = ({
         }
       />
       <TagColours value={color} onChange={setColor} />
-      <label className='d-flex align-items-start gap-2 mb-0'>
-        <Switch checked={isPermanent} onChange={setIsPermanent} />
-        <span>
-          <BodyText inline weight='semibold'>
-            Permanent
-          </BodyText>
-          <BodyText size='sm' muted>
-            Flags with this tag are never marked stale and can’t be deleted.
-          </BodyText>
-        </span>
-      </label>
+      <SettingRow
+        title='Permanent'
+        description='Flags with this tag are never marked stale and can’t be deleted.'
+        checked={isPermanent}
+        onChange={setIsPermanent}
+      />
       {(create.isError || update.isError) && (
         <Banner type='error'>Couldn’t save the tag. Try again.</Banner>
       )}
