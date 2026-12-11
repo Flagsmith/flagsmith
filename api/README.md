@@ -37,6 +37,8 @@ We enforce the `test_{subject}__{condition}__{expected outcome}` template for te
 
 We use the Given When Then structure in all our tests.
 
+In API tests, call endpoints by their literal URL, e.g. `f"/api/v1/projects/{project.id}/features/"`, rather than using `reverse()`, and pass request payloads inline. This keeps the public route and request data explicit and makes tests easier to read.
+
 ### Code guidelines: metrics
 
 The Flagsmith backend exports Prometheus metrics. When planning a feature, consider which metrics should cover it — counters for domain events, histograms for latency or sizes, gauges for cardinalities. See [documentation for existing metrics](https://docs.flagsmith.com/deployment-self-hosting/observability/metrics). Metrics code is hosted in `metrics.py` modules.
