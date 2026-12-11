@@ -84,8 +84,7 @@ class Command(BaseCommand):
             ):
                 deleted_count += 1
             else:
-                # The override was rewritten between being read and being
-                # deleted, so it is no longer the stale document we identified.
+                # The override was rewritten, so it is not the one classified.
                 skipped_count += 1
                 log.info(
                     "identity_override.delete_skipped",

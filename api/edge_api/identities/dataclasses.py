@@ -9,8 +9,7 @@ class OrphanedIdentityOverrideReason(Enum):
 
     # No identity document exists for the identifier any more.
     IDENTITY_DELETED = "identity_deleted"
-    # The identifier exists, but as a different identity than the one the
-    # override was written against, so the override can never be reached.
+    # The identifier resolves to a different identity than the override names.
     IDENTITY_UUID_CHANGED = "identity_uuid_changed"
     # The identity is the same one, but no longer overrides this feature.
     OVERRIDE_REMOVED = "override_removed"

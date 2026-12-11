@@ -117,11 +117,8 @@ class DynamoIdentityWrapper(BaseDynamoWrapper):
             for attempt in range(BATCH_GET_ITEM_MAX_ATTEMPTS):
                 response = self.resource.batch_get_item(RequestItems=request_items)
                 yield from response["Responses"].get(table_name, [])
-                # DynamoDB returns keys it declined to read — e.g. under
-                # throttling, or when the response would exceed 16MB — and
-                # expects them to be retried with backoff. boto3 retries
-                # throttled calls but not this partial success.
-                if not (request_items := response.get("UnprocessedKeys")):  # type: ignore[assignment]
+                # boto3 retries throttled calls, not keys DynamoDB declined.
+                if not (request_items := response.get("UnprocessedKeys")):  # type: ignore[assignment]  # the response's key type is not the request's
                     break
                 if attempt + 1 < BATCH_GET_ITEM_MAX_ATTEMPTS:
                     sleep(uniform(0, 2**attempt * BATCH_GET_ITEM_BACKOFF_SECONDS))

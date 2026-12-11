@@ -21,9 +21,7 @@ if typing.TYPE_CHECKING:
 
 ddb_environment_v2_wrapper = DynamoEnvironmentV2Wrapper()
 
-# Override documents read per identity lookup round. Overrides are keyed by
-# feature then identity, so an identity overriding several features is looked up
-# once per group it appears in — a read cost traded for bounded memory.
+# Overrides are keyed by feature, so an identity is looked up once per group.
 ORPHANED_OVERRIDE_GROUP_SIZE = 500
 
 
@@ -89,8 +87,7 @@ def iter_orphaned_identity_overrides(
             ],
         )
     )
-    # Overrides are read in bounded groups: an environment's are unbounded, and
-    # holding them all would scale this command's memory with the environment.
+    # An environment's overrides are unbounded, so they are read in groups.
     for override_document_group in batched(
         override_documents,
         size=ORPHANED_OVERRIDE_GROUP_SIZE,
@@ -111,8 +108,7 @@ def iter_orphaned_identity_overrides(
             for identity_document in EdgeIdentity.dynamo_wrapper.iter_items_by_composite_keys(
                 identifiers_by_composite_key,
                 projection_expression="composite_key,identity_uuid,identity_features",
-                # An identity missing from an eventually consistent read would
-                # be classified as deleted, and its live overrides removed.
+                # A lagging read would classify a live identity as deleted.
                 consistent_read=True,
             )
         }

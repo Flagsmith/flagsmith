@@ -55,7 +55,7 @@ def _put_identity_override(
         )
     )
     table.put_item(Item=document)
-    return document["document_key"]  # type: ignore[return-value]
+    return str(document["document_key"])
 
 
 def _put_identity(
@@ -240,8 +240,11 @@ def test_delete_orphaned_identity_overrides__override_recreated__leaves_it_alone
     mocker: MockerFixture,
     log: StructuredLogCapture,
 ) -> None:
-    # Given - every delete loses the condition, as it would if the override had
-    # been recreated between being read and being deleted
+    """
+    A delete that loses its condition leaves the override in place, as it would
+    were the override recreated between being read and being deleted.
+    """
+    # Given
     mocker.patch(
         "edge_api.management.commands.delete_orphaned_identity_overrides"
         ".delete_orphaned_identity_override",
@@ -312,8 +315,7 @@ def test_delete_orphaned_identity_overrides__override_recreated__skips_deletion(
         flagsmith_environments_v2_table, environment, document_key
     )
 
-    # When - the identity re-adds the override, which writes a new feature state
-    # to the same document
+    # When
     _put_identity_override(
         flagsmith_environments_v2_table,
         environment,
@@ -349,8 +351,7 @@ def test_delete_orphaned_identity_overrides__overrides_span_groups__deletes_all(
     Overrides are keyed by feature then identity, so one identity's overrides
     can fall into different groups and be looked up more than once.
     """
-    # Given - an identity with overrides on two features, and one override read
-    # per group, so the two land in separate groups
+    # Given
     mocker.patch(
         "edge_api.identities.edge_identity_service.ORPHANED_OVERRIDE_GROUP_SIZE", 1
     )
