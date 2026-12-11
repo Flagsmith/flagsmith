@@ -24,9 +24,8 @@
     padding: 0 0 8px 12px;
   }
 
-  // Scrolls under the header, so the title and close stay in view. A child
-  // with min-height: 0 shrinks to fit, so it can keep parts of itself in
-  // view too, as in .ds-popover
+  // A child with min-height: 0 shrinks to fit, so it can keep parts of
+  // itself in view, as in .ds-popover
   &__body {
     display: flex;
     flex-direction: column;
