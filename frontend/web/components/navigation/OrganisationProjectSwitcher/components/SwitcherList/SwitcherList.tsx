@@ -1,10 +1,11 @@
-import { FC, ReactNode, useRef, useState } from 'react'
+import { FC, ReactNode, useState } from 'react'
 import classNames from 'classnames'
 import Input from 'components/base/forms/Input'
 import { BodyText } from 'components/base/typography'
 import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
+import { useListRows } from 'components/base/List'
 import { enterList } from 'components/base/List/listFocus'
 import SwitcherOptions, {
   SwitcherListItem,
@@ -53,7 +54,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
   onSelect,
   selectedId,
 }) => {
-  const rowsRef = useRef<HTMLDivElement>(null)
+  const rows = useListRows()
   const [search, setSearch] = useState('')
   // Phones skip it for short lists, which are quicker to scan. Loading counts
   // as short, so it doesn't show and then go.
@@ -114,6 +115,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
         selectedId={selectedId}
         onSelect={onSelect}
         asSheet={asSheet}
+        rows={rows}
       />
     )
   }
@@ -132,7 +134,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
           onChange={(e: { target: { value: string } }) =>
             setSearch(e.target.value)
           }
-          onKeyDown={(e) => enterList(e, rowsRef.current)}
+          onKeyDown={(e) => enterList(e, rows)}
           size={asSheet ? 'small' : 'xSmall'}
           underline={!asSheet}
           placeholder={`Search ${itemName}`}
@@ -149,10 +151,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
           {label}
         </BodyText>
       )}
-      <div
-        ref={rowsRef}
-        className='switcher-list__rows d-flex gap-1 overflow-y-auto'
-      >
+      <div className='switcher-list__rows d-flex gap-1 overflow-y-auto'>
         {renderContent()}
       </div>
       {footer}
