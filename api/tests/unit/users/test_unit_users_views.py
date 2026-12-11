@@ -523,6 +523,92 @@ def test_add_users_to_group__user_already_in_group__not_duplicated(
     assert staff_user in group.users.all() and group.users.count() == 1
 
 
+def test_add_users_to_group__mixed_org_and_foreign_users__returns_400_with_missing_id(
+    staff_user: FFAdminUser,
+    organisation: Organisation,
+    admin_client_new: APIClient,
+) -> None:
+    # Given
+    another_organisation = Organisation.objects.create(name="Another organisation")
+    another_user = FFAdminUser.objects.create(email="anotheruser@anotherorg.com")
+    another_user.add_organisation(another_organisation, role=OrganisationRole.USER)
+    group = UserPermissionGroup.objects.create(
+        name="Test Group", organisation=organisation
+    )
+    url = reverse(
+        "api-v1:organisations:organisation-groups-add-users",
+        args=[organisation.id, group.id],
+    )
+    data = {"user_ids": [staff_user.id, another_user.id]}
+
+    # When
+    response = admin_client_new.post(
+        url, data=json.dumps(data), content_type="application/json"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {
+        "detail": f"Users {another_user.id} do not exist in this organisation"
+    }
+    assert staff_user not in group.users.all()
+
+
+def test_add_users_to_group__duplicate_user_ids__adds_user_once(
+    staff_user: FFAdminUser,
+    organisation: Organisation,
+    admin_client_new: APIClient,
+) -> None:
+    # Given
+    group = UserPermissionGroup.objects.create(
+        name="Test Group", organisation=organisation
+    )
+    url = reverse(
+        "api-v1:organisations:organisation-groups-add-users",
+        args=[organisation.id, group.id],
+    )
+    data = {"user_ids": [staff_user.id, staff_user.id]}
+
+    # When
+    response = admin_client_new.post(
+        url, data=json.dumps(data), content_type="application/json"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert staff_user in group.users.all() and group.users.count() == 1
+
+
+def test_add_users_to_group__string_user_ids_with_foreign_user__returns_400_with_only_missing_id(
+    staff_user: FFAdminUser,
+    organisation: Organisation,
+    admin_client_new: APIClient,
+) -> None:
+    # Given
+    another_organisation = Organisation.objects.create(name="Another organisation")
+    another_user = FFAdminUser.objects.create(email="anotheruser@anotherorg.com")
+    another_user.add_organisation(another_organisation, role=OrganisationRole.USER)
+    group = UserPermissionGroup.objects.create(
+        name="Test Group", organisation=organisation
+    )
+    url = reverse(
+        "api-v1:organisations:organisation-groups-add-users",
+        args=[organisation.id, group.id],
+    )
+    data = {"user_ids": [str(staff_user.id), str(another_user.id)]}
+
+    # When
+    response = admin_client_new.post(
+        url, data=json.dumps(data), content_type="application/json"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {
+        "detail": f"Users {another_user.id} do not exist in this organisation"
+    }
+
+
 def test_remove_users_from_group__one_of_two_users__only_specified_user_removed(
     staff_user: FFAdminUser,
     organisation: Organisation,
