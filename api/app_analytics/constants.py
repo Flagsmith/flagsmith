@@ -191,7 +191,6 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "3.4.0",
         "3.5.0",
         "3.5.1",
-    
     ],
     "flagsmith-swift-ios-sdk": [
         "unknown",
