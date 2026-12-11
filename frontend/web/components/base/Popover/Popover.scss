@@ -30,8 +30,26 @@
     transform-origin: bottom right;
   }
 
+  // Leaves the way it came in; it can't be used while it goes
+  &--closing {
+    pointer-events: none;
+    animation: ds-popover-out var(--duration-fast) var(--easing-exit) forwards;
+  }
+
+  // Set while its height eases to new content
+  &[data-resizing] {
+    overflow: hidden;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+@keyframes ds-popover-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
   }
 }
 
