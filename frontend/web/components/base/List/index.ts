@@ -1,4 +1,4 @@
 export { default } from './List'
 export { default as ListItem, listItemClassName } from './ListItem'
-export { useListRow, useListRows } from './listRows'
-export type { ListRows } from './listRows'
+export { default as ListScope } from './ListScope'
+export { useListRow } from './listRows'

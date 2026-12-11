@@ -2,7 +2,6 @@ import { FC, useId } from 'react'
 import BareButton from 'components/base/forms/BareButton'
 import List, {
   ListItem,
-  ListRows,
   listItemClassName,
   useListRow,
 } from 'components/base/List'
@@ -42,8 +41,6 @@ type SwitcherOptionsProps = {
   selectedId: number | undefined
   onSelect: (item: SwitcherListItem) => void
   asSheet: boolean
-  // Shared with the search field, which moves focus into the list
-  rows: ListRows
 }
 
 const SwitcherOptions: FC<SwitcherOptionsProps> = ({
@@ -51,12 +48,11 @@ const SwitcherOptions: FC<SwitcherOptionsProps> = ({
   items,
   label,
   onSelect,
-  rows,
   selectedId,
 }) => {
   const id = useId()
   return (
-    <List asSheet={asSheet} role='listbox' aria-label={label} rows={rows}>
+    <List asSheet={asSheet} role='listbox' aria-label={label}>
       {items.map((item) => (
         <SwitcherOption
           key={item.id}

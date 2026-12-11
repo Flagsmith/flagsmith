@@ -5,8 +5,7 @@ import { BodyText } from 'components/base/typography'
 import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
-import { useListRows } from 'components/base/List'
-import { enterList } from 'components/base/List/listFocus'
+import { ListScope } from 'components/base/List'
 import SwitcherOptions, {
   SwitcherListItem,
 } from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherOptions'
@@ -54,7 +53,6 @@ const SwitcherList: FC<SwitcherListProps> = ({
   onSelect,
   selectedId,
 }) => {
-  const rows = useListRows()
   const [search, setSearch] = useState('')
   // Phones skip it for short lists, which are quicker to scan. Loading counts
   // as short, so it doesn't show and then go.
@@ -115,13 +113,12 @@ const SwitcherList: FC<SwitcherListProps> = ({
         selectedId={selectedId}
         onSelect={onSelect}
         asSheet={asSheet}
-        rows={rows}
       />
     )
   }
 
   return (
-    <div
+    <ListScope
       className={classNames('switcher-list d-flex gap-1 h-100', {
         'switcher-list--sheet': asSheet,
       })}
@@ -134,7 +131,6 @@ const SwitcherList: FC<SwitcherListProps> = ({
           onChange={(e: { target: { value: string } }) =>
             setSearch(e.target.value)
           }
-          onKeyDown={(e) => enterList(e, rows)}
           size={asSheet ? 'small' : 'xSmall'}
           underline={!asSheet}
           placeholder={`Search ${itemName}`}
@@ -155,7 +151,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
         {renderContent()}
       </div>
       {footer}
-    </div>
+    </ListScope>
   )
 }
 

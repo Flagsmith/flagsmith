@@ -1,7 +1,7 @@
-import { AriaRole, FC, ReactNode, useLayoutEffect } from 'react'
+import { AriaRole, FC, ReactNode, useContext, useLayoutEffect } from 'react'
 import classNames from 'classnames'
 import { moveFocus, setTabStop } from './listFocus'
-import { ListRows, ListRowsContext, useListRows } from './listRows'
+import { ListRowsContext, ListScopeContext, useNewListRows } from './listRows'
 import './List.scss'
 
 type ListProps = {
@@ -12,19 +12,12 @@ type ListProps = {
   role?: AriaRole
   'aria-label'?: string
   className?: string
-  // Shared with a control outside the list that moves focus into it
-  rows?: ListRows
 }
 
-const List: FC<ListProps> = ({
-  asSheet,
-  children,
-  className,
-  rows: sharedRows,
-  ...rest
-}) => {
-  const ownRows = useListRows()
-  const rows = sharedRows ?? ownRows
+const List: FC<ListProps> = ({ asSheet, children, className, ...rest }) => {
+  const ownRows = useNewListRows()
+  // Inside a ListScope, the scope needs the rows too
+  const rows = useContext(ListScopeContext) ?? ownRows
   // After every render, as rows can change while the list is open. Rows add
   // themselves in their ref, which runs before this
   useLayoutEffect(() => setTabStop(rows))
