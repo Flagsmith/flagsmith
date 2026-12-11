@@ -531,6 +531,19 @@ export class E2EHelpers {
     await this.closeModal();
   }
 
+  // The identity's values can lag a trait, override or segment change, so
+  // reload until the expected value shows rather than reloading once.
+  async assertUserFeatureValueAfterReload(name: string, expectedValue: string) {
+    await expect(async () => {
+      await this.page.reload();
+      await this.waitForPageFullyLoaded();
+      const featureRow = this.page.locator('[data-test^="user-feature-"]', { hasText: name }).first();
+      await expect(featureRow.locator('[data-test^="user-feature-value-"]')).toHaveText(expectedValue, {
+        timeout: SHORT_TIMEOUT,
+      });
+    }).toPass({ timeout: LONG_TIMEOUT * 2 });
+  }
+
   // Assert user feature value
   async assertUserFeatureValue(name: string, expectedValue: string) {
     const featureRow = this.page.locator('[data-test^="user-feature-"]', { hasText: name }).first();
