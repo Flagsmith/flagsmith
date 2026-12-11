@@ -97,7 +97,13 @@ const Popover: FC<PopoverProps> = ({
   const panelRef = useCallback(
     (node: HTMLElement | null) => {
       refs.setFloating(node)
-      return resizeRef(node)
+      const stopResizeMotion = resizeRef(node)
+      // Returning a cleanup means React never calls this with null, so
+      // detach here
+      return () => {
+        stopResizeMotion?.()
+        refs.setFloating(null)
+      }
     },
     [refs, resizeRef],
   )

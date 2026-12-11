@@ -51,7 +51,14 @@ const BottomSheet: FC<BottomSheetProps> = ({
     (node: HTMLDivElement | null) => {
       sheetRef.current = node
       refs.setFloating(node)
-      return resizeRef(node)
+      const stopResizeMotion = resizeRef(node)
+      // Returning a cleanup means React never calls this with null, so
+      // detach here
+      return () => {
+        stopResizeMotion?.()
+        sheetRef.current = null
+        refs.setFloating(null)
+      }
     },
     [refs, resizeRef],
   )

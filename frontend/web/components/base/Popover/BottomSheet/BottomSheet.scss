@@ -6,8 +6,8 @@
   background: oklch(from var(--slate-1000) l c h / 0.5);
   animation: ds-bottom-sheet-fade var(--duration-normal) var(--easing-entrance);
 
+  // Still catches taps while it fades, so none reach the page behind
   &--closing {
-    pointer-events: none;
     animation: ds-bottom-sheet-fade-out var(--duration-normal) var(--easing-exit)
       forwards;
   }
