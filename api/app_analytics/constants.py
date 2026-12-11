@@ -106,7 +106,6 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "12.5.0",
         "12.6.0",
         "12.6.1",
-    
     ],
     "flagsmith-kotlin-android-sdk": [
         "unknown",
