@@ -52,7 +52,6 @@ export type OnboardingBootstrap = {
   project: ProjectSummary
   environment: Environment
   featureName: string
-  // This run set up the project, so it counts as a new setup
   createdProject: boolean
 }
 
