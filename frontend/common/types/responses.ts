@@ -1827,10 +1827,6 @@ export type Res = {
     stale_flags_per_project: StaleFlagsPerProject[]
     integration_breakdown: IntegrationBreakdown[]
   }
-  createCleanupIssue: {
-    feature_external_resource_id: number
-    html_url: string
-  }
   validateOAuthAuthorize: {
     application: { name: string; client_id: string }
     scopes: Record<string, OAuthScopeDescription>

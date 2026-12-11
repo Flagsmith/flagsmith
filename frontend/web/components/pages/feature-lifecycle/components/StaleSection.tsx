@@ -3,10 +3,7 @@ import DropdownMenu, { DropdownMenuItem } from 'components/base/DropdownMenu'
 import Icon from 'components/icons/Icon'
 import SectionShell from './SectionShell'
 import { useClientPagination } from 'components/pages/feature-lifecycle/hooks/useClientPagination'
-import { useCreateCleanupIssueMutation } from 'common/services/useGithubIntegration'
 import { useLazyGetFeatureCodeReferencesQuery } from 'common/services/useCodeReferences'
-import WarningMessage from 'components/WarningMessage'
-import AccountStore from 'common/stores/account-store'
 import Utils from 'common/utils/utils'
 import type { ProjectFlag } from 'common/types/responses'
 import type { FilterState } from 'common/types/featureFilters'
@@ -34,7 +31,6 @@ const StaleSection: FC<StaleSectionProps> = ({
   onFilterChange,
   projectId,
 }) => {
-  const [createCleanupIssue] = useCreateCleanupIssueMutation()
   const [triggerGetCodeReferences] = useLazyGetFeatureCodeReferencesQuery()
 
   const { goToPage, nextPage, pageItems, paging, prevPage } =
@@ -74,47 +70,6 @@ const StaleSection: FC<StaleSectionProps> = ({
     [triggerGetCodeReferences, projectId],
   )
 
-  const handleCreateCleanupIssue = useCallback(
-    (flag: ProjectFlag) => {
-      openConfirm({
-        body: (
-          <div>
-            This will create a GitHub issue in{' '}
-            <strong>flagsmith/flagsmith</strong> to clean up{' '}
-            <strong>{flag.name}</strong>.
-            <WarningMessage
-              warningMessageClass='d-block mt-4'
-              warningMessage={
-                <>
-                  Cleaning up a feature flag means removing the flag checks from
-                  code so that the code behaves as if the flag were{' '}
-                  <strong>enabled for everyone</strong>, allowing you to then
-                  delete the feature in Flagsmith.
-                </>
-              }
-            />
-          </div>
-        ),
-        onYes: async () => {
-          try {
-            await createCleanupIssue({
-              body: {
-                feature_id: flag.id,
-              },
-              organisation_id: AccountStore.getOrganisation()?.id,
-            }).unwrap()
-            toast(<span>Cleanup issue created.</span>)
-          } catch {
-            toast('Failed to create cleanup issue', 'danger')
-          }
-        },
-        title: 'Create Cleanup Issue',
-        yesText: 'Create Issue',
-      })
-    },
-    [createCleanupIssue],
-  )
-
   return (
     <SectionShell
       id='stale-list'
@@ -134,10 +89,6 @@ const StaleSection: FC<StaleSectionProps> = ({
       goToPage={goToPage}
       renderActions={(flag) => (
         <DropdownMenu aria-label={`Actions for ${flag.name}`}>
-          <DropdownMenuItem onSelect={() => handleCreateCleanupIssue(flag)}>
-            <Icon name='github' />
-            Create Cleanup Issue
-          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => handleCopyCleanupPrompt(flag)}>
             <Icon name='copy' />
             Copy Cleanup AI Prompt
