@@ -19,8 +19,7 @@ on:
         default: ""
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 defaults:
   run:
@@ -33,6 +32,19 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
+      # GITHUB_TOKEN is not allowed to open pull requests in this repository,
+      # and pull requests it opens would not trigger CI anyway.
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.FLAGSMITH_ENGINEERING_GH_APP_ID }}
+          private-key: ${{ secrets.FLAGSMITH_ENGINEERING_GH_APP_PRIVATE_KEY }}
+          # Only what create-pull-request needs: push the branch and open the
+          # pull request.
+          permission-contents: write
+          permission-pull-requests: write
+
       - uses: ./.github/actions/install-uv
         with:
           working-directory: api
@@ -42,12 +54,14 @@ jobs:
 
       - name: Run `make ${{ inputs.target }} opts=${{ inputs.opts }}`
         env:
+          target: ${{ inputs.target }}
           opts: ${{ inputs.opts }}
-        run: make ${{ inputs.target }}
+        run: make "$target"
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@4e1beaa7521e8b457b572c090b25bd3db56bf1c5 # v5.0.3
+        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
         with:
+          token: ${{ steps.app-token.outputs.token }}
           branch: chore/make-${{ inputs.target }}-${{ github.run_id }}
           title: ${{ inputs.pr-title }}
           body: |
