@@ -170,6 +170,7 @@ def test_delete_orphaned_identity_overrides__stale_overrides__deletes_only_stale
     flagsmith_environments_v2_table: Table,
     environment: Environment,
     orphaned_overrides: dict[str, str],
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     assert len(_get_document_keys(flagsmith_environments_v2_table, environment)) == 4
@@ -181,6 +182,20 @@ def test_delete_orphaned_identity_overrides__stale_overrides__deletes_only_stale
     assert _get_document_keys(flagsmith_environments_v2_table, environment) == {
         orphaned_overrides["valid"]
     }
+    assert log.events[-1] == {
+        "level": "info",
+        "event": "identity_override.reconciliation_finished",
+        "environment__id": environment.id,
+        "dry_run": False,
+        "orphaned__count": 3,
+        "deleted__count": 3,
+        "skipped__count": 0,
+        "reasons": {
+            "identity_deleted": 1,
+            "identity_uuid_changed": 1,
+            "override_removed": 1,
+        },
+    }
 
 
 def test_delete_orphaned_identity_overrides__dry_run__deletes_nothing(
@@ -188,6 +203,7 @@ def test_delete_orphaned_identity_overrides__dry_run__deletes_nothing(
     environment: Environment,
     orphaned_overrides: dict[str, str],
     capsys: pytest.CaptureFixture[str],
+    log: StructuredLogCapture,
 ) -> None:
     # Given / When
     call_command(COMMAND, environment_id=environment.id, dry_run=True)
@@ -201,6 +217,20 @@ def test_delete_orphaned_identity_overrides__dry_run__deletes_nothing(
     assert "identity_uuid_changed" in reported
     assert "override_removed" in reported
     assert orphaned_overrides["valid"] not in reported
+    assert log.events[-1] == {
+        "level": "info",
+        "event": "identity_override.reconciliation_finished",
+        "environment__id": environment.id,
+        "dry_run": True,
+        "orphaned__count": 3,
+        "deleted__count": 0,
+        "skipped__count": 0,
+        "reasons": {
+            "identity_deleted": 1,
+            "identity_uuid_changed": 1,
+            "override_removed": 1,
+        },
+    }
 
 
 def test_delete_orphaned_identity_overrides__override_recreated__leaves_it_alone(
@@ -313,6 +343,7 @@ def test_delete_orphaned_identity_overrides__overrides_span_groups__deletes_all(
     environment: Environment,
     feature: Feature,
     mocker: MockerFixture,
+    log: StructuredLogCapture,
 ) -> None:
     """
     Overrides are keyed by feature then identity, so one identity's overrides
@@ -345,3 +376,13 @@ def test_delete_orphaned_identity_overrides__overrides_span_groups__deletes_all(
 
     # Then
     assert _get_document_keys(flagsmith_environments_v2_table, environment) == set()
+    assert log.events[-1] == {
+        "level": "info",
+        "event": "identity_override.reconciliation_finished",
+        "environment__id": environment.id,
+        "dry_run": False,
+        "orphaned__count": 2,
+        "deleted__count": 2,
+        "skipped__count": 0,
+        "reasons": {"override_removed": 2},
+    }
