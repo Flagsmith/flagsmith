@@ -5,6 +5,12 @@
   align-items: flex-end;
   background: oklch(from var(--slate-1000) l c h / 0.5);
   animation: ds-bottom-sheet-fade var(--duration-normal) var(--easing-entrance);
+
+  // Still catches taps while it fades, so none reach the page behind
+  &--closing {
+    animation: ds-bottom-sheet-fade-out var(--duration-normal) var(--easing-exit)
+      forwards;
+  }
 }
 
 .ds-bottom-sheet {
@@ -17,6 +23,13 @@
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   box-shadow: var(--shadow-lg);
   animation: ds-bottom-sheet-in var(--duration-slow) var(--easing-entrance);
+
+  // Slides back down; it can't be used while it goes
+  &--closing {
+    pointer-events: none;
+    animation: ds-bottom-sheet-out var(--duration-normal) var(--easing-exit)
+      forwards;
+  }
 
   &__header {
     padding: 0 0 8px 12px;
@@ -36,6 +49,18 @@
 @keyframes ds-bottom-sheet-in {
   from {
     transform: translateY(100%);
+  }
+}
+
+@keyframes ds-bottom-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes ds-bottom-sheet-fade-out {
+  to {
+    opacity: 0;
   }
 }
 

@@ -1,4 +1,4 @@
-import { FC, ReactNode, useEffect, useRef, useState } from 'react'
+import { FC, ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import classNames from 'classnames'
 import {
   autoUpdate,
@@ -16,6 +16,7 @@ import {
 } from '@floating-ui/react'
 import { useBreakpoint } from 'common/hooks/useBreakpoint'
 import BottomSheet from './BottomSheet'
+import { useExitAnimation, useResizeMotion } from './motion'
 import './Popover.scss'
 
 export type PopoverTriggerProps = Record<string, unknown> & {
@@ -91,6 +92,21 @@ const Popover: FC<PopoverProps> = ({
     transform: false,
     whileElementsMounted: autoUpdate,
   })
+  const { closing, mounted, onExitEnd } = useExitAnimation(isOpen)
+  const resizeRef = useResizeMotion()
+  const panelRef = useCallback(
+    (node: HTMLElement | null) => {
+      refs.setFloating(node)
+      const stopResizeMotion = resizeRef(node)
+      // Returning a cleanup means React never calls this with null, so
+      // detach here
+      return () => {
+        stopResizeMotion?.()
+        refs.setFloating(null)
+      }
+    },
+    [refs, resizeRef],
+  )
   const { getFloatingProps, getReferenceProps } = useInteractions([
     useClick(context),
     // The sheet handles its own dismiss and role
@@ -125,27 +141,31 @@ const Popover: FC<PopoverProps> = ({
       )}
       {asSheet ? (
         <BottomSheet open={isOpen} onOpenChange={setIsOpen} title={ariaLabel}>
-          {isOpen &&
-            (typeof children === 'function'
-              ? children(close, asSheet)
-              : children)}
+          {typeof children === 'function' ? children(close, asSheet) : children}
         </BottomSheet>
       ) : (
-        isOpen && (
+        mounted && (
           <FloatingPortal>
             <FloatingFocusManager context={context} modal={false}>
               <div
-                ref={refs.setFloating}
+                ref={panelRef}
                 // Runtime position from Floating UI.
                 style={{
                   '--ds-popover-x': `${x}px`,
                   '--ds-popover-y': `${y}px`,
                 }}
-                className={classNames('ds-popover', className)}
+                className={classNames(
+                  'ds-popover',
+                  { 'ds-popover--closing': closing },
+                  className,
+                )}
                 data-placement={context.placement}
                 aria-label={ariaLabel}
                 // React bubbles portal clicks to a clickable row behind the trigger
-                {...getFloatingProps({ onClick: (e) => e.stopPropagation() })}
+                {...getFloatingProps({
+                  onAnimationEnd: onExitEnd,
+                  onClick: (e) => e.stopPropagation(),
+                })}
               >
                 {typeof children === 'function'
                   ? children(close, asSheet)
