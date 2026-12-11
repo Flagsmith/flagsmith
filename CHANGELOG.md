@@ -1,5 +1,41 @@
 # Changelog
 
+## [2.299.0](https://github.com/Flagsmith/flagsmith/compare/v2.298.1...v2.299.0) (2026-12-11)
+
+
+### Features
+
+* **MCP:** Expose audit logs as MCP tools ([#9299](https://github.com/Flagsmith/flagsmith/issues/9299)) ([fb991cf](https://github.com/Flagsmith/flagsmith/commit/fb991cf207f1170ce4792ed468679c354e427290))
+* **Navigation:** Improve the switcher UX on mobile ([#9298](https://github.com/Flagsmith/flagsmith/issues/9298)) ([7a75fff](https://github.com/Flagsmith/flagsmith/commit/7a75fff80226c6b28f23c6635ba82a3e107d4807))
+* **Navigation:** Lighten the switcher search on desktop ([#9300](https://github.com/Flagsmith/flagsmith/issues/9300)) ([99c6f40](https://github.com/Flagsmith/flagsmith/commit/99c6f401af559a440ae7f4302fd3cedc7ac9c519))
+* **Navigation:** Redesign the organisation and project switcher ([#9203](https://github.com/Flagsmith/flagsmith/issues/9203)) ([5c788b6](https://github.com/Flagsmith/flagsmith/commit/5c788b6acbe95aed704a22cd4b0e4c0d9ecd9276))
+* **telemetry:** Push previous errored snapshots ([#9022](https://github.com/Flagsmith/flagsmith/issues/9022)) ([a9eba87](https://github.com/Flagsmith/flagsmith/commit/a9eba879b2e6e16d718f82c418be57290195d140))
+
+
+### Bug Fixes
+
+* **API:** Enforce feature name format on creation ([#9250](https://github.com/Flagsmith/flagsmith/issues/9250)) ([47bf50f](https://github.com/Flagsmith/flagsmith/commit/47bf50f86d8b428af271ac51bb1fe57ddbac7546))
+* **Input:** Focus the input when the search icon is clicked ([#9294](https://github.com/Flagsmith/flagsmith/issues/9294)) ([6182834](https://github.com/Flagsmith/flagsmith/commit/61828343ac4151a0dfe2e6ea545019898eb08f96))
+* **tables:** make tag filter search case-insensitive (fixes [#8691](https://github.com/Flagsmith/flagsmith/issues/8691)) ([#9028](https://github.com/Flagsmith/flagsmith/issues/9028)) ([bb06882](https://github.com/Flagsmith/flagsmith/commit/bb06882769f4d13819e6306856c730a4ace6bcee))
+
+
+### Dependency Updates
+
+* **API:** Clear social-auth-core advisories by allowing requests 2.34 [SECURITY] ([#9292](https://github.com/Flagsmith/flagsmith/issues/9292)) ([20e45d2](https://github.com/Flagsmith/flagsmith/commit/20e45d2063331775eb88bab8da022ac359a73ec1))
+* **API:** Update dependency filelock to v4.3.0 [SECURITY] ([#9264](https://github.com/Flagsmith/flagsmith/issues/9264)) ([2ce5c2c](https://github.com/Flagsmith/flagsmith/commit/2ce5c2cef4553e9ca26e3856a4981544f1248763))
+* **API:** Update dependency semver to v3.1.3 [SECURITY] ([#9243](https://github.com/Flagsmith/flagsmith/issues/9243)) ([7efa274](https://github.com/Flagsmith/flagsmith/commit/7efa2744f73359769afee5d5d7cfb98b61d1e26e))
+* **API:** Update dependency setuptools to v84 [SECURITY] ([#9284](https://github.com/Flagsmith/flagsmith/issues/9284)) ([f0f441a](https://github.com/Flagsmith/flagsmith/commit/f0f441ac64d8ca0936d1af7890c7f2fe43af15ae))
+
+
+### Refactoring
+
+* **Navigation:** Build the switcher list on the shared List ([#9295](https://github.com/Flagsmith/flagsmith/issues/9295)) ([e6509e7](https://github.com/Flagsmith/flagsmith/commit/e6509e71a3bb9cbada5047c7b52ee6bf687e4d24))
+
+
+### Tests
+
+* **E2E:** Reuse saved login sessions for the most used users ([#9277](https://github.com/Flagsmith/flagsmith/issues/9277)) ([53d7ef1](https://github.com/Flagsmith/flagsmith/commit/53d7ef1eb3c49fdc7e9af14902b5c764860b32a6))
+
 ## [2.298.1](https://github.com/Flagsmith/flagsmith/compare/v2.298.0...v2.298.1) (2026-12-09)
 
 
