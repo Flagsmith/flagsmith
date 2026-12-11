@@ -386,3 +386,24 @@ def test_delete_orphaned_identity_overrides__overrides_span_groups__deletes_all(
         "skipped__count": 0,
         "reasons": {"override_removed": 2},
     }
+
+
+def test_delete_orphaned_identity_overrides__dynamodb_not_configured__raises_expected(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    """
+    Without DynamoDB there are no identity overrides to reconcile, and the
+    stores the command reads cannot be reached at all.
+    """
+    # Given
+    mocker.patch.object(
+        DynamoEnvironmentV2Wrapper,
+        "is_enabled",
+        new_callable=mocker.PropertyMock,
+        return_value=False,
+    )
+
+    # When / Then
+    with pytest.raises(CommandError, match="DynamoDB is not configured"):
+        call_command(COMMAND, environment_id=environment.id)

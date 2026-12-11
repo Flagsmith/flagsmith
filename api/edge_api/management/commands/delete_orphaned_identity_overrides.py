@@ -7,6 +7,7 @@ from django.core.management import BaseCommand, CommandError
 
 from edge_api.identities.edge_identity_service import (
     delete_orphaned_identity_override,
+    identity_overrides_reconcilable,
     iter_orphaned_identity_overrides,
 )
 from environments.models import Environment
@@ -47,6 +48,12 @@ class Command(BaseCommand):
             environment = Environment.objects.get(id=environment_id)
         except Environment.DoesNotExist:
             raise CommandError(f"Environment {environment_id} does not exist")
+
+        if not identity_overrides_reconcilable():
+            raise CommandError(
+                "DynamoDB is not configured, so this installation holds no "
+                "identity overrides to reconcile"
+            )
 
         log: structlog.BoundLogger = logger.bind(  # type: ignore[assignment]
             environment__id=environment.id,

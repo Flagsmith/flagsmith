@@ -59,6 +59,13 @@ def get_edge_identity_override_keys(environment_id: int) -> list[str]:
     return [item["document_key"] for item in override_items]
 
 
+def identity_overrides_reconcilable() -> bool:
+    """Whether both stores a reconciliation reads from are configured."""
+    return (
+        ddb_environment_v2_wrapper.is_enabled and EdgeIdentity.dynamo_wrapper.is_enabled
+    )
+
+
 def iter_orphaned_identity_overrides(
     environment: "Environment",
 ) -> Generator[OrphanedIdentityOverride, None, None]:
