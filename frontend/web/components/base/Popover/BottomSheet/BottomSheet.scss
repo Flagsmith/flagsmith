@@ -12,6 +12,10 @@
   max-height: 80vh;
   max-height: 80dvh;
   overflow-y: auto;
+  // A child with min-height: 0 shrinks to fit, so it can keep parts of
+  // itself in view, as in .ds-popover
+  display: flex;
+  flex-direction: column;
   padding: 8px 12px calc(16px + env(safe-area-inset-bottom));
   background: var(--color-surface-default);
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
@@ -19,6 +23,7 @@
   animation: ds-bottom-sheet-in var(--duration-slow) var(--easing-entrance);
 
   &__header {
+    flex-shrink: 0;
     padding: 0 0 8px 12px;
   }
 
