@@ -31,11 +31,6 @@
       forwards;
   }
 
-  // Set while its height eases to new content
-  &[data-resizing] {
-    overflow: hidden;
-  }
-
   &__header {
     padding: 0 0 8px 12px;
   }

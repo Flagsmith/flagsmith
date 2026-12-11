@@ -16,7 +16,7 @@ import {
 } from '@floating-ui/react'
 import { useBreakpoint } from 'common/hooks/useBreakpoint'
 import BottomSheet from './BottomSheet'
-import { useExitAnimation, useResizeMotion } from './popoverMotion'
+import { useExitAnimation, useResizeMotion } from './motion'
 import './Popover.scss'
 
 export type PopoverTriggerProps = Record<string, unknown> & {

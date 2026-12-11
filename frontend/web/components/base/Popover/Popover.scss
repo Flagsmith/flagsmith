@@ -36,11 +36,6 @@
     animation: ds-popover-out var(--duration-fast) var(--easing-exit) forwards;
   }
 
-  // Set while its height eases to new content
-  &[data-resizing] {
-    overflow: hidden;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }

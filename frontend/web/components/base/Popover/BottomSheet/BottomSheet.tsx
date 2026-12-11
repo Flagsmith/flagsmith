@@ -22,7 +22,7 @@ import {
 import {
   useExitAnimation,
   useResizeMotion,
-} from 'components/base/Popover/popoverMotion'
+} from 'components/base/Popover/motion'
 import './BottomSheet.scss'
 
 type BottomSheetProps = {
