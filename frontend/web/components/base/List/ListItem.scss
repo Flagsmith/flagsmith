@@ -31,9 +31,7 @@
     outline-offset: -2px;
   }
 
-  // A checkbox row is one of several ticked at once, so the tick alone
-  // marks it
-  &[aria-checked='true']:not([role='checkbox']),
+  &[aria-checked='true'],
   &[aria-selected='true'],
   &[aria-current='page'] {
     --ds-list-item-text: var(--color-text-action);
@@ -73,10 +71,6 @@
     width: var(--ds-list-item-icon);
     height: var(--ds-list-item-icon);
     color: var(--ds-list-item-icon-color);
-  }
-
-  &[role='checkbox'] &__check {
-    color: var(--color-icon-action);
   }
 
   // Lines up with the text, not the icon
