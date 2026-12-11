@@ -121,6 +121,7 @@ describe('bootstrapOnboarding for a new organisation', () => {
       tags: [9],
     })
     expect(result.environment).toEqual(development)
+    expect(result.createdProject).toBe(true)
   })
 
   it('starts Development and the tag before either finishes, and returns before Production', async () => {
@@ -192,5 +193,20 @@ describe('bootstrapOnboarding for an existing project', () => {
     expect(result.environment).toEqual(development)
     expect(mockLog).toContain('create Development')
     expect(mockLog).not.toContain('create Production')
+    expect(result.createdProject).toBe(false)
+  })
+})
+
+describe('bootstrapOnboarding for an existing organisation without a project', () => {
+  it('sets up a new project', async () => {
+    mockResponses.getProjects = () => Promise.resolve([])
+
+    const result = await bootstrapOnboarding(getStore(), {
+      defaults,
+      existingOrg: { id: 1, name: 'Acme' },
+    })
+
+    expect(mockLog).toContain('createProject')
+    expect(result.createdProject).toBe(true)
   })
 })

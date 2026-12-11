@@ -83,18 +83,21 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
     const newOrganisation = !existingOrg
     bootstrapOnboarding(getStore(), { defaults, existingOrg })
       .then((res) => {
-        API.trackEvent({
-          ...Constants.events.ONBOARDING_SETUP_FINISHED,
-          extra: setupFinishedExtra(
-            {
-              environmentId: res.environment.id,
-              organisationId: res.organisationId,
-              projectId: res.project.id,
-            },
-            newOrganisation,
-            durationMs(),
-          ),
-        })
+        // A return visit to a project set up earlier isn't a new setup
+        if (res.createdProject) {
+          API.trackEvent({
+            ...Constants.events.ONBOARDING_SETUP_FINISHED,
+            extra: setupFinishedExtra(
+              {
+                environmentId: res.environment.id,
+                organisationId: res.organisationId,
+                projectId: res.project.id,
+              },
+              newOrganisation,
+              durationMs(),
+            ),
+          })
+        }
         setOrganisationId(res.organisationId)
         setOrganisationName(res.organisationName)
         setProjectName(res.project.name)
