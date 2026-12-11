@@ -109,7 +109,7 @@ class WarehouseConnectionViewSet(
     """Manage data warehouse connections for an environment."""
 
     serializer_class = WarehouseConnectionSerializer
-    pagination_class = None
+    pagination_class = CustomPagination
     permission_classes = [IsAuthenticated, ExperimentationPermission]
     model_class = WarehouseConnection
     lookup_field = "id"
@@ -168,7 +168,9 @@ class WarehouseConnectionViewSet(
 
     def list(self, request: Request, *args: object, **kwargs: object) -> Response:
         environment_api_key: str = self.kwargs["environment_api_key"]
-        connections = list(self.filter_queryset(self.get_queryset()))
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
+        connections = list(page if page is not None else queryset)
         exclude_event_stats = (
             request.query_params.get("exclude_event_stats", "").lower() == "true"
         )
@@ -177,6 +179,8 @@ class WarehouseConnectionViewSet(
                 annotate_warehouse_event_stats(connection, environment_api_key)
         annotate_warehouse_delivery_statuses(connections)
         serializer = self.get_serializer(connections, many=True)
+        if page is not None:
+            return self.get_paginated_response(serializer.data)
         return Response(serializer.data)
 
     def retrieve(self, request: Request, *args: object, **kwargs: object) -> Response:
