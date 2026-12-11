@@ -83,8 +83,8 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
     const newOrganisation = !existingOrg
     bootstrapOnboarding(getStore(), { defaults, existingOrg })
       .then((res) => {
-        // A return visit reuses the org and creates nothing, so it isn't a setup.
-        if (newOrganisation) {
+        // A return visit to a project set up earlier isn't a new setup
+        if (res.createdProject) {
           API.trackEvent({
             ...Constants.events.ONBOARDING_SETUP_FINISHED,
             extra: setupFinishedExtra(

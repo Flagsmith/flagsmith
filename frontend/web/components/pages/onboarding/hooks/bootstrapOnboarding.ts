@@ -52,6 +52,8 @@ export type OnboardingBootstrap = {
   project: ProjectSummary
   environment: Environment
   featureName: string
+  // This run set up the project, so it counts as a new setup
+  createdProject: boolean
 }
 
 async function ensureOrganisation(
@@ -292,6 +294,7 @@ export async function bootstrapOnboarding(
     : await setUpNewProject(store, organisation.id, input.defaults)
   AppActions.refreshOrganisation()
   return {
+    createdProject: !existingProject,
     environment,
     featureName: flag?.name ?? FLAG_NAME,
     organisationId: organisation.id,
