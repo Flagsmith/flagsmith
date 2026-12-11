@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.299.1](https://github.com/Flagsmith/flagsmith/compare/v2.299.0...v2.299.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **CI:** Restore PR labelling after GitHub blocked pull_request_target ([#9306](https://github.com/Flagsmith/flagsmith/issues/9306)) ([3929bce](https://github.com/Flagsmith/flagsmith/commit/3929bce6d55dc050250e3217308a911a58c38910))
+* **Onboarding:** Track setup finished only when an organisation is created ([#9297](https://github.com/Flagsmith/flagsmith/issues/9297)) ([2110311](https://github.com/Flagsmith/flagsmith/commit/2110311d42071dbe2c987ce8807b67daf5e6e0ae))
+* **Popover:** Keep headers and search in small screens ([#9314](https://github.com/Flagsmith/flagsmith/issues/9314)) ([1b165e8](https://github.com/Flagsmith/flagsmith/commit/1b165e8b67c2048be911bd06fd03d1ffff84c85c))
+* **Popover:** Scroll only the list in phone sheets ([#9310](https://github.com/Flagsmith/flagsmith/issues/9310)) ([6fdf643](https://github.com/Flagsmith/flagsmith/commit/6fdf643b4d97d873067a7f570952696a942720fb))
+
+
+### Dependency Updates
+
+* Lock file maintenance ([#8904](https://github.com/Flagsmith/flagsmith/issues/8904)) ([4c79234](https://github.com/Flagsmith/flagsmith/commit/4c79234988c48ed10d2cbc3a41091008f57972f5))
+
+
+### Performance Improvements
+
+* **Analytics:** Filter feature evaluation report on created_at range ([#9262](https://github.com/Flagsmith/flagsmith/issues/9262)) ([623c10c](https://github.com/Flagsmith/flagsmith/commit/623c10c94dba4dc47f99560c57a22ad192f92928))
+
 ## [2.299.0](https://github.com/Flagsmith/flagsmith/compare/v2.298.1...v2.299.0) (2026-12-11)
 
 
