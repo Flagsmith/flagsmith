@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from typing import Iterable, TypeVar, cast
 
 import structlog
@@ -339,12 +339,19 @@ def get_feature_evaluation_data_from_local_db(
     period_days: int = 30,
     labels_filter: Labels | None = None,
 ) -> list[FeatureEvaluationData]:
+    # Compare `created_at` directly so its index can be used, rather than
+    # casting it to a date. Covers the last `period_days` days, including today.
+    today = timezone.localdate()
     filter = Q(
         environment_id=environment_id,
         bucket_size=constants.ANALYTICS_READ_BUCKET_SIZE,
         feature_name=feature.name,
-        created_at__date__lte=timezone.now(),
-        created_at__date__gt=timezone.now() - timedelta(days=period_days),
+        created_at__gte=timezone.make_aware(
+            datetime.combine(today - timedelta(days=period_days - 1), time.min)
+        ),
+        created_at__lt=timezone.make_aware(
+            datetime.combine(today + timedelta(days=1), time.min)
+        ),
     )
     if labels_filter:
         filter &= Q(labels__contains=labels_filter)
