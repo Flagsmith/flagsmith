@@ -68,7 +68,7 @@ def _put_identity(
     identity = IdentityModel(
         identifier=identifier,
         environment_api_key=environment.api_key,
-        identity_uuid=identity_uuid,  # type: ignore[arg-type]
+        identity_uuid=uuid.UUID(identity_uuid),
     )
     if feature:
         identity.identity_features.append(
