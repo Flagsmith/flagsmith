@@ -45,7 +45,9 @@ def test_get_dependency_impact__transitive_paths_never_invented_from_api_rules(
     )
     assert response.status_code == 200
     body = response.json()
-    dependent_names = {row["dependent"]["name"] for row in body["transitive_dependents"]}
+    dependent_names = {
+        row["dependent"]["name"] for row in body["transitive_dependents"]
+    }
     assert dependent_names == {"checkout"}
 
 

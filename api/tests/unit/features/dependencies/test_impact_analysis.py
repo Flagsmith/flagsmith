@@ -24,7 +24,9 @@ def _edge(
     }
 
 
-def test_build_reverse_dependency_index__multiple_edges__groups_by_prerequisite() -> None:
+def test_build_reverse_dependency_index__multiple_edges__groups_by_prerequisite() -> (
+    None
+):
     # Given
     edges = {
         "checkout": [_edge(1, "checkout", 10, "payments")],
@@ -60,7 +62,9 @@ def test_collect_transitive_dependent_paths__linear_chain__returns_paths() -> No
     assert len(express_path["path"]) == 2
 
 
-def test_collect_transitive_dependent_paths__cycle_guard__skips_revisiting_dependent() -> None:
+def test_collect_transitive_dependent_paths__cycle_guard__skips_revisiting_dependent() -> (
+    None
+):
     edges = {
         "checkout": [_edge(1, "checkout", 10, "payments")],
         "express": [_edge(2, "express", 1, "checkout")],
