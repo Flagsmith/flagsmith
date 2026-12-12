@@ -1,5 +1,4 @@
 import { CSSProperties, FC, useState } from 'react'
-import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import Switch from 'components/Switch'
