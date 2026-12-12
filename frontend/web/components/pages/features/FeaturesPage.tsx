@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useMemo } from 'react'
+import React, { FC, useCallback, useEffect, useMemo, useState } from 'react'
 import cloneDeep from 'lodash/cloneDeep'
 import { useHistory } from 'react-router-dom'
 import CreateFlagModal from 'components/modals/create-feature'
@@ -6,7 +6,11 @@ import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
 import AppActions from 'common/dispatcher/app-actions'
 import FeatureListStore from 'common/stores/feature-list-store'
-import { FEATURES_PAGE_SIZE } from 'common/services/useProjectFlag'
+import {
+  FEATURES_PAGE_SIZE,
+  getProjectFlag,
+} from 'common/services/useProjectFlag'
+import { getStore } from 'common/store'
 import { useRouteContext } from 'components/providers/RouteContext'
 import { usePageTracking } from 'common/hooks/usePageTracking'
 import FeatureRow from 'components/feature-summary/FeatureRow'
@@ -19,7 +23,11 @@ import {
   FeaturesPageHeader,
   FeaturesTableFilters,
   FeaturesSDKIntegration,
+  EnvironmentDependencyExplorerModal,
 } from './components'
+import Button from 'components/base/forms/Button'
+import Icon from 'components/icons/Icon'
+import { openModal } from 'components/modals/base/Modal'
 import { useDeepLinkedFeature } from './hooks/useDeepLinkedFeature'
 import { useFeatureFilters } from './hooks/useFeatureFilters'
 import { useRemoveFeatureWithToast } from './hooks/useRemoveFeatureWithToast'
@@ -195,6 +203,8 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
     saveToStorage: true,
   })
 
+  const [dependencyExplorerOpen, setDependencyExplorerOpen] = useState(false)
+
   const openNewFlagModal = () => {
     openModal(
       'New Feature',
@@ -206,6 +216,34 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
       'side-modal create-feature-modal',
     )
   }
+
+  const openFeatureFromExplorer = useCallback(
+    async (featureId: number) => {
+      let projectFlag = projectFlags.find((flag) => flag.id === featureId)
+      if (!projectFlag) {
+        const fetched = await getProjectFlag(getStore(), {
+          id: featureId,
+          project: projectId,
+        })
+        projectFlag = fetched.data
+      }
+      if (!projectFlag) {
+        return
+      }
+      setDependencyExplorerOpen(false)
+      openModal(
+        projectFlag.name,
+        <CreateFlagModal
+          environmentId={environmentId}
+          history={history}
+          projectFlag={projectFlag}
+          projectId={projectId}
+        />,
+        'side-modal create-feature-modal',
+      )
+    },
+    [environmentId, history, projectFlags, projectId],
+  )
 
   const renderHeader = useCallback(
     () => (
@@ -392,6 +430,30 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
               readOnly={readOnly}
               projectId={projectId}
               title={pageTitle}
+              extraActions={
+                <Button
+                  theme='outline'
+                  data-test='dependency-explorer-btn'
+                  onClick={() => setDependencyExplorerOpen(true)}
+                >
+                  <Icon name='layers' width={16} height={16} className='me-1' />
+                  Dependency explorer
+                </Button>
+              }
+            />
+
+            <EnvironmentDependencyExplorerModal
+              environmentId={environmentId}
+              environmentName={currentEnvironment?.name ?? 'Unknown'}
+              projectId={projectId}
+              requiresChangeRequests={Utils.changeRequestsEnabled(
+                minimumChangeRequestApprovals,
+              )}
+              isVersioned={!!currentEnvironment?.use_v2_feature_versioning}
+              isOpen={dependencyExplorerOpen}
+              toggle={() => setDependencyExplorerOpen(false)}
+              onSelectFeature={openFeatureFromExplorer}
+              onOpenFeatureEditor={openFeatureFromExplorer}
             />
 
             <FormGroup className='mb-4'>{renderFeaturesList()}</FormGroup>

@@ -124,6 +124,55 @@ export const featureDependencyService = service
           url: `environments/${query.environmentId}/features/${query.featureId}/dependents/`,
         }),
       }),
+      getFeatureDependencyImpact: builder.query<
+        Res['featureDependencyImpact'],
+        Req['getFeatureDependencyImpact']
+      >({
+        providesTags: (res, err, query) => [
+          ...listTags(query),
+          ...(query.changeRequestId ? pendingTags(query.featureId) : []),
+        ],
+        query: (query: Req['getFeatureDependencyImpact']) => ({
+          url: withChangeRequest(
+            `environments/${query.environmentId}/features/${query.featureId}/dependency-impact/`,
+            query.changeRequestId,
+          ),
+        }),
+      }),
+      getEnvironmentDependencyGraph: builder.query<
+        Res['environmentDependencyGraph'],
+        Req['getEnvironmentDependencyGraph']
+      >({
+        providesTags: (res, err, query) => [
+          { id: `LIST-${query.environmentId}`, type: 'FeatureDependency' },
+          ...(query.changeRequestId
+            ? [{ id: 'PENDING', type: 'FeatureDependency' as const }]
+            : []),
+        ],
+        query: (query: Req['getEnvironmentDependencyGraph']) => ({
+          url: withChangeRequest(
+            `environments/${query.environmentId}/feature-dependency-graph/`,
+            query.changeRequestId,
+          ),
+        }),
+      }),
+      applyEnvironmentDependencyChanges: builder.mutation<
+        Res['environmentDependencyChanges'],
+        Req['applyEnvironmentDependencyChanges']
+      >({
+        invalidatesTags: (res, err, query) =>
+          query.changeRequestId
+            ? [{ id: 'PENDING', type: 'FeatureDependency' }]
+            : invalidateEnvironment(query),
+        query: (query: Req['applyEnvironmentDependencyChanges']) => ({
+          body: { add: query.add, remove: query.remove },
+          method: 'POST',
+          url: withChangeRequest(
+            `environments/${query.environmentId}/feature-dependency-graph/changes/`,
+            query.changeRequestId,
+          ),
+        }),
+      }),
       // END OF ENDPOINTS
     }),
   })
@@ -191,6 +240,10 @@ export const {
   useDeleteFeatureDependencyMutation,
   useGetFeatureDependenciesQuery,
   useGetFeatureDependentsQuery,
+  useGetFeatureDependencyImpactQuery,
+  useGetEnvironmentDependencyGraphQuery,
+  useLazyGetEnvironmentDependencyGraphQuery,
+  useApplyEnvironmentDependencyChangesMutation,
   // END OF EXPORTS
 } = featureDependencyService
 

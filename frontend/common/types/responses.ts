@@ -189,6 +189,55 @@ export type DependencyEdge = {
   segment: DependencyEdgeSegment
 }
 
+export type DependencyImpactPath = {
+  dependent: DependencyFeature
+  path: DependencyEdge[]
+}
+
+export type FeatureDependencyImpact = {
+  feature: DependencyFeature
+  direct_dependencies: DependencyEdge[]
+  direct_dependents: DependencyEdge[]
+  transitive_dependents: DependencyImpactPath[]
+  referencing_segments: DependencyEdgeSegment[]
+  code_reference_count: number
+  limitations: string[]
+}
+
+export type EffectiveDependencyStatus =
+  | 'enabled'
+  | 'disabled'
+  | 'blocked'
+  | 'unknown'
+
+export type FeatureEnvironmentDependencyState = {
+  id: number
+  name: string
+  configured_enabled: boolean | null
+  effective_status: EffectiveDependencyStatus
+  prerequisite_count: number
+  dependent_count: number
+}
+
+export type EnvironmentDependencySummary = {
+  total_features: number
+  connected_features: number
+  relationship_count: number
+  blocked_features: number
+  prerequisite_features: number
+  hub_feature_id: number | null
+  hub_feature_name: string | null
+  hub_dependent_count: number
+}
+
+export type EnvironmentDependencyGraph = {
+  edges: DependencyEdge[]
+  limitations: string[]
+  environment: { key: string; name: string }
+  summary: EnvironmentDependencySummary
+  features: FeatureEnvironmentDependencyState[]
+}
+
 export type StagedAction = 'add' | 'remove'
 
 export type StagedDependencyChange = {
@@ -211,6 +260,22 @@ export type DependencyConflictDetail = {
     name: string
   }
   path: DependencyEdge[]
+}
+
+export type DependencyChangeAction = 'add' | 'remove'
+
+// Names the change in a batch that the API refused.
+export type DependencyChangeOperation = {
+  index: number
+  action: DependencyChangeAction
+  feature_id: number
+  prerequisite_feature_id: number
+}
+
+export type DependencyChangesErrorDetail = {
+  code: string
+  message: string
+  operation?: DependencyChangeOperation
 }
 
 export type SegmentMembership = {
@@ -1715,6 +1780,9 @@ export type Res = {
   featureSegment: FeatureState['feature_segment']
   featureDependencies: { results: DependencyEdge[] }
   featureDependents: { results: DependencyEdge[] }
+  featureDependencyImpact: FeatureDependencyImpact
+  environmentDependencyGraph: EnvironmentDependencyGraph
+  environmentDependencyChanges: EnvironmentDependencyGraph
   featureDependency: DependencyEdge
   featureVersions: PagedResponse<FeatureVersion>
   users: User[]

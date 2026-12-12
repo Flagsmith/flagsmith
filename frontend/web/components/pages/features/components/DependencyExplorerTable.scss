@@ -1,0 +1,132 @@
+.dependency-explorer-table-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.dependency-explorer-table-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+
+  h6 {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.dependency-explorer-table-meta-count {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-secondary);
+}
+
+.dependency-explorer-table-scroll {
+  overflow: auto;
+  max-height: min(62vh, 640px);
+  border: 1px solid var(--color-border-default);
+  border-radius: 10px;
+}
+
+.dependency-explorer-table {
+  min-width: 720px;
+
+  .ds-table--fixed {
+    table-layout: auto;
+  }
+}
+
+.dependency-explorer-table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text-action);
+  }
+}
+
+.dependency-explorer-table-sort--active {
+  color: var(--color-text-action);
+}
+
+.dependency-explorer-table-role {
+  font-size: var(--font-size-body-xs);
+  color: var(--color-text-secondary);
+}
+
+.dependency-explorer-table-prereq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dependency-explorer-table-prereq-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dependency-explorer-table-prereq-satisfied {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: var(--color-icon-success);
+}
+
+.dependency-explorer-table-prereq-satisfied--no {
+  color: var(--color-icon-warning);
+}
+
+.dependency-explorer-table-satisfied-summary {
+  margin-top: 4px;
+  font-size: var(--font-size-body-xs);
+  color: var(--color-text-secondary);
+}
+
+.dependency-explorer-table-dependents-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-action);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.dependency-explorer-table-dependents-expanded {
+  margin-top: 6px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.dependency-explorer-table-footer {
+  margin: 0;
+  font-size: var(--font-size-body-xs);
+  color: var(--color-text-secondary);
+}
+
+.dependency-explorer-table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--font-size-body-sm);
+}
+
+.dependency-explorer-effective-status-label {
+  font-size: var(--font-size-body-md);
+  font-weight: 500;
+}

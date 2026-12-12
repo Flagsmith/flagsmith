@@ -67,75 +67,6 @@
         ]
       }
     },
-    "/api/v1/environments/{environment_api_key}/create-change-request/": {
-      "post": {
-        "operationId": "create_environment_feature_change_request",
-        "description": "Creates a new change request for feature flag modifications in an environment.",
-        "parameters": [
-          {
-            "name": "environment_api_key",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeRequestCreate"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeRequestCreate"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeRequestCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChangeRequestCreate"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkflowsError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "tokenAuth": []
-          },
-          {
-            "Master API Key": []
-          }
-        ],
-        "tags": [
-          "mcp"
-        ]
-      }
-    },
     "/api/v1/environments/{environment_api_key}/experiment-metrics/": {
       "get": {
         "operationId": "list_metrics",
@@ -828,116 +759,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FeatureStateSerializerBasic"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "tokenAuth": []
-          },
-          {
-            "Master API Key": []
-          }
-        ],
-        "tags": [
-          "mcp"
-        ]
-      }
-    },
-    "/api/v1/environments/{environment_api_key}/list-change-requests/": {
-      "get": {
-        "operationId": "list_environment_change_requests",
-        "description": "Retrieves all change requests for an environment.",
-        "parameters": [
-          {
-            "name": "committed",
-            "in": "query",
-            "description": "Filter on the committed status of a change request.",
-            "schema": {
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          },
-          {
-            "name": "environment_api_key",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "feature_id",
-            "in": "query",
-            "description": "Filter for a particular feature.",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "live_from_after",
-            "in": "query",
-            "description": "Filter change requests due to go live after this datetime.",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "A page number within the paginated result set.",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "page_size",
-            "in": "query",
-            "description": "Number of results to return per page.",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "search",
-            "in": "query",
-            "description": "Fuzzy search across Change Request titles.",
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "segment_id",
-            "in": "query",
-            "description": "Filter change requests which match a specific segment id.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChangeRequestList"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkflowsError"
                 }
               }
             }
@@ -1971,54 +1792,6 @@
         ]
       }
     },
-    "/api/v1/organisations/{organisation_pk}/roles/": {
-      "get": {
-        "operationId": "list_organization_roles",
-        "description": "Retrieves all custom roles defined within the organisation.",
-        "parameters": [
-          {
-            "name": "organisation_pk",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "A page number within the paginated result set.",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedRoleList"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "tokenAuth": []
-          },
-          {
-            "Master API Key": []
-          }
-        ],
-        "tags": [
-          "mcp"
-        ]
-      }
-    },
     "/api/v1/organisations/{organisation_pk}/users/": {
       "get": {
         "operationId": "list_organization_users",
@@ -2398,101 +2171,6 @@
         "tags": [
           "mcp",
           "Audit"
-        ]
-      }
-    },
-    "/api/v1/projects/{project_pk}/change-requests/": {
-      "get": {
-        "operationId": "list_project_change_requests",
-        "description": "Retrieves all change requests for a project.",
-        "parameters": [
-          {
-            "name": "committed",
-            "in": "query",
-            "description": "Filter on the committed status of a change request.",
-            "schema": {
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "A page number within the paginated result set.",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "page_size",
-            "in": "query",
-            "description": "Number of results to return per page.",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "project_pk",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "in": "query",
-            "description": "Fuzzy search across Change Request titles.",
-            "schema": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          {
-            "name": "segment_id",
-            "in": "query",
-            "description": "Filter change requests which match a specific segment id.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedProjectChangeRequestListList"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkflowsError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "tokenAuth": []
-          },
-          {
-            "Master API Key": []
-          }
-        ],
-        "tags": [
-          "mcp"
         ]
       }
     },
@@ -3371,186 +3049,6 @@
         ]
       }
     },
-    "/api/v1/projects/{project_pk}/release-pipelines/": {
-      "get": {
-        "operationId": "list_project_release_pipelines",
-        "description": "Retrieves all release pipelines configured for the specified project.",
-        "parameters": [
-          {
-            "name": "ordering",
-            "in": "query",
-            "description": "Which field to use when ordering the results.",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "description": "A page number within the paginated result set.",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "page_size",
-            "in": "query",
-            "description": "Number of results to return per page.",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "project_pk",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedReleasePipelineList"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "tokenAuth": []
-          },
-          {
-            "Master API Key": []
-          }
-        ],
-        "tags": [
-          "mcp"
-        ]
-      }
-    },
-    "/api/v1/projects/{project_pk}/release-pipelines/{id}/": {
-      "get": {
-        "operationId": "get_release_pipeline",
-        "description": "Retrieves detailed information about a specific release pipeline.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "project_pk",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReleasePipelineDetail"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "tokenAuth": []
-          },
-          {
-            "Master API Key": []
-          }
-        ],
-        "tags": [
-          "mcp"
-        ]
-      }
-    },
-    "/api/v1/projects/{project_pk}/release-pipelines/{id}/add-feature/": {
-      "post": {
-        "operationId": "add_feature_to_release_pipeline",
-        "description": "Adds a feature flag to a release pipeline for staged rollout.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "project_pk",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReleasePipeline"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/ReleasePipeline"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/ReleasePipeline"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReleasePipeline"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "tokenAuth": []
-          },
-          {
-            "Master API Key": []
-          }
-        ],
-        "tags": [
-          "mcp"
-        ]
-      }
-    },
     "/api/v1/projects/{project_pk}/segments/": {
       "get": {
         "operationId": "list_project_segments",
@@ -3856,16 +3354,24 @@
   },
   "components": {
     "schemas": {
-      "ActionTypeEnum": {
-        "description": "* `TOGGLE_FEATURE` - Enable/Disable Feature for the environment\n* `UPDATE_FEATURE_VALUE` - Update Feature Value for the environment\n* `TOGGLE_FEATURE_FOR_SEGMENT` - Enable/Disable Feature for a specific segment\n* `UPDATE_FEATURE_VALUE_FOR_SEGMENT` - Update Feature Value for a specific segment\n* `PHASED_ROLLOUT` - Create Phased Rollout",
-        "type": "string",
-        "enum": [
-          "TOGGLE_FEATURE",
-          "UPDATE_FEATURE_VALUE",
-          "TOGGLE_FEATURE_FOR_SEGMENT",
-          "UPDATE_FEATURE_VALUE_FOR_SEGMENT",
-          "PHASED_ROLLOUT"
-        ]
+      "APIErrorDetail": {
+        "description": "The body served where the API refuses a request.",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "APIErrorDetail"
       },
       "AggregationEnum": {
         "description": "* `count` - Count\n* `sum` - Sum\n* `mean` - Mean\n* `occurrence` - Occurrence (event happened at least once)",
@@ -4092,230 +3598,6 @@
           ""
         ]
       },
-      "ChangeRequestApproval": {
-        "description": "Adds nested create feature",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "user": {
-            "type": "integer"
-          },
-          "approved_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "readOnly": true
-          }
-        },
-        "required": [
-          "user"
-        ]
-      },
-      "ChangeRequestCreate": {
-        "description": "Adds nested create feature",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 500
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "feature_states": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CreateChangeRequestFeatureState"
-            }
-          },
-          "deleted_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "readOnly": true
-          },
-          "environment": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "readOnly": true
-          },
-          "committed_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "readOnly": true
-          },
-          "approvals": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ChangeRequestApproval"
-            }
-          },
-          "user": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "readOnly": true
-          },
-          "committed_by": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "readOnly": true
-          },
-          "group_assignments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ChangeRequestGroupAssignment"
-            }
-          },
-          "environment_feature_versions": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "change_sets": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/VersionChangeSet"
-            }
-          },
-          "ignore_conflicts": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "feature_states",
-          "title"
-        ]
-      },
-      "ChangeRequestGroupAssignment": {
-        "description": "Adds nested create feature",
-        "type": "object",
-        "properties": {
-          "group": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "group"
-        ]
-      },
-      "ChangeRequestList": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true
-          },
-          "title": {
-            "type": "string",
-            "readOnly": true
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "readOnly": true
-          },
-          "user": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "readOnly": true
-          },
-          "committed_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "readOnly": true
-          },
-          "committed_by": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "readOnly": true
-          },
-          "deleted_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "readOnly": true
-          },
-          "live_from": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "readOnly": true
-          },
-          "environment_feature_versions": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "readOnly": true
-          },
-          "ignore_conflicts": {
-            "type": "boolean",
-            "readOnly": true
-          }
-        }
-      },
       "ChangeTypeEnum": {
         "type": "string",
         "enum": [
@@ -4382,47 +3664,6 @@
           "IS_SET",
           "IS_NOT_SET",
           "IN"
-        ]
-      },
-      "CreateChangeRequestFeatureState": {
-        "description": "Adds nested create feature",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "feature": {
-            "type": "integer"
-          },
-          "feature_segment": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "enabled": {
-            "type": "boolean"
-          },
-          "feature_state_value": {
-            "$ref": "#/components/schemas/_FeatureStateValue"
-          },
-          "multivariate_feature_state_values": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/_MultivariateFeatureStateValue"
-            }
-          },
-          "live_from": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "feature"
         ]
       },
       "CurrentBillingPeriod": {
@@ -4646,6 +3887,127 @@
           "feature_state_value"
         ]
       },
+      "DependencyChangesRefusedDetail": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/APIErrorDetail"
+          },
+          {
+            "$ref": "#/components/schemas/DependencyConflictDetail"
+          },
+          {
+            "$ref": "#/components/schemas/DependencyChangesRefusedDetail"
+          }
+        ]
+      },
+      "DependencyConflictDetail": {
+        "description": "The body served where existing dependencies refuse a change.",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/DependencyConflictDetailReferencingEnvironment"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyConflictDetailDependencyEdge"
+            },
+            "title": "Path"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "environment",
+          "path"
+        ],
+        "title": "DependencyConflictDetail"
+      },
+      "DependencyConflictDetailDependencyEdge": {
+        "description": "One feature's dependency on another.",
+        "type": "object",
+        "properties": {
+          "feature": {
+            "$ref": "#/components/schemas/DependencyConflictDetail_Feature"
+          },
+          "prerequisite": {
+            "$ref": "#/components/schemas/DependencyConflictDetail_Feature"
+          },
+          "segment": {
+            "$ref": "#/components/schemas/DependencyConflictDetailReferencingSegment"
+          }
+        },
+        "required": [
+          "feature",
+          "prerequisite",
+          "segment"
+        ],
+        "title": "DependencyEdge"
+      },
+      "DependencyConflictDetailReferencingEnvironment": {
+        "description": "The environment whose live overrides make up a dependency graph.",
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "ReferencingEnvironment"
+      },
+      "DependencyConflictDetailReferencingSegment": {
+        "description": "The segment whose rules hold the `$.flags` condition making up a dependency.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyConflictDetailSegmentRule"
+            },
+            "title": "Rules"
+          },
+          "condition_json_path": {
+            "type": "string",
+            "title": "Condition Json Path"
+          },
+          "is_system": {
+            "type": "boolean",
+            "title": "Is System"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "rules",
+          "condition_json_path",
+          "is_system"
+        ],
+        "title": "ReferencingSegment"
+      },
       "DependencyConflictDetailSegmentCondition": {
         "type": "object",
         "properties": {
@@ -4731,6 +4093,25 @@
         ],
         "title": "SegmentRule"
       },
+      "DependencyConflictDetail_Feature": {
+        "description": "Either a feature or a prerequisite feature in a dependency graph.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "_Feature"
+      },
       "DependencyEdgeSegmentCondition": {
         "type": "object",
         "properties": {
@@ -4806,6 +4187,91 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DependencyEdgeSegmentRule"
+            },
+            "title": "Rules"
+          }
+        },
+        "required": [
+          "type",
+          "conditions"
+        ],
+        "title": "SegmentRule"
+      },
+      "DependencyImpactAnalysisSegmentCondition": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property"
+          },
+          "operator": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Operator2a7Enum"
+              }
+            ],
+            "title": "Operator"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "required": [
+          "property",
+          "operator",
+          "value",
+          "description"
+        ],
+        "title": "SegmentCondition"
+      },
+      "DependencyImpactAnalysisSegmentRule": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TypeC8eEnum"
+              }
+            ],
+            "title": "Type"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyImpactAnalysisSegmentCondition"
+            },
+            "title": "Conditions"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyImpactAnalysisSegmentRule"
             },
             "title": "Rules"
           }
@@ -4919,6 +4385,91 @@
           "COMPLETE",
           "INCOMPLETE"
         ]
+      },
+      "EnvironmentDependencyGraphSegmentCondition": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property"
+          },
+          "operator": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Operator2a7Enum"
+              }
+            ],
+            "title": "Operator"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "required": [
+          "property",
+          "operator",
+          "value",
+          "description"
+        ],
+        "title": "SegmentCondition"
+      },
+      "EnvironmentDependencyGraphSegmentRule": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TypeC8eEnum"
+              }
+            ],
+            "title": "Type"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentDependencyGraphSegmentCondition"
+            },
+            "title": "Conditions"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnvironmentDependencyGraphSegmentRule"
+            },
+            "title": "Rules"
+          }
+        },
+        "required": [
+          "type",
+          "conditions"
+        ],
+        "title": "SegmentRule"
       },
       "EnvironmentFeatureVersion": {
         "type": "object",
@@ -7436,99 +6987,6 @@
           "results"
         ]
       },
-      "PaginatedProjectChangeRequestListList": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "integer",
-            "example": 123
-          },
-          "next": {
-            "type": "string",
-            "format": "uri",
-            "example": "http://api.example.org/accounts/?page=4",
-            "nullable": true
-          },
-          "previous": {
-            "type": "string",
-            "format": "uri",
-            "example": "http://api.example.org/accounts/?page=2",
-            "nullable": true
-          },
-          "results": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProjectChangeRequestList"
-            }
-          }
-        },
-        "required": [
-          "count",
-          "results"
-        ]
-      },
-      "PaginatedReleasePipelineList": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "integer",
-            "example": 123
-          },
-          "next": {
-            "type": "string",
-            "format": "uri",
-            "example": "http://api.example.org/accounts/?page=4",
-            "nullable": true
-          },
-          "previous": {
-            "type": "string",
-            "format": "uri",
-            "example": "http://api.example.org/accounts/?page=2",
-            "nullable": true
-          },
-          "results": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReleasePipeline"
-            }
-          }
-        },
-        "required": [
-          "count",
-          "results"
-        ]
-      },
-      "PaginatedRoleList": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "integer",
-            "example": 123
-          },
-          "next": {
-            "type": "string",
-            "format": "uri",
-            "example": "http://api.example.org/accounts/?page=4",
-            "nullable": true
-          },
-          "previous": {
-            "type": "string",
-            "format": "uri",
-            "example": "http://api.example.org/accounts/?page=2",
-            "nullable": true
-          },
-          "results": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Role"
-            }
-          }
-        },
-        "required": [
-          "count",
-          "results"
-        ]
-      },
       "PaginatedSegmentList": {
         "type": "object",
         "properties": {
@@ -7685,120 +7143,6 @@
           "XERO",
           "AWS_MARKETPLACE"
         ]
-      },
-      "PipelineStage": {
-        "description": "Adds nested create feature",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 255
-          },
-          "pipeline": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "environment": {
-            "type": "integer"
-          },
-          "order": {
-            "type": "integer",
-            "maximum": 30,
-            "minimum": 0
-          },
-          "trigger": {
-            "$ref": "#/components/schemas/StageTrigger"
-          },
-          "actions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StageAction"
-            }
-          },
-          "features": {
-            "type": "string",
-            "readOnly": true
-          }
-        },
-        "required": [
-          "actions",
-          "environment",
-          "name",
-          "order",
-          "trigger"
-        ]
-      },
-      "ProjectChangeRequestList": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true
-          },
-          "title": {
-            "type": "string",
-            "readOnly": true
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "readOnly": true
-          },
-          "user": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "readOnly": true
-          },
-          "committed_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "readOnly": true
-          },
-          "committed_by": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "readOnly": true
-          },
-          "deleted_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "readOnly": true
-          },
-          "live_from": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "readOnly": true
-          }
-        }
       },
       "ProjectList": {
         "type": "object",
@@ -8106,150 +7450,6 @@
           "name"
         ]
       },
-      "ReleasePipeline": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 255
-          },
-          "project": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "stages_count": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "published_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "published_by": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "features": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            },
-            "readOnly": true
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
-      "ReleasePipelineDetail": {
-        "description": "Adds nested create feature",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 255
-          },
-          "project": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "stages_count": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "published_at": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "published_by": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "features": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            },
-            "readOnly": true
-          },
-          "stages": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PipelineStage"
-            }
-          },
-          "completed_features": {
-            "type": "string",
-            "readOnly": true
-          }
-        },
-        "required": [
-          "name",
-          "stages"
-        ]
-      },
-      "Role": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 255
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "organisation": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
       "RoleEnum": {
         "description": "* `ADMIN` - Admin\n* `USER` - User",
         "type": "string",
@@ -8452,46 +7652,6 @@
           "mixpanel"
         ]
       },
-      "StageAction": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "action_type": {
-            "$ref": "#/components/schemas/ActionTypeEnum"
-          },
-          "action_body": {
-            "oneOf": [
-              {},
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
-      "StageTrigger": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "trigger_type": {
-            "$ref": "#/components/schemas/TriggerTypeEnum"
-          },
-          "trigger_body": {
-            "oneOf": [
-              {},
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
       "Status7a8Enum": {
         "description": "* `created` - Created\n* `running` - Running\n* `paused` - Paused\n* `completed` - Completed",
         "type": "string",
@@ -8684,14 +7844,6 @@
           "GITHUB",
           "UNHEALTHY",
           "GITLAB"
-        ]
-      },
-      "TriggerTypeEnum": {
-        "description": "* `ON_ENTER` - Trigger when flag enters stage\n* `WAIT_FOR` - Trigger after waiting for x amount of time",
-        "type": "string",
-        "enum": [
-          "ON_ENTER",
-          "WAIT_FOR"
         ]
       },
       "Type975Enum": {
@@ -9008,58 +8160,6 @@
           "github"
         ]
       },
-      "VersionChangeSet": {
-        "description": "Adds nested create feature",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "feature": {
-            "type": "integer"
-          },
-          "live_from": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "feature_states_to_update": {
-            "description": "List of feature states to update as part of this change.",
-            "type": "array"
-          },
-          "feature_states_to_create": {
-            "description": "List of feature states to create as part of this change.",
-            "type": "array"
-          },
-          "segment_ids_to_delete_overrides": {
-            "description": "List of segment IDs for which the overrides should be deleted as part of this change.",
-            "type": "array",
-            "items": {
-              "type": "integer"
-            }
-          }
-        },
-        "required": [
-          "feature",
-          "feature_states_to_create",
-          "feature_states_to_update",
-          "segment_ids_to_delete_overrides"
-        ]
-      },
-      "WorkflowsError": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "message"
-        ]
-      },
       "WritableNestedFeatureState": {
         "description": "Adds nested create feature",
         "type": "object",
@@ -9199,67 +8299,6 @@
           "revision",
           "scanned_at",
           "vcs_provider"
-        ]
-      },
-      "_FeatureStateValue": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Type975Enum"
-              },
-              {
-                "$ref": "#/components/schemas/BlankEnum"
-              },
-              {
-                "$ref": "#/components/schemas/NullEnum"
-              }
-            ]
-          },
-          "string_value": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 20000
-          },
-          "integer_value": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "maximum": 2147483647,
-            "minimum": -2147483648
-          },
-          "boolean_value": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          }
-        }
-      },
-      "_MultivariateFeatureStateValue": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "multivariate_feature_option": {
-            "type": "integer"
-          },
-          "percentage_allocation": {
-            "type": "number",
-            "format": "double",
-            "maximum": 100,
-            "minimum": 0
-          }
-        },
-        "required": [
-          "multivariate_feature_option",
-          "percentage_allocation"
         ]
       },
       "_NestedSegmentRule": {

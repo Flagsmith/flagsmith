@@ -9,7 +9,10 @@ from edge_api.identities.views import (
     get_edge_identity_overrides,
 )
 from features.dependencies.views import (
+    EnvironmentFeatureDependencyChangesAPIView,
+    EnvironmentFeatureDependencyGraphAPIView,
     FeatureDependenciesAPIView,
+    FeatureDependencyImpactAPIView,
     FeatureDependentsAPIView,
     FeaturePrerequisiteAPIView,
 )
@@ -183,6 +186,21 @@ urlpatterns = [
         "<str:environment_api_key>/features/<int:feature_id>/dependents/",
         FeatureDependentsAPIView.as_view(),
         name="feature-dependents",
+    ),
+    path(
+        "<str:environment_api_key>/features/<int:feature_id>/dependency-impact/",
+        FeatureDependencyImpactAPIView.as_view(),
+        name="feature-dependency-impact",
+    ),
+    path(
+        "<str:environment_api_key>/feature-dependency-graph/",
+        EnvironmentFeatureDependencyGraphAPIView.as_view(),
+        name="environment-feature-dependency-graph",
+    ),
+    path(
+        "<str:environment_api_key>/feature-dependency-graph/changes/",
+        EnvironmentFeatureDependencyChangesAPIView.as_view(),
+        name="environment-feature-dependency-changes",
     ),
     path(
         "<str:environment_api_key>/edge-identity-overrides",

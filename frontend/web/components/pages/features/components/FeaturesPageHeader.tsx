@@ -11,9 +11,11 @@ type FeaturesPageHeaderProps = {
   readOnly: boolean
   projectId: number
   title?: string
+  extraActions?: React.ReactNode
 }
 
 export const FeaturesPageHeader: FC<FeaturesPageHeaderProps> = ({
+  extraActions,
   onCreateFeature,
   projectId,
   readOnly,
@@ -33,27 +35,29 @@ export const FeaturesPageHeader: FC<FeaturesPageHeaderProps> = ({
       <PageTitle
         title={title}
         cta={
-          <Permission
-            level='project'
-            permission={ProjectPermission.CREATE_FEATURE}
-            id={projectId}
-            showTooltip
-            permissionName='Create Feature'
-          >
-            {({ permission: perm }) => (
-              <Button
-                disabled={
-                  !perm || readOnly || featureLimitAlert.percentage >= 100
-                }
-                className='w-100'
-                data-test='show-create-feature-btn'
-                id='show-create-feature-btn'
-                onClick={onCreateFeature}
-              >
-                Create Feature
-              </Button>
-            )}
-          </Permission>
+          <div className='d-flex flex-column flex-md-row flex-md-nowrap gap-2 align-items-stretch align-items-md-center justify-content-md-end'>
+            {extraActions}
+            <Permission
+              level='project'
+              permission={ProjectPermission.CREATE_FEATURE}
+              id={projectId}
+              showTooltip
+              permissionName='Create Feature'
+            >
+              {({ permission: perm }) => (
+                <Button
+                  disabled={
+                    !perm || readOnly || featureLimitAlert.percentage >= 100
+                  }
+                  data-test='show-create-feature-btn'
+                  id='show-create-feature-btn'
+                  onClick={onCreateFeature}
+                >
+                  Create Feature
+                </Button>
+              )}
+            </Permission>
+          </div>
         }
       >
         View and manage{' '}

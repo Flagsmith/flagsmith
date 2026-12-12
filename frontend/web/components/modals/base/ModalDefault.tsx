@@ -10,6 +10,7 @@ interface ModalDefault {
   zIndex?: number
   children: ReactNode
   className?: string
+  headerExtra?: ReactNode
 }
 
 export let interceptClose: (() => Promise<boolean>) | null = null
@@ -24,6 +25,7 @@ export const setModalTitle = (title: ReactNode) => {
 const ModalDefault: FC<ModalDefault> = ({
   children,
   className,
+  headerExtra,
   isOpen,
   onClosed,
   onDismiss,
@@ -56,7 +58,12 @@ const ModalDefault: FC<ModalDefault> = ({
       isOpen={isOpen}
       toggle={onDismissClick}
     >
-      <ModalHeader onDismissClick={onDismissClick}>{title}</ModalHeader>
+      <ModalHeader
+        onDismissClick={onDismissClick}
+        headerExtra={headerExtra}
+      >
+        {title}
+      </ModalHeader>
       <ModalBody>{children}</ModalBody>
     </Modal>
   )
