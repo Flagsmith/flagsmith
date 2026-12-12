@@ -61,7 +61,7 @@ const AddPrerequisiteControl: FC<AddPrerequisiteControlProps> = ({
               title={check.ok ? undefined : check.message}
             >
               {feature.name} ({configuredLabel(feature.configured_enabled)})
-              {check.ok ? '' : ' – not allowed'}
+              {check.ok ? '' : ` – ${check.message}`}
             </option>
           ))}
         </select>

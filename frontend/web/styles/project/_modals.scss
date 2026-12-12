@@ -441,6 +441,26 @@ $side-width: 800px;
 
   .dependency-explorer-workspace--no-palette.dependency-explorer-workspace--no-details {
     grid-template-columns: 36px minmax(0, 1fr) 36px;
+
+    @include media-breakpoint-down(lg) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    @include media-breakpoint-down(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .dependency-explorer-workspace--no-palette {
+    @include media-breakpoint-down(lg) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .dependency-explorer-workspace--no-details {
+    @include media-breakpoint-down(lg) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .dependency-explorer-workspace-palette,

@@ -57,5 +57,6 @@ describe('dependencySimulation', () => {
   it('drops overrides when simulated value matches live', () => {
     const impact = analyzeSimulationImpact(features, edges, { [PAYMENT]: true })
     expect(impact.modifiedCount).toBe(0)
+    expect(impact.directChanges).toHaveLength(0)
   })
 })

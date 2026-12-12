@@ -126,6 +126,16 @@ export function filterDependencyEdgesAdvanced<E extends LayoutEdge>(
   if (filter === 'all') {
     return next
   }
+  if (filter === 'prerequisites') {
+    return next.filter((edge) =>
+      matchesExplorerFilter(edge.prerequisite.id, filter, graph, states),
+    )
+  }
+  if (filter === 'dependents') {
+    return next.filter((edge) =>
+      matchesExplorerFilter(edge.feature.id, filter, graph, states),
+    )
+  }
   return next.filter(
     (edge) =>
       matchesExplorerFilter(edge.feature.id, filter, graph, states) ||
@@ -138,9 +148,13 @@ export function prerequisitesSatisfied(
   edges: LayoutEdge[],
   states: Map<number, FeatureEnvironmentDependencyState>,
 ): { satisfied: number; total: number } {
-  const prereqIds = edges
-    .filter((e) => e.feature.id === featureId)
-    .map((e) => e.prerequisite.id)
+  const prereqIds = [
+    ...new Set(
+      edges
+        .filter((e) => e.feature.id === featureId)
+        .map((e) => e.prerequisite.id),
+    ),
+  ]
   if (!prereqIds.length) {
     return { satisfied: 0, total: 0 }
   }
@@ -300,12 +314,19 @@ export function buildExplorerTableRows(
       }
     })
     const dependentEdges = edges.filter((e) => e.prerequisite.id === id)
-    const dependents: ExplorerTableDependent[] = dependentEdges.map((edge) => ({
-      effective:
-        states.get(edge.feature.id)?.effective_status ?? 'unknown',
-      id: edge.feature.id,
-      name: edge.feature.name,
-    }))
+    const dependents: ExplorerTableDependent[] = [
+      ...new Map(
+        dependentEdges.map((edge) => [
+          edge.feature.id,
+          {
+            effective:
+              states.get(edge.feature.id)?.effective_status ?? 'unknown',
+            id: edge.feature.id,
+            name: edge.feature.name,
+          },
+        ]),
+      ).values(),
+    ]
     const sat = prerequisitesSatisfied(id, edges, states)
     const graphDependentCount = dependents.length
     const nameFromEdges =
@@ -340,5 +361,8 @@ export function isPrerequisiteFeaturePanel(
   const activePrerequisites = prerequisites.filter(
     (edge) => edgeStatus(edgeKey(featureId, edge.prerequisite.id)) !== 'removed',
   )
-  return dependents.length > 0 && activePrerequisites.length === 0
+  const activeDependents = dependents.filter(
+    (edge) => edgeStatus(edgeKey(edge.feature.id, edge.prerequisite.id)) !== 'removed',
+  )
+  return activeDependents.length > 0 && activePrerequisites.length === 0
 }

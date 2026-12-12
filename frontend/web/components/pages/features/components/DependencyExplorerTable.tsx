@@ -8,7 +8,7 @@ import Table, {
   TableRow,
 } from 'components/base/Table'
 import Button from 'components/base/forms/Button'
-import DropdownMenu from 'components/base/DropdownMenu'
+import DropdownMenu, { DropdownMenuItem } from 'components/base/DropdownMenu'
 import Icon from 'components/icons/Icon'
 import Switch from 'components/Switch'
 import {
@@ -51,7 +51,16 @@ const SortableHeader: FC<{
   onSort: (key: ExplorerTableSortKey) => void
   className?: string
 }> = ({ activeKey, className, direction, label, onSort, sortKey }) => (
-  <TableColumnHeader className={className}>
+  <TableColumnHeader
+    className={className}
+    aria-sort={
+      activeKey === sortKey
+        ? direction === 'asc'
+          ? 'ascending'
+          : 'descending'
+        : 'none'
+    }
+  >
     <button
       type='button'
       className={cn('dependency-explorer-table-sort', {
@@ -372,35 +381,33 @@ const DependencyExplorerTable: FC<DependencyExplorerTableProps> = ({
                     )}
                   </TableCell>
                   <TableCell className='ds-table__actions text-end'>
-                    <DropdownMenu
-                      items={[
-                        {
-                          label: 'View in graph',
-                          onClick: (e: MouseEvent) => {
-                            e.stopPropagation()
-                            onViewInGraph(row.id)
-                          },
-                        },
-                        {
-                          label: 'Open feature',
-                          onClick: (e: MouseEvent) => {
-                            e.stopPropagation()
-                            onOpenFeature(row.id)
-                          },
-                        },
-                        ...(row.graphDependentCount > 0 && onExploreImpact
-                          ? [
-                              {
-                                label: 'Explore impact',
-                                onClick: (e: MouseEvent) => {
-                                  e.stopPropagation()
-                                  onExploreImpact(row.id)
-                                },
-                              },
-                            ]
-                          : []),
-                      ]}
-                    />
+                    <DropdownMenu aria-label={`Actions for ${row.name}`}>
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          onViewInGraph(row.id)
+                        }}
+                      >
+                        View in graph
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          onOpenFeature(row.id)
+                        }}
+                      >
+                        Open feature
+                      </DropdownMenuItem>
+                      {row.graphDependentCount > 0 &&
+                        row.configured === true &&
+                        onExploreImpact && (
+                          <DropdownMenuItem
+                            onSelect={() => {
+                              onExploreImpact(row.id)
+                            }}
+                          >
+                            Explore impact
+                          </DropdownMenuItem>
+                        )}
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               )
@@ -409,7 +416,8 @@ const DependencyExplorerTable: FC<DependencyExplorerTableProps> = ({
         </Table>
       </div>
       <p className='dependency-explorer-table-footer'>
-        Showing {rows.length} of {totalEnvironmentFeatures}{' '}
+        Showing {pageRows.length} of {rows.length} connected ·{' '}
+        {totalEnvironmentFeatures}{' '}
         {totalEnvironmentFeatures === 1 ? 'feature' : 'features'} ·
         Environment-level evaluation
       </p>

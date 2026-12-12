@@ -21,6 +21,7 @@ from features.dependencies.permissions import (
 )
 from features.dependencies.serializers import (
     ChangeRequestReferenceSerializer,
+    DependencyChangesRefusedDetailSerializer,
     DependencyChangesSerializer,
 )
 from features.dependencies.services import (
@@ -241,7 +242,11 @@ class EnvironmentFeatureDependencyChangesAPIView(APIView):
             200: EnvironmentDependencyGraph,
             400: PolymorphicProxySerializer(
                 component_name="DependencyChangesRefusedDetail",
-                serializers=[APIErrorDetail, DependencyConflictDetail],  # type: ignore[list-item]
+                serializers=[  # type: ignore[list-item]
+                    APIErrorDetail,
+                    DependencyConflictDetail,
+                    DependencyChangesRefusedDetailSerializer,
+                ],
                 resource_type_field_name=None,
             ),
             403: APIErrorDetail,

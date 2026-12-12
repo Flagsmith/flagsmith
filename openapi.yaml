@@ -17107,6 +17107,7 @@ components:
       oneOf:
         - $ref: '#/components/schemas/APIErrorDetail'
         - $ref: '#/components/schemas/DependencyConflictDetail'
+        - $ref: '#/components/schemas/DependencyChangesRefusedDetail'
     DependencyConflictDetail:
       description: The body served where existing dependencies refuse a change.
       type: object

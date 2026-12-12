@@ -256,9 +256,13 @@ const EnvironmentDependencyExplorerModal: FC<
         ? relationshipFocusEdges
         : filteredEdges
   const graphExtraIds =
-    workspaceMode === 'simulate' || relationshipFocusId !== null
+    workspaceMode === 'simulate'
       ? NO_GRAPH_EXTRAS
-      : extraIds
+      : relationshipFocusId !== null
+        ? relationshipFocusEdges.length === 0
+          ? [relationshipFocusId]
+          : NO_GRAPH_EXTRAS
+        : extraIds
   const tableRows = useMemo(
     () => buildExplorerTableRows(filteredEdges, states),
     [filteredEdges, states],
@@ -829,7 +833,7 @@ const EnvironmentDependencyExplorerModal: FC<
       {inThreePanes && !shownEdge && !selectedState && workspaceMode !== 'simulate' && (
         <DependencyHealthPanel
           features={draft.states}
-          edges={draft.edges}
+          edges={draftRelationships}
           onSelectFeature={selectFeature}
         />
       )}
@@ -1250,7 +1254,7 @@ const EnvironmentDependencyExplorerModal: FC<
                 <DependencyExplorerTable
                   rows={tableRows}
                   totalEnvironmentFeatures={draft.states.length}
-                  relationshipCount={draftRelationships.length}
+                  relationshipCount={filteredEdges.length}
                   onSelectFeature={viewFeatureInGraph}
                   onViewInGraph={viewFeatureInGraph}
                   onOpenFeature={openFeatureEditor}

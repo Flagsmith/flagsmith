@@ -713,15 +713,26 @@ def analyze_flag_dependency_impact(
         feature_id=feature.id,
         reverse_index=reverse_index,
     )
+    if change_request:
+        seen_segment_ids: set[int] = set()
+        referencing_segments = []
+        for edge in direct_dependencies:
+            segment_id = edge["segment"]["id"]
+            if segment_id in seen_segment_ids:
+                continue
+            seen_segment_ids.add(segment_id)
+            referencing_segments.append(edge["segment"])
+    else:
+        referencing_segments = list_referencing_segments_for_feature_in_environment(
+            feature=feature,
+            environment=environment,
+        )
     return {
         "feature": {"id": feature.id, "name": feature.name},
         "direct_dependencies": direct_dependencies,
         "direct_dependents": direct_dependents,
         "transitive_dependents": transitive_dependents,
-        "referencing_segments": list_referencing_segments_for_feature_in_environment(
-            feature=feature,
-            environment=environment,
-        ),
+        "referencing_segments": referencing_segments,
         "code_reference_count": _count_code_references(feature),
         "limitations": [
             "structural_impact_only",

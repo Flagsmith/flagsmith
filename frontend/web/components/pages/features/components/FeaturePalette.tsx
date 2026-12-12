@@ -134,8 +134,12 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
               </Button>
               {onCanvas ? (
                 connected ? (
-                  <span title='Already in a relationship on the graph'>
-                    <Icon name='checkmark' width={14} height={14} />
+                  <span
+                    title='Already in a relationship on the graph'
+                    role='img'
+                    aria-label={`${feature.name} is already on the graph`}
+                  >
+                    <Icon name='checkmark' width={14} height={14} aria-hidden />
                   </span>
                 ) : (
                   <Button

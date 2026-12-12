@@ -211,6 +211,27 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     () => layout.nodes.map((node) => ({ ...node, ...positions[node.key] })),
     [layout.nodes, positions],
   )
+  const contentBounds = useMemo(() => {
+    const { height: nodeH, width: nodeW } = graphNodeDimensions
+    if (!nodes.length) {
+      return { height: layout.height, width: layout.width }
+    }
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+    for (const node of nodes) {
+      minX = Math.min(minX, node.x)
+      minY = Math.min(minY, node.y)
+      maxX = Math.max(maxX, node.x + nodeW)
+      maxY = Math.max(maxY, node.y + nodeH)
+    }
+    const pad = 24
+    return {
+      height: Math.max(layout.height, maxY - minY + pad * 2),
+      width: Math.max(layout.width, maxX - minX + pad * 2),
+    }
+  }, [layout.height, layout.width, nodes])
   const byKey = useMemo(
     () => new Map(nodes.map((node) => [node.key, node])),
     [nodes],
@@ -219,7 +240,11 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
     () => linkEndOffsets(layout.links, byKey),
     [layout.links, byKey],
   )
-  const graphViewport = useGraphViewport(svgRef, layout.width, layout.height)
+  const graphViewport = useGraphViewport(
+    svgRef,
+    contentBounds.width,
+    contentBounds.height,
+  )
   const lastFitSize = useRef({ h: 0, w: 0 })
   const consumedFocusNonce = useRef<number | null>(null)
   const {
@@ -504,8 +529,8 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   const worldW = viewW / k
   const worldH = viewH / k
   const miniScale = Math.min(
-    (MINIMAP_W - 8) / Math.max(layout.width, 1),
-    (MINIMAP_H - 8) / Math.max(layout.height, 1),
+    (MINIMAP_W - 8) / Math.max(contentBounds.width, 1),
+    (MINIMAP_H - 8) / Math.max(contentBounds.height, 1),
   )
   const miniPad = 4
   const viewportBox = {

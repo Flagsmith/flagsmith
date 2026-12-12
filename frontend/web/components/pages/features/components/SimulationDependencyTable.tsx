@@ -62,7 +62,9 @@ const SimulationDependencyTable: FC<SimulationDependencyTableProps> = ({
       return rows.filter((row) => row.category === 'newly_unblocked')
     }
     if (filter === 'modified') {
-      return rows.filter((row) => row.id in impact.overrides)
+      return rows.filter(
+        (row) => row.liveConfigured !== row.simulatedConfigured,
+      )
     }
     if (filter === 'effective_change') {
       return rows.filter(
@@ -179,6 +181,7 @@ const SimulationDependencyTable: FC<SimulationDependencyTableProps> = ({
             theme='outline'
             size='xSmall'
             disabled={safePage === 0}
+            aria-label='Previous page'
             onClick={() => setPage((p) => p - 1)}
           >
             <Icon name='chevron-left' width={14} height={14} fill='currentColor' />
@@ -190,6 +193,7 @@ const SimulationDependencyTable: FC<SimulationDependencyTableProps> = ({
             theme='outline'
             size='xSmall'
             disabled={safePage >= pageCount - 1}
+            aria-label='Next page'
             onClick={() => setPage((p) => p + 1)}
           >
             <Icon name='chevron-right' width={14} height={14} fill='currentColor' />

@@ -14,6 +14,19 @@ class DependencyChangeSerializer(serializers.Serializer[None]):
     prerequisite_feature_id = serializers.IntegerField()
 
 
+class DependencyChangeOperationSerializer(serializers.Serializer[None]):
+    index = serializers.IntegerField()
+    action = serializers.ChoiceField(choices=["add", "remove"])
+    feature_id = serializers.IntegerField()
+    prerequisite_feature_id = serializers.IntegerField()
+
+
+class DependencyChangesRefusedDetailSerializer(serializers.Serializer[None]):
+    code = serializers.CharField()
+    message = serializers.CharField()
+    operation = DependencyChangeOperationSerializer(required=False)
+
+
 class DependencyChangesSerializer(serializers.Serializer[None]):
     remove = DependencyChangeSerializer(many=True, default=list)
     add = DependencyChangeSerializer(many=True, default=list)
