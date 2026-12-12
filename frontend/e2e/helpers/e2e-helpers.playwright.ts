@@ -685,20 +685,24 @@ export class E2EHelpers {
   }
 
   // Open segment override dropdown and select a segment
-  private async openSegmentOverride(index: number, selectionIndex: number = 0) {
+  // Pick the segment by name where other tests share the project, since the
+  // option order then depends on what they created
+  private async openSegmentOverride(index: number, segment: number | string = 0) {
     const dropdown = this.page.getByRole('combobox', { name: 'Segment' }).first();
     const isDropdownVisible = await dropdown.isVisible().catch(() => false);
     if (!isDropdownVisible) {
       await this.openFeatureTab('Segment Overrides');
     }
     await dropdown.click();
-    await this.page.getByRole('option').nth(selectionIndex).click();
+    const options = this.page.getByRole('option');
+    const option = typeof segment === 'string' ? options.filter({ hasText: segment }).first() : options.nth(segment);
+    await option.click();
     await this.waitForElementVisible(this.segmentOverrideValueField(index));
   }
 
   // Add segment override for boolean flags
-  async addSegmentOverride(index: number, value: boolean, selectionIndex: number = 0, mvs: MultiVariate[] = []) {
-    await this.openSegmentOverride(index, selectionIndex);
+  async addSegmentOverride(index: number, value: boolean, segment: number | string = 0, mvs: MultiVariate[] = []) {
+    await this.openSegmentOverride(index, segment);
     if (mvs && mvs.length > 0) {
       for (const v of mvs) {
         const weightSelector = `.segment-overrides ${byId(`featureVariationWeight${v.value}`)}`;
@@ -729,8 +733,8 @@ export class E2EHelpers {
   }
 
   // Add segment override for remote configs
-  async addSegmentOverrideConfig(index: number, value: string | number | boolean, selectionIndex: number = 0) {
-    await this.openSegmentOverride(index, selectionIndex);
+  async addSegmentOverrideConfig(index: number, value: string | number | boolean, segment: number | string = 0) {
+    await this.openSegmentOverride(index, segment);
     await this.setText(this.segmentOverrideValueField(index), `${value}`);
     await this.click(byId(`segment-override-toggle-${index}`));
   }
