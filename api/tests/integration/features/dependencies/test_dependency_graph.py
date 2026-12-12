@@ -34,7 +34,7 @@ def test_get_environment_dependency_graph__with_edges__returns_all(
     assert body["environment"]["name"]
 
 
-def test_get_environment_dependency_graph__uses_environment_default_not_segment_override(
+def test_get_environment_dependency_graph__prerequisite_system_segment_disabled__uses_environment_default(
     admin_client: APIClient,
     environment: int,
     environment_api_key: str,
@@ -44,6 +44,7 @@ def test_get_environment_dependency_graph__uses_environment_default_not_segment_
     from environments.models import Environment
     from features.models import FeatureState
 
+    # Given
     env = Environment.objects.get(id=environment)
     prerequisite = Feature.objects.create(name="payments", project_id=project)
     feature = Feature.objects.create(name="checkout", project_id=project)
@@ -65,10 +66,12 @@ def test_get_environment_dependency_graph__uses_environment_default_not_segment_
         f"dependencies/{prerequisite.id}/",
     )
 
+    # When
     response = admin_client.get(
         f"/api/v1/environments/{environment_api_key}/feature-dependency-graph/",
     )
 
+    # Then
     assert response.status_code == 200
     body = response.json()
     by_name = {row["name"]: row for row in body["features"]}

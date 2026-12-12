@@ -65,15 +65,20 @@ def test_collect_transitive_dependent_paths__linear_chain__returns_paths() -> No
 def test_collect_transitive_dependent_paths__cycle_guard__skips_revisiting_dependent() -> (
     None
 ):
+    # Given
     edges = {
         "checkout": [_edge(1, "checkout", 10, "payments")],
         "express": [_edge(2, "express", 1, "checkout")],
     }
     reverse_index = _build_reverse_dependency_index(edges)
+
+    # When
     paths = _collect_transitive_dependent_paths(
         feature_id=10,
         reverse_index=reverse_index,
     )
+
+    # Then
     assert {p["dependent"]["name"] for p in paths} == {"checkout", "express"}
     assert len(paths) == 2
 
