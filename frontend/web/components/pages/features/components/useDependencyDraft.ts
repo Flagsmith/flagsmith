@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   useApplyEnvironmentDependencyChangesMutation,
   useLazyGetEnvironmentDependencyGraphQuery,
@@ -73,9 +73,16 @@ export const useDependencyDraft = (
 ) => {
   const [session, setSession] = useState<EditSession | null>(null)
   const [failure, setFailure] = useState<ApplyFailure | null>(null)
+  const applyGeneration = useRef(0)
   const [fetchLatest] = useLazyGetEnvironmentDependencyGraphQuery()
   const [applyChanges, { isLoading: isApplying }] =
     useApplyEnvironmentDependencyChangesMutation()
+
+  useEffect(() => {
+    setSession(null)
+    setFailure(null)
+    applyGeneration.current += 1
+  }, [environmentId])
 
   const live = useMemo(() => edgeKeysOf(graph?.edges ?? []), [graph?.edges])
   const features = useMemo(() => graph?.features ?? [], [graph?.features])
@@ -135,8 +142,10 @@ export const useDependencyDraft = (
     },
     apply: async (): Promise<boolean> => {
       if (!session || !count) return false
+      const generation = ++applyGeneration.current
       setFailure(null)
       const latest = await fetchLatest({ environmentId }, false)
+      if (generation !== applyGeneration.current) return false
       if (!latest.data) {
         setFailure(refusalOf(latest.error))
         return false
@@ -150,6 +159,7 @@ export const useDependencyDraft = (
         environmentId,
         remove: toChangeItems(changes.removals),
       })
+      if (generation !== applyGeneration.current) return false
       if ('error' in result) {
         setFailure(refusalOf(result.error))
         return false

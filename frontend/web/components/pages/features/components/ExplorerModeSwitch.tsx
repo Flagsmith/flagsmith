@@ -25,6 +25,7 @@ const ExplorerModeSwitch: FC<ExplorerModeSwitchProps> = ({
       type='button'
       theme={mode === 'explore' ? 'primary' : 'outline'}
       size='small'
+      aria-pressed={mode === 'explore'}
       onClick={() => onChange('explore')}
     >
       Explore
@@ -34,6 +35,7 @@ const ExplorerModeSwitch: FC<ExplorerModeSwitchProps> = ({
       theme={mode === 'edit' ? 'primary' : 'outline'}
       size='small'
       disabled={!canEdit}
+      aria-pressed={mode === 'edit'}
       onClick={() => onChange('edit')}
       data-test='edit-dependencies-btn'
     >
@@ -43,6 +45,7 @@ const ExplorerModeSwitch: FC<ExplorerModeSwitchProps> = ({
       type='button'
       theme={mode === 'simulate' ? 'primary' : 'outline'}
       size='small'
+      aria-pressed={mode === 'simulate'}
       onClick={() => onChange('simulate')}
     >
       Simulate

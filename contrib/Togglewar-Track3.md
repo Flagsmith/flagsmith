@@ -54,7 +54,7 @@ Product documentation (upstream-style): `docs/docs/managing-flags/dependency-imp
 
 ```bash
 export FLAGSMITH_API_TOKEN='<admin token>'
-curl -s -H "Authorization: Token $FLAGSMITH_API_TOKEN" \
+curl -s -H "Authorization: Api-Key $FLAGSMITH_API_TOKEN" \
   "http://127.0.0.1:8000/api/v1/environments/<env-api-key>/feature-dependency-graph/" \
   | jq '.summary'
 ```

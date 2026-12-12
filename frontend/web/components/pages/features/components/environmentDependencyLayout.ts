@@ -178,12 +178,19 @@ export function buildDependencyGraphLayout(
     ...looseNodes,
   ]
 
-  const links: GraphLink[] = edges.map((edge) => ({
-    fromKey: nodeKey('dependent', edge.feature.id),
-    toKey: nodeKey('prerequisite', edge.prerequisite.id),
-    fromId: edge.feature.id,
-    toId: edge.prerequisite.id,
-  }))
+  const seenPairs = new Set<string>()
+  const links: GraphLink[] = []
+  for (const edge of edges) {
+    const pairKey = `${edge.feature.id}:${edge.prerequisite.id}`
+    if (seenPairs.has(pairKey)) continue
+    seenPairs.add(pairKey)
+    links.push({
+      fromKey: nodeKey('dependent', edge.feature.id),
+      toKey: nodeKey('prerequisite', edge.prerequisite.id),
+      fromId: edge.feature.id,
+      toId: edge.prerequisite.id,
+    })
+  }
 
   const lowest = Math.max(...nodes.map((node) => node.y))
   const height = lowest + graphNodeDimensions.height + 16

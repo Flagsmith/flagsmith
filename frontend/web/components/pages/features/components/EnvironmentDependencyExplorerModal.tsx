@@ -143,14 +143,14 @@ const EnvironmentDependencyExplorerModal: FC<
     viewport: Viewport
   } | null>(null)
 
-  const { data, isError, isLoading, refetch } =
+  const { currentData: graph, isError, isLoading, refetch } =
     useGetEnvironmentDependencyGraphQuery(
       { environmentId },
       { skip: !isOpen },
     )
-  const draft = useDependencyDraft(environmentId, data)
-  const liveGraphFeatures = useMemo(() => data?.features ?? [], [data?.features])
-  const liveGraphEdges = useMemo(() => data?.edges ?? [], [data?.edges])
+  const draft = useDependencyDraft(environmentId, graph)
+  const liveGraphFeatures = useMemo(() => graph?.features ?? [], [graph?.features])
+  const liveGraphEdges = useMemo(() => graph?.edges ?? [], [graph?.edges])
   const simulation = useDependencySimulation(liveGraphFeatures, liveGraphEdges)
   const [workspaceMode, setWorkspaceMode] =
     useState<ExplorerWorkspaceMode>('explore')
@@ -446,6 +446,7 @@ const EnvironmentDependencyExplorerModal: FC<
     }
     if (next === 'edit' && canEdit && !draft.isEditing) draft.start()
     if (next !== 'simulate') setRelationshipFocusId(null)
+    if (next !== 'edit') setIsReviewing(false)
     setWorkspaceMode(next)
   }
   const applyWorkspaceMode = (next: ExplorerWorkspaceMode) => {
@@ -471,6 +472,10 @@ const EnvironmentDependencyExplorerModal: FC<
     finishWorkspaceSwitch(next)
   }
   const enterSimulationForFeature = (featureId: number) => {
+    const live = liveStates.get(featureId)
+    if (live?.configured_enabled !== true) {
+      return
+    }
     finishWorkspaceSwitch('simulate')
     simulation.startWithFeatureOff(featureId)
     setView('graph')
@@ -526,6 +531,9 @@ const EnvironmentDependencyExplorerModal: FC<
   const requestCreateFeature = (pending: PendingExplorerCreate = {}) => {
     setCanvasMenu(null)
     setConnectPick(null)
+    if (workspaceMode === 'simulate') {
+      return
+    }
     if (!canCreate) {
       toast('You need permission to create features', 'danger')
       return
@@ -623,6 +631,9 @@ const EnvironmentDependencyExplorerModal: FC<
   }
   const close = () => confirmDiscard(toggle)
 
+  const openFeatureEditor =
+    workspaceMode === 'simulate' ? undefined : onOpenFeatureEditor
+
   const apply = async () => {
     if (await draft.apply()) {
       setIsReviewing(false)
@@ -631,7 +642,7 @@ const EnvironmentDependencyExplorerModal: FC<
     }
   }
 
-  const summary = data?.summary
+  const summary = graph?.summary
   const draftRelationships = draft.edges.filter(
     (edge) =>
       draft.edgeStatus(edgeKey(edge.feature.id, edge.prerequisite.id)) !==
@@ -792,7 +803,7 @@ const EnvironmentDependencyExplorerModal: FC<
           simulationMode={workspaceMode === 'simulate'}
           simulationOverrides={simulation.overrides}
           onClear={clearSelection}
-          onOpenFeature={onOpenFeatureEditor}
+          onOpenFeature={openFeatureEditor}
           onSelectFeature={selectFeature}
           onEnterRelationshipFocus={() =>
             enterRelationshipFocus(selectedState.id)
@@ -830,7 +841,7 @@ const EnvironmentDependencyExplorerModal: FC<
       title={explorerTitle}
       isOpen={isOpen}
       toggle={close}
-      onDismiss={close}
+      onDismiss={() => {}}
       className={`side-modal dependency-explorer-modal ${
         isExpanded ? 'dependency-explorer-modal--expanded' : ''
       } ${workspaceMode === 'simulate' ? 'dependency-explorer-modal--simulate' : ''}`}
@@ -1242,7 +1253,7 @@ const EnvironmentDependencyExplorerModal: FC<
                   relationshipCount={draftRelationships.length}
                   onSelectFeature={viewFeatureInGraph}
                   onViewInGraph={viewFeatureInGraph}
-                  onOpenFeature={onOpenFeatureEditor}
+                  onOpenFeature={openFeatureEditor}
                   onExploreImpact={enterSimulationForFeature}
                   edgeStatus={draft.isEditing ? draft.edgeStatus : undefined}
                   onRemoveEdge={draft.isEditing ? draft.removeEdge : undefined}
@@ -1271,7 +1282,7 @@ const EnvironmentDependencyExplorerModal: FC<
               ? draft.canReconnect(connectPick.reconnectKey, featureId)
               : draft.canConnect(connectPick.fromId, featureId)
           }
-          canCreate={canCreate}
+          canCreate={canCreate && workspaceMode !== 'simulate'}
           clientX={connectPick.clientX}
           clientY={connectPick.clientY}
           onCancel={() => setConnectPick(null)}
@@ -1291,7 +1302,7 @@ const EnvironmentDependencyExplorerModal: FC<
           }}
         />
       )}
-      {canvasMenu && (
+      {canvasMenu && workspaceMode !== 'simulate' && (
         <div
           className='dependency-explorer-context-menu border rounded bg-body shadow-sm p-2'
           style={{ left: canvasMenu.x, top: canvasMenu.y }}

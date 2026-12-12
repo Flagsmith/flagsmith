@@ -59,7 +59,7 @@ const effectiveStateLabel = (
     case 'disabled':
       return 'OFF'
     case 'blocked':
-      return configuredLabel(feature.configured_enabled)
+      return 'BLOCKED'
     default:
       return 'Unknown'
   }
@@ -526,7 +526,6 @@ const SelectedFeaturePanel: FC<SelectedFeaturePanelProps> = ({
             {prerequisites.map((edge) => {
               const key = edgeKey(feature.id, edge.prerequisite.id)
               const change = statusOf(key)
-              if (change === 'removed') return null
               const prerequisite = states.get(edge.prerequisite.id)
               const livePrerequisite = liveStates?.get(edge.prerequisite.id)
               const satisfied = prerequisite?.configured_enabled === true

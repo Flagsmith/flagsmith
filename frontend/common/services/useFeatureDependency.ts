@@ -128,7 +128,10 @@ export const featureDependencyService = service
         Res['featureDependencyImpact'],
         Req['getFeatureDependencyImpact']
       >({
-        providesTags: (res, err, query) => listTags(query),
+        providesTags: (res, err, query) => [
+          ...listTags(query),
+          ...(query.changeRequestId ? pendingTags(query.featureId) : []),
+        ],
         query: (query: Req['getFeatureDependencyImpact']) => ({
           url: withChangeRequest(
             `environments/${query.environmentId}/features/${query.featureId}/dependency-impact/`,
@@ -142,6 +145,9 @@ export const featureDependencyService = service
       >({
         providesTags: (res, err, query) => [
           { id: `LIST-${query.environmentId}`, type: 'FeatureDependency' },
+          ...(query.changeRequestId
+            ? [{ id: 'PENDING', type: 'FeatureDependency' as const }]
+            : []),
         ],
         query: (query: Req['getEnvironmentDependencyGraph']) => ({
           url: withChangeRequest(

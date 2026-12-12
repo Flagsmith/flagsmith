@@ -19,7 +19,11 @@ const DependencyHealthPanel: FC<DependencyHealthPanelProps> = ({
   const blocked = features.filter((feature) => feature.effective_status === 'blocked')
   const mostDependedOn = useMemo(() => {
     const counts = new Map<number, number>()
+    const seenPairs = new Set<string>()
     edges.forEach((edge) => {
+      const pairKey = `${edge.feature.id}:${edge.prerequisite.id}`
+      if (seenPairs.has(pairKey)) return
+      seenPairs.add(pairKey)
       counts.set(
         edge.prerequisite.id,
         (counts.get(edge.prerequisite.id) ?? 0) + 1,
@@ -72,10 +76,6 @@ const DependencyHealthPanel: FC<DependencyHealthPanelProps> = ({
             Most depended-on
           </div>
           <div className='fw-semibold'>{mostDependedOn.feature.name}</div>
-          <div
-            className='dependency-explorer-health-bar mt-2'
-            aria-hidden
-          />
           <p className='text-muted small mt-2 mb-3'>
             {countNoun(
               mostDependedOn.count,
@@ -89,7 +89,7 @@ const DependencyHealthPanel: FC<DependencyHealthPanelProps> = ({
             className='w-100'
             onClick={() => onSelectFeature(mostDependedOn.feature!.id)}
           >
-            Explore impact
+            Select feature
           </Button>
         </div>
       )}

@@ -221,6 +221,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
   )
   const graphViewport = useGraphViewport(svgRef, layout.width, layout.height)
   const lastFitSize = useRef({ h: 0, w: 0 })
+  const consumedFocusNonce = useRef<number | null>(null)
   const {
     centerOn,
     fit,
@@ -244,8 +245,10 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
 
   useEffect(() => {
     if (!focusFeatureRequest || relationshipFocusMode) return
+    if (consumedFocusNonce.current === focusFeatureRequest.nonce) return
     const node = nodes.find((entry) => entry.id === focusFeatureRequest.featureId)
     if (!node) return
+    consumedFocusNonce.current = focusFeatureRequest.nonce
     const { height: nodeH } = graphNodeDimensions
     centerOn(node.x + W / 2, node.y + nodeH / 2, Math.max(viewTransform.k, 0.9))
   }, [
@@ -409,6 +412,12 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
         to: world,
       },
     )
+  }
+
+  const cancelGesture = () => {
+    gesture.current = null
+    setIsPanning(false)
+    setPreview(null)
   }
 
   const endGesture = () => {
@@ -577,7 +586,7 @@ const EnvironmentDependencyGraphSvg: FC<EnvironmentDependencyGraphSvgProps> = ({
         className='d-block dependency-explorer-canvas'
         onPointerMove={onPointerMove}
         onPointerUp={endGesture}
-        onPointerCancel={endGesture}
+        onPointerCancel={cancelGesture}
         style={{ cursor: isPanning ? 'grabbing' : 'default', touchAction: 'none' }}
       >
         <defs>

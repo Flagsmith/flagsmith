@@ -173,7 +173,7 @@ export const analyzeSimulationImpact = (
     if (liveEff === 'unknown' || simEff === 'unknown') {
       category = 'unknown'
       reason = 'Insufficient environment configuration data.'
-    } else if (directlyModified) {
+    } else if (directlyModified && simCfg !== liveCfg) {
       category = 'direct_change'
       reason = `Simulated configuration ${
         simCfg ? 'ON' : 'OFF'

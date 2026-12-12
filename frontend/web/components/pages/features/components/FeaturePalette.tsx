@@ -35,12 +35,16 @@ const FeaturePalette: FC<FeaturePaletteProps> = ({
   search = '',
 }) => {
   const [filter, setFilter] = useState<PaletteFilter>('all')
+  const onGraphIds = useMemo(
+    () => new Set([...connectedIds, ...onCanvasIds]),
+    [connectedIds, onCanvasIds],
+  )
   const visible = useMemo(
     () =>
-      filterPalette(features, search, connectedIds, filter).sort((a, b) =>
+      filterPalette(features, search, onGraphIds, filter).sort((a, b) =>
         a.name.localeCompare(b.name),
       ),
-    [features, search, filter, connectedIds],
+    [features, search, filter, onGraphIds],
   )
 
   return (

@@ -62,7 +62,12 @@ const SimulationSummaryPanel: FC<SimulationSummaryPanelProps> = ({
       </section>
     )}
   <div className='dependency-explorer-feature-details-actions'>
-      <Button theme='primary' className='w-100' onClick={onFocusAffected}>
+      <Button
+        theme='primary'
+        className='w-100'
+        disabled={impact.modifiedCount === 0}
+        onClick={onFocusAffected}
+      >
         Focus affected features
       </Button>
       <Button theme='outline' className='w-100' onClick={onReset}>

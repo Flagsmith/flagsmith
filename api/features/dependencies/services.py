@@ -517,15 +517,21 @@ def list_referencing_segments_for_feature_in_environment(
     environment: Environment,
 ) -> list[ReferencingSegment]:
     """Segments in the environment whose rules reference the feature flag."""
-    references = (
+    reference_qs = (
         SegmentFlagReference.objects.filter(
             prerequisite_feature=feature,
             segment__feature_segments__environment=environment,
         )
         .select_related("segment", "prerequisite_feature")
-        .order_by("segment_id")
-        .distinct("segment_id")
+        .order_by("segment_id", "id")
     )
+    seen_segment_ids: set[int] = set()
+    references = []
+    for reference in reference_qs:
+        if reference.segment_id in seen_segment_ids:
+            continue
+        seen_segment_ids.add(reference.segment_id)
+        references.append(reference)
     return [map_reference_to_referencing_segment(reference) for reference in references]
 
 

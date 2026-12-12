@@ -1,4 +1,4 @@
-import { FC, useMemo, useState } from 'react'
+import { FC, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import Input from 'components/base/forms/Input'
 import { FeatureEnvironmentDependencyState } from 'common/types/responses'
@@ -26,6 +26,8 @@ const ConnectTargetPicker: FC<ConnectTargetPickerProps> = ({
   onPickExisting,
 }) => {
   const [search, setSearch] = useState('')
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const [position, setPosition] = useState({ left: clientX, top: clientY })
   const matches = useMemo(() => {
     const query = search.trim().toLowerCase()
     return features
@@ -35,10 +37,30 @@ const ConnectTargetPicker: FC<ConnectTargetPickerProps> = ({
       .slice(0, 8)
   }, [canConnect, features, search])
 
+  useLayoutEffect(() => {
+    const node = dialogRef.current
+    if (!node) {
+      setPosition({ left: clientX, top: clientY })
+      return
+    }
+    const margin = 8
+    const { height, width } = node.getBoundingClientRect()
+    const left = Math.min(
+      Math.max(margin, clientX),
+      window.innerWidth - width - margin,
+    )
+    const top = Math.min(
+      Math.max(margin, clientY),
+      window.innerHeight - height - margin,
+    )
+    setPosition({ left, top })
+  }, [clientX, clientY, matches.length])
+
   return (
     <div
+      ref={dialogRef}
       className='dependency-explorer-connect-picker border rounded bg-body shadow-sm p-2'
-      style={{ left: clientX, top: clientY }}
+      style={{ left: position.left, top: position.top }}
       role='dialog'
       aria-label='Choose a prerequisite'
     >

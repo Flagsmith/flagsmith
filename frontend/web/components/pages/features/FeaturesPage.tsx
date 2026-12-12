@@ -6,7 +6,11 @@ import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
 import AppActions from 'common/dispatcher/app-actions'
 import FeatureListStore from 'common/stores/feature-list-store'
-import { FEATURES_PAGE_SIZE } from 'common/services/useProjectFlag'
+import {
+  FEATURES_PAGE_SIZE,
+  getProjectFlag,
+} from 'common/services/useProjectFlag'
+import { getStore } from 'common/store'
 import { useRouteContext } from 'components/providers/RouteContext'
 import { usePageTracking } from 'common/hooks/usePageTracking'
 import FeatureRow from 'components/feature-summary/FeatureRow'
@@ -214,8 +218,15 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
   }
 
   const openFeatureFromExplorer = useCallback(
-    (featureId: number) => {
-      const projectFlag = projectFlags.find((flag) => flag.id === featureId)
+    async (featureId: number) => {
+      let projectFlag = projectFlags.find((flag) => flag.id === featureId)
+      if (!projectFlag) {
+        const fetched = await getProjectFlag(getStore(), {
+          id: featureId,
+          project: projectId,
+        })
+        projectFlag = fetched.data
+      }
       if (!projectFlag) {
         return
       }

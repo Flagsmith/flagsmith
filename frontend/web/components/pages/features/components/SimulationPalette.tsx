@@ -92,7 +92,12 @@ const SimulationPalette: FC<SimulationPaletteProps> = ({
       <ul className='list-unstyled mb-0 dependency-explorer-palette-list'>
         {visible.map((feature) => {
           const sim = simulatedById.get(feature.id)
-          const liveOn = feature.configured_enabled === true
+          const liveLabel =
+            feature.configured_enabled === null
+              ? 'Unknown'
+              : feature.configured_enabled
+                ? 'ON'
+                : 'OFF'
           const simulatedOn = sim?.configured_enabled === true
           const modified = feature.id in overrides
           return (
@@ -115,7 +120,7 @@ const SimulationPalette: FC<SimulationPaletteProps> = ({
               </button>
               <div className='dependency-explorer-sim-row-meta'>
                 <span className='text-muted'>
-                  Live {liveOn ? 'ON' : 'OFF'} · Sim{' '}
+                  Live {liveLabel} · Sim{' '}
                   {statusLabel(sim?.effective_status ?? 'unknown')}
                 </span>
                 {modified && (

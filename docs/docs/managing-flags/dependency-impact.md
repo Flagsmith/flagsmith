@@ -6,10 +6,11 @@ sidebar_position: 21
 
 ## Overview
 
-Flagsmith records **feature prerequisites** per environment: a dependent flag is only
-effectively enabled when its prerequisites are satisfied at evaluation time. This extends that
-model with **read-only structural analysis**, an **environment dependency explorer**, and
-optional **visual editing** of prerequisite edges.
+Flagsmith records **feature prerequisites** per environment. At evaluation time, **identity
+overrides take absolute precedence** over prerequisites; where no override applies, a dependent
+flag is effectively enabled only when its prerequisites are satisfied. This documentation
+extends that model with **read-only structural analysis**, an **environment dependency explorer**,
+and optional **visual editing** of prerequisite edges.
 
 Nothing here replaces the evaluation engine or identity/segment overrides. It helps teams
 see topology, plan prerequisite changes, and preview **environment-level** blocking before
@@ -56,7 +57,7 @@ From **Features**, open **Dependency explorer** for the selected environment.
 | Mode | Behaviour |
 |------|-----------|
 | **Explore** | View topology; add flags from the palette to the canvas without creating relationships |
-| **Edit dependencies** | Draft add/remove/reconnect edges; review batched changes; **Apply** writes to the environment (or change request when versioning/workflows apply) |
+| **Edit dependencies** | Draft add/remove/reconnect edges; review batched changes; **Apply** writes directly when change requests are off (`MANAGE_SEGMENT_OVERRIDES`). When **Feature Change Requests** are required for environment edits, dependency applies must go through an open change request—the explorer’s **Edit** mode is read-only for graph writes in that configuration unless a change request context is wired |
 | **Simulate** | Read-only what-if on **configured** on/off states in the browser |
 
 Switching modes does not apply draft edits until you explicitly apply them.
@@ -70,8 +71,9 @@ In **Edit dependencies**:
 3. **Apply** calls the transactional changes API (all removals, then all additions).
 4. **Discard** drops the draft; flags created from the explorer remain in the project.
 
-Permissions match other dependency management: manage overrides (direct) or change-request
-permissions when workflow is enabled.
+Permissions match other dependency management: `MANAGE_SEGMENT_OVERRIDES` for direct applies,
+or `CREATE_CHANGE_REQUEST` (and change-request edit permissions) when applying inside an open
+change request.
 
 ### Relationship Focus mode
 
@@ -121,8 +123,9 @@ versioning are enabled (same pattern as other dependency endpoints).
 ## Permissions and change requests
 
 - **Read** endpoints require environment read access.
-- **Apply** and single-edge writes require manage permissions, or change-request edit
-  permissions when applying inside an open change request.
+- **Apply** and single-edge writes require `MANAGE_SEGMENT_OVERRIDES`, or change-request edit
+  permissions (including `CREATE_CHANGE_REQUEST` where applicable) when applying inside an open
+  change request.
 - Committed or approved change requests reject further dependency mutations until reopened
   per workflow rules.
 

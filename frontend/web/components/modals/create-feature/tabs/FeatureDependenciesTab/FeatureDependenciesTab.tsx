@@ -61,7 +61,7 @@ const FeatureDependenciesTab: FC<FeatureDependenciesTabProps> = ({
       : EnvironmentPermission.MANAGE_SEGMENT_OVERRIDES,
   })
   const {
-    data: impactData,
+    currentData: impactData,
     isError: isImpactError,
     isLoading: isImpactLoading,
   } = useGetFeatureDependencyImpactQuery({

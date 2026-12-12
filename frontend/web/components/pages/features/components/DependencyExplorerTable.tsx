@@ -327,7 +327,11 @@ const DependencyExplorerTable: FC<DependencyExplorerTableProps> = ({
                     )}
                   </TableCell>
                   <TableCell>
-                    <Switch checked={row.configured === true} readOnly />
+                    {row.configured === null ? (
+                      <span className='text-muted'>Unknown</span>
+                    ) : (
+                      <Switch checked={row.configured === true} readOnly />
+                    )}
                   </TableCell>
                   <TableCell>
                     <DependencyExplorerEffectiveStatus status={row.effective} />
