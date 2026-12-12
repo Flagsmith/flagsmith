@@ -159,7 +159,7 @@ test('Segment test 1 - Create, update, and manage segments with multivariate fla
   await gotoFeatures()
   await gotoFeature('mv_flag')
 
-  await addSegmentOverride(0, true, 0, [
+  await addSegmentOverride(0, true, '18_or_19', [
     { value: 'medium', weight: 0 },
     { value: 'small', weight: 100 },
   ])
@@ -440,7 +440,7 @@ test('Segment test 4 - Create ANY rule type segment and verify match changes whe
   log('Override feature value via segment')
   await gotoFeatures()
   await gotoFeature(ANY_FEATURE)
-  await addSegmentOverrideConfig(0, 'overridden', 0)
+  await addSegmentOverrideConfig(0, 'overridden', ANY_SEGMENT)
   await saveFeatureSegments()
 
   log('Verify user is in the segment (gets overridden value)')
