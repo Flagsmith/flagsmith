@@ -6,10 +6,22 @@ import {
 import type { LayoutEdge } from '../environmentDependencyLayout'
 
 const edges: LayoutEdge[] = [
-  { feature: { id: 1, name: 'loyalty_rewards' }, prerequisite: { id: 9, name: 'customer_engagement_platform' } },
-  { feature: { id: 2, name: 'premium_support' }, prerequisite: { id: 9, name: 'customer_engagement_platform' } },
-  { feature: { id: 3, name: 'personalized_dashboard' }, prerequisite: { id: 8, name: 'customer_accounts' } },
-  { feature: { id: 4, name: 'other' }, prerequisite: { id: 10, name: 'payment_v2' } },
+  {
+    feature: { id: 1, name: 'loyalty_rewards' },
+    prerequisite: { id: 9, name: 'customer_engagement_platform' },
+  },
+  {
+    feature: { id: 2, name: 'premium_support' },
+    prerequisite: { id: 9, name: 'customer_engagement_platform' },
+  },
+  {
+    feature: { id: 3, name: 'personalized_dashboard' },
+    prerequisite: { id: 8, name: 'customer_accounts' },
+  },
+  {
+    feature: { id: 4, name: 'other' },
+    prerequisite: { id: 10, name: 'payment_v2' },
+  },
 ]
 
 describe('dependencyExplorerFocus', () => {

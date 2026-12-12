@@ -19,7 +19,7 @@
 }
 
 .dependency-explorer-table-meta-count {
-  font-size: 13px;
+  font-size: var(--font-size-body-sm);
   color: var(--color-text-secondary);
 }
 
@@ -60,7 +60,7 @@
 }
 
 .dependency-explorer-table-role {
-  font-size: 12px;
+  font-size: var(--font-size-body-xs);
   color: var(--color-text-secondary);
 }
 
@@ -89,7 +89,7 @@
 
 .dependency-explorer-table-satisfied-summary {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--font-size-body-xs);
   color: var(--color-text-secondary);
 }
 
@@ -114,7 +114,7 @@
 
 .dependency-explorer-table-footer {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--font-size-body-xs);
   color: var(--color-text-secondary);
 }
 
@@ -123,10 +123,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--font-size-body-sm);
 }
 
 .dependency-explorer-effective-status-label {
-  font-size: 14px;
+  font-size: var(--font-size-body-md);
   font-weight: 500;
 }

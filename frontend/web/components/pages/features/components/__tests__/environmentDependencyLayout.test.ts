@@ -47,10 +47,12 @@ describe('environmentDependencyLayout', () => {
     expect(layout.nodes).toHaveLength(5)
     expect(layout.links).toHaveLength(3)
     layout.links.forEach((link) => {
-      const from = layout.nodes.find((n) => n.id === link.fromId)
-      const to = layout.nodes.find((n) => n.id === link.toId)
+      const from = layout.nodes.find((n) => n.key === link.fromKey)
+      const to = layout.nodes.find((n) => n.key === link.toKey)
       expect(from).toBeDefined()
       expect(to).toBeDefined()
+      expect(from!.column).toBe('dependent')
+      expect(to!.column).toBe('prerequisite')
       expect(from!.x).toBeLessThan(to!.x)
     })
     const payment = layout.nodes.find((n) => n.name === 'payment_v2')
@@ -69,6 +71,50 @@ describe('environmentDependencyLayout', () => {
       .map((name) => left.indexOf(name))
       .sort((a, b) => a - b)
     expect(paymentKids[1] - paymentKids[0]).toBe(1)
+  })
+
+  it('routes each link through column keys when a feature is both dependent and prerequisite', () => {
+    const chain: DependencyEdge[] = [
+      {
+        feature: { id: 2, name: 'feature_b' },
+        prerequisite: { id: 1, name: 'feature_a' },
+        segment: {
+          id: 1,
+          name: 'a — b',
+          rules: [],
+          condition_json_path: '$[0]',
+          is_system: true,
+        },
+      },
+      {
+        feature: { id: 3, name: 'feature_c' },
+        prerequisite: { id: 2, name: 'feature_b' },
+        segment: {
+          id: 2,
+          name: 'b — c',
+          rules: [],
+          condition_json_path: '$[0]',
+          is_system: true,
+        },
+      },
+    ]
+    const layout = buildDependencyGraphLayout(chain)
+    const middleDependent = layout.nodes.find(
+      (n) => n.key === nodeKey('dependent', 2),
+    )
+    const middlePrerequisite = layout.nodes.find(
+      (n) => n.key === nodeKey('prerequisite', 2),
+    )
+    expect(middleDependent).toBeDefined()
+    expect(middlePrerequisite).toBeDefined()
+    layout.links.forEach((link) => {
+      expect(layout.nodes.find((n) => n.key === link.fromKey)?.column).toBe(
+        'dependent',
+      )
+      expect(layout.nodes.find((n) => n.key === link.toKey)?.column).toBe(
+        'prerequisite',
+      )
+    })
   })
 
   it('returns empty layout for no edges', () => {

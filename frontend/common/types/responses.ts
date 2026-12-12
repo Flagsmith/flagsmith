@@ -233,9 +233,9 @@ export type EnvironmentDependencySummary = {
 export type EnvironmentDependencyGraph = {
   edges: DependencyEdge[]
   limitations: string[]
-  environment?: { key: string; name: string }
-  summary?: EnvironmentDependencySummary
-  features?: FeatureEnvironmentDependencyState[]
+  environment: { key: string; name: string }
+  summary: EnvironmentDependencySummary
+  features: FeatureEnvironmentDependencyState[]
 }
 
 export type StagedAction = 'add' | 'remove'

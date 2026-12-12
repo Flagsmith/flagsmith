@@ -36,6 +36,17 @@ const graph: EnvironmentDependencyGraph = {
     },
   ],
   limitations: [],
+  environment: { key: 'prod', name: 'Production' },
+  summary: {
+    total_features: 3,
+    connected_features: 3,
+    relationship_count: 2,
+    blocked_features: 1,
+    prerequisite_features: 2,
+    hub_feature_id: 10,
+    hub_feature_name: 'payment_v2',
+    hub_dependent_count: 1,
+  },
   features: [
     {
       id: 3,

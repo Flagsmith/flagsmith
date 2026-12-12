@@ -8,6 +8,7 @@ import {
   draftFeatureStates,
   edgeChangeStatus,
   edgeKey,
+  editingEdges,
   hasDiverged,
   parseEdgeKey,
   pendingCount,
@@ -51,6 +52,28 @@ const live = new Set([
   edgeKey(EXPRESS, PAYMENT),
   edgeKey(EXPRESS, NEW_CHECKOUT),
 ])
+
+describe('editingEdges', () => {
+  it('includes pending additions and removals for the graph', () => {
+    const draft = new Set([
+      edgeKey(EXPRESS, PAYMENT),
+      edgeKey(FRAUD, PAYMENT),
+    ])
+
+    const edges = editingEdges(live, draft, nameOf)
+
+    expect(edges.map((e) => edgeKey(e.feature.id, e.prerequisite.id))).toEqual(
+      expect.arrayContaining([
+        edgeKey(EXPRESS, PAYMENT),
+        edgeKey(FRAUD, PAYMENT),
+        edgeKey(EXPRESS, NEW_CHECKOUT),
+      ]),
+    )
+    expect(edgeChangeStatus(live, draft, edgeKey(EXPRESS, NEW_CHECKOUT))).toBe(
+      'removed',
+    )
+  })
+})
 
 describe('edge keys', () => {
   it('round-trips a key', () => {

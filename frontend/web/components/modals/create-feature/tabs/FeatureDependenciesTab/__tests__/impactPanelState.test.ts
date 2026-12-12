@@ -22,8 +22,7 @@ describe('impactPanelState', () => {
 
   it('highlights every downstream dependent when exploring disable', () => {
     const ids = dependentIdsToHighlight(rows, true)
-    expect(ids.has(2)).toBe(true)
-    expect(ids.has(3)).toBe(true)
+    expect(ids).toEqual(new Set([2, 3]))
   })
 
   it('labels the explore toggle from feature name', () => {

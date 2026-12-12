@@ -105,6 +105,14 @@ class DependencyChangeOperation(TypedDict):
     prerequisite_feature_id: int
 
 
+class DependencyChangesRefusedDetail(TypedDict):
+    """Batch apply refused for one change; names the failing operation."""
+
+    code: str
+    message: str
+    operation: DependencyChangeOperation
+
+
 class EnvironmentDependencyGraph(TypedDict):
     """All prerequisite edges materialised for an environment."""
 
