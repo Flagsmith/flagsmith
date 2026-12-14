@@ -580,14 +580,16 @@ def test_enqueue_identity_override_reconciliations__flag_on__queues_each_environ
     enqueue_identity_override_reconciliations()
 
     # Then
-    assert set(
+    assert list(
         Task.objects.filter(
             task_identifier=reconcile_environment_identity_overrides.task_identifier,
-        ).values_list("serialized_args", flat=True)
-    ) == {
+        )
+        .order_by("id")
+        .values_list("serialized_args", flat=True)
+    ) == [
         Task.serialize_data((dynamo_enabled_project_environment_one.id,)),
         Task.serialize_data((dynamo_enabled_project_environment_two.id,)),
-    }
+    ]
 
 
 def test_enqueue_identity_override_reconciliations__reconciliation_pending__queues_nothing(
