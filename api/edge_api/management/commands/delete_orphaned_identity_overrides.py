@@ -2,17 +2,14 @@ from argparse import ArgumentParser
 from collections import Counter
 from typing import Any
 
-import structlog
 from django.core.management import BaseCommand, CommandError
 
-from edge_api.identities.edge_identity_service import (
-    delete_orphaned_identity_override,
+from edge_api.identities.orphaned_overrides import (
     identity_overrides_reconcilable,
     iter_orphaned_identity_overrides,
+    reconcile_identity_overrides,
 )
 from environments.models import Environment
-
-logger: structlog.BoundLogger = structlog.get_logger("edge_identities")
 
 
 class Command(BaseCommand):
@@ -55,46 +52,29 @@ class Command(BaseCommand):
                 "identity overrides to reconcile"
             )
 
-        log: structlog.BoundLogger = logger.bind(  # type: ignore[assignment]
-            environment__id=environment.id,
-            dry_run=dry_run,
-        )
-        log.info("identity_override.reconciliation_started")
-
-        reasons: Counter[str] = Counter()
-        deleted_count = skipped_count = 0
-
-        for orphaned_identity_override in iter_orphaned_identity_overrides(environment):
-            reasons[orphaned_identity_override.reason.value] += 1
-            self.stdout.write(
-                "\t".join(
-                    [
-                        orphaned_identity_override.reason.value,
-                        orphaned_identity_override.feature_name,
-                        orphaned_identity_override.identifier,
-                        orphaned_identity_override.document_key,
-                    ]
-                )
-            )
-            if dry_run:
-                continue
-            if delete_orphaned_identity_override(
-                environment_id=environment.id,
-                orphaned_identity_override=orphaned_identity_override,
+        if dry_run:
+            reasons: Counter[str] = Counter()
+            for orphaned_identity_override in iter_orphaned_identity_overrides(
+                environment
             ):
-                deleted_count += 1
-            else:
-                # The override was rewritten, so it is not the one classified.
-                skipped_count += 1
-                log.info(
-                    "identity_override.delete_skipped",
-                    document_key=orphaned_identity_override.document_key,
+                reasons[orphaned_identity_override.reason.value] += 1
+                self.stdout.write(
+                    "\t".join(
+                        [
+                            orphaned_identity_override.reason.value,
+                            orphaned_identity_override.feature_name,
+                            orphaned_identity_override.identifier,
+                            orphaned_identity_override.document_key,
+                        ]
+                    )
                 )
+            self.stdout.write(f"orphaned: {sum(reasons.values())} {dict(reasons)}")
+            return
 
-        log.info(
-            "identity_override.reconciliation_finished",
-            orphaned__count=sum(reasons.values()),
-            deleted__count=deleted_count,
-            skipped__count=skipped_count,
-            reasons=dict(reasons),
+        summary = reconcile_identity_overrides(environment)
+        self.stdout.write(
+            f"orphaned: {summary.orphaned_count} "
+            f"deleted: {summary.deleted_count} "
+            f"skipped: {summary.skipped_count} "
+            f"{summary.reasons}"
         )
