@@ -414,3 +414,53 @@ def test_iter_identity_overrides_by_environment_id__malformed_response__raises_e
                 environment_id=1
             )
         )
+
+
+def test_delete_identity_override_if_unchanged__override_recreated__keeps_override(
+    flagsmith_environments_v2_table: Table,
+    dynamodb_wrapper_v2: DynamoEnvironmentV2Wrapper,
+    environment: Environment,
+    feature: Feature,
+    identity_override_document: dict[str, Any],
+) -> None:
+    """
+    An override recreated for the same identity keeps its document key and
+    identity uuid, so only the feature state uuid tells it from the instance
+    the caller classified.
+    """
+    # Given
+    classified_featurestate_uuid = str(
+        identity_override_document["feature_state"]["featurestate_uuid"]
+    )
+    document_key = str(identity_override_document["document_key"])
+    flagsmith_environments_v2_table.put_item(
+        Item=map_identity_override_to_identity_override_document(
+            IdentityOverrideV2(
+                environment_id=str(environment.id),
+                environment_api_key=environment.api_key,
+                document_key=document_key,
+                identifier=str(identity_override_document["identifier"]),
+                identity_uuid=str(identity_override_document["identity_uuid"]),
+                feature_state=map_feature_state_to_engine(
+                    FeatureState(
+                        feature=feature,
+                        enabled=True,
+                        environment=environment,
+                    ),
+                ),
+            )
+        )
+    )
+
+    # When
+    deleted = dynamodb_wrapper_v2.delete_identity_override_if_unchanged(
+        environment_id=environment.id,
+        document_key=document_key,
+        featurestate_uuid=classified_featurestate_uuid,
+    )
+
+    # Then
+    assert deleted is False
+    assert flagsmith_environments_v2_table.get_item(
+        Key={"environment_id": str(environment.id), "document_key": document_key}
+    ).get("Item")

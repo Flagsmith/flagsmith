@@ -31,7 +31,8 @@ def test_identity_overrides_reconcilable__dynamodb_configured__returns_true(
     dynamodb_wrapper_v2: DynamoEnvironmentV2Wrapper,
     dynamodb_identity_wrapper: DynamoIdentityWrapper,
 ) -> None:
-    # Given / When / Then
+    # Given / When
+    # Then
     assert identity_overrides_reconcilable() is True
 
 
@@ -53,7 +54,8 @@ def test_identity_overrides_reconcilable__dynamodb_not_configured__returns_false
 def test_is_reconciliation_enabled__flag_off__returns_false(
     organisation: Organisation,
 ) -> None:
-    # Given / When / Then
+    # Given / When
+    # Then
     assert is_reconciliation_enabled(organisation) is False
 
 
@@ -71,7 +73,8 @@ def test_is_reconciliation_enabled__flag_on__returns_true(
 def test_iter_environments_to_reconcile__flag_off__yields_nothing(
     dynamo_enabled_project_environment_one: Environment,
 ) -> None:
-    # Given / When / Then
+    # Given / When
+    # Then
     assert list(iter_environments_to_reconcile()) == []
 
 
