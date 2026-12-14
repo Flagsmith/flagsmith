@@ -11,16 +11,11 @@ overrides tab still see it.
 """
 
 import typing
-from collections import Counter, defaultdict
-from dataclasses import dataclass
+from collections import defaultdict
 from typing import Any, Generator
 
 import structlog
 
-from edge_api.identities.dataclasses import (
-    OrphanedIdentityOverride,
-    OrphanedIdentityOverrideReason,
-)
 from environments.dynamodb import DynamoEnvironmentV2Wrapper, DynamoIdentityWrapper
 from environments.models import Environment
 from integrations.flagsmith.client import get_openfeature_client
@@ -39,14 +34,6 @@ ddb_identity_wrapper = DynamoIdentityWrapper()
 ORPHANED_OVERRIDE_GROUP_SIZE = 500
 
 RECONCILIATION_FLAG_NAME = "identity_override_reconciliation"
-
-
-@dataclass(frozen=True)
-class ReconciliationSummary:
-    orphaned_count: int
-    deleted_count: int
-    skipped_count: int
-    reasons: dict[str, int]
 
 
 def identity_overrides_reconcilable() -> bool:
@@ -81,10 +68,46 @@ def iter_environments_to_reconcile() -> Generator[Environment, None, None]:
             yield environment
 
 
-def iter_orphaned_identity_overrides(
+def reconcile_identity_overrides(environment: Environment) -> None:
+    """
+    Delete the environment's identity overrides that its identities no longer have.
+
+    An override rewritten between being classified and being deleted is left in
+    place, so that a repair cannot lose a write the way the bug it repairs does.
+    """
+    log: structlog.BoundLogger = logger.bind(  # type: ignore[assignment]
+        environment__id=environment.id,
+    )
+    log.info("identity_override.reconciliation_started")
+
+    orphaned_count = deleted_count = skipped_count = 0
+
+    for document_key, featurestate_uuid in _iter_orphaned_overrides(environment):
+        orphaned_count += 1
+        if ddb_environment_v2_wrapper.delete_identity_override_if_unchanged(
+            environment_id=environment.id,
+            document_key=document_key,
+            featurestate_uuid=featurestate_uuid,
+        ):
+            deleted_count += 1
+        else:
+            skipped_count += 1
+            log.info(
+                "identity_override.delete_skipped",
+                document_key=document_key,
+            )
+
+    log.info(
+        "identity_override.reconciliation_finished",
+        orphaned__count=orphaned_count,
+        deleted__count=deleted_count,
+        skipped__count=skipped_count,
+    )
+
+
+def _iter_orphaned_overrides(
     environment: Environment,
-) -> Generator[OrphanedIdentityOverride, None, None]:
-    """Yield the environment's identity overrides that its identities no longer have."""
+) -> Generator[tuple[str, str], None, None]:
     override_documents = (
         ddb_environment_v2_wrapper.iter_identity_overrides_by_environment_id(
             environment_id=environment.id,
@@ -92,7 +115,7 @@ def iter_orphaned_identity_overrides(
                 "document_key",
                 "identifier",
                 "identity_uuid",
-                "feature_state.feature",
+                "feature_state.feature.id",
                 "feature_state.featurestate_uuid",
             ],
         )
@@ -125,84 +148,29 @@ def iter_orphaned_identity_overrides(
         for composite_key, identifier in identifiers_by_composite_key.items():
             identity_document = identity_documents.get(composite_key)
             for override_document in documents_by_identifier[identifier]:
-                feature = override_document["feature_state"]["feature"]
-                if reason := _get_orphaned_identity_override_reason(
+                if _is_orphaned(
                     override_document=override_document,
                     identity_document=identity_document,
                 ):
-                    yield OrphanedIdentityOverride(
-                        document_key=override_document["document_key"],
-                        identifier=identifier,
-                        identity_uuid=override_document["identity_uuid"],
-                        featurestate_uuid=override_document["feature_state"][
-                            "featurestate_uuid"
-                        ],
-                        feature_id=int(feature["id"]),
-                        feature_name=feature["name"],
-                        reason=reason,
+                    yield (
+                        override_document["document_key"],
+                        override_document["feature_state"]["featurestate_uuid"],
                     )
 
 
-def reconcile_identity_overrides(environment: Environment) -> ReconciliationSummary:
-    """
-    Delete the environment's identity overrides that its identities no longer have.
-
-    An override rewritten between being classified and being deleted is left in
-    place, so that a repair cannot lose a write the way the bug it repairs does.
-    """
-    log: structlog.BoundLogger = logger.bind(  # type: ignore[assignment]
-        environment__id=environment.id,
-    )
-    log.info("identity_override.reconciliation_started")
-
-    reasons: Counter[str] = Counter()
-    deleted_count = skipped_count = 0
-
-    for orphaned_identity_override in iter_orphaned_identity_overrides(environment):
-        reasons[orphaned_identity_override.reason.value] += 1
-        if ddb_environment_v2_wrapper.delete_identity_override_if_unchanged(
-            environment_id=environment.id,
-            document_key=orphaned_identity_override.document_key,
-            featurestate_uuid=orphaned_identity_override.featurestate_uuid,
-        ):
-            deleted_count += 1
-        else:
-            skipped_count += 1
-            log.info(
-                "identity_override.delete_skipped",
-                document_key=orphaned_identity_override.document_key,
-            )
-
-    summary = ReconciliationSummary(
-        orphaned_count=sum(reasons.values()),
-        deleted_count=deleted_count,
-        skipped_count=skipped_count,
-        reasons=dict(reasons),
-    )
-    log.info(
-        "identity_override.reconciliation_finished",
-        orphaned__count=summary.orphaned_count,
-        deleted__count=summary.deleted_count,
-        skipped__count=summary.skipped_count,
-        reasons=summary.reasons,
-    )
-    return summary
-
-
-def _get_orphaned_identity_override_reason(
+def _is_orphaned(
     override_document: dict[str, Any],
     identity_document: dict[str, Any] | None,
-) -> OrphanedIdentityOverrideReason | None:
+) -> bool:
     if identity_document is None:
-        return OrphanedIdentityOverrideReason.IDENTITY_DELETED
+        return True
     if identity_document["identity_uuid"] != override_document["identity_uuid"]:
-        return OrphanedIdentityOverrideReason.IDENTITY_UUID_CHANGED
+        return True
     overridden_feature_ids = {
         int(feature_state["feature"]["id"])
         for feature_state in identity_document.get("identity_features") or []
     }
-    if int(override_document["feature_state"]["feature"]["id"]) not in (
-        overridden_feature_ids
-    ):
-        return OrphanedIdentityOverrideReason.OVERRIDE_REMOVED
-    return None
+    return (
+        int(override_document["feature_state"]["feature"]["id"])
+        not in overridden_feature_ids
+    )

@@ -4,7 +4,6 @@ from pytest_structlog import StructuredLogCapture
 
 from edge_api.identities.orphaned_overrides import (
     RECONCILIATION_FLAG_NAME,
-    ReconciliationSummary,
     identity_overrides_reconcilable,
     is_reconciliation_enabled,
     iter_environments_to_reconcile,
@@ -104,22 +103,12 @@ def test_reconcile_identity_overrides__stale_overrides__deletes_only_stale(
     assert len(_get_document_keys(flagsmith_environments_v2_table, environment)) == 4
 
     # When
-    summary = reconcile_identity_overrides(environment)
+    reconcile_identity_overrides(environment)
 
     # Then
     assert _get_document_keys(flagsmith_environments_v2_table, environment) == {
         orphaned_overrides["valid"]
     }
-    assert summary == ReconciliationSummary(
-        orphaned_count=3,
-        deleted_count=3,
-        skipped_count=0,
-        reasons={
-            "identity_deleted": 1,
-            "identity_uuid_changed": 1,
-            "override_removed": 1,
-        },
-    )
     assert log.events[-1] == {
         "level": "info",
         "event": "identity_override.reconciliation_finished",
@@ -127,11 +116,6 @@ def test_reconcile_identity_overrides__stale_overrides__deletes_only_stale(
         "orphaned__count": 3,
         "deleted__count": 3,
         "skipped__count": 0,
-        "reasons": {
-            "identity_deleted": 1,
-            "identity_uuid_changed": 1,
-            "override_removed": 1,
-        },
     }
 
 
@@ -154,15 +138,15 @@ def test_reconcile_identity_overrides__override_recreated__leaves_it_alone(
     )
 
     # When
-    summary = reconcile_identity_overrides(environment)
+    reconcile_identity_overrides(environment)
 
     # Then
     assert _get_document_keys(flagsmith_environments_v2_table, environment) == set(
         orphaned_overrides.values()
     )
-    assert summary.deleted_count == 0
-    assert summary.skipped_count == 3
     assert log.has("identity_override.delete_skipped", level="info")
+    assert log.events[-1]["deleted__count"] == 0
+    assert log.events[-1]["skipped__count"] == 3
 
 
 def test_reconcile_identity_overrides__overrides_span_groups__deletes_all(
@@ -170,6 +154,7 @@ def test_reconcile_identity_overrides__overrides_span_groups__deletes_all(
     environment: Environment,
     orphaned_overrides_for_one_identity: dict[str, str],
     mocker: MockerFixture,
+    log: StructuredLogCapture,
 ) -> None:
     """
     Overrides are keyed by feature then identity, so one identity's overrides
@@ -181,13 +166,15 @@ def test_reconcile_identity_overrides__overrides_span_groups__deletes_all(
     )
 
     # When
-    summary = reconcile_identity_overrides(environment)
+    reconcile_identity_overrides(environment)
 
     # Then
     assert _get_document_keys(flagsmith_environments_v2_table, environment) == set()
-    assert summary == ReconciliationSummary(
-        orphaned_count=2,
-        deleted_count=2,
-        skipped_count=0,
-        reasons={"override_removed": 2},
-    )
+    assert log.events[-1] == {
+        "level": "info",
+        "event": "identity_override.reconciliation_finished",
+        "environment__id": environment.id,
+        "orphaned__count": 2,
+        "deleted__count": 2,
+        "skipped__count": 0,
+    }
