@@ -43,7 +43,6 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "0.5.0",
         "0.6.0",
         "0.6.1",
-    
     ],
     "flagsmith-edge-proxy-python": [
         "unknown",
