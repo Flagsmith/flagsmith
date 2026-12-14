@@ -569,6 +569,7 @@ def test_enqueue_identity_override_reconciliations__flag_on__queues_each_environ
     dynamodb_wrapper_v2: DynamoEnvironmentV2Wrapper,
     dynamodb_identity_wrapper: DynamoIdentityWrapper,
     dynamo_enabled_project_environment_one: Environment,
+    dynamo_enabled_project_environment_two: Environment,
     enable_features: EnableFeaturesFixture,
 ) -> None:
     # Given
@@ -579,15 +580,14 @@ def test_enqueue_identity_override_reconciliations__flag_on__queues_each_environ
     enqueue_identity_override_reconciliations()
 
     # Then
-    assert (
+    assert set(
         Task.objects.filter(
             task_identifier=reconcile_environment_identity_overrides.task_identifier,
-            serialized_args=Task.serialize_data(
-                (dynamo_enabled_project_environment_one.id,)
-            ),
-        ).count()
-        == 1
-    )
+        ).values_list("serialized_args", flat=True)
+    ) == {
+        Task.serialize_data((dynamo_enabled_project_environment_one.id,)),
+        Task.serialize_data((dynamo_enabled_project_environment_two.id,)),
+    }
 
 
 def test_enqueue_identity_override_reconciliations__reconciliation_pending__queues_nothing(
