@@ -155,17 +155,16 @@ const HomePage: React.FC = () => {
       const oAuthUtms = Utils.getUtmsFromUrl(document.location.href)
       const parts = document.location.href.split('oauth/')
       const oauthParams = parts[1]
-      if (oauthParams && oauthParams.includes('google')) {
-        const access_token = params.code
-        AppActions.oauthLogin('google', {
-          access_token,
-          marketing_consent_given: marketingConsentGiven,
-          ...(oAuthUtms && { utm_data: oAuthUtms }),
-        })
-      } else if (oauthParams && oauthParams.includes('github')) {
-        const access_token = params.code
-        AppActions.oauthLogin('github', {
-          access_token,
+      const oauthType = (['google', 'github'] as const).find((type) =>
+        oauthParams?.includes(type),
+      )
+      if (oauthType && params.code) {
+        // A provider code is single-use. Leave the callback URL before
+        // submitting it, as the SAML branch below does, so a remount or reload
+        // of this page can't post the same code again in a loop.
+        history.replace('/')
+        AppActions.oauthLogin(oauthType, {
+          access_token: params.code,
           marketing_consent_given: marketingConsentGiven,
           ...(oAuthUtms && { utm_data: oAuthUtms }),
         })
