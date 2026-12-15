@@ -69,7 +69,7 @@ def test_is_reconciliation_enabled__flag_on__returns_true(
     assert is_reconciliation_enabled(environment) is True
 
 
-def test_is_reconciliation_enabled__any_flag_state__targets_environment(
+def test_is_reconciliation_enabled__any_flag_state__offers_environment_key_trait(
     environment: Environment,
     mocker: MockerFixture,
 ) -> None:
@@ -81,6 +81,7 @@ def test_is_reconciliation_enabled__any_flag_state__targets_environment(
     client_mock = mocker.patch(
         "edge_api.identities.orphaned_overrides.get_openfeature_client"
     ).return_value
+    organisation = environment.project.organisation
 
     # When
     is_reconciliation_enabled(environment)
@@ -89,11 +90,12 @@ def test_is_reconciliation_enabled__any_flag_state__targets_environment(
     evaluation_context = client_mock.get_boolean_value.call_args.kwargs[
         "evaluation_context"
     ]
-    assert evaluation_context.targeting_key == f"environment.{environment.id}"
+    assert evaluation_context.targeting_key == f"org.{organisation.id}"
     assert evaluation_context.attributes == {
-        "environment.id": environment.id,
-        "organisation.id": environment.project.organisation_id,
-        "organisation.name": environment.project.organisation.name,
+        "organisation.id": organisation.id,
+        "organisation.name": organisation.name,
+        "subscription.plan": organisation.subscription.plan,
+        "environment.key": environment.api_key,
     }
 
 

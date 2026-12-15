@@ -42,20 +42,15 @@ def is_reconciliation_enabled(environment: Environment) -> bool:
     """
     Resolve the identity override reconciliation flag, default False.
 
-    The context carries the organisation as well as the environment, so a
-    sweep can be turned on for one environment or for all of an organisation's.
+    The organisation's context carries the environment's key, so a sweep can be
+    turned on for one environment before all of an organisation's.
     """
     organisation = environment.project.organisation
     return get_openfeature_client().get_boolean_value(
         RECONCILIATION_FLAG_NAME,
         default_value=False,
-        evaluation_context=EvaluationContext(
-            targeting_key=f"environment.{environment.id}",
-            attributes={
-                "environment.id": environment.id,
-                "organisation.id": organisation.id,
-                "organisation.name": organisation.name,
-            },
+        evaluation_context=organisation.openfeature_evaluation_context.merge(
+            EvaluationContext(attributes={"environment.key": environment.api_key}),
         ),
     )
 
@@ -64,7 +59,7 @@ def iter_environments_to_reconcile() -> Generator[Environment, None, None]:
     """Yield the Edge environments that have reconciliation enabled."""
     environments = (
         Environment.objects.filter(project__enable_dynamo_db=True)
-        .select_related("project__organisation")
+        .select_related("project__organisation__subscription")
         .order_by("project__organisation_id", "id")
     )
     for environment in environments.iterator():
