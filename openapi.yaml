@@ -18909,6 +18909,21 @@ paths:
                   $ref: '#/components/schemas/EdgeProxyEnvironment'
       tags:
         - Other
+  /api/v1/proxy/environment-document/:
+    get:
+      operationId: sdk_v1_environment_document_2
+      description: |-
+        Retrieve the environment document.
+        Used by SDKs in local evaluation mode, and Edge Proxy.
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1EnvironmentDocumentResponse'
+      tags:
+        - sdk
   /api/v1/proxy/usage/:
     post:
       operationId: api_v1_proxy_usage_create
