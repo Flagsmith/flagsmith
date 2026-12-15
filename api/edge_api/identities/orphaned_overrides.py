@@ -10,20 +10,17 @@ does not hold is stale, while local evaluation SDKs and the feature's identity
 overrides tab still see it.
 """
 
-import typing
 from collections import defaultdict
 from typing import Any, Generator
 
 import structlog
+from openfeature.evaluation_context import EvaluationContext
 
 from environments.dynamodb import DynamoEnvironmentV2Wrapper, DynamoIdentityWrapper
 from environments.models import Environment
 from integrations.flagsmith.client import get_openfeature_client
 from util.engine_models.identities.models import IdentityModel
 from util.util import batched
-
-if typing.TYPE_CHECKING:
-    from organisations.models import Organisation
 
 logger: structlog.BoundLogger = structlog.get_logger("edge_identities")
 
@@ -41,30 +38,37 @@ def identity_overrides_reconcilable() -> bool:
     return ddb_environment_v2_wrapper.is_enabled and ddb_identity_wrapper.is_enabled
 
 
-def is_reconciliation_enabled(organisation: "Organisation") -> bool:
-    """Resolve the per-org identity override reconciliation flag, default False."""
+def is_reconciliation_enabled(environment: Environment) -> bool:
+    """
+    Resolve the identity override reconciliation flag, default False.
+
+    The context carries the organisation as well as the environment, so a
+    sweep can be turned on for one environment or for all of an organisation's.
+    """
+    organisation = environment.project.organisation
     return get_openfeature_client().get_boolean_value(
         RECONCILIATION_FLAG_NAME,
         default_value=False,
-        evaluation_context=organisation.openfeature_evaluation_context,
+        evaluation_context=EvaluationContext(
+            targeting_key=f"environment.{environment.id}",
+            attributes={
+                "environment.id": environment.id,
+                "organisation.id": organisation.id,
+                "organisation.name": organisation.name,
+            },
+        ),
     )
 
 
 def iter_environments_to_reconcile() -> Generator[Environment, None, None]:
-    """Yield the Edge environments whose organisation has reconciliation enabled."""
+    """Yield the Edge environments that have reconciliation enabled."""
     environments = (
         Environment.objects.filter(project__enable_dynamo_db=True)
         .select_related("project__organisation")
         .order_by("project__organisation_id", "id")
     )
-    enabled_by_organisation_id: dict[int, bool] = {}
     for environment in environments.iterator():
-        organisation = environment.project.organisation
-        if organisation.id not in enabled_by_organisation_id:
-            enabled_by_organisation_id[organisation.id] = is_reconciliation_enabled(
-                organisation
-            )
-        if enabled_by_organisation_id[organisation.id]:
+        if is_reconciliation_enabled(environment):
             yield environment
 
 
@@ -146,11 +150,17 @@ def _iter_orphaned_overrides(
             )
         }
         for composite_key, identifier in identifiers_by_composite_key.items():
-            identity_document = identity_documents.get(composite_key)
+            # An absent identity leaves no uuid to match and no features to hold.
+            identity_document = identity_documents.get(composite_key) or {}
+            overridden_feature_ids = {
+                int(feature_state["feature"]["id"])
+                for feature_state in identity_document.get("identity_features") or []
+            }
             for override_document in documents_by_identifier[identifier]:
                 if _is_orphaned(
-                    override_document=override_document,
-                    identity_document=identity_document,
+                    override_document,
+                    identity_uuid=identity_document.get("identity_uuid"),
+                    overridden_feature_ids=overridden_feature_ids,
                 ):
                     yield (
                         override_document["document_key"],
@@ -160,16 +170,14 @@ def _iter_orphaned_overrides(
 
 def _is_orphaned(
     override_document: dict[str, Any],
-    identity_document: dict[str, Any] | None,
+    *,
+    identity_uuid: str | None,
+    overridden_feature_ids: set[int],
 ) -> bool:
-    if identity_document is None:
+    if identity_uuid is None:
         return True
-    if identity_document["identity_uuid"] != override_document["identity_uuid"]:
+    if identity_uuid != override_document["identity_uuid"]:
         return True
-    overridden_feature_ids = {
-        int(feature_state["feature"]["id"])
-        for feature_state in identity_document.get("identity_features") or []
-    }
     return (
         int(override_document["feature_state"]["feature"]["id"])
         not in overridden_feature_ids

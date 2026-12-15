@@ -14,7 +14,6 @@ from environments.dynamodb import (
     DynamoIdentityWrapper,
 )
 from environments.models import Environment
-from organisations.models import Organisation
 from projects.models import Project
 from tests.types import EnableFeaturesFixture
 
@@ -52,22 +51,50 @@ def test_identity_overrides_reconcilable__dynamodb_not_configured__returns_false
 
 
 def test_is_reconciliation_enabled__flag_off__returns_false(
-    organisation: Organisation,
+    environment: Environment,
 ) -> None:
     # Given / When
     # Then
-    assert is_reconciliation_enabled(organisation) is False
+    assert is_reconciliation_enabled(environment) is False
 
 
 def test_is_reconciliation_enabled__flag_on__returns_true(
-    organisation: Organisation,
+    environment: Environment,
     enable_features: EnableFeaturesFixture,
 ) -> None:
     # Given
     enable_features(RECONCILIATION_FLAG_NAME)
 
     # When / Then
-    assert is_reconciliation_enabled(organisation) is True
+    assert is_reconciliation_enabled(environment) is True
+
+
+def test_is_reconciliation_enabled__any_flag_state__targets_environment(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    """
+    A sweep deletes data, so it must be possible to turn on for one environment
+    before a whole organisation.
+    """
+    # Given
+    client_mock = mocker.patch(
+        "edge_api.identities.orphaned_overrides.get_openfeature_client"
+    ).return_value
+
+    # When
+    is_reconciliation_enabled(environment)
+
+    # Then
+    evaluation_context = client_mock.get_boolean_value.call_args.kwargs[
+        "evaluation_context"
+    ]
+    assert evaluation_context.targeting_key == f"environment.{environment.id}"
+    assert evaluation_context.attributes == {
+        "environment.id": environment.id,
+        "organisation.id": environment.project.organisation_id,
+        "organisation.name": environment.project.organisation.name,
+    }
 
 
 def test_iter_environments_to_reconcile__flag_off__yields_nothing(
