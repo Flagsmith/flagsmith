@@ -18,15 +18,18 @@ from edge_api.identities.edge_request_forwarder import (
 from edge_api.identities.edge_request_forwarder import (
     forward_trait_requests as forward_trait_requests_service,
 )
-from edge_api.identities.types import IdentityChangeset
+from edge_api.identities.types import FeatureStateChangeDetails, IdentityChangeset
 from environments.dynamodb import DynamoEnvironmentV2Wrapper
 from environments.models import Environment, Webhook
 from features.models import Feature, FeatureState
 from users.models import FFAdminUser
+from util.engine_models.identities.models import IdentityModel
 from util.mappers import map_identity_changeset_to_identity_override_changeset
 from webhooks.webhooks import WebhookEventType, call_environment_webhooks
 
 logger = logging.getLogger(__name__)
+
+IDENTITY_OVERRIDES_SYNC_MAX_ATTEMPTS = 5
 
 
 @register_task_handler()
@@ -155,6 +158,8 @@ def update_flagsmith_environments_v2_identity_overrides(
     identifier: str,
     changes: IdentityChangeset,
 ) -> None:
+    from .models import EdgeIdentity
+
     feature_override_changes = changes["feature_overrides"]
     if not feature_override_changes:
         return
@@ -162,14 +167,109 @@ def update_flagsmith_environments_v2_identity_overrides(
     environment = Environment.objects.get(api_key=environment_api_key)
     dynamodb_wrapper_v2 = DynamoEnvironmentV2Wrapper()
 
+    if not EdgeIdentity.dynamo_wrapper.is_enabled:
+        _write_identity_override_changes(
+            dynamodb_wrapper_v2=dynamodb_wrapper_v2,
+            environment=environment,
+            identity_uuid=identity_uuid,
+            identifier=identifier,
+            changes=changes,
+        )
+        return
+
+    # Tasks for one identity can interleave, so after writing, re-read the
+    # document and write again until what we wrote is still current.
+    current_changes = _get_current_identity_changeset(
+        environment=environment,
+        identity_uuid=identity_uuid,
+        identifier=identifier,
+        changes=changes,
+    )
+    for _ in range(IDENTITY_OVERRIDES_SYNC_MAX_ATTEMPTS):
+        _write_identity_override_changes(
+            dynamodb_wrapper_v2=dynamodb_wrapper_v2,
+            environment=environment,
+            identity_uuid=identity_uuid,
+            identifier=identifier,
+            changes=current_changes,
+        )
+        latest_changes = _get_current_identity_changeset(
+            environment=environment,
+            identity_uuid=identity_uuid,
+            identifier=identifier,
+            changes=changes,
+        )
+        if latest_changes == current_changes:
+            return
+        current_changes = latest_changes
+
+    raise RuntimeError(
+        f"Identity overrides for identity {identity_uuid} kept changing while syncing"
+    )
+
+
+def _write_identity_override_changes(
+    dynamodb_wrapper_v2: DynamoEnvironmentV2Wrapper,
+    environment: Environment,
+    identity_uuid: str,
+    identifier: str,
+    changes: IdentityChangeset,
+) -> None:
     identity_override_changeset = map_identity_changeset_to_identity_override_changeset(
         identity_changeset=changes,
         identity_uuid=identity_uuid,
-        environment_api_key=environment_api_key,
+        environment_api_key=environment.api_key,
         environment_id=environment.id,
         identifier=identifier,
     )
     dynamodb_wrapper_v2.update_identity_overrides(identity_override_changeset)
+
+
+def _get_current_identity_changeset(
+    environment: Environment,
+    identity_uuid: str,
+    identifier: str,
+    changes: IdentityChangeset,
+) -> IdentityChangeset:
+    from .models import EdgeIdentity
+    from .utils import generate_change_dict
+
+    identity_document = EdgeIdentity.dynamo_wrapper.table.get_item(  # type: ignore[union-attr]
+        Key={
+            "composite_key": IdentityModel.generate_composite_key(
+                environment.api_key, identifier
+            )
+        },
+        ConsistentRead=True,
+    ).get("Item")
+    edge_identity = None
+    if identity_document and str(identity_document["identity_uuid"]) == identity_uuid:
+        edge_identity = EdgeIdentity.from_identity_document(identity_document)
+
+    feature_override_changes: dict[str, FeatureStateChangeDetails] = {}
+    for feature_name, change_details in changes["feature_overrides"].items():
+        queued_feature_state = change_details.get("new") or change_details["old"]
+        current_feature_state = (
+            edge_identity.get_feature_state_by_feature_name_or_id(
+                queued_feature_state["feature"]["id"]
+            )
+            if edge_identity
+            else None
+        )
+        if edge_identity and current_feature_state:
+            feature_override_changes[feature_name] = generate_change_dict(
+                change_type="~",
+                edge_identity=edge_identity,
+                environment=environment,
+                new=current_feature_state,
+            )
+        else:
+            feature_override_changes[feature_name] = {
+                "change_type": "-",
+                "old": queued_feature_state,
+            }
+
+    return {"feature_overrides": feature_override_changes}
 
 
 @register_task_handler()
