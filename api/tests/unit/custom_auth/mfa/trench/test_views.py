@@ -290,3 +290,31 @@ def test_mfa_login__invalid_code__logs_login_failed(
             "reason": "mfa_invalid_code",
         }
     ]
+
+
+def test_mfa_login__invalid_ephemeral_token__logs_login_failed_session_expired(
+    api_client: APIClient,
+    mfa_app_method: MFAMethod,
+    auth_events: AuthEventsGetter,
+) -> None:
+    # Given
+    data = {
+        "ephemeral_token": "expired_token",
+        "code": pyotp.TOTP(mfa_app_method.secret).now(),
+    }
+
+    # When
+    response = api_client.post(
+        reverse("api-v1:custom_auth:mfa-authtoken-login-code"), data=data
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert auth_events() == [
+        {
+            "level": "info",
+            "event": "login.failed",
+            "auth_type": "EMAIL",
+            "reason": "mfa_session_expired",
+        }
+    ]

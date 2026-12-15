@@ -26,6 +26,7 @@ from custom_auth.mfa.trench.command.authenticate_second_factor import (
     authenticate_second_step_command,
 )
 from custom_auth.mfa.trench.exceptions import (
+    InvalidTokenError,
     MFAMethodDoesNotExistError,
     MFAValidationError,
 )
@@ -123,7 +124,11 @@ class CustomAuthTokenLoginWithMFACode(TokenCreateView):  # type: ignore[misc]
             logger.info(
                 "login.failed",
                 auth_type=AuthType.EMAIL.value,
-                reason="mfa_invalid_code",
+                reason=(
+                    "mfa_session_expired"
+                    if isinstance(cause, InvalidTokenError)
+                    else "mfa_invalid_code"
+                ),
             )
             return ErrorResponse(error=cause, status=status.HTTP_401_UNAUTHORIZED)  # type: ignore[arg-type]
 
