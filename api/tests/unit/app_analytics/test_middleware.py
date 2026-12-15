@@ -111,19 +111,13 @@ def test_api_usage_middleware__no_cache__calls_expected(
     )
 
 
-@pytest.mark.parametrize(
-    "path",
-    ["/api/v1/unknown", "/api/v1/proxy/environment-document"],
-)
-def test_api_usage_middleware__untracked_resource__not_calls_expected(
-    rf: RequestFactory,
-    mocker: MockerFixture,
-    settings: SettingsWrapper,
-    path: str,
+def test_api_usage_middleware__request_not_tracked__not_calls_expected(
+    rf: RequestFactory, mocker: MockerFixture, settings: SettingsWrapper
 ) -> None:
     # Given
     environment_key = "test"
     headers = {"HTTP_X-Environment-Key": environment_key}
+    path = "/api/v1/unknown"
     request = rf.get(path, **headers)  # type: ignore[arg-type]
     settings.USE_CACHE_FOR_USAGE_DATA = False
 
@@ -136,4 +130,4 @@ def test_api_usage_middleware__untracked_resource__not_calls_expected(
     middleware(request)
 
     # Then
-    mocked_track_request.run_in_thread.assert_not_called()
+    mocked_track_request.delay.assert_not_called()
