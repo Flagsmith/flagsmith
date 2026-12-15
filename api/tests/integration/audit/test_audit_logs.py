@@ -455,3 +455,50 @@ def test_retrieve_audit_log__segment_override_created_through_flag_api__includes
     assert response.json()["change_details"] == [
         {"field": "enabled", "old": None, "new": True},
     ]
+
+
+def test_create_segment_override__only_variant_weights_differ__creates_audit_log(
+    admin_client: APIClient,
+    environment: int,
+    environment_api_key: str,
+    default_feature_value: str,
+    mv_feature: int,
+    mv_feature_name: str,
+    mv_feature_option: int,
+    segment: int,
+    segment_name: str,
+) -> None:
+    # Given
+    url = reverse(
+        "api-v1:environments:create-segment-override",
+        args=[environment_api_key, mv_feature],
+    )
+
+    # When
+    response = admin_client.post(
+        url,
+        {
+            "feature_segment": {"segment": segment},
+            "feature_state_value": {
+                "type": "unicode",
+                "string_value": default_feature_value,
+            },
+            "multivariate_feature_state_values": [
+                {
+                    "multivariate_feature_option": mv_feature_option,
+                    "percentage_allocation": 100,
+                }
+            ],
+        },
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_201_CREATED
+    [latest_audit_log, *_] = admin_client.get(
+        reverse("api-v1:audit-list"), {"environment": environment}
+    ).json()["results"]
+    assert latest_audit_log["log"] == (
+        f"Flag state / Remote config value updated for feature '{mv_feature_name}'"
+        f" and segment '{segment_name}'"
+    )
