@@ -1,6 +1,7 @@
 import json
 from typing import Any
 
+import structlog
 from common.core.utils import is_saas
 from django.conf import settings
 from djoser.conf import settings as djoser_settings  # type: ignore[import-untyped]
@@ -27,6 +28,8 @@ from .constants import (
     USER_REGISTRATION_WITHOUT_INVITE_ERROR_MESSAGE,
 )
 
+logger = structlog.get_logger("auth")
+
 
 class CustomTokenSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
     class Meta:
@@ -47,16 +50,28 @@ class CustomTokenCreateSerializer(TokenCreateSerializer):  # type: ignore[misc]
             try:
                 user = FFAdminUser.objects.get_by_natural_key(username)
             except FFAdminUser.DoesNotExist:
+                logger.info(
+                    "login.failed",
+                    auth_type=AuthType.EMAIL.value,
+                    reason="invalid_credentials",
+                )
                 raise error from None
+            log = logger.bind(
+                amplitude__user_id=str(user.uuid),
+                auth_type=AuthType.EMAIL.value,
+            )
             if not (password := attrs.get("password")) or not user.check_password(
                 password
             ):
                 user_login_password_rejected.send(sender=user.__class__, user=user)
+                log.info("login.failed", reason="invalid_credentials")
                 raise
             if not user.is_active:
+                log.info("login.failed", reason="email_not_verified")
                 raise ValidationError(
                     {EMAIL_NOT_VERIFIED_ERROR_KEY: [EMAIL_NOT_VERIFIED_ERROR]}
                 )
+            log.info("login.failed", reason="invalid_credentials")
             raise
 
 
@@ -124,7 +139,8 @@ class CustomUserCreateSerializer(UserCreateSerializer, InviteLinkValidationMixin
 
         if FFAdminUser.objects.filter(email__iexact=email).exists():
             raise serializers.ValidationError(
-                {"email": "Email already exists. Please log in."}
+                {"email": "Email already exists. Please log in."},
+                code="email_exists",
             )
 
         attrs = super().validate(attrs)

@@ -4,6 +4,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from custom_auth.mfa.trench.models import MFAMethod
+from tests.unit.custom_auth.conftest import AuthEventsGetter
 from users.models import FFAdminUser
 
 
@@ -222,3 +223,70 @@ def test_mfa_login__invalid_ephemeral_token__returns_401(  # type: ignore[no-unt
     # Then
     assert login_confirm_response.status_code == status.HTTP_401_UNAUTHORIZED
     assert login_confirm_response.json() == {"error": "Invalid or expired token."}
+
+
+def test_mfa_login__valid_code__logs_login_succeeded(
+    api_client: APIClient,
+    admin_user: FFAdminUser,
+    mfa_app_method: MFAMethod,
+    auth_events: AuthEventsGetter,
+) -> None:
+    # Given
+    login_response = api_client.post(
+        reverse("api-v1:custom_auth:custom-mfa-authtoken-login"),
+        data={"email": admin_user.email, "password": "password"},
+    )
+    data = {
+        "ephemeral_token": login_response.json()["ephemeral_token"],
+        "code": pyotp.TOTP(mfa_app_method.secret).now(),
+    }
+
+    # When
+    response = api_client.post(
+        reverse("api-v1:custom_auth:mfa-authtoken-login-code"), data=data
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert auth_events() == [
+        {
+            "level": "info",
+            "event": "login.succeeded",
+            "amplitude__user_id": str(admin_user.uuid),
+            "auth_type": "EMAIL",
+            "mfa_used": True,
+        }
+    ]
+
+
+def test_mfa_login__invalid_code__logs_login_failed(
+    api_client: APIClient,
+    admin_user: FFAdminUser,
+    mfa_app_method: MFAMethod,
+    auth_events: AuthEventsGetter,
+) -> None:
+    # Given
+    login_response = api_client.post(
+        reverse("api-v1:custom_auth:custom-mfa-authtoken-login"),
+        data={"email": admin_user.email, "password": "password"},
+    )
+    data = {
+        "ephemeral_token": login_response.json()["ephemeral_token"],
+        "code": "wrong_code",
+    }
+
+    # When
+    response = api_client.post(
+        reverse("api-v1:custom_auth:mfa-authtoken-login-code"), data=data
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert auth_events() == [
+        {
+            "level": "info",
+            "event": "login.failed",
+            "auth_type": "EMAIL",
+            "reason": "mfa_invalid_code",
+        }
+    ]

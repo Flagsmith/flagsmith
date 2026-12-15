@@ -1,6 +1,7 @@
 from typing import Any
 from unittest import mock
 
+import pytest
 from django.db.models import Model
 from django.test import override_settings
 from django.urls import reverse
@@ -8,9 +9,11 @@ from pytest_mock import MockerFixture
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from custom_auth.oauth.exceptions import GithubError, GoogleError
 from organisations.invites.models import Invite
 from organisations.models import Organisation
-from users.models import SignUpType
+from tests.unit.custom_auth.conftest import AuthEventsGetter
+from users.models import FFAdminUser, SignUpType
 
 
 @mock.patch("custom_auth.oauth.serializers.get_user_info")
@@ -372,3 +375,146 @@ def test_github_oauth_login__cookie_auth_enabled__returns_jwt_cookie(
     assert response.status_code == status.HTTP_204_NO_CONTENT
     assert response.cookies["jwt"]["httponly"] is True
     assert not response.data
+
+
+OAUTH_PROVIDERS = [
+    pytest.param("google", "GOOGLE", id="google"),
+    pytest.param("github", "GITHUB", id="github"),
+]
+
+
+@pytest.fixture()
+def oauth_user_info(mocker: MockerFixture) -> dict[str, str]:
+    user_info = {"email": "oauth-user@example.com", "first_name": "OAuth"}
+    mocker.patch(
+        "custom_auth.oauth.serializers.get_user_info",
+        side_effect=lambda *args: dict(user_info),
+    )
+    mocker.patch(
+        "custom_auth.oauth.serializers.GithubUser"
+    ).return_value.get_user_info.side_effect = lambda: dict(user_info)
+    return user_info
+
+
+@pytest.mark.parametrize("provider, auth_type", OAUTH_PROVIDERS)
+def test_oauth_login__new_user__logs_signed_up(
+    db: None,
+    oauth_user_info: dict[str, str],
+    auth_events: AuthEventsGetter,
+    provider: str,
+    auth_type: str,
+) -> None:
+    # Given
+    url = reverse(f"api-v1:custom_auth:oauth:{provider}-oauth-login")
+
+    # When
+    response = APIClient().post(url, data={"access_token": "some-token"})
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    user = FFAdminUser.objects.get(email=oauth_user_info["email"])
+    assert auth_events() == [
+        {
+            "level": "info",
+            "event": "user.signed_up",
+            "amplitude__user_id": str(user.uuid),
+            "auth_type": auth_type,
+            "sign_up_type": None,
+            "email_verification_required": False,
+        }
+    ]
+
+
+@pytest.mark.parametrize("provider, auth_type", OAUTH_PROVIDERS)
+def test_oauth_login__existing_user__logs_login_succeeded(
+    db: None,
+    oauth_user_info: dict[str, str],
+    auth_events: AuthEventsGetter,
+    provider: str,
+    auth_type: str,
+) -> None:
+    # Given
+    user = FFAdminUser.objects.create(
+        email=oauth_user_info["email"], **{f"{provider}_user_id": "12345"}
+    )
+    url = reverse(f"api-v1:custom_auth:oauth:{provider}-oauth-login")
+
+    # When
+    response = APIClient().post(url, data={"access_token": "some-token"})
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert auth_events() == [
+        {
+            "level": "info",
+            "event": "login.succeeded",
+            "amplitude__user_id": str(user.uuid),
+            "auth_type": auth_type,
+            "mfa_used": False,
+        }
+    ]
+
+
+@pytest.mark.parametrize("provider, auth_type", OAUTH_PROVIDERS)
+@override_settings(ALLOW_REGISTRATION_WITHOUT_INVITE=False)
+def test_oauth_login__no_invite_and_registration_disabled__logs_signup_failed(
+    db: None,
+    oauth_user_info: dict[str, str],
+    auth_events: AuthEventsGetter,
+    provider: str,
+    auth_type: str,
+) -> None:
+    # Given
+    url = reverse(f"api-v1:custom_auth:oauth:{provider}-oauth-login")
+
+    # When
+    response = APIClient().post(url, data={"access_token": "some-token"})
+
+    # Then
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert auth_events() == [
+        {
+            "level": "info",
+            "event": "signup.failed",
+            "auth_type": auth_type,
+            "reason": "invite_required",
+            "field": None,
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    "provider, auth_type, error",
+    [
+        pytest.param("google", "GOOGLE", GoogleError, id="google"),
+        pytest.param("github", "GITHUB", GithubError, id="github"),
+    ],
+)
+def test_oauth_login__provider_error__logs_login_failed(
+    db: None,
+    mocker: MockerFixture,
+    auth_events: AuthEventsGetter,
+    provider: str,
+    auth_type: str,
+    error: type[Exception],
+) -> None:
+    # Given
+    mocker.patch(
+        "custom_auth.oauth.serializers.get_user_info", side_effect=error("boom")
+    )
+    mocker.patch("custom_auth.oauth.serializers.GithubUser", side_effect=error("boom"))
+    url = reverse(f"api-v1:custom_auth:oauth:{provider}-oauth-login")
+
+    # When
+    response = APIClient().post(url, data={"access_token": "some-token"})
+
+    # Then
+    assert response.status_code == status.HTTP_502_BAD_GATEWAY
+    assert auth_events() == [
+        {
+            "level": "info",
+            "event": "login.failed",
+            "auth_type": auth_type,
+            "reason": "oauth_provider_error",
+        }
+    ]

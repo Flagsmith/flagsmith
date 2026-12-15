@@ -1,9 +1,12 @@
 import json
+from datetime import timedelta
 from unittest.mock import MagicMock
 
 import openfeature.api as openfeature_api
 import pytest
+from django.utils import timezone
 from djoser.signals import user_activated  # type: ignore[import-untyped]
+from freezegun.api import FrozenDateTimeFactory
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
@@ -77,4 +80,29 @@ def test_user_activated__events_disabled__does_not_raise(
     user_activated.send(sender=FFAdminUser, user=admin_user, request=None)
 
     # Then
-    assert log.events == []
+    assert [event["event"] for event in log.events] == ["user.activated"]
+
+
+def test_user_activated__any_user__logs_activated_event(
+    admin_user: FFAdminUser,
+    mock_openfeature_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    admin_user.date_joined = timezone.now()
+    freezer.tick(timedelta(minutes=5))
+
+    # When
+    user_activated.send(sender=FFAdminUser, user=admin_user, request=None)
+
+    # Then
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "user.activated",
+            "amplitude__user_id": str(admin_user.uuid),
+            "auth_type": "EMAIL",
+            "seconds_since_signup": 300,
+        }
+    ]
