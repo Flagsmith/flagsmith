@@ -30,7 +30,7 @@ from environments.dynamodb.types import (
 from environments.identities.models import Identity
 from environments.models import Environment, Webhook
 from features.models import Feature
-from tests.types import EnableFeaturesFixture
+from tests.types import EnableFeaturesFixture, OrphanedOverrideCase
 from users.models import FFAdminUser
 from webhooks.webhooks import WebhookEventType
 
@@ -651,7 +651,7 @@ def test_enqueue_identity_override_reconciliations__dynamodb_not_configured__que
 def test_reconcile_environment_identity_overrides__stale_overrides__deletes_them(
     flagsmith_environments_v2_table: Table,
     environment: Environment,
-    orphaned_overrides: dict[str, str],
+    orphaned_overrides: dict[OrphanedOverrideCase, str],
 ) -> None:
     # Given / When
     reconcile_environment_identity_overrides(environment.id)

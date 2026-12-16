@@ -1,3 +1,5 @@
+import uuid
+
 from mypy_boto3_dynamodb.service_resource import Table
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
@@ -13,8 +15,14 @@ from environments.dynamodb import (
     DynamoIdentityWrapper,
 )
 from environments.models import Environment
+from features.models import Feature
 from projects.models import Project
-from tests.types import EnableFeaturesFixture
+from tests.types import (
+    EnableFeaturesFixture,
+    OrphanedOverrideCase,
+    PutIdentityFixture,
+    PutIdentityOverrideFixture,
+)
 
 
 def _get_document_keys(table: Table, environment: Environment) -> set[str]:
@@ -127,7 +135,7 @@ def test_iter_environments_to_reconcile__flag_on__yields_edge_environments_only(
 def test_reconcile_identity_overrides__stale_overrides__deletes_only_stale(
     flagsmith_environments_v2_table: Table,
     environment: Environment,
-    orphaned_overrides: dict[str, str],
+    orphaned_overrides: dict[OrphanedOverrideCase, str],
     log: StructuredLogCapture,
 ) -> None:
     # Given
@@ -153,7 +161,7 @@ def test_reconcile_identity_overrides__stale_overrides__deletes_only_stale(
 def test_reconcile_identity_overrides__override_recreated__leaves_it_alone(
     flagsmith_environments_v2_table: Table,
     environment: Environment,
-    orphaned_overrides: dict[str, str],
+    orphaned_overrides: dict[OrphanedOverrideCase, str],
     mocker: MockerFixture,
     log: StructuredLogCapture,
 ) -> None:
@@ -182,8 +190,11 @@ def test_reconcile_identity_overrides__override_recreated__leaves_it_alone(
 
 def test_reconcile_identity_overrides__overrides_span_groups__deletes_all(
     flagsmith_environments_v2_table: Table,
+    dynamo_enabled_project: Project,
     environment: Environment,
-    orphaned_overrides_for_one_identity: dict[str, str],
+    feature: Feature,
+    put_identity_override: PutIdentityOverrideFixture,
+    put_identity: PutIdentityFixture,
     mocker: MockerFixture,
     log: StructuredLogCapture,
 ) -> None:
@@ -192,6 +203,17 @@ def test_reconcile_identity_overrides__overrides_span_groups__deletes_all(
     can fall into different groups and be looked up more than once.
     """
     # Given
+    other_feature = Feature.objects.create(
+        name="other_feature", project=dynamo_enabled_project
+    )
+    identity_uuid = str(uuid.uuid4())
+    for override_feature in (feature, other_feature):
+        put_identity_override(
+            feature=override_feature,
+            identifier="spans-groups",
+            identity_uuid=identity_uuid,
+        )
+    put_identity(feature=None, identifier="spans-groups", identity_uuid=identity_uuid)
     mocker.patch(
         "edge_api.identities.orphaned_overrides.ORPHANED_OVERRIDE_GROUP_SIZE", 1
     )
