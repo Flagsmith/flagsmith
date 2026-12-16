@@ -11,7 +11,6 @@ from task_processor.task_run_method import TaskRunMethod
 
 from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
-from edge_api.identities.orphaned_overrides import RECONCILIATION_FLAG_NAME
 from edge_api.identities.tasks import (
     call_environment_webhook_for_feature_state_change,
     enqueue_identity_override_reconciliations,
@@ -573,7 +572,7 @@ def test_enqueue_identity_override_reconciliations__flag_on__queues_each_environ
     enable_features: EnableFeaturesFixture,
 ) -> None:
     # Given
-    enable_features(RECONCILIATION_FLAG_NAME)
+    enable_features("identity_override_reconciliation")
     settings.TASK_RUN_METHOD = TaskRunMethod.TASK_PROCESSOR
 
     # When
@@ -603,7 +602,7 @@ def test_enqueue_identity_override_reconciliations__reconciliation_pending__queu
     An environment still being swept is not swept again on the next schedule.
     """
     # Given
-    enable_features(RECONCILIATION_FLAG_NAME)
+    enable_features("identity_override_reconciliation")
     settings.TASK_RUN_METHOD = TaskRunMethod.TASK_PROCESSOR
     reconcile_environment_identity_overrides.delay(
         args=(dynamo_enabled_project_environment_one.id,)
@@ -631,7 +630,7 @@ def test_enqueue_identity_override_reconciliations__dynamodb_not_configured__que
     mocker: MockerFixture,
 ) -> None:
     # Given
-    enable_features(RECONCILIATION_FLAG_NAME)
+    enable_features("identity_override_reconciliation")
     settings.TASK_RUN_METHOD = TaskRunMethod.TASK_PROCESSOR
     mocker.patch.object(
         DynamoEnvironmentV2Wrapper,

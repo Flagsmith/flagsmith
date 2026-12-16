@@ -18,8 +18,6 @@ ddb_identity_wrapper = DynamoIdentityWrapper()
 # Overrides are keyed by feature, so an identity is looked up once per group.
 ORPHANED_OVERRIDE_GROUP_SIZE = 500
 
-RECONCILIATION_FLAG_NAME = "identity_override_reconciliation"
-
 
 def identity_overrides_reconcilable() -> bool:
     """Whether both stores a reconciliation reads from are configured."""
@@ -35,7 +33,7 @@ def is_reconciliation_enabled(environment: Environment) -> bool:
     """
     organisation = environment.project.organisation
     return get_openfeature_client().get_boolean_value(
-        RECONCILIATION_FLAG_NAME,
+        "identity_override_reconciliation",
         default_value=False,
         evaluation_context=organisation.openfeature_evaluation_context.merge(
             EvaluationContext(attributes={"environment.key": environment.api_key}),

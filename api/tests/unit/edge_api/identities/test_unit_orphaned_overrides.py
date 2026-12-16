@@ -3,7 +3,6 @@ from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
 
 from edge_api.identities.orphaned_overrides import (
-    RECONCILIATION_FLAG_NAME,
     identity_overrides_reconcilable,
     is_reconciliation_enabled,
     iter_environments_to_reconcile,
@@ -63,7 +62,7 @@ def test_is_reconciliation_enabled__flag_on__returns_true(
     enable_features: EnableFeaturesFixture,
 ) -> None:
     # Given
-    enable_features(RECONCILIATION_FLAG_NAME)
+    enable_features("identity_override_reconciliation")
 
     # When / Then
     assert is_reconciliation_enabled(environment) is True
@@ -116,7 +115,7 @@ def test_iter_environments_to_reconcile__flag_on__yields_edge_environments_only(
     Only Edge projects hold identity overrides in `environments_v2`.
     """
     # Given
-    enable_features(RECONCILIATION_FLAG_NAME)
+    enable_features("identity_override_reconciliation")
     Environment.objects.create(name="Core env", project=project_b)
 
     # When / Then
