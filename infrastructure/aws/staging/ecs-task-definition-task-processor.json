@@ -187,10 +187,6 @@
                 {
                     "name": "LOG_FORMAT",
                     "value": "json"
-                },
-                {
-                    "name": "APPLICATION_LOGGERS",
-                    "value": "edge_identities"
                 }
             ],
             "secrets": [

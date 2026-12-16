@@ -203,10 +203,6 @@
                     "value": "json"
                 },
                 {
-                    "name": "APPLICATION_LOGGERS",
-                    "value": "edge_identities"
-                },
-                {
                     "name": "API_USAGE_ALERT_CC_RECIPIENT_LIST",
                     "value": "customersuccess@flagsmith.com"
                 }
