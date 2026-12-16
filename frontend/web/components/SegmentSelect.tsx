@@ -4,9 +4,9 @@ import { useGetSegmentsQuery } from 'common/services/useSegment'
 import useInfiniteScroll from 'common/useInfiniteScroll'
 import { Req } from 'common/types/requests'
 import { components } from 'react-select'
-import Utils from 'common/utils/utils'
 import Button from './base/forms/Button'
 import Chip from './base/Chip'
+import { searchTermForSelectInput } from './segmentSelectSearch'
 
 type SegmentSelectType = {
   disabled?: boolean
@@ -30,10 +30,21 @@ const SegmentSelect: FC<SegmentSelectType> = ({
   projectId,
   ...rest
 }) => {
-  const { data, isLoading, loadMore, searchItems } = useInfiniteScroll<
-    Req['getSegments'],
-    Res['segments']
-  >(useGetSegmentsQuery, { page_size: 100, projectId: Number(projectId) })
+  const {
+    data,
+    isFetching,
+    isLoading,
+    loadMore,
+    loadingCombinedData,
+    searchItems,
+  } = useInfiniteScroll<Req['getSegments'], Res['segments']>(
+    useGetSegmentsQuery,
+    {
+      page_size: 100,
+      projectId: Number(projectId),
+    },
+  )
+  const isWaitingForResults = loadingCombinedData || (!data && isLoading)
 
   let filteredResults: Res['segments']['results'] = []
   if (data) {
@@ -71,10 +82,19 @@ const SegmentSelect: FC<SegmentSelectType> = ({
       placeholder={rest.placeholder}
       value={rest.value ? options.find((v) => v.value === rest.value) : null}
       isDisabled={rest.disabled}
+      isLoading={isWaitingForResults}
+      // The menu shows the segments API response. react-select's own filter
+      // only searches options already loaded, which hides matches past the
+      // current page until Load More is clicked.
+      filterOption={() => true}
       onChange={rest.onChange}
-      onInputChange={(e: any) => {
-        searchItems(Utils.safeParseEventValue(e))
+      onInputChange={(value: string, meta: { action: string }) => {
+        const search = searchTermForSelectInput(value, meta.action)
+        if (search !== undefined) searchItems(search)
       }}
+      noOptionsMessage={() =>
+        isWaitingForResults ? 'Searching…' : 'No segments found'
+      }
       className={className}
       components={{
         Menu: ({ ...props }: any) => {
@@ -82,14 +102,14 @@ const SegmentSelect: FC<SegmentSelectType> = ({
             <components.Menu {...props}>
               <React.Fragment>
                 {props.children}
-                {!!data?.next && (
+                {!!data?.next && !isWaitingForResults && (
                   <div className='text-center mb-4'>
                     <Button
                       theme='outline'
                       onClick={() => {
                         loadMore()
                       }}
-                      disabled={isLoading}
+                      disabled={isLoading || isFetching}
                     >
                       Load More
                     </Button>
@@ -132,7 +152,7 @@ const SegmentSelect: FC<SegmentSelectType> = ({
           )
         },
       }}
-      options={options}
+      options={isWaitingForResults ? [] : options}
     />
   )
 }

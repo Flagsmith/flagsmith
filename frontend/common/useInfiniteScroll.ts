@@ -1,7 +1,8 @@
 // RTK 2 stopped exporting the bare `UseQuery` hook type; `TypedUseQuery` is the
 // public equivalent, taking the result and arg types rather than a definition.
 import { TypedUseQuery } from '@reduxjs/toolkit/query/react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { isCurrentPage, mergePagedResults } from './pagedResults'
 import { PagedRequest } from './types/requests'
 import { PagedResponse } from './types/responses'
 import { SubscriptionOptions } from '@reduxjs/toolkit/query'
@@ -23,6 +24,7 @@ const useInfiniteScroll = <
   const [combinedData, setCombinedData] = useState<RES | null>(null)
   const [loadingCombinedData, setLoadingCombinedData] = useState(false)
   const [q, setQ] = useState('')
+  const appliedPage = useRef<RES | null>(null)
 
   const queryResponse = useGetDataListQuery(
     {
@@ -33,31 +35,38 @@ const useInfiniteScroll = <
     queryOptions,
   )
 
-  useEffect(
-    () => {
-      if (queryResponse?.data) {
-        if (queryResponse.originalArgs?.page === 1) {
-          setCombinedData(queryResponse?.data)
-        } else {
-          // This is a new page, combine the data
-          setCombinedData((prev) => {
-            return {
-              ...queryResponse.data,
-              results: prev?.results
-                ? prev.results.concat(queryResponse.data?.results || [])
-                : queryResponse.data?.results,
-            } as RES
-          })
-        }
-        setLoadingCombinedData(false)
-      }
-    }, //eslint-disable-next-line
-        [queryResponse?.data]
-  )
+  useEffect(() => {
+    if (queryResponse.isError) {
+      setLoadingCombinedData(false)
+      return
+    }
+    // `data` keeps the previous argument while a new search is loading.
+    // `currentData` is only the response for the argument requested now.
+    const pageData = queryResponse.currentData
+    if (
+      !pageData ||
+      !isCurrentPage(queryResponse.originalArgs, localPage, q) ||
+      appliedPage.current === pageData
+    ) {
+      return
+    }
+    appliedPage.current = pageData
+    setCombinedData((prev) => mergePagedResults(prev, pageData, localPage))
+    setLoadingCombinedData(false)
+  }, [
+    localPage,
+    q,
+    queryResponse.currentData,
+    queryResponse.isError,
+    queryResponse.originalArgs,
+  ])
 
   const searchItems = useDebounce((search: string) => {
     if (q !== search) {
       setLoadingCombinedData(true)
+      // Drop pages loaded for the previous search so the menu cannot filter them locally.
+      setCombinedData(null)
+      appliedPage.current = null
     }
     setQ(search)
     setLocalPage(1)
@@ -71,7 +80,7 @@ const useInfiniteScroll = <
   }, [queryResponse])
 
   const loadMore = () => {
-    if (queryResponse?.data?.next) {
+    if (combinedData?.next && !queryResponse.isFetching) {
       setLocalPage((page) => page + 1)
     }
   }
@@ -81,7 +90,7 @@ const useInfiniteScroll = <
     isFetching: queryResponse.isFetching,
     isLoading: queryResponse.isLoading,
     loadMore,
-    loadingCombinedData: loadingCombinedData && queryResponse.isFetching,
+    loadingCombinedData,
     // refetchData,
     refresh,
     response: queryResponse,
