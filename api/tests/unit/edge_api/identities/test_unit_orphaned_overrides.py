@@ -190,7 +190,6 @@ def test_reconcile_identity_overrides__override_recreated__leaves_it_alone(
 
 def test_reconcile_identity_overrides__overrides_span_groups__deletes_all(
     flagsmith_environments_v2_table: Table,
-    dynamo_enabled_project: Project,
     environment: Environment,
     feature: Feature,
     put_identity_override: PutIdentityOverrideFixture,
@@ -204,7 +203,7 @@ def test_reconcile_identity_overrides__overrides_span_groups__deletes_all(
     """
     # Given
     other_feature = Feature.objects.create(
-        name="other_feature", project=dynamo_enabled_project
+        name="other_feature", project=feature.project
     )
     identity_uuid = str(uuid.uuid4())
     for override_feature in (feature, other_feature):

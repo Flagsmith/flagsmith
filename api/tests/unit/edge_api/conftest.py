@@ -13,7 +13,6 @@ from environments.dynamodb.utils import (
 )
 from environments.models import Environment
 from features.models import Feature, FeatureState
-from projects.models import Project
 from tests.types import (
     OrphanedOverrideCase,
     PutIdentityFixture,
@@ -98,7 +97,6 @@ def put_identity(
 
 @pytest.fixture()
 def orphaned_overrides(
-    dynamo_enabled_project: Project,
     feature: Feature,
     put_identity_override: PutIdentityOverrideFixture,
     put_identity: PutIdentityFixture,
