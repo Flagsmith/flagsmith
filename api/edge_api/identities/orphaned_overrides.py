@@ -1,7 +1,9 @@
 from collections import defaultdict
-from typing import Any, Generator
+from typing import Generator, Iterator, cast
 
 import structlog
+from flagsmith_schemas.dynamodb import EnvironmentV2IdentityOverride
+from flagsmith_schemas.dynamodb import Identity as DynamoIdentity
 from openfeature.evaluation_context import EvaluationContext
 
 from environments.dynamodb import DynamoEnvironmentV2Wrapper, DynamoIdentityWrapper
@@ -93,7 +95,8 @@ def reconcile_identity_overrides(environment: Environment) -> None:
 def _iter_orphaned_overrides(
     environment: Environment,
 ) -> Generator[tuple[str, str], None, None]:
-    override_documents = (
+    override_documents = cast(
+        Iterator[EnvironmentV2IdentityOverride],
         ddb_environment_v2_wrapper.iter_identity_overrides_by_environment_id(
             environment_id=environment.id,
             projection_expression_attributes=[
@@ -103,14 +106,16 @@ def _iter_orphaned_overrides(
                 "feature_state.feature.id",
                 "feature_state.featurestate_uuid",
             ],
-        )
+        ),
     )
     # An environment's overrides are unbounded, so they are read in groups.
     for override_document_group in batched(
         override_documents,
         size=ORPHANED_OVERRIDE_GROUP_SIZE,
     ):
-        documents_by_identifier: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        documents_by_identifier: dict[str, list[EnvironmentV2IdentityOverride]] = (
+            defaultdict(list)
+        )
         for override_document in override_document_group:
             documents_by_identifier[override_document["identifier"]].append(
                 override_document
@@ -123,24 +128,34 @@ def _iter_orphaned_overrides(
         }
         identity_documents = {
             identity_document["composite_key"]: identity_document
-            for identity_document in ddb_identity_wrapper.iter_items_by_composite_keys(
-                identifiers_by_composite_key,
-                projection_expression="composite_key,identity_uuid,identity_features",
-                # A lagging read would classify a live identity as deleted.
-                consistent_read=True,
+            for identity_document in cast(
+                Iterator[DynamoIdentity],
+                ddb_identity_wrapper.iter_items_by_composite_keys(
+                    identifiers_by_composite_key,
+                    projection_expression=(
+                        "composite_key,identity_uuid,identity_features"
+                    ),
+                    # A lagging read would classify a live identity as deleted.
+                    consistent_read=True,
+                ),
             )
         }
         for composite_key, identifier in identifiers_by_composite_key.items():
             # An absent identity leaves no uuid to match and no features to hold.
-            identity_document = identity_documents.get(composite_key) or {}
-            overridden_feature_ids = {
-                int(feature_state["feature"]["id"])
-                for feature_state in identity_document.get("identity_features") or []
-            }
+            identity_document = identity_documents.get(composite_key)
+            identity_uuid: str | None = None
+            overridden_feature_ids: set[int] = set()
+            if identity_document is not None:
+                identity_uuid = identity_document["identity_uuid"]
+                overridden_feature_ids = {
+                    int(feature_state["feature"]["id"])
+                    for feature_state in identity_document.get("identity_features")
+                    or []
+                }
             for override_document in documents_by_identifier[identifier]:
                 if _is_orphaned(
                     override_document,
-                    identity_uuid=identity_document.get("identity_uuid"),
+                    identity_uuid=identity_uuid,
                     overridden_feature_ids=overridden_feature_ids,
                 ):
                     yield (
@@ -150,7 +165,7 @@ def _iter_orphaned_overrides(
 
 
 def _is_orphaned(
-    override_document: dict[str, Any],
+    override_document: EnvironmentV2IdentityOverride,
     *,
     identity_uuid: str | None,
     overridden_feature_ids: set[int],
