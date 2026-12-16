@@ -246,7 +246,6 @@ class DynamoEnvironmentV2Wrapper(BaseDynamoEnvironmentWrapper):
         """
         Delete a single identity override document, unless it has been rewritten.
 
-
         :return: whether the document was deleted.
         """
         try:
