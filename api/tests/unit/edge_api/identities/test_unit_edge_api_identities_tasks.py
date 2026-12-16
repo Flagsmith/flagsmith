@@ -1,4 +1,5 @@
 from copy import deepcopy
+from typing import Any
 
 import pytest
 from django.utils import timezone
@@ -626,6 +627,96 @@ def test_update_flagsmith_environments_v2_identity_overrides__override_re_added_
     assert len(identity_overrides) == 1
     assert identity_overrides[0]["feature_state"]["enabled"] is True
     assert identity_overrides[0]["feature_state"]["feature_state_value"] == "re-added"
+
+
+def test_update_flagsmith_environments_v2_identity_overrides__identity_keeps_changing__writes_latest_and_raises(
+    mocker: MockerFixture,
+    environment: Environment,
+    feature: Feature,
+    dynamodb_identity_wrapper: DynamoIdentityWrapper,
+    dynamodb_wrapper_v2: DynamoEnvironmentV2Wrapper,
+) -> None:
+    # Given
+    mocker.patch(
+        "edge_api.identities.models.EdgeIdentity.dynamo_wrapper",
+        dynamodb_identity_wrapper,
+    )
+    mocker.patch(
+        "edge_api.identities.tasks.DynamoEnvironmentV2Wrapper",
+        return_value=dynamodb_wrapper_v2,
+    )
+    identity_uuid = "a35a02f2-fefd-4932-8f5c-e84a0bf542c7"
+    identifier = "identity1"
+
+    def feature_state(value: str) -> dict[str, Any]:
+        return {
+            "enabled": True,
+            "feature_state_value": value,
+            "featurestate_uuid": "0729f130-8caa-4106-aa5c-95a6d15e820f",
+            "feature": {"id": feature.id, "name": feature.name, "type": "STANDARD"},
+        }
+
+    identity_document = {
+        "composite_key": f"{environment.api_key}_{identifier}",
+        "identifier": identifier,
+        "environment_api_key": environment.api_key,
+        "identity_uuid": identity_uuid,
+        "identity_features": [feature_state("value-0")],
+        "identity_traits": [],
+        "created_date": "2023-01-01T00:00:00+00:00",
+        "django_id": None,
+    }
+    dynamodb_identity_wrapper.put_item(identity_document)
+
+    real_update_identity_overrides = dynamodb_wrapper_v2.update_identity_overrides
+    max_attempts = 5
+    writes: list[IdentityOverridesV2Changeset] = []
+
+    def change_identity_then_update(changeset: IdentityOverridesV2Changeset) -> None:
+        # Another change lands on the identity during each of the bounded attempts
+        writes.append(changeset)
+        if len(writes) <= max_attempts:
+            dynamodb_identity_wrapper.put_item(
+                {
+                    **identity_document,
+                    "identity_features": [feature_state(f"value-{len(writes)}")],
+                }
+            )
+        real_update_identity_overrides(changeset)
+
+    mocker.patch.object(
+        dynamodb_wrapper_v2,
+        "update_identity_overrides",
+        side_effect=change_identity_then_update,
+    )
+
+    # When
+    with pytest.raises(RuntimeError):
+        update_flagsmith_environments_v2_identity_overrides(
+            environment_api_key=environment.api_key,
+            identity_uuid=identity_uuid,
+            identifier=identifier,
+            changes={
+                "feature_overrides": {
+                    feature.name: {
+                        "change_type": "+",
+                        "new": feature_state("value-0"),
+                    },
+                }
+            },
+        )
+
+    # Then
+    assert len(writes) == max_attempts + 1
+    identity_overrides = dynamodb_wrapper_v2.get_identity_overrides_by_environment_id(
+        environment_id=environment.id,
+        feature_id=feature.id,
+    )
+    assert len(identity_overrides) == 1
+    assert (
+        identity_overrides[0]["feature_state"]["feature_state_value"]
+        == f"value-{max_attempts}"
+    )
 
 
 def test_update_flagsmith_environments_v2_identity_overrides__no_overrides__call_expected(

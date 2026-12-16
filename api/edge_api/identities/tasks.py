@@ -203,6 +203,15 @@ def update_flagsmith_environments_v2_identity_overrides(
             return
         current_changes = latest_changes
 
+    # Write the newest state we read so the overrides are not left behind it,
+    # then fail so the task is reported as not confirmed.
+    _write_identity_override_changes(
+        dynamodb_wrapper_v2=dynamodb_wrapper_v2,
+        environment=environment,
+        identity_uuid=identity_uuid,
+        identifier=identifier,
+        changes=current_changes,
+    )
     raise RuntimeError(
         f"Identity overrides for identity {identity_uuid} kept changing while syncing"
     )
