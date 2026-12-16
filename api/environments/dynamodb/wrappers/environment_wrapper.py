@@ -246,12 +246,6 @@ class DynamoEnvironmentV2Wrapper(BaseDynamoEnvironmentWrapper):
         """
         Delete a single identity override document, unless it has been rewritten.
 
-        The condition guards against removing an override that was recreated
-        between a caller deciding it was stale and this delete landing — without
-        it, a repair would carry the same race as the bug it repairs. An override
-        recreated for the same identity keeps the document key and identity uuid
-        but gets a new feature state, so only `featurestate_uuid` distinguishes
-        the instance the caller classified from its replacement.
 
         :return: whether the document was deleted.
         """

@@ -1,15 +1,3 @@
-"""
-Reconciliation of `environments_v2` identity overrides against identity documents.
-
-An override lives in two places — `identity_features` on the identity document,
-and one document per (feature, identity) in `environments_v2` — and a write
-landing between another request's read and its write is invisible to that
-request's changeset, leaving the `environments_v2` document behind. The identity
-document is what remote evaluation and the identity page read, so an override it
-does not hold is stale, while local evaluation SDKs and the feature's identity
-overrides tab still see it.
-"""
-
 from collections import defaultdict
 from typing import Any, Generator
 

@@ -99,10 +99,6 @@ class DynamoIdentityWrapper(BaseDynamoWrapper):
     ) -> Generator[dict[str, typing.Any], None, None]:
         """
         Read identity documents in batches, yielding only those that exist.
-
-        Keys with no document are silently absent from the results — callers that
-        care about the difference should compare against the keys they asked for,
-        and should set `consistent_read` if they act on a document's absence.
         """
         table_name = self.get_table_name()
         assert table_name is not None
