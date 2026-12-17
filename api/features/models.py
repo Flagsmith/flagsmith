@@ -1010,14 +1010,16 @@ class FeatureState(
     def get_create_log_message(self, history_instance) -> typing.Optional[str]:  # type: ignore[no-untyped-def]
         if (
             history_instance.history_type == "+"
-            and self.identity_id
+            and (
+                self.identity_id
+                or (self.feature_segment_id and self.feature.type != MULTIVARIATE)
+            )
             and self.enabled == self.get_environment_default().enabled  # type: ignore[union-attr]
         ):
-            # Don't create an Audit Log for identity overrides that are created which don't differ
+            # Don't create an Audit Log for overrides that are created which don't differ
             # from the environment default. This likely means that an override was created
             # for a remote config value, and hence there will be an AuditLog message
-            # created for the FeatureStateValue model change. Segment overrides are always
-            # logged, since their variant weights aren't logged anywhere else.
+            # created for the FeatureStateValue model change.
             return  # type: ignore[return-value]
 
         if self.identity_id:

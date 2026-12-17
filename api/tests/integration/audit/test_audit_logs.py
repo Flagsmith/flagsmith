@@ -406,9 +406,11 @@ def test_retrieve_audit_log__segment_override_created_for_feature_value__include
     assert get_audit_logs_response.status_code == status.HTTP_200_OK
     results = get_audit_logs_response.json()["results"]
 
+    # and we should only have one audit log in the list related to the segment override
+    # (since the FeatureState hasn't changed)
     # 1 for creating the feature + 1 for creating the environment + 1 for creating the segment
-    # + 1 for creating the segment override + 1 for its value = 5
-    assert len(results) == 5
+    # + 1 for the segment override = 4
+    assert len(results) == 4
 
     # the first audit log in the list (i.e. most recent) should be the one that we want
     audit_log_id = results[0]["id"]
