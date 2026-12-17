@@ -32,8 +32,7 @@ export default {
     }
 
     if (!isExternal) {
-      // Lets the API attribute its log events to this browser's Amplitude
-      // user, device and session, as RTK Query requests already do.
+      // Attributes the API's log events to this browser's Amplitude identity
       const baggage = getAmplitudeBaggage()
       if (baggage) {
         options.headers.baggage = baggage
