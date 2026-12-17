@@ -473,7 +473,13 @@ if len(ALLOWED_ADMIN_IP_ADDRESSES) > 0:
     )
     MIDDLEWARE.append("core.middleware.admin.AdminWhitelistMiddleware")
 
-ROOT_URLCONF = "app.urls"
+# RUN_BY_PROCESSOR is set by the task processor entrypoint
+TASK_PROCESSOR_MODE = env.bool("RUN_BY_PROCESSOR", False)
+
+# Resolved at startup: the root URLconf is imported lazily, so reading
+# TASK_PROCESSOR_MODE from it would let a later change to the setting decide
+# which URLs exist.
+ROOT_URLCONF = "app.urls_task_processor" if TASK_PROCESSOR_MODE else "app.urls"
 
 TEMPLATES = [
     {
@@ -1210,9 +1216,6 @@ SAML_USE_NAME_ID_AS_EMAIL = env.bool("SAML_USE_NAME_ID_AS_EMAIL", False)
 
 # Used to control the size(number of identities) of the project that can be self migrated to edge
 MAX_SELF_MIGRATABLE_IDENTITIES = env.int("MAX_SELF_MIGRATABLE_IDENTITIES", 100000)
-
-# RUN_BY_PROCESSOR is set by the task processor entrypoint
-TASK_PROCESSOR_MODE = env.bool("RUN_BY_PROCESSOR", False)
 
 # Setting to allow asynchronous tasks to be run synchronously for testing purposes
 # or in a separate thread for self-hosted users

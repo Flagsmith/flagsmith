@@ -1,6 +1,5 @@
 import importlib
 
-from common.core.urls import urlpatterns as core_urlpatterns
 from common.core.utils import is_saas
 from django.conf import settings
 from django.contrib import admin
@@ -8,6 +7,7 @@ from django.urls import include, path, re_path
 from django.views.generic.base import TemplateView
 from oauth2_provider import views as oauth2_views
 
+from app.urls_task_processor import urlpatterns as task_processor_urlpatterns
 from oauth2_metadata.views import (
     DynamicClientRegistrationView,
     OAuthAuthorizeView,
@@ -18,79 +18,71 @@ from users.views import password_reset_redirect
 
 from . import views
 
+# The API serves everything the Task processor does, plus the API itself.
 urlpatterns = [
-    *core_urlpatterns,
-    path("processor/", include("task_processor.urls")),
+    *task_processor_urlpatterns,
     path(
         ".well-known/oauth-authorization-server",
         authorization_server_metadata,
         name="oauth-authorization-server-metadata",
     ),
+    re_path(r"^api/v1/", include("api.urls.deprecated", namespace="api-deprecated")),
+    re_path(r"^api/v1/", include("api.urls.v1", namespace="api-v1")),
+    re_path(r"^api/v2/", include("api.urls.v2", namespace="api-v2")),
+    re_path(r"^api/__future__/", include("api.urls.future", namespace="api-future")),
+    re_path(r"^admin/", admin.site.urls),
+    re_path(
+        r"^sales-dashboard/",
+        include("sales_dashboard.urls", namespace="sales_dashboard"),
+    ),
+    # this url is used to generate email content for the password reset workflow
+    re_path(
+        r"^password-reset/confirm/(?P<uidb64>[0-9A-Za-z_\-]+)/(?P<token>[0-9A-Za-z]{1,"
+        r"13}-[0-9A-Za-z]{1,20})/$",
+        password_reset_redirect,
+        name="password_reset_confirm",
+    ),
+    re_path(
+        r"^config/project-overrides",
+        views.project_overrides,
+        name="project_overrides",
+    ),
+    path(
+        "robots.txt",
+        TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),
+    ),
+    path(
+        "api/v1/oauth/authorize/",
+        OAuthAuthorizeView.as_view(),
+        name="oauth-authorize",
+    ),
+    path(
+        "o/register/",
+        DynamicClientRegistrationView.as_view(),
+        name="oauth2-dcr-register",
+    ),
+    path(
+        "o/",
+        include(
+            (
+                [
+                    path("token/", oauth2_views.TokenView.as_view(), name="token"),
+                    path(
+                        "revoke_token/",
+                        OAuthRevokeTokenView.as_view(),
+                        name="revoke-token",
+                    ),
+                    path(
+                        "introspect/",
+                        oauth2_views.IntrospectTokenView.as_view(),
+                        name="introspect",
+                    ),
+                ],
+                "oauth2_provider",
+            )
+        ),
+    ),
 ]
-
-if not settings.TASK_PROCESSOR_MODE:
-    urlpatterns += [
-        re_path(
-            r"^api/v1/", include("api.urls.deprecated", namespace="api-deprecated")
-        ),
-        re_path(r"^api/v1/", include("api.urls.v1", namespace="api-v1")),
-        re_path(r"^api/v2/", include("api.urls.v2", namespace="api-v2")),
-        re_path(
-            r"^api/__future__/", include("api.urls.future", namespace="api-future")
-        ),
-        re_path(r"^admin/", admin.site.urls),
-        re_path(
-            r"^sales-dashboard/",
-            include("sales_dashboard.urls", namespace="sales_dashboard"),
-        ),
-        # this url is used to generate email content for the password reset workflow
-        re_path(
-            r"^password-reset/confirm/(?P<uidb64>[0-9A-Za-z_\-]+)/(?P<token>[0-9A-Za-z]{1,"
-            r"13}-[0-9A-Za-z]{1,20})/$",
-            password_reset_redirect,
-            name="password_reset_confirm",
-        ),
-        re_path(
-            r"^config/project-overrides",
-            views.project_overrides,
-            name="project_overrides",
-        ),
-        path(
-            "robots.txt",
-            TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),
-        ),
-        path(
-            "api/v1/oauth/authorize/",
-            OAuthAuthorizeView.as_view(),
-            name="oauth-authorize",
-        ),
-        path(
-            "o/register/",
-            DynamicClientRegistrationView.as_view(),
-            name="oauth2-dcr-register",
-        ),
-        path(
-            "o/",
-            include(
-                (
-                    [
-                        path("token/", oauth2_views.TokenView.as_view(), name="token"),
-                        path(
-                            "revoke_token/",
-                            OAuthRevokeTokenView.as_view(),
-                            name="revoke-token",
-                        ),
-                        path(
-                            "introspect/",
-                            oauth2_views.IntrospectTokenView.as_view(),
-                            name="introspect",
-                        ),
-                    ],
-                    "oauth2_provider",
-                )
-            ),
-        ),
-    ]
 
 if settings.DEBUG:  # pragma: no cover
     urlpatterns = [
