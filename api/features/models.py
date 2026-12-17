@@ -1019,7 +1019,8 @@ class FeatureState(
             # Don't create an Audit Log for overrides that are created which don't differ
             # from the environment default. This likely means that an override was created
             # for a remote config value, and hence there will be an AuditLog message
-            # created for the FeatureStateValue model change.
+            # created for the FeatureStateValue model change. Multivariate segment overrides
+            # are excluded, since a change to their weights alone writes no other entry.
             return  # type: ignore[return-value]
 
         if self.identity_id:
