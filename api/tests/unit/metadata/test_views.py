@@ -12,6 +12,7 @@ from metadata.models import (
     MetadataModelField,
     MetadataModelFieldRequirement,
 )
+from metadata.permissions import can_manage_metadata_model_field
 from metadata.views import SUPPORTED_REQUIREMENTS_MAPPING  # type: ignore[attr-defined]
 from organisations.models import Organisation
 from projects.models import Project, UserProjectPermission
@@ -1086,6 +1087,57 @@ def test_update_model_metadata_field__project_admin__returns_expected_status(
 
     # Then
     assert response.status_code == expected_status
+
+
+def test_update_model_metadata_field__admin_of_destination__reassigns_field(
+    staff_user: FFAdminUser,
+    staff_client: APIClient,
+    organisation: Organisation,
+    project: Project,
+    project_b: Project,
+    feature_content_type: ContentType,
+) -> None:
+    # Given
+    UserProjectPermission.objects.create(user=staff_user, project=project, admin=True)
+    UserProjectPermission.objects.create(user=staff_user, project=project_b, admin=True)
+    source = MetadataField.objects.create(
+        name="source", type="int", organisation=organisation, project=project
+    )
+    destination = MetadataField.objects.create(
+        name="destination", type="int", organisation=organisation, project=project_b
+    )
+    model_field = MetadataModelField.objects.create(
+        field=source, content_type=feature_content_type
+    )
+    url = reverse(
+        "api-v1:organisations:metadata-model-fields-detail",
+        args=[organisation.id, model_field.id],
+    )
+
+    # When
+    response = staff_client.patch(url, {"field": destination.id}, format="json")
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    model_field.refresh_from_db()
+    assert model_field.field_id == destination.id
+
+
+def test_model_metadata_field_policy__unmanaged_project__denies_access(
+    staff_user: FFAdminUser,
+    organisation: Organisation,
+    project_b: Project,
+) -> None:
+    # Given
+    field = MetadataField.objects.create(
+        name="destination", type="int", organisation=organisation, project=project_b
+    )
+
+    # When
+    allowed = can_manage_metadata_model_field(staff_user, field)
+
+    # Then
+    assert not allowed
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,4 @@
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from django.db.models import Model, QuerySet
 from rest_framework import serializers
@@ -15,8 +15,9 @@ class ScopedPrimaryKeyRelatedField(serializers.PrimaryKeyRelatedField[_ModelT]):
         queryset: QuerySet[_ModelT],
         scope_field: str,
         scope_context_key: str,
+        **kwargs: Any,
     ) -> None:
-        super().__init__(queryset=queryset)
+        super().__init__(queryset=queryset, **kwargs)
         self.scope_field = scope_field
         self.scope_context_key = scope_context_key
 

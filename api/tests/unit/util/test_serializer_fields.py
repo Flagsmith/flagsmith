@@ -12,6 +12,9 @@ class ContentTypeSelectionSerializer(serializers.Serializer[None]):
         queryset=ContentType.objects.all(),
         scope_field="app_label",
         scope_context_key="app_label",
+        required=False,
+        allow_null=True,
+        help_text="The selected content type.",
     )
 
 
@@ -29,6 +32,20 @@ def test_scoped_field__matching_scope__resolves_reference(
 
     # Then
     assert serializer.validated_data["content_type"] == project_content_type
+
+
+@pytest.mark.parametrize("data", [{}, {"content_type": None}])
+def test_scoped_field__optional_reference__accepts_missing_or_null(
+    data: dict[str, None],
+) -> None:
+    # Given
+    serializer = ContentTypeSelectionSerializer(data=data)
+
+    # When
+    serializer.is_valid(raise_exception=True)
+
+    # Then
+    assert serializer.validated_data == data
 
 
 @pytest.mark.parametrize("scope", [None, "another_app"])

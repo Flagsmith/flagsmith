@@ -8,10 +8,14 @@ from django.utils.decorators import method_decorator
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer
 
+from api_keys.user import APIKeyUser
 from app.pagination import CustomPagination
 from projects.permissions import NestedProjectPermissions
+from users.models import FFAdminUser
 
 from .models import (
     SUPPORTED_REQUIREMENTS_MAPPING,
@@ -21,6 +25,7 @@ from .models import (
 from .permissions import (
     MetadataFieldPermissions,
     MetadataModelFieldPermissions,
+    can_manage_metadata_model_field,
 )
 from .serializers import (
     ContentTypeSerializer,
@@ -69,6 +74,18 @@ class MetaDataModelFieldViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg
             **super().get_serializer_context(),
             "organisation_id": self.kwargs.get("organisation_pk"),
         }
+
+    def perform_update(self, serializer: BaseSerializer[Any]) -> None:
+        field = serializer.validated_data.get("field")
+        if field is not None:
+            user = self.request.user
+            if not (
+                isinstance(user, (FFAdminUser, APIKeyUser))
+                and can_manage_metadata_model_field(user, field)
+            ):
+                raise PermissionDenied()
+
+        super().perform_update(serializer)
 
     def get_queryset(self):  # type: ignore[no-untyped-def]
         queryset = MetadataModelField.objects.filter(
