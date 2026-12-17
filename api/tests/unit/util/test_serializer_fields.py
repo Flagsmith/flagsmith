@@ -4,6 +4,8 @@ from rest_framework import serializers
 
 from util.serializer_fields import ScopedPrimaryKeyRelatedField
 
+pytestmark = pytest.mark.django_db
+
 
 class ContentTypeSelectionSerializer(serializers.Serializer[None]):
     content_type = ScopedPrimaryKeyRelatedField(
