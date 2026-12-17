@@ -42,10 +42,12 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "0.4.0",
         "0.5.0",
         "0.6.0",
+        "0.6.1",
     ],
     "flagsmith-edge-proxy-python": [
         "unknown",
         "2.24.0",
+        "2.24.1",
     ],
     "flagsmith-elixir-sdk": [
         "unknown",
@@ -113,6 +115,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "1.10.0",
         "1.11.0",
         "1.12.0",
+        "1.13.0",
     ],
     "flagsmith-nodejs-sdk": [
         "unknown",
