@@ -1,10 +1,10 @@
 import pyotp
 from django.urls import reverse
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from custom_auth.mfa.trench.models import MFAMethod
-from tests.unit.custom_auth.conftest import AuthEventsGetter
 from users.models import FFAdminUser
 
 
@@ -229,7 +229,7 @@ def test_mfa_login__valid_code__logs_login_succeeded(
     api_client: APIClient,
     admin_user: FFAdminUser,
     mfa_app_method: MFAMethod,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     login_response = api_client.post(
@@ -248,10 +248,12 @@ def test_mfa_login__valid_code__logs_login_succeeded(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.succeeded",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/login/code/",
             "amplitude__user_id": str(admin_user.uuid),
             "auth_type": "EMAIL",
             "mfa_used": True,
@@ -263,7 +265,7 @@ def test_mfa_login__invalid_code__logs_login_failed(
     api_client: APIClient,
     admin_user: FFAdminUser,
     mfa_app_method: MFAMethod,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     login_response = api_client.post(
@@ -282,10 +284,12 @@ def test_mfa_login__invalid_code__logs_login_failed(
 
     # Then
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.failed",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/login/code/",
             "auth_type": "EMAIL",
             "reason": "mfa_invalid_code",
         }
@@ -295,7 +299,7 @@ def test_mfa_login__invalid_code__logs_login_failed(
 def test_mfa_login__invalid_ephemeral_token__logs_login_failed_session_expired(
     api_client: APIClient,
     mfa_app_method: MFAMethod,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     data = {
@@ -310,10 +314,12 @@ def test_mfa_login__invalid_ephemeral_token__logs_login_failed_session_expired(
 
     # Then
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.failed",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/login/code/",
             "auth_type": "EMAIL",
             "reason": "mfa_session_expired",
         }

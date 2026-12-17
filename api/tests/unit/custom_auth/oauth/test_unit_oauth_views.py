@@ -6,13 +6,13 @@ from django.db.models import Model
 from django.test import override_settings
 from django.urls import reverse
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from custom_auth.oauth.exceptions import GithubError, GoogleError
 from organisations.invites.models import Invite
 from organisations.models import Organisation
-from tests.unit.custom_auth.conftest import AuthEventsGetter
 from users.models import FFAdminUser, SignUpType
 
 
@@ -377,12 +377,6 @@ def test_github_oauth_login__cookie_auth_enabled__returns_jwt_cookie(
     assert not response.data
 
 
-OAUTH_PROVIDERS = [
-    pytest.param("google", "GOOGLE", id="google"),
-    pytest.param("github", "GITHUB", id="github"),
-]
-
-
 @pytest.fixture()
 def oauth_user_info(mocker: MockerFixture) -> dict[str, str]:
     user_info = {"email": "oauth-user@example.com", "first_name": "OAuth"}
@@ -396,11 +390,17 @@ def oauth_user_info(mocker: MockerFixture) -> dict[str, str]:
     return user_info
 
 
-@pytest.mark.parametrize("provider, auth_type", OAUTH_PROVIDERS)
+@pytest.mark.parametrize(
+    "provider, auth_type",
+    [
+        pytest.param("google", "GOOGLE", id="google"),
+        pytest.param("github", "GITHUB", id="github"),
+    ],
+)
 def test_oauth_login__new_user__logs_signed_up(
     db: None,
     oauth_user_info: dict[str, str],
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
     provider: str,
     auth_type: str,
 ) -> None:
@@ -413,10 +413,12 @@ def test_oauth_login__new_user__logs_signed_up(
     # Then
     assert response.status_code == status.HTTP_200_OK
     user = FFAdminUser.objects.get(email=oauth_user_info["email"])
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "user.signed_up",
+            "http__request__method": "POST",
+            "http__route": f"/api/v1/auth/oauth/{provider}/",
             "amplitude__user_id": str(user.uuid),
             "auth_type": auth_type,
             "sign_up_type": None,
@@ -425,11 +427,17 @@ def test_oauth_login__new_user__logs_signed_up(
     ]
 
 
-@pytest.mark.parametrize("provider, auth_type", OAUTH_PROVIDERS)
+@pytest.mark.parametrize(
+    "provider, auth_type",
+    [
+        pytest.param("google", "GOOGLE", id="google"),
+        pytest.param("github", "GITHUB", id="github"),
+    ],
+)
 def test_oauth_login__existing_user__logs_login_succeeded(
     db: None,
     oauth_user_info: dict[str, str],
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
     provider: str,
     auth_type: str,
 ) -> None:
@@ -444,10 +452,12 @@ def test_oauth_login__existing_user__logs_login_succeeded(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.succeeded",
+            "http__request__method": "POST",
+            "http__route": f"/api/v1/auth/oauth/{provider}/",
             "amplitude__user_id": str(user.uuid),
             "auth_type": auth_type,
             "mfa_used": False,
@@ -455,12 +465,18 @@ def test_oauth_login__existing_user__logs_login_succeeded(
     ]
 
 
-@pytest.mark.parametrize("provider, auth_type", OAUTH_PROVIDERS)
+@pytest.mark.parametrize(
+    "provider, auth_type",
+    [
+        pytest.param("google", "GOOGLE", id="google"),
+        pytest.param("github", "GITHUB", id="github"),
+    ],
+)
 @override_settings(ALLOW_REGISTRATION_WITHOUT_INVITE=False)
 def test_oauth_login__no_invite_and_registration_disabled__logs_signup_failed(
     db: None,
     oauth_user_info: dict[str, str],
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
     provider: str,
     auth_type: str,
 ) -> None:
@@ -472,10 +488,12 @@ def test_oauth_login__no_invite_and_registration_disabled__logs_signup_failed(
 
     # Then
     assert response.status_code == status.HTTP_403_FORBIDDEN
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "signup.failed",
+            "http__request__method": "POST",
+            "http__route": f"/api/v1/auth/oauth/{provider}/",
             "auth_type": auth_type,
             "reason": "invite_required",
             "field": None,
@@ -493,7 +511,7 @@ def test_oauth_login__no_invite_and_registration_disabled__logs_signup_failed(
 def test_oauth_login__provider_error__logs_login_failed(
     db: None,
     mocker: MockerFixture,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
     provider: str,
     auth_type: str,
     error: type[Exception],
@@ -510,10 +528,12 @@ def test_oauth_login__provider_error__logs_login_failed(
 
     # Then
     assert response.status_code == status.HTTP_502_BAD_GATEWAY
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.failed",
+            "http__request__method": "POST",
+            "http__route": f"/api/v1/auth/oauth/{provider}/",
             "auth_type": auth_type,
             "reason": "oauth_provider_error",
         }

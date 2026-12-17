@@ -11,6 +11,7 @@ from djoser import utils  # type: ignore[import-untyped]
 from freezegun import freeze_time
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
@@ -18,7 +19,6 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import SlidingToken
 
 from custom_auth.jwt_cookie.constants import JWT_SLIDING_COOKIE_KEY
-from tests.unit.custom_auth.conftest import AuthEventsGetter
 from users.models import FFAdminUser, HubspotTracker
 
 
@@ -651,7 +651,7 @@ def test_hubspot_chat_token__rate_exceeded__returns_429(
 def test_create_user__valid_data__logs_signed_up(
     db: None,
     api_client: APIClient,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse("api-v1:custom_auth:ffadminuser-list")
@@ -668,10 +668,12 @@ def test_create_user__valid_data__logs_signed_up(
     # Then
     assert response.status_code == status.HTTP_201_CREATED
     user = FFAdminUser.objects.get(email="new-user@example.com")
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "user.signed_up",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/users/",
             "amplitude__user_id": str(user.uuid),
             "auth_type": "EMAIL",
             "sign_up_type": None,
@@ -690,7 +692,7 @@ def test_create_user__valid_data__logs_signed_up(
 def test_create_user__invalid_password__logs_signup_failed(
     db: None,
     api_client: APIClient,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
     password: str,
     expected_reason: str,
 ) -> None:
@@ -708,10 +710,12 @@ def test_create_user__invalid_password__logs_signup_failed(
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "signup.failed",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/users/",
             "auth_type": "EMAIL",
             "reason": expected_reason,
             "field": "password",
@@ -722,7 +726,7 @@ def test_create_user__invalid_password__logs_signup_failed(
 def test_create_user__email_exists__logs_signup_failed(
     admin_user: FFAdminUser,
     api_client: APIClient,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse("api-v1:custom_auth:ffadminuser-list")
@@ -739,10 +743,12 @@ def test_create_user__email_exists__logs_signup_failed(
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert response.json() == {"email": ["Email already exists. Please log in."]}
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "signup.failed",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/users/",
             "auth_type": "EMAIL",
             "reason": "email_exists",
             "field": "email",
@@ -754,7 +760,7 @@ def test_create_user__registration_without_invite_disabled__logs_signup_failed(
     db: None,
     api_client: APIClient,
     settings: SettingsWrapper,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     settings.ALLOW_REGISTRATION_WITHOUT_INVITE = False
@@ -771,10 +777,12 @@ def test_create_user__registration_without_invite_disabled__logs_signup_failed(
 
     # Then
     assert response.status_code == status.HTTP_403_FORBIDDEN
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "signup.failed",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/users/",
             "auth_type": "EMAIL",
             "reason": "invite_required",
             "field": None,
@@ -784,7 +792,7 @@ def test_create_user__registration_without_invite_disabled__logs_signup_failed(
 
 def test_login__valid_credentials__logs_login_succeeded(
     admin_user: FFAdminUser,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse("api-v1:custom_auth:custom-mfa-authtoken-login")
@@ -796,10 +804,12 @@ def test_login__valid_credentials__logs_login_succeeded(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.succeeded",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/login/",
             "amplitude__user_id": str(admin_user.uuid),
             "auth_type": "EMAIL",
             "mfa_used": False,
@@ -809,7 +819,7 @@ def test_login__valid_credentials__logs_login_succeeded(
 
 def test_login__wrong_password__logs_login_failed(
     admin_user: FFAdminUser,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse("api-v1:custom_auth:custom-mfa-authtoken-login")
@@ -821,10 +831,12 @@ def test_login__wrong_password__logs_login_failed(
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.failed",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/login/",
             "amplitude__user_id": str(admin_user.uuid),
             "auth_type": "EMAIL",
             "reason": "invalid_credentials",
@@ -834,7 +846,7 @@ def test_login__wrong_password__logs_login_failed(
 
 def test_login__unknown_email__logs_login_failed_without_user_id(
     db: None,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse("api-v1:custom_auth:custom-mfa-authtoken-login")
@@ -846,10 +858,12 @@ def test_login__unknown_email__logs_login_failed_without_user_id(
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.failed",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/login/",
             "auth_type": "EMAIL",
             "reason": "invalid_credentials",
         }
@@ -858,7 +872,7 @@ def test_login__unknown_email__logs_login_failed_without_user_id(
 
 def test_login__inactive_user__logs_login_failed_email_not_verified(
     admin_user: FFAdminUser,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     admin_user.is_active = False
@@ -872,10 +886,12 @@ def test_login__inactive_user__logs_login_failed_email_not_verified(
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.failed",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/login/",
             "amplitude__user_id": str(admin_user.uuid),
             "auth_type": "EMAIL",
             "reason": "email_not_verified",
@@ -886,7 +902,7 @@ def test_login__inactive_user__logs_login_failed_email_not_verified(
 def test_login__authentication_backend_rejects_valid_credentials__logs_login_failed(
     admin_user: FFAdminUser,
     mocker: MockerFixture,
-    auth_events: AuthEventsGetter,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     mocker.patch("djoser.serializers.authenticate", return_value=None)
@@ -899,10 +915,12 @@ def test_login__authentication_backend_rejects_valid_credentials__logs_login_fai
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert auth_events() == [
+    assert log.events == [
         {
             "level": "info",
             "event": "login.failed",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/auth/login/",
             "amplitude__user_id": str(admin_user.uuid),
             "auth_type": "EMAIL",
             "reason": "invalid_credentials",
