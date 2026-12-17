@@ -115,6 +115,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "1.10.0",
         "1.11.0",
         "1.12.0",
+        "1.13.0",
     ],
     "flagsmith-nodejs-sdk": [
         "unknown",
