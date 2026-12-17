@@ -18,7 +18,6 @@ from users.views import password_reset_redirect
 
 from . import views
 
-# The API serves everything the Task processor does, plus the API itself.
 urlpatterns = [
     *task_processor_urlpatterns,
     path(

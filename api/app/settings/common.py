@@ -476,9 +476,6 @@ if len(ALLOWED_ADMIN_IP_ADDRESSES) > 0:
 # RUN_BY_PROCESSOR is set by the task processor entrypoint
 TASK_PROCESSOR_MODE = env.bool("RUN_BY_PROCESSOR", False)
 
-# Resolved at startup: the root URLconf is imported lazily, so reading
-# TASK_PROCESSOR_MODE from it would let a later change to the setting decide
-# which URLs exist.
 ROOT_URLCONF = "app.urls_task_processor" if TASK_PROCESSOR_MODE else "app.urls"
 
 TEMPLATES = [
