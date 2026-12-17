@@ -1,4 +1,5 @@
 from itertools import chain
+from typing import Any
 
 from common.projects.permissions import VIEW_PROJECT
 from django.contrib.contenttypes.models import ContentType
@@ -62,6 +63,12 @@ class MetadataFieldViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
 class MetaDataModelFieldViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
     permission_classes = [MetadataModelFieldPermissions]
     serializer_class = MetaDataModelFieldSerializer
+
+    def get_serializer_context(self) -> dict[str, Any]:
+        return {
+            **super().get_serializer_context(),
+            "organisation_id": self.kwargs.get("organisation_pk"),
+        }
 
     def get_queryset(self):  # type: ignore[no-untyped-def]
         queryset = MetadataModelField.objects.filter(

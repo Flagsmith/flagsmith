@@ -145,6 +145,13 @@ To run a full type check, run `make typecheck`.
 
 ### Code guidelines: design and architecture
 
+For a nested write that accepts a related object's ID, use
+`ScopedPrimaryKeyRelatedField` to constrain the lookup to the authorised parent.
+Set `scope_field` to the related model's parent lookup and pass the route's
+parent value in serializer context under `scope_context_key`. Do not derive
+the scope from the request body. Keep the view's permission checks and scoped
+queryset for the resource being written.
+
 Core API consists of Django apps with usual Django submodules like:
 - `apps.py`
 - `middleware.py`
