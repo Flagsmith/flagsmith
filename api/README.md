@@ -160,3 +160,13 @@ We tend to add our own layers in the following modules:
 - `services.py` for encapsulated business logic. Our goal with this layer is to make the views, models and serialisers leaner, so that the business logic is more clearly defined and easier to compose.
 - `tasks.py` for defining asynchronous and recurring tasks.
 - `types.py` for custom type definitions, including typed dicts.
+
+#### Authorising writes to nested resources
+
+Use a shared, opt-in view helper for nested writes instead of repeating parent checks in each serialiser. The helper should resolve the route parent from the objects the caller is authorised to use for the requested action. Use that same parent to scope child lookups and set ownership server-side on creation. Make route-owned fields read-only in the serialiser and keep ownership unchanged on ordinary updates. Authorising the route parent does not replace any check required on the child itself.
+
+Project tags already show the building blocks: a project-scoped queryset and a read-only parent field. Django REST Framework provides the view and serialiser hooks needed to share this pattern without a new dependency. Have each adopting view declare its parent resolver and child relationship explicitly rather than inferring authorisation from route argument or field names. If the scope cannot be resolved, do not fall back to an unscoped queryset.
+
+For writable relationships that are not the route parent, restrict the choices to objects in the authorised scope and apply any relationship-specific rules. Keep intentional transfers out of ordinary updates: a transfer needs explicit authorisation for the source and destination.
+
+Start with one nested resource. Use isolated test fixtures to check that in-scope operations still work, out-of-scope relationships are refused without changing stored ownership, and PUT and PATCH preserve the route-owned parent. Check the response contract for read-only fields before migrating an existing endpoint: Django REST Framework ignores read-only input, which differs from explicitly rejecting it.
