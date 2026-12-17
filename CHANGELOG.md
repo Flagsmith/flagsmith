@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.299.2](https://github.com/Flagsmith/flagsmith/compare/v2.299.1...v2.299.2) (2026-12-17)
+
+
+### Dependency Updates
+
+* **API:** Update dependency django to v5.2.20 [SECURITY] ([#9320](https://github.com/Flagsmith/flagsmith/issues/9320)) ([563ef6b](https://github.com/Flagsmith/flagsmith/commit/563ef6b320df244b22f11ff4371b05e97e362953))
+* **Frontend:** Update dependency dompurify to v3.5.0 [SECURITY] ([#9239](https://github.com/Flagsmith/flagsmith/issues/9239)) ([6b3553a](https://github.com/Flagsmith/flagsmith/commit/6b3553abc13b4aa2196a5c87b4e8667d6c6e92f6))
+
+
+### CI
+
+* Add repo-level cubic.yaml for specific config ([#9228](https://github.com/Flagsmith/flagsmith/issues/9228)) ([d2da250](https://github.com/Flagsmith/flagsmith/commit/d2da250a9a28c1cc72ba25cf94ac1deaed4357cc))
+
 ## [2.299.1](https://github.com/Flagsmith/flagsmith/compare/v2.299.0...v2.299.1) (2026-12-15)
 
 
