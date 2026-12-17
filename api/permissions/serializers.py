@@ -1,3 +1,6 @@
+from typing import Any
+
+from django.db.models import Model
 from rest_framework import serializers
 
 from permissions.models import PermissionModel
@@ -20,7 +23,30 @@ class CreateUpdateUserPermissionSerializerABC(serializers.ModelSerializer):  # t
         fields = ("id", "permissions", "admin")
         read_only_fields = ("id",)
 
+    def _validate_principal(
+        self, validated_data: dict[str, Any], instance: Model | None = None
+    ) -> None:
+        if "environment" in validated_data:
+            organisation_id = validated_data["environment"].project.organisation_id
+        else:
+            organisation_id = validated_data["project"].organisation_id
+
+        user = validated_data.get("user") or getattr(instance, "user", None)
+        if user is not None and not user.belongs_to(organisation_id):
+            self._raise_invalid_principal("user", user.pk)
+
+        group = validated_data.get("group") or getattr(instance, "group", None)
+        if group is not None and group.organisation_id != organisation_id:
+            self._raise_invalid_principal("group", group.pk)
+
+    def _raise_invalid_principal(self, field_name: str, pk: int) -> None:
+        message = self.fields[field_name].error_messages["does_not_exist"]
+        raise serializers.ValidationError(
+            {field_name: message.format(pk_value=pk)}, code="does_not_exist"
+        )
+
     def create(self, validated_data):  # type: ignore[no-untyped-def]
+        self._validate_principal(validated_data)
         permissions = validated_data.pop("permissions", [])
         instance = super(CreateUpdateUserPermissionSerializerABC, self).create(
             validated_data
@@ -29,6 +55,7 @@ class CreateUpdateUserPermissionSerializerABC(serializers.ModelSerializer):  # t
         return instance
 
     def update(self, instance, validated_data):  # type: ignore[no-untyped-def]
+        self._validate_principal(validated_data, instance)
         permissions = validated_data.pop("permissions", [])
         instance = super(CreateUpdateUserPermissionSerializerABC, self).update(
             instance, validated_data
