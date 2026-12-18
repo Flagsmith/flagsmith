@@ -1,7 +1,10 @@
 import { FC, useMemo } from 'react'
-import { LineChart, buildChartColorMap } from 'components/charts'
+import {
+  LineChart,
+  buildChartColorMap,
+  xAxisIntervalFor,
+} from 'components/charts'
 import ContentCard from 'components/base/grid/ContentCard'
-import { xAxisIntervalFor } from 'components/pages/usage/components/UsageOverTime/utils'
 import { MetricStatsDay } from 'common/types/responses'
 import { ValueSeries, buildValueChartData } from './derive'
 

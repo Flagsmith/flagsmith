@@ -1,7 +1,6 @@
 import { FC, useMemo } from 'react'
-import { BarChart, LineChart } from 'components/charts'
+import { BarChart, LineChart, xAxisIntervalFor } from 'components/charts'
 import ContentCard from 'components/base/grid/ContentCard'
-import { xAxisIntervalFor } from 'components/pages/usage/components/UsageOverTime/utils'
 import { MetricStatsDay } from 'common/types/responses'
 import {
   DAILY_EVENTS_COLOURS,
