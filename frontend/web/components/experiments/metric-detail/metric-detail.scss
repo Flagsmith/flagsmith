@@ -1,6 +1,12 @@
+@import '../../../styles/variables';
+
 .metric-detail__bottom-row {
   display: grid;
-  grid-template-columns: 4fr 1fr;
+  grid-template-columns: 1fr;
   gap: 16px;
   align-items: start;
+
+  @include media-breakpoint-up(md) {
+    grid-template-columns: 4fr 1fr;
+  }
 }
