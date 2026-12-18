@@ -356,7 +356,7 @@ const json = flagsmith.getValue<{ foo: string | null; bar: string | null }>('jso
 });
 console.log(json.foo); // typed as {foo: string|null, bar: string|null}
 
-// If a type is not specified for getValue it will asume it from the type of fallback. In this case, a number.
+// If a type is not specified for getValue it will assume it from the type of fallback. In this case, a number.
 const font_size = flagsmith.getValue('font_size', { fallback: 12 });
 ```
 

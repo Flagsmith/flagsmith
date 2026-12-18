@@ -127,7 +127,7 @@ MyApp.getInitialProps = async () => {
  await flagsmithSSR.init({
   // fetches flags on the server
   environmentID: '<YOUR_ENVIRONMENT_KEY>',
-  identity: 'my_user_id', // optionaly specify the identity of the user to get their specific flags
+  identity: 'my_user_id', // optionally specify the identity of the user to get their specific flags
  });
  return { flagsmithState: flagsmithSSR.getState() };
 };
@@ -210,7 +210,7 @@ const flagsmith = createFlagsmithInstance();
 await flagsmith.init({
  // fetches flags on the server
  environmentID: '<YOUR_ENVIRONMENT_KEY>',
- identity: 'my_user_id', // optionaly specify the identity of the user to get their specific flags
+ identity: 'my_user_id', // optionally specify the identity of the user to get their specific flags
 });
 const state = flagsmith.getState(); // Pass this data to your client
 ```
