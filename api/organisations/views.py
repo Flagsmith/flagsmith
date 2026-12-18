@@ -149,8 +149,9 @@ class OrganisationViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
         tags=["mcp"],
         operation_id="list_projects_in_organization",
         description="Retrieves all projects within a specified organisation.",
+        responses={200: ProjectListSerializer(many=True)},
     )
-    @action(detail=True, permission_classes=[IsAuthenticated])
+    @action(detail=True, permission_classes=[IsAuthenticated], pagination_class=None)
     def projects(self, request, pk):  # type: ignore[no-untyped-def]
         organisation = self.get_object()
         projects = organisation.projects.all()
