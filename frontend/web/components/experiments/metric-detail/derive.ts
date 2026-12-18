@@ -66,13 +66,18 @@ export type ValueSeriesKey = 'value_sum' | 'value_mean'
 export type ValueSeries = {
   key: ValueSeriesKey
   label: string
+  showDots: boolean
 }
 
 export const getValueSeries = (
   aggregation: MetricAggregation,
 ): ValueSeries | null => {
-  if (aggregation === 'sum') return { key: 'value_sum', label: 'Sum of value' }
-  if (aggregation === 'mean') return { key: 'value_mean', label: 'Mean value' }
+  if (aggregation === 'sum') {
+    return { key: 'value_sum', label: 'Sum of value', showDots: false }
+  }
+  if (aggregation === 'mean') {
+    return { key: 'value_mean', label: 'Mean value', showDots: true }
+  }
   return null
 }
 

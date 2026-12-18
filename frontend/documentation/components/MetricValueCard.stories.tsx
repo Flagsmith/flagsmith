@@ -34,20 +34,20 @@ const daily = (days: number, activeEvery = 1): MetricStatsDay[] =>
 export const SumOfValue: Story = {
   args: {
     daily: daily(30),
-    valueSeries: { key: 'value_sum', label: 'Sum of value' },
+    valueSeries: { key: 'value_sum', label: 'Sum of value', showDots: false },
   },
 }
 
 export const MeanValue: Story = {
   args: {
     daily: daily(30),
-    valueSeries: { key: 'value_mean', label: 'Mean value' },
+    valueSeries: { key: 'value_mean', label: 'Mean value', showDots: true },
   },
 }
 
 export const MeanValueOnScatteredDays: Story = {
   args: {
     daily: daily(30, 3),
-    valueSeries: { key: 'value_mean', label: 'Mean value' },
+    valueSeries: { key: 'value_mean', label: 'Mean value', showDots: true },
   },
 }

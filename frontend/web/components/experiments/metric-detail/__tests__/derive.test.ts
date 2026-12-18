@@ -45,8 +45,8 @@ describe('buildUniqueIdentitiesChartData', () => {
 
 describe('getValueSeries', () => {
   it.each<[MetricAggregation, ReturnType<typeof getValueSeries>]>([
-    ['sum', { key: 'value_sum', label: 'Sum of value' }],
-    ['mean', { key: 'value_mean', label: 'Mean value' }],
+    ['sum', { key: 'value_sum', label: 'Sum of value', showDots: false }],
+    ['mean', { key: 'value_mean', label: 'Mean value', showDots: true }],
     ['count', null],
     ['occurrence', null],
   ])('%s → %j', (aggregation, expected) => {

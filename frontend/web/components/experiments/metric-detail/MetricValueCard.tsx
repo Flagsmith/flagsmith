@@ -33,12 +33,14 @@ const MetricValueCard: FC<MetricValueCardProps> = ({
         series={[
           {
             colour: colorSurfaceAction,
+            curve: 'linear',
             key: valueSeries.key,
             label: valueSeries.label,
-            showDots: true,
+            showDots: valueSeries.showDots,
             summable: false,
           },
         ]}
+        showLegend
         verticalGrid={false}
         xAxisInterval={xAxisIntervalFor(daily.length)}
       />
