@@ -176,12 +176,12 @@ class FFAdminUserViewSet(UserViewSet):  # type: ignore[misc]
         try:
             response = super().create(request, *args, **kwargs)
         except (PermissionDenied, ValidationError) as error:
-            reason, field = map_signup_error_to_reason(error)
+            error_info = map_signup_error_to_reason(error)
             logger.info(
                 "signup.failed",
                 auth_type=AuthType.EMAIL.value,
-                reason=reason,
-                field=field,
+                reason=error_info.reason,
+                field=error_info.field,
             )
             raise
         logger.info(
