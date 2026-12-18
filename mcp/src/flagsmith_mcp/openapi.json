@@ -6738,11 +6738,21 @@
                 },
                 "status": {
                   "type": "string"
+                },
+                "feature_name": {
+                  "type": "string"
+                },
+                "started_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
                 }
               },
               "required": [
+                "feature_name",
                 "id",
                 "name",
+                "started_at",
                 "status"
               ]
             },
