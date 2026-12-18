@@ -80,6 +80,8 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "5.5.0",
         "5.6.0",
         "5.7.0",
+        "5.8.0",
+    
     ],
     "flagsmith-java-sdk": [
         "unknown",
