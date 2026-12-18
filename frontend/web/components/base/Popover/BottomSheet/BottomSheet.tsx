@@ -1,4 +1,12 @@
-import { AnimationEvent, FC, ReactNode, useId, useRef } from 'react'
+import {
+  AnimationEvent,
+  FC,
+  ReactNode,
+  useCallback,
+  useId,
+  useRef,
+} from 'react'
+import classNames from 'classnames'
 import { HeadingText } from 'components/base/typography'
 import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
@@ -11,6 +19,10 @@ import {
   useInteractions,
   useRole,
 } from '@floating-ui/react'
+import {
+  useExitAnimation,
+  useResizeMotion,
+} from 'components/base/Popover/motion'
 import './BottomSheet.scss'
 
 type BottomSheetProps = {
@@ -33,16 +45,34 @@ const BottomSheet: FC<BottomSheetProps> = ({
   ])
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const titleId = useId()
+  const { closing, mounted, onExitEnd } = useExitAnimation(open)
+  const resizeRef = useResizeMotion()
+  const setSheet = useCallback(
+    (node: HTMLDivElement | null) => {
+      sheetRef.current = node
+      refs.setFloating(node)
+      const stopResizeMotion = resizeRef(node)
+      // Returning a cleanup means React never calls this with null, so
+      // detach here
+      return () => {
+        stopResizeMotion?.()
+        sheetRef.current = null
+        refs.setFloating(null)
+      }
+    },
+    [refs, resizeRef],
+  )
 
   // The sheet takes focus, not its first item: an input there would open the
   // phone keyboard over the list. Focusing during the slide-in also cuts the
   // animation short (Safari jumps), so focus once it has finished.
   const onAnimationEnd = (e: AnimationEvent<HTMLDivElement>) => {
+    if (closing) return onExitEnd(e)
     if (e.target === e.currentTarget)
       sheetRef.current?.focus({ preventScroll: true })
   }
 
-  if (!open) return null
+  if (!mounted) return null
 
   // No animation runs with reduced motion, so the focus manager focuses on open
   const prefersReducedMotion = !!window.matchMedia?.(
@@ -52,7 +82,9 @@ const BottomSheet: FC<BottomSheetProps> = ({
   return (
     <FloatingPortal>
       <FloatingOverlay
-        className='ds-bottom-sheet__overlay'
+        className={classNames('ds-bottom-sheet__overlay', {
+          'ds-bottom-sheet__overlay--closing': closing,
+        })}
         lockScroll
         // The sheet portals out of a row that may be clickable
         onClick={(e) => e.stopPropagation()}
@@ -62,12 +94,11 @@ const BottomSheet: FC<BottomSheetProps> = ({
           initialFocus={prefersReducedMotion ? sheetRef : -1}
         >
           <div
-            ref={(node) => {
-              sheetRef.current = node
-              refs.setFloating(node)
-            }}
+            ref={setSheet}
             tabIndex={-1}
-            className='ds-bottom-sheet'
+            className={classNames('ds-bottom-sheet', {
+              'ds-bottom-sheet--closing': closing,
+            })}
             aria-labelledby={titleId}
             onAnimationEnd={onAnimationEnd}
             {...getFloatingProps()}
