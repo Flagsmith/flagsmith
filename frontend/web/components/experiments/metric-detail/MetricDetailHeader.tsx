@@ -1,10 +1,12 @@
-import { FC } from 'react'
+import { FC, useState } from 'react'
 import { useHistory } from 'react-router-dom'
 import { useDeleteMetricMutation } from 'common/services/useMetric'
 import { Metric } from 'common/types/responses'
 import Breadcrumb from 'components/Breadcrumb'
 import Button from 'components/base/forms/Button'
 import Chip from 'components/base/Chip'
+import CenteredModal from 'components/base/CenteredModal'
+import EditMetricInModal from 'components/experiments/EditMetricInModal'
 import Icon from 'components/icons/Icon'
 import { HeadingText } from 'components/base/typography'
 import {
@@ -25,6 +27,7 @@ const MetricDetailHeader: FC<MetricDetailHeaderProps> = ({
 }) => {
   const history = useHistory()
   const [deleteMetric] = useDeleteMetricMutation()
+  const [isEditOpen, setIsEditOpen] = useState(false)
 
   const handleDelete = () => {
     openConfirm({
@@ -66,7 +69,7 @@ const MetricDetailHeader: FC<MetricDetailHeaderProps> = ({
         <div className='d-flex gap-2'>
           <Button
             id='metric-detail-edit'
-            onClick={() => history.push(`${metricsPath}?edit=${metric.id}`)}
+            onClick={() => setIsEditOpen(true)}
             size='small'
             theme='secondary'
           >
@@ -90,6 +93,17 @@ const MetricDetailHeader: FC<MetricDetailHeaderProps> = ({
       {metric.description && (
         <p className='text-secondary mb-0 mt-2'>{metric.description}</p>
       )}
+      <CenteredModal
+        isOpen={isEditOpen}
+        title='Edit Metric'
+        onClose={() => setIsEditOpen(false)}
+      >
+        <EditMetricInModal
+          environmentId={environmentId}
+          metric={metric}
+          onClose={() => setIsEditOpen(false)}
+        />
+      </CenteredModal>
     </div>
   )
 }
