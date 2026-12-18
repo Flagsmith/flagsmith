@@ -241,6 +241,20 @@ class DynamoIdentityWrapper(BaseDynamoWrapper):
             if exc.response["Error"]["Code"] != "ConditionalCheckFailedException":
                 raise
 
+    def delete_feature_overrides(self, composite_key: str, feature_id: int) -> None:
+        identity_features = (self.get_item(composite_key) or {}).get(
+            "identity_features"
+        ) or []
+        remaining = [
+            fs for fs in identity_features if fs["feature"]["id"] != feature_id
+        ]
+        if len(remaining) < len(identity_features):
+            self.table.update_item(  # type: ignore[union-attr]
+                Key={"composite_key": composite_key},
+                UpdateExpression="SET identity_features = :identity_features",
+                ExpressionAttributeValues={":identity_features": remaining},
+            )
+
     def delete_item(self, composite_key: str):  # type: ignore[no-untyped-def]
         self.table.delete_item(Key={"composite_key": composite_key})  # type: ignore[union-attr]
 

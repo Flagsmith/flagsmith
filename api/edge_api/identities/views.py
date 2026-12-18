@@ -223,12 +223,12 @@ class EdgeIdentityFeatureStateViewSet(viewsets.ModelViewSet):  # type: ignore[ty
             raise PermissionDenied("Identity does not belong to this environment.")
         identity = EdgeIdentity.from_identity_document(identity_document)
 
-        valid_feature_names = set(
+        valid_feature_ids = set(
             FeatureState.objects.filter(
                 environment__api_key=identity.environment_api_key
-            ).values_list("feature__name", flat=True)
+            ).values_list("feature_id", flat=True)
         )
-        identity.synchronise_features(valid_feature_names=valid_feature_names)
+        identity.synchronise_features(valid_feature_ids=valid_feature_ids)
 
         return identity
 
