@@ -12,7 +12,7 @@ type ListItemProps = {
   selected?: boolean
 }
 
-// For the row element: a button, link or option
+// For the row element, which also takes useListRow's ref
 export const listItemClassName = ({ destructive = false } = {}) =>
   classNames(
     'ds-list-item d-flex align-items-center w-100 py-1 px-3 text-start text-decoration-none',

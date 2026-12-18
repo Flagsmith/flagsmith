@@ -1,4 +1,5 @@
 import { KeyboardEvent } from 'react'
+import { ListRows, orderedRows } from './listRows'
 
 type Move = (index: number, count: number) => number
 
@@ -15,11 +16,6 @@ export const nextListIndex = (
   count: number,
 ): number | null => (count ? MOVES[key]?.(index, count) ?? null : null)
 
-const rowsOf = (list: HTMLElement) =>
-  Array.from(
-    list.querySelectorAll<HTMLElement>('[role^="menuitem"], [role="option"]'),
-  )
-
 const isChosen = (row: HTMLElement) =>
   row.getAttribute('aria-checked') === 'true' ||
   row.getAttribute('aria-selected') === 'true'
@@ -32,9 +28,8 @@ export const tabStopIndex = (focused: number, chosen: number) =>
 const makeTabStop = (rows: HTMLElement[], index: number) =>
   rows.forEach((row, i) => (row.tabIndex = i === index ? 0 : -1))
 
-export const setTabStop = (list: HTMLElement | null) => {
-  if (!list) return
-  const rows = rowsOf(list)
+export const setTabStop = (listRows: ListRows) => {
+  const rows = orderedRows(listRows)
   const stop = tabStopIndex(
     rows.findIndex((row) => row === document.activeElement),
     rows.findIndex(isChosen),
@@ -47,8 +42,11 @@ const focusRow = (rows: HTMLElement[], index: number) => {
   rows[index].focus()
 }
 
-export const moveFocus = (e: KeyboardEvent<HTMLElement>) => {
-  const rows = rowsOf(e.currentTarget)
+export const moveFocus = (
+  e: KeyboardEvent<HTMLElement>,
+  listRows: ListRows,
+) => {
+  const rows = orderedRows(listRows)
   const index = rows.findIndex((row) => row === document.activeElement)
   const next = nextListIndex(e.key, index, rows.length)
   if (next === null) return
@@ -71,9 +69,9 @@ export const entryIndex = (
 
 export const enterList = (
   e: KeyboardEvent<HTMLElement>,
-  list: HTMLElement | null,
+  listRows: ListRows,
 ) => {
-  const rows = list ? rowsOf(list) : []
+  const rows = orderedRows(listRows)
   const index = entryIndex(
     e.key,
     rows.findIndex((row) => row.tabIndex === 0),

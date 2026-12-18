@@ -1,7 +1,7 @@
 import { FC, useId } from 'react'
 import { NavLink, NavLinkProps } from 'react-router-dom'
 import { useCloseDropdownMenu } from './DropdownMenuContext'
-import { ListItem, listItemClassName } from 'components/base/List'
+import { ListItem, listItemClassName, useListRow } from 'components/base/List'
 
 // The row owns its styling, so it takes no className
 const DropdownMenuLink: FC<Omit<NavLinkProps, 'className'>> = ({
@@ -12,9 +12,11 @@ const DropdownMenuLink: FC<Omit<NavLinkProps, 'className'>> = ({
 }) => {
   const close = useCloseDropdownMenu()
   const id = useId()
+  const rowRef = useListRow()
   return (
     <NavLink
       {...rest}
+      ref={rowRef}
       role='menuitem'
       className={listItemClassName()}
       onClick={(e) => {
