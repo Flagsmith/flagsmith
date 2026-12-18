@@ -18,6 +18,10 @@ This guide provides instructions for deploying Flagsmith using one-click install
 
 [![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/36mGw8?referralCode=DGxv1S)
 
+## Deploy on Appdonia
+
+[![Deploy on Appdonia](https://appdonia.com/images/badges/deploy-on-appdonia.svg)](https://appdonia.com/self-host/flagsmith)
+
 ## Deploy to Fly.io
 
 ![Fly.io](/img/logos/fly.io.svg)
