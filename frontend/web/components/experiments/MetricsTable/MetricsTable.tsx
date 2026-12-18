@@ -1,4 +1,5 @@
-import { FC, KeyboardEvent } from 'react'
+import { FC } from 'react'
+import { Link, useHistory } from 'react-router-dom'
 import IconButton from 'components/base/IconButton'
 import moment from 'moment'
 import { Metric } from 'common/types/responses'
@@ -11,26 +12,18 @@ import './MetricsTable.scss'
 
 type MetricsTableProps = {
   metrics: Metric[]
-  onSelect: (metric: Metric) => void
+  getMetricUrl: (metric: Metric) => string
   onEdit: (metric: Metric) => void
   onDelete: (metric: Metric) => void
 }
 
 const MetricsTable: FC<MetricsTableProps> = ({
+  getMetricUrl,
   metrics,
   onDelete,
   onEdit,
-  onSelect,
 }) => {
-  const handleRowKeyDown =
-    (metric: Metric) => (e: KeyboardEvent<HTMLTableRowElement>) => {
-      if (e.target !== e.currentTarget) return
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        onSelect(metric)
-      }
-    }
-
+  const history = useHistory()
   return (
     <table className='metrics-table'>
       <thead>
@@ -47,14 +40,16 @@ const MetricsTable: FC<MetricsTableProps> = ({
           <tr
             key={metric.id}
             className='metrics-table__row metrics-table__row--clickable'
-            onClick={() => onSelect(metric)}
-            onKeyDown={handleRowKeyDown(metric)}
-            role='link'
-            tabIndex={0}
-            aria-label={`View metric ${metric.name}`}
+            onClick={() => history.push(getMetricUrl(metric))}
           >
             <td>
-              <span className='metrics-table__name'>{metric.name}</span>
+              <Link
+                className='metrics-table__name'
+                to={getMetricUrl(metric)}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {metric.name}
+              </Link>
               <span className='metrics-table__subline'>
                 <Icon
                   name='layers'

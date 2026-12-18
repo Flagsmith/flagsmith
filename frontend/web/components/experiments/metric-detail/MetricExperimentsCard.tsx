@@ -1,4 +1,4 @@
-import { FC, KeyboardEvent, useState } from 'react'
+import { FC, useState } from 'react'
 import moment from 'moment'
 import { MetricExperiment } from 'common/types/responses'
 import ContentCard from 'components/base/grid/ContentCard'
@@ -27,17 +27,8 @@ const MetricExperimentsCard: FC<MetricExperimentsCardProps> = ({
   const [page, setPage] = useState(1)
   const pageCount = Math.ceil(experiments.length / PAGE_SIZE)
 
-  const openExperiment = (experiment: MetricExperiment) =>
-    window.open(`${experimentsPath}/${experiment.id}`, '_blank', 'noopener')
-
-  const handleRowKeyDown =
-    (experiment: MetricExperiment) =>
-    (e: KeyboardEvent<HTMLTableRowElement>) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        openExperiment(experiment)
-      }
-    }
+  const getExperimentUrl = (experiment: MetricExperiment) =>
+    `${experimentsPath}/${experiment.id}`
 
   return (
     <ContentCard title='Used in'>
@@ -55,14 +46,20 @@ const MetricExperimentsCard: FC<MetricExperimentsCardProps> = ({
             <TableRow
               key={experiment.id}
               className='cursor-pointer'
-              onClick={() => openExperiment(experiment)}
-              onKeyDown={handleRowKeyDown(experiment)}
-              role='link'
-              tabIndex={0}
-              aria-label={`Open experiment ${experiment.name} in a new tab`}
+              onClick={() =>
+                window.open(getExperimentUrl(experiment), '_blank', 'noopener')
+              }
             >
               <TableCell className='font-weight-medium'>
-                {experiment.name}
+                <a
+                  className='text-default'
+                  href={getExperimentUrl(experiment)}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {experiment.name}
+                </a>
               </TableCell>
               <TableCell>
                 <code>{experiment.feature_name}</code>
