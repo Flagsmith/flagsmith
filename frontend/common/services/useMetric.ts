@@ -34,6 +34,16 @@ export const metricService = service
           url: `environments/${environmentId}/experiment-metrics/${metricId}/`,
         }),
       }),
+      getMetricStats: builder.query<Res['metricStats'], Req['getMetricStats']>({
+        providesTags: (_res, _err, { metricId }) => [
+          { id: metricId, type: 'Metric' },
+        ],
+        query: ({ days, environmentId, metricId }) => ({
+          url: `environments/${environmentId}/experiment-metrics/${metricId}/stats/?${Utils.toParam(
+            { days },
+          )}`,
+        }),
+      }),
       getMetrics: builder.query<Res['metrics'], Req['getMetrics']>({
         providesTags: [{ id: 'LIST', type: 'Metric' }],
         query: ({ environmentId, ...rest }) => ({
@@ -61,6 +71,7 @@ export const {
   useCreateMetricMutation,
   useDeleteMetricMutation,
   useGetMetricQuery,
+  useGetMetricStatsQuery,
   useGetMetricsQuery,
   useUpdateMetricMutation,
 } = metricService
