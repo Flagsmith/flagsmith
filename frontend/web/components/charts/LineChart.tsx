@@ -118,7 +118,7 @@ const LineChart: FC<LineChartProps> = ({
         {series.map((line, index) => (
           <Line
             key={line.key}
-            type='monotone'
+            type={line.curve ?? 'monotone'}
             dataKey={line.key}
             stroke={line.colour}
             strokeWidth={2}

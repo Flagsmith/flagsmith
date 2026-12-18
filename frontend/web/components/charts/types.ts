@@ -7,12 +7,15 @@ export type ChartDataPoint = {
  * One line on a chart. Keyed by the field it reads from `ChartDataPoint`,
  * carrying everything that used to live in a map beside it.
  */
+export type LineCurve = 'monotone' | 'linear'
+
 export type ChartSeries = {
   key: string
   label?: string
   colour: string
   dashed?: boolean
   showDots?: boolean
+  curve?: LineCurve
   /** False where adding this to the others means nothing, as for a running total. */
   summable?: boolean
 }
