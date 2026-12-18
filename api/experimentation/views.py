@@ -799,7 +799,7 @@ class MetricViewSet(
                     "experiment_metrics",
                     queryset=ExperimentMetric.objects.filter(
                         experiment__deleted_at__isnull=True
-                    ).select_related("experiment"),
+                    ).select_related("experiment__feature"),
                 )
             )
         )

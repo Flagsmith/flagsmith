@@ -267,6 +267,8 @@ def test_list_metrics__attached_experiments__included(
             "id": experiment.id,
             "name": experiment.name,
             "status": experiment.status,
+            "feature_name": experiment.feature.name,
+            "started_at": None,
         }
     ]
 

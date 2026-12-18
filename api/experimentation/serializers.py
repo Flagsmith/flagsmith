@@ -190,6 +190,8 @@ class MetricSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
                 "id": experiment_metric.experiment.id,
                 "name": experiment_metric.experiment.name,
                 "status": experiment_metric.experiment.status,
+                "feature_name": experiment_metric.experiment.feature.name,
+                "started_at": experiment_metric.experiment.started_at,
             }
             for experiment_metric in metric.experiment_metrics.all()
         ]
