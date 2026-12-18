@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useMemo, useState } from 'react'
+import React, { FC, useMemo, useState } from 'react'
 import { ExternalResource, GithubResource, Res } from 'common/types/responses'
 import Utils from 'common/utils/utils'
 import useInfiniteScroll from 'common/useInfiniteScroll'
@@ -6,6 +6,7 @@ import { Req } from 'common/types/requests'
 import { useGetGithubResourcesQuery } from 'common/services/useGithub'
 import Constants from 'common/constants'
 import MyRepositoriesSelect from './MyRepositoriesSelect'
+import InlinePillToggle from './base/forms/InlinePillToggle'
 
 type GitHubResourcesSelectType = {
   onChange: (value: string) => void
@@ -72,25 +73,15 @@ const GitHubResourcesSelect: FC<GitHubResourcesSelectType> = ({
           value={repo}
           onChange={setRepo}
         />
-        <div style={{ width: 200 }}>
-          <Select
-            autoSelect
-            className='w-100 react-select'
-            size='select-md'
-            placeholder={'Select Type'}
-            value={githubTypes.find((v) => v.resourceType === resourceType)}
-            onChange={(v: { resourceType: string }) =>
-              setResourceType(v.resourceType)
-            }
-            options={githubTypes.map((e) => {
-              return {
-                label: e.label,
-                resourceType: e.resourceType,
-                value: e.id,
-              }
-            })}
-          />
-        </div>
+        <InlinePillToggle
+          aria-label='Link type'
+          options={githubTypes.map(({ label, resourceType }) => ({
+            label,
+            value: resourceType,
+          }))}
+          value={resourceType}
+          onChange={setResourceType}
+        />
       </div>
       {!!repoName && !!repoOwner && (
         <div>

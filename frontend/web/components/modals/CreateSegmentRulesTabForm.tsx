@@ -209,6 +209,7 @@ const CreateSegmentRulesTabForm: React.FC<CreateSegmentRulesTabFormProps> = ({
             <Row className='mb-2 align-items-center gap-2'>
               <label className='control-label mb-0'>Include users when</label>
               <InlinePillToggle
+                aria-label='Include users when'
                 data-test='top-level-rule-type'
                 size='medium'
                 options={[

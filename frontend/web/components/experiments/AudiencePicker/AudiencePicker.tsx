@@ -95,6 +95,7 @@ const AudiencePicker: FC<AudiencePickerProps> = ({
         <div className='d-flex align-items-center gap-2'>
           <span className='text-muted'>Enter the experiment when matching</span>
           <InlinePillToggle
+            aria-label='Enter the experiment when matching'
             data-test='experiment-audience-match'
             size='small'
             options={[

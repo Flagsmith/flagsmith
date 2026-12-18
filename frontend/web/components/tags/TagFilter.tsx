@@ -4,6 +4,8 @@ import { Tag as TTag, TagStrategy } from 'common/types/responses'
 import { useGetTagsQuery } from 'common/services/useTag'
 import Tag from './Tag'
 import Button from 'components/base/forms/Button'
+import InlinePillToggle from 'components/base/forms/InlinePillToggle'
+import { TAG_STRATEGY_OPTIONS } from './tagStrategyOptions'
 
 type TagFilterType = {
   value?: (number | string)[]
@@ -53,35 +55,13 @@ const TagFilter: FC<TagFilterType> = ({
           <Flex>
             <Row className='tag-filter-list'>
               {!!onChangeStrategy && (
-                <div style={{ width: 140 }}>
-                  <Select
-                    size='select-xxsm'
-                    styles={{
-                      control: (base) => ({
-                        ...base,
-                        height: 18,
-                      }),
-                    }}
-                    onChange={(v) => {
-                      onChangeStrategy(v!.value)
-                    }}
-                    value={{
-                      label:
-                        tagStrategy === 'INTERSECTION' ? 'Has all' : 'Has some',
-                      value: tagStrategy,
-                    }}
-                    options={[
-                      {
-                        label: 'Has all',
-                        value: 'INTERSECTION',
-                      },
-                      {
-                        label: 'Has some',
-                        value: 'UNION',
-                      },
-                    ]}
-                  />
-                </div>
+                <InlinePillToggle
+                  aria-label='Match tags'
+                  size='small'
+                  options={TAG_STRATEGY_OPTIONS}
+                  value={tagStrategy}
+                  onChange={onChangeStrategy}
+                />
               )}
               {unTagged && (
                 <Tag

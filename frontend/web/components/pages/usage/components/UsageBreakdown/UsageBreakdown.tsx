@@ -7,7 +7,7 @@ import {
   BreakdownRow,
   BreakdownStatus,
 } from './utils'
-import './UsageBreakdown.scss'
+import InlinePillToggle from 'components/base/forms/InlinePillToggle'
 
 export type UsageBreakdownProps = {
   dimension: BreakdownDimension
@@ -17,8 +17,6 @@ export type UsageBreakdownProps = {
   status?: BreakdownStatus
   onRetry?: () => void
 }
-
-type DimensionOption = (typeof BREAKDOWN_DIMENSIONS)[number]
 
 const UsageBreakdown: FC<UsageBreakdownProps> = ({
   dimension,
@@ -34,19 +32,13 @@ const UsageBreakdown: FC<UsageBreakdownProps> = ({
         <strong>Where the usage came from</strong>
         {scope && <div className='fs-captionSmall text-secondary'>{scope}</div>}
       </div>
-      <div className='usage-breakdown__dimension'>
-        <FieldLabel htmlFor='usage-breakdown-dimension'>
-          Break down by
-        </FieldLabel>
-        <Select
-          inputId='usage-breakdown-dimension'
-          onChange={(option: DimensionOption) =>
-            onChangeDimension(option.value)
-          }
-          value={BREAKDOWN_DIMENSIONS.find(
-            (option) => option.value === dimension,
-          )}
+      <div>
+        <FieldLabel id='usage-breakdown-dimension'>Break down by</FieldLabel>
+        <InlinePillToggle
+          aria-labelledby='usage-breakdown-dimension'
           options={BREAKDOWN_DIMENSIONS}
+          value={dimension}
+          onChange={onChangeDimension}
         />
       </div>
     </div>

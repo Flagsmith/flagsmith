@@ -28,6 +28,7 @@ function SmallExample() {
   const [value, setValue] = useState('ALL')
   return (
     <InlinePillToggle
+      aria-label='Match'
       size='small'
       options={options}
       value={value}
@@ -40,6 +41,7 @@ function MediumExample() {
   const [value, setValue] = useState('ALL')
   return (
     <InlinePillToggle
+      aria-label='Match'
       size='medium'
       options={options}
       value={value}
@@ -52,6 +54,7 @@ function LargeExample() {
   const [value, setValue] = useState('ALL')
   return (
     <InlinePillToggle
+      aria-label='Match'
       size='large'
       options={options}
       value={value}
@@ -66,6 +69,7 @@ function InlineWithTextExample() {
     <span style={{ fontSize: 14, fontWeight: 600 }}>
       Include users when{' '}
       <InlinePillToggle
+        aria-label='Include users when'
         size='small'
         options={options}
         value={value}
@@ -80,6 +84,7 @@ function ThreeOptionsExample() {
   const [value, setValue] = useState('day')
   return (
     <InlinePillToggle
+      aria-label='Period'
       options={[
         { label: 'Day', value: 'day' },
         { label: 'Week', value: 'week' },
