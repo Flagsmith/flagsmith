@@ -119,11 +119,13 @@ export const getPageItems = <T>(
   pageSize: number,
 ): T[] => items.slice((page - 1) * pageSize, page * pageSize)
 
+const hasCode = (data: unknown): data is { code: unknown } =>
+  typeof data === 'object' && data !== null && 'code' in data
+
 export const getMetricStatsErrorCode = (
   error: RequestError,
 ): MetricStatsErrorCode | null => {
-  if (!error || !('data' in error)) return null
-  const data = error.data as { code?: unknown } | null
-  const code = data?.code
+  if (!error || !('data' in error) || !hasCode(error.data)) return null
+  const { code } = error.data
   return METRIC_STATS_ERROR_CODES.find((c) => c === code) ?? null
 }

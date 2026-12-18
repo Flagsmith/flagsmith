@@ -5,6 +5,7 @@ import {
   DEFAULT_METRIC_DEFINITION_VERSION,
   DEFAULT_METRIC_FORM_STATE,
   getMetricAggregationLabel,
+  getMetricDirectionLabel,
   getMetricSubline,
   getMetricUsageLabel,
   metricToFormState,
@@ -114,6 +115,16 @@ describe('getMetricAggregationLabel', () => {
     expect(getMetricAggregationLabel('count')).toBe('Count')
     expect(getMetricAggregationLabel('sum')).toBe('Sum')
     expect(getMetricAggregationLabel('mean')).toBe('Mean')
+  })
+})
+
+describe('getMetricDirectionLabel', () => {
+  it('maps each direction to its human label', () => {
+    expect(getMetricDirectionLabel('up')).toBe('Higher is better')
+    expect(getMetricDirectionLabel('down')).toBe('Lower is better')
+    expect(getMetricDirectionLabel('informational')).toBe(
+      'Neither — informational only',
+    )
   })
 })
 

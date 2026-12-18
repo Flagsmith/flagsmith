@@ -11,11 +11,17 @@ import './MetricsTable.scss'
 
 type MetricsTableProps = {
   metrics: Metric[]
+  onSelect: (metric: Metric) => void
   onEdit: (metric: Metric) => void
   onDelete: (metric: Metric) => void
 }
 
-const MetricsTable: FC<MetricsTableProps> = ({ metrics, onDelete, onEdit }) => {
+const MetricsTable: FC<MetricsTableProps> = ({
+  metrics,
+  onDelete,
+  onEdit,
+  onSelect,
+}) => {
   return (
     <table className='metrics-table'>
       <thead>
@@ -29,7 +35,11 @@ const MetricsTable: FC<MetricsTableProps> = ({ metrics, onDelete, onEdit }) => {
       </thead>
       <tbody>
         {metrics.map((metric) => (
-          <tr key={metric.id} className='metrics-table__row'>
+          <tr
+            key={metric.id}
+            className='metrics-table__row metrics-table__row--clickable'
+            onClick={() => onSelect(metric)}
+          >
             <td>
               <span className='metrics-table__name'>{metric.name}</span>
               <span className='metrics-table__subline'>
@@ -48,7 +58,10 @@ const MetricsTable: FC<MetricsTableProps> = ({ metrics, onDelete, onEdit }) => {
             <td className='text-muted'>
               {moment(metric.updated_at).fromNow()}
             </td>
-            <td className='metrics-table__actions'>
+            <td
+              className='metrics-table__actions'
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className='d-inline-flex gap-2'>
                 <IconButton
                   variant='secondary'

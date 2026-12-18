@@ -302,6 +302,7 @@ const MetricsPage: FC = () => {
           <>
             <MetricsTable
               metrics={metrics}
+              onSelect={(metric) => history.push(`${metricsPath}/${metric.id}`)}
               onEdit={(metric) =>
                 history.push(`${metricsPath}?edit=${metric.id}`)
               }
