@@ -1,7 +1,7 @@
 import { FC } from 'react'
-import ContentCard from 'components/base/grid/ContentCard'
 import Skeleton from 'components/Skeleton'
 import StatCard from 'components/experiments/results/StatCard'
+import MetricDetailCard from './MetricDetailCard'
 
 const STAT_LABELS = ['Events', 'Unique identities', 'Last event']
 
@@ -12,9 +12,9 @@ const MetricStatsSkeleton: FC = () => (
         <StatCard key={label} label={label} loading />
       ))}
     </div>
-    <ContentCard className='mb-4' title='Daily events'>
+    <MetricDetailCard className='mb-4' title='Daily events'>
       <Skeleton width='100%' height={400} />
-    </ContentCard>
+    </MetricDetailCard>
   </div>
 )
 

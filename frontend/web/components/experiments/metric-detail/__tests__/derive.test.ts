@@ -86,8 +86,8 @@ describe('getSdkShares', () => {
       1000,
     )
     expect(result).toEqual([
-      { key: 'js@10.1.0', label: 'js 10.1.0', share: 0.75 },
-      { key: 'python@5.0.0', label: 'python 5.0.0', share: 0.25 },
+      { events: 750, key: 'js@10.1.0', label: 'js 10.1.0', share: 0.75 },
+      { events: 250, key: 'python@5.0.0', label: 'python 5.0.0', share: 0.25 },
     ])
   })
 
@@ -102,10 +102,10 @@ describe('getSdkShares', () => {
       1000,
     )
     expect(result).toEqual([
-      { key: 'null@null', label: 'Unknown', share: 0.6 },
-      { key: 'js@null', label: 'js', share: 0.3 },
-      { key: 'null@1.0.0', label: 'Unknown 1.0.0', share: 0.05 },
-      { key: '@', label: 'Unknown', share: 0.05 },
+      { events: 600, key: 'null@null', label: 'Unknown', share: 0.6 },
+      { events: 300, key: 'js@null', label: 'js', share: 0.3 },
+      { events: 50, key: 'null@1.0.0', label: 'Unknown 1.0.0', share: 0.05 },
+      { events: 50, key: '@', label: 'Unknown', share: 0.05 },
     ])
   })
 

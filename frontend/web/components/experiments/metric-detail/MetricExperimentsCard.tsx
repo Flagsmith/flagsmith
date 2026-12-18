@@ -1,7 +1,6 @@
 import { FC, useState } from 'react'
 import moment from 'moment'
 import { MetricExperiment } from 'common/types/responses'
-import ContentCard from 'components/base/grid/ContentCard'
 import Table, {
   TableBody,
   TableCell,
@@ -11,6 +10,8 @@ import Table, {
 } from 'components/base/Table'
 import Paging from 'components/Paging'
 import StatusBadge from 'components/experiments/StatusBadge'
+import { getMetricUsageLabel } from 'components/experiments/CreateMetricForm/utils'
+import MetricDetailCard from './MetricDetailCard'
 import { getPageItems } from './derive'
 
 const PAGE_SIZE = 5
@@ -31,7 +32,10 @@ const MetricExperimentsCard: FC<MetricExperimentsCardProps> = ({
     `${experimentsPath}/${experiment.id}`
 
   return (
-    <ContentCard title='Used in'>
+    <MetricDetailCard
+      summary={getMetricUsageLabel(experiments.length)}
+      title='Used in'
+    >
       <Table variant='ghost' highlightRowOnHover>
         <TableHeader>
           <TableRow>
@@ -91,7 +95,7 @@ const MetricExperimentsCard: FC<MetricExperimentsCardProps> = ({
           goToPage={(p: number) => setPage(p)}
         />
       )}
-    </ContentCard>
+    </MetricDetailCard>
   )
 }
 

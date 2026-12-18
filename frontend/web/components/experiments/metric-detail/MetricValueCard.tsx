@@ -1,32 +1,38 @@
 import { FC, useMemo } from 'react'
-import {
-  LineChart,
-  buildChartColorMap,
-  xAxisIntervalFor,
-} from 'components/charts'
-import ContentCard from 'components/base/grid/ContentCard'
-import { MetricStatsDay } from 'common/types/responses'
+import { LineChart, xAxisIntervalFor } from 'components/charts'
+import { colorSurfaceAction } from 'common/theme/tokens'
+import { MetricStatsDay, MetricStatsDays } from 'common/types/responses'
+import MetricDetailCard from './MetricDetailCard'
 import { ValueSeries, buildValueChartData } from './derive'
 
 type MetricValueCardProps = {
   daily: MetricStatsDay[]
+  days: MetricStatsDays
   valueSeries: ValueSeries
 }
 
-const MetricValueCard: FC<MetricValueCardProps> = ({ daily, valueSeries }) => {
+const MetricValueCard: FC<MetricValueCardProps> = ({
+  daily,
+  days,
+  valueSeries,
+}) => {
   const data = useMemo(
     () => buildValueChartData(daily, valueSeries.key),
     [daily, valueSeries.key],
   )
 
   return (
-    <ContentCard className='mb-4' title='Value per day'>
+    <MetricDetailCard
+      className='mb-4'
+      summary={`${valueSeries.label} · last ${days} days`}
+      title='Value per day'
+    >
       <LineChart
         data={data}
         height={320}
         series={[
           {
-            colour: buildChartColorMap([valueSeries.key])[valueSeries.key],
+            colour: colorSurfaceAction,
             key: valueSeries.key,
             label: valueSeries.label,
             showDots: true,
@@ -36,7 +42,7 @@ const MetricValueCard: FC<MetricValueCardProps> = ({ daily, valueSeries }) => {
         verticalGrid={false}
         xAxisInterval={xAxisIntervalFor(daily.length)}
       />
-    </ContentCard>
+    </MetricDetailCard>
   )
 }
 

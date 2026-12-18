@@ -1,5 +1,6 @@
 import moment from 'moment'
-import { ChartDataPoint, buildChartColorMap } from 'components/charts'
+import { ChartDataPoint } from 'components/charts'
+import { colorSurfaceAction, colorTextSecondary } from 'common/theme/tokens'
 import {
   MetricAggregation,
   MetricStatsDay,
@@ -28,10 +29,11 @@ export const DAILY_EVENTS_LABELS: Record<string, string> = {
   [UNIQUE_IDENTITIES_KEY]: 'Unique identities',
 }
 
-export const DAILY_EVENTS_COLOURS = buildChartColorMap([
-  ...DAILY_EVENTS_SERIES,
-  UNIQUE_IDENTITIES_KEY,
-])
+export const DAILY_EVENTS_COLOURS: Record<string, string> = {
+  [IDENTIFIED_EVENTS_KEY]: colorSurfaceAction,
+  [IDENTITYLESS_EVENTS_KEY]: colorTextSecondary,
+  [UNIQUE_IDENTITIES_KEY]: colorSurfaceAction,
+}
 
 const METRIC_STATS_ERROR_CODES: MetricStatsErrorCode[] = [
   'no_warehouse_connection',
@@ -86,6 +88,7 @@ export const formatLastEvent = (lastEventAt: string | null): string =>
 export type SdkShare = {
   key: string
   label: string
+  events: number
   share: number
 }
 
@@ -94,6 +97,7 @@ export const getSdkShares = (
   totalEvents: number,
 ): SdkShare[] =>
   sdks.map((sdk) => ({
+    events: sdk.events,
     key: `${sdk.sdk_language}@${sdk.sdk_version}`,
     label: [sdk.sdk_language || 'Unknown', sdk.sdk_version]
       .filter(Boolean)

@@ -7,11 +7,11 @@ import {
 } from 'common/services/useMetric'
 import { MetricStatsDays } from 'common/types/responses'
 import Banner from 'components/base/Banner'
-import ContentCard from 'components/base/grid/ContentCard'
 import InlinePillToggle from 'components/base/forms/InlinePillToggle'
 import EmptyState from 'components/EmptyState'
 import AsOfLabel from 'components/experiments/results/AsOfLabel'
 import MetricDetailHeader from 'components/experiments/metric-detail/MetricDetailHeader'
+import MetricDetailCard from 'components/experiments/metric-detail/MetricDetailCard'
 import MetricStatCards from 'components/experiments/metric-detail/MetricStatCards'
 import MetricDailyEventsCard from 'components/experiments/metric-detail/MetricDailyEventsCard'
 import MetricValueCard from 'components/experiments/metric-detail/MetricValueCard'
@@ -118,39 +118,43 @@ const MetricDetailPage: FC = () => {
     }
     if (statsError || !stats) {
       return (
-        <ContentCard className='mb-4'>
+        <MetricDetailCard className='mb-4' title='Daily events'>
           <MetricStatsError
             code={getMetricStatsErrorCode(statsError)}
             onRetry={handleRetry}
             settingsUrl={settingsUrl}
           />
-        </ContentCard>
-      )
-    }
-    if (!hasEvents) {
-      return (
-        <ContentCard className='mb-4'>
-          <EmptyState
-            description={
-              <>
-                Send <code>{metric.definition.event}</code> events with{' '}
-                <code>trackEvent</code> from your SDK to see data here.
-              </>
-            }
-            docsLabel='How to track events'
-            docsUrl={TRACK_EVENTS_DOCS_URL}
-            icon='bar-chart'
-            title={`No events in the last ${days} days`}
-          />
-        </ContentCard>
+        </MetricDetailCard>
       )
     }
     return (
       <>
         <MetricStatCards totals={stats.totals} />
-        <MetricDailyEventsCard daily={stats.daily} />
-        {valueSeries && (
-          <MetricValueCard daily={stats.daily} valueSeries={valueSeries} />
+        <MetricDailyEventsCard
+          daily={stats.daily}
+          days={days}
+          emptyState={
+            <EmptyState
+              description={
+                <>
+                  Send <code>{metric.definition.event}</code> events with{' '}
+                  <code>trackEvent</code> from your SDK to see data here.
+                </>
+              }
+              docsLabel='How to track events'
+              docsUrl={TRACK_EVENTS_DOCS_URL}
+              icon='bar-chart'
+              title={`No events in the last ${days} days`}
+            />
+          }
+          totalEvents={stats.totals.events}
+        />
+        {valueSeries && hasEvents && (
+          <MetricValueCard
+            daily={stats.daily}
+            days={days}
+            valueSeries={valueSeries}
+          />
         )}
       </>
     )
@@ -163,7 +167,11 @@ const MetricDetailPage: FC = () => {
     />
   )
   const sdksCard = hasEvents && stats && (
-    <MetricSdksCard sdks={stats.sdks} totalEvents={stats.totals.events} />
+    <MetricSdksCard
+      days={days}
+      sdks={stats.sdks}
+      totalEvents={stats.totals.events}
+    />
   )
 
   return (
