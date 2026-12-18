@@ -8,28 +8,16 @@ type MetricStatCardsProps = {
 }
 
 const MetricStatCards: FC<MetricStatCardsProps> = ({ totals }) => (
-  <div className='row g-3 mb-4'>
-    <div className='col-md-4'>
-      <StatCard
-        className='h-100'
-        label='Events'
-        value={totals.events.toLocaleString()}
-      />
-    </div>
-    <div className='col-md-4'>
-      <StatCard
-        className='h-100'
-        label='Unique identities'
-        value={totals.unique_identities.toLocaleString()}
-      />
-    </div>
-    <div className='col-md-4'>
-      <StatCard
-        className='h-100'
-        label='Last event'
-        value={formatLastEvent(totals.last_event_at)}
-      />
-    </div>
+  <div className='metrics-grid gap-3 mb-4'>
+    <StatCard label='Events' value={totals.events.toLocaleString()} />
+    <StatCard
+      label='Unique identities'
+      value={totals.unique_identities.toLocaleString()}
+    />
+    <StatCard
+      label='Last event'
+      value={formatLastEvent(totals.last_event_at)}
+    />
   </div>
 )
 

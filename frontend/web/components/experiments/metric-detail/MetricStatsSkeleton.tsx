@@ -7,11 +7,9 @@ const STAT_LABELS = ['Events', 'Unique identities', 'Last event']
 
 const MetricStatsSkeleton: FC = () => (
   <div aria-hidden>
-    <div className='row g-3 mb-4'>
+    <div className='metrics-grid gap-3 mb-4'>
       {STAT_LABELS.map((label) => (
-        <div className='col-md-4' key={label}>
-          <StatCard className='h-100' label={label} loading />
-        </div>
+        <StatCard key={label} label={label} loading />
       ))}
     </div>
     <ContentCard className='mb-4' title='Daily events'>

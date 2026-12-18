@@ -6,11 +6,10 @@ type StatCardProps = {
   label: string
   value?: ReactNode
   loading?: boolean
-  className?: string
 }
 
-const StatCard: FC<StatCardProps> = ({ className, label, loading, value }) => (
-  <ContentCard className={className} compact>
+const StatCard: FC<StatCardProps> = ({ label, loading, value }) => (
+  <ContentCard compact>
     <div className='text-secondary fs-caption'>{label}</div>
     <div className='experiment-results__stat-value mt-1'>
       {loading ? <span className='text-secondary'>—</span> : value ?? '—'}
