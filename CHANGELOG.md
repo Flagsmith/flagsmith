@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.299.3](https://github.com/Flagsmith/flagsmith/compare/v2.299.2...v2.299.3) (2026-12-18)
+
+
+### Bug Fixes
+
+* **API:** Flaky "'api-v1' is not a registered namespace" test failures ([#9343](https://github.com/Flagsmith/flagsmith/issues/9343)) ([ca804fe](https://github.com/Flagsmith/flagsmith/commit/ca804fea054ce887ec56d9eb0ae64e706d4b6ab5))
+* **api:** Remove identity overrides their identity no longer has ([#8557](https://github.com/Flagsmith/flagsmith/issues/8557)) ([8318b7c](https://github.com/Flagsmith/flagsmith/commit/8318b7caa1f9ffe28b4f408a64c8c0fc586c6a6e))
+* **Flags:** Fix truncated tag icons and align GitHub badge height in the features list ([#9335](https://github.com/Flagsmith/flagsmith/issues/9335)) ([e81e9f1](https://github.com/Flagsmith/flagsmith/commit/e81e9f1adbc1116e0459caeab529dc70317142b6))
+* log segment override variant weight ([#9345](https://github.com/Flagsmith/flagsmith/issues/9345)) ([d211db6](https://github.com/Flagsmith/flagsmith/commit/d211db6b4e768abec44b76034cb080409746528c))
+
 ## [2.299.2](https://github.com/Flagsmith/flagsmith/compare/v2.299.1...v2.299.2) (2026-12-17)
 
 
