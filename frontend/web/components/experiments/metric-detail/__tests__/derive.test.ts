@@ -123,19 +123,21 @@ describe('getSdkShares', () => {
     ])
   })
 
-  it('labels a null language as Unknown and omits a null version', () => {
+  it('labels a missing language as Unknown and omits a missing version', () => {
     const result = getSdkShares(
       [
         { events: 600, sdk_language: null, sdk_version: null },
         { events: 300, sdk_language: 'js', sdk_version: null },
-        { events: 100, sdk_language: null, sdk_version: '1.0.0' },
+        { events: 50, sdk_language: null, sdk_version: '1.0.0' },
+        { events: 50, sdk_language: '', sdk_version: '' },
       ],
       1000,
     )
     expect(result).toEqual([
       { key: 'null@null', label: 'Unknown', share: 0.6 },
       { key: 'js@null', label: 'js', share: 0.3 },
-      { key: 'null@1.0.0', label: 'Unknown 1.0.0', share: 0.1 },
+      { key: 'null@1.0.0', label: 'Unknown 1.0.0', share: 0.05 },
+      { key: '@', label: 'Unknown', share: 0.05 },
     ])
   })
 

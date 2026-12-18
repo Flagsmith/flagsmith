@@ -106,7 +106,7 @@ export const getSdkShares = (
 ): SdkShare[] =>
   sdks.map((sdk) => ({
     key: `${sdk.sdk_language}@${sdk.sdk_version}`,
-    label: [sdk.sdk_language ?? 'Unknown', sdk.sdk_version]
+    label: [sdk.sdk_language || 'Unknown', sdk.sdk_version]
       .filter(Boolean)
       .join(' '),
     share: totalEvents > 0 ? sdk.events / totalEvents : 0,
