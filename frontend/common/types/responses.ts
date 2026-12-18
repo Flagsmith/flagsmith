@@ -789,8 +789,8 @@ export type MetricStatsDay = {
 }
 
 export type MetricStatsSdk = {
-  sdk_language: string
-  sdk_version: string
+  sdk_language: string | null
+  sdk_version: string | null
   events: number
 }
 
