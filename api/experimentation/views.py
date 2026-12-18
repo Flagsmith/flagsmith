@@ -68,6 +68,8 @@ from experimentation.serializers import (
     ExperimentRolloutSerializer,
     ExperimentSerializer,
     MetricSerializer,
+    MetricStatsQueryParamSerializer,
+    MetricStatsSerializer,
     WarehouseConnectionSerializer,
 )
 from experimentation.services import (
@@ -79,6 +81,8 @@ from experimentation.services import (
     create_warehouse_audit_log,
     delete_experiment,
     enable_experiment_rollout,
+    get_metric_event_stats,
+    get_metric_stats_window,
     get_warehouse_event_names,
     mark_warehouse_pending_connection,
     refresh_warehouse_connection_status,
@@ -788,6 +792,12 @@ class MetricViewSet(
     lookup_field = "id"
     lookup_url_kwarg = "pk"
 
+    def get_throttles(self) -> list[BaseThrottle]:
+        if self.action == "stats":
+            self.throttle_scope = "warehouse_connection_read"
+            return [*super().get_throttles(), ScopedRateThrottle()]
+        return super().get_throttles()
+
     def get_queryset(self) -> "QuerySet[Metric]":
         if getattr(self, "swagger_fake_view", False):
             return super().get_queryset().none()
@@ -799,7 +809,7 @@ class MetricViewSet(
                     "experiment_metrics",
                     queryset=ExperimentMetric.objects.filter(
                         experiment__deleted_at__isnull=True
-                    ).select_related("experiment"),
+                    ).select_related("experiment__feature"),
                 )
             )
         )
@@ -844,6 +854,82 @@ class MetricViewSet(
         create_metric_audit_log(instance, self._get_user(request), action="deleted")
         instance.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        parameters=[MetricStatsQueryParamSerializer],
+        responses={
+            200: MetricStatsSerializer,
+            409: inline_serializer(
+                name="MetricStatsWarehouseConflict",
+                fields={
+                    "detail": serializers.CharField(),
+                    "code": serializers.CharField(),
+                },
+            ),
+            503: inline_serializer(
+                name="MetricStatsWarehouseUnavailable",
+                fields={
+                    "detail": serializers.CharField(),
+                    "code": serializers.CharField(),
+                },
+            ),
+        },
+    )
+    @action(detail=True, methods=["get"], url_path="stats")
+    def stats(self, request: Request, **kwargs: object) -> Response:
+        """Daily counts of the metric's event in the environment's warehouse."""
+        metric: Metric = self.get_object()
+        query_params = MetricStatsQueryParamSerializer(data=request.query_params)
+        query_params.is_valid(raise_exception=True)
+        environment_key = self.kwargs["environment_api_key"]
+        connection = WarehouseConnection.objects.filter(
+            environment__api_key=environment_key
+        ).first()
+        if connection is None:
+            return Response(
+                {
+                    "detail": "This environment has no warehouse connection.",
+                    "code": "no_warehouse_connection",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        window_start, window_end = get_metric_stats_window(
+            query_params.validated_data["days"]
+        )
+        try:
+            stats = get_metric_event_stats(
+                connection,
+                metric,
+                environment_key=environment_key,
+                window_start=window_start,
+                window_end=window_end,
+                refresh=query_params.validated_data["refresh"],
+            )
+        except UnsupportedWarehouseOperation:
+            return Response(
+                {
+                    "detail": "Metric stats are not supported for this warehouse type.",
+                    "code": "unsupported_warehouse",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        if stats is None:
+            return Response(
+                {
+                    "detail": "The warehouse is currently unreachable.",
+                    "code": "warehouse_unavailable",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response(
+            MetricStatsSerializer(
+                {
+                    "window_start": window_start.date(),
+                    "window_end": (window_end - timedelta(days=1)).date(),
+                    **asdict(stats),
+                }
+            ).data
+        )
 
     @staticmethod
     def _get_user(request: Request) -> FFAdminUser:

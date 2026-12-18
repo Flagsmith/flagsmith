@@ -3305,6 +3305,64 @@ paths:
         - Master API Key: []
       tags:
         - Environments
+  '/api/v1/environments/{environment_api_key}/experiment-metrics/{id}/stats/':
+    get:
+      operationId: api_v1_environments_experiment_metrics_stats_retrieve
+      description: Daily counts of the metric's event in the environment's warehouse.
+      parameters:
+        - name: days
+          in: query
+          description: |-
+            * `7` - 7
+            * `30` - 30
+            * `90` - 90
+          schema:
+            type: integer
+            default: 30
+            enum:
+              - 7
+              - 30
+              - 90
+        - name: environment_api_key
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: A unique integer value identifying this metric.
+          required: true
+          schema:
+            type: integer
+        - name: refresh
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricStats'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricStatsWarehouseConflict'
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricStatsWarehouseUnavailable'
+      security:
+        - tokenAuth: []
+        - Master API Key: []
+      tags:
+        - Environments
   '/api/v1/environments/{environment_api_key}/experiments/':
     get:
       operationId: list_experiments
@@ -23875,9 +23933,17 @@ components:
                 type: string
               status:
                 type: string
+              feature_name:
+                type: string
+              started_at:
+                type: string
+                format: date-time
+                nullable: true
             required:
+              - feature_name
               - id
               - name
+              - started_at
               - status
           readOnly: true
         created_at:
@@ -23891,6 +23957,69 @@ components:
       required:
         - definition
         - name
+    MetricEventDay:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        events:
+          type: integer
+        identified_events:
+          type: integer
+        unique_identities:
+          type: integer
+        value_sum:
+          type: number
+          format: double
+        value_mean:
+          type:
+            - number
+            - 'null'
+          format: double
+      required:
+        - day
+        - events
+        - identified_events
+        - unique_identities
+        - value_mean
+        - value_sum
+    MetricEventSDK:
+      type: object
+      properties:
+        sdk_language:
+          type:
+            - string
+            - 'null'
+        sdk_version:
+          type:
+            - string
+            - 'null'
+        events:
+          type: integer
+      required:
+        - events
+        - sdk_language
+        - sdk_version
+    MetricEventTotals:
+      type: object
+      properties:
+        events:
+          type: integer
+        identified_events:
+          type: integer
+        unique_identities:
+          type: integer
+        last_event_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+      required:
+        - events
+        - identified_events
+        - last_event_at
+        - unique_identities
     MetricItem:
       type: object
       properties:
@@ -23909,6 +24038,55 @@ components:
         - entity
         - name
         - value
+    MetricStats:
+      type: object
+      properties:
+        window_start:
+          type: string
+          format: date
+        window_end:
+          type: string
+          format: date
+        as_of:
+          type: string
+          format: date-time
+        totals:
+          $ref: '#/components/schemas/MetricEventTotals'
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricEventDay'
+        sdks:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricEventSDK'
+      required:
+        - as_of
+        - daily
+        - sdks
+        - totals
+        - window_end
+        - window_start
+    MetricStatsWarehouseConflict:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          type: string
+      required:
+        - code
+        - detail
+    MetricStatsWarehouseUnavailable:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          type: string
+      required:
+        - code
+        - detail
     MixpanelConfiguration:
       type: object
       properties:
@@ -26137,9 +26315,17 @@ components:
                 type: string
               status:
                 type: string
+              feature_name:
+                type: string
+              started_at:
+                type: string
+                format: date-time
+                nullable: true
             required:
+              - feature_name
               - id
               - name
+              - started_at
               - status
           readOnly: true
         created_at:
