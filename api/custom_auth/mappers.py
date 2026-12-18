@@ -18,8 +18,10 @@ def map_signup_error_to_reason(error: APIException) -> SignupErrorInfo:
 
     codes = error.get_codes()
     field = None
-    if isinstance(codes, dict):
+    if isinstance(codes, dict) and codes:
         field, codes = next(iter(codes.items()))
-    if isinstance(codes, list):
+    if isinstance(codes, list) and codes:
         codes = codes[0]
+    if not codes:
+        return SignupErrorInfo(reason=str(error.default_code), field=field)
     return SignupErrorInfo(reason=str(codes), field=field)

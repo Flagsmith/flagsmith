@@ -33,6 +33,12 @@ from custom_auth.types import SignupErrorInfo
             ValidationError("Something went wrong.", code="custom"),
             SignupErrorInfo(reason="custom", field=None),
         ),
+        (ValidationError([]), SignupErrorInfo(reason="invalid", field=None)),
+        (ValidationError({}), SignupErrorInfo(reason="invalid", field=None)),
+        (
+            ValidationError({"email": []}),
+            SignupErrorInfo(reason="invalid", field="email"),
+        ),
     ],
 )
 def test_map_signup_error_to_reason__error__returns_reason_and_field(
