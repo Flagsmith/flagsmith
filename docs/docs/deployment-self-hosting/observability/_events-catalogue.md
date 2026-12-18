@@ -171,15 +171,6 @@ Attributes:
  - `organisation.id`
  - `status`
 
-### `code_references.cleanup_issues.created`
-
-Logged at `info` from:
- - `api/integrations/github/views.py:388`
-
-Attributes:
- - `issues_created.count`
- - `organisation.id`
-
 ### `code_references.scan.created`
 
 Logged at `info` from:
