@@ -1,4 +1,4 @@
-import { FC } from 'react'
+import { FC, KeyboardEvent } from 'react'
 import IconButton from 'components/base/IconButton'
 import moment from 'moment'
 import { Metric } from 'common/types/responses'
@@ -22,6 +22,15 @@ const MetricsTable: FC<MetricsTableProps> = ({
   onEdit,
   onSelect,
 }) => {
+  const handleRowKeyDown =
+    (metric: Metric) => (e: KeyboardEvent<HTMLTableRowElement>) => {
+      if (e.target !== e.currentTarget) return
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        onSelect(metric)
+      }
+    }
+
   return (
     <table className='metrics-table'>
       <thead>
@@ -39,6 +48,10 @@ const MetricsTable: FC<MetricsTableProps> = ({
             key={metric.id}
             className='metrics-table__row metrics-table__row--clickable'
             onClick={() => onSelect(metric)}
+            onKeyDown={handleRowKeyDown(metric)}
+            role='link'
+            tabIndex={0}
+            aria-label={`View metric ${metric.name}`}
           >
             <td>
               <span className='metrics-table__name'>{metric.name}</span>

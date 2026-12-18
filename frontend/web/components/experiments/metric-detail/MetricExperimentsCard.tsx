@@ -1,4 +1,4 @@
-import { FC, useState } from 'react'
+import { FC, KeyboardEvent, useState } from 'react'
 import moment from 'moment'
 import { MetricExperiment } from 'common/types/responses'
 import ContentCard from 'components/base/grid/ContentCard'
@@ -27,6 +27,18 @@ const MetricExperimentsCard: FC<MetricExperimentsCardProps> = ({
   const [page, setPage] = useState(1)
   const pageCount = Math.ceil(experiments.length / PAGE_SIZE)
 
+  const openExperiment = (experiment: MetricExperiment) =>
+    window.open(`${experimentsPath}/${experiment.id}`, '_blank', 'noopener')
+
+  const handleRowKeyDown =
+    (experiment: MetricExperiment) =>
+    (e: KeyboardEvent<HTMLTableRowElement>) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        openExperiment(experiment)
+      }
+    }
+
   return (
     <ContentCard title='Used in'>
       <Table variant='ghost' highlightRowOnHover>
@@ -43,13 +55,11 @@ const MetricExperimentsCard: FC<MetricExperimentsCardProps> = ({
             <TableRow
               key={experiment.id}
               className='cursor-pointer'
-              onClick={() =>
-                window.open(
-                  `${experimentsPath}/${experiment.id}`,
-                  '_blank',
-                  'noopener',
-                )
-              }
+              onClick={() => openExperiment(experiment)}
+              onKeyDown={handleRowKeyDown(experiment)}
+              role='link'
+              tabIndex={0}
+              aria-label={`Open experiment ${experiment.name} in a new tab`}
             >
               <TableCell className='font-weight-medium'>
                 {experiment.name}
