@@ -1,12 +1,12 @@
 import { FC, useState } from 'react'
 import { useHistory } from 'react-router-dom'
-import { useDeleteMetricMutation } from 'common/services/useMetric'
 import { Metric } from 'common/types/responses'
 import Breadcrumb from 'components/Breadcrumb'
 import Button from 'components/base/forms/Button'
 import Chip from 'components/base/Chip'
 import CenteredModal from 'components/base/CenteredModal'
-import EditMetricInModal from 'components/experiments/EditMetricInModal'
+import MetricFormInModal from 'components/experiments/MetricFormInModal'
+import useDeleteMetricConfirm from 'components/hooks/useDeleteMetricConfirm'
 import Icon from 'components/icons/Icon'
 import { HeadingText } from 'components/base/typography'
 import {
@@ -26,31 +26,11 @@ const MetricDetailHeader: FC<MetricDetailHeaderProps> = ({
   metricsPath,
 }) => {
   const history = useHistory()
-  const [deleteMetric] = useDeleteMetricMutation()
   const [isEditOpen, setIsEditOpen] = useState(false)
-
-  const handleDelete = () => {
-    openConfirm({
-      body: (
-        <div>
-          Are you sure you want to delete <strong>{metric.name}</strong>? This
-          cannot be undone.
-        </div>
-      ),
-      destructive: true,
-      onYes: async () => {
-        try {
-          await deleteMetric({ environmentId, metricId: metric.id }).unwrap()
-          toast('Metric deleted')
-          history.push(metricsPath)
-        } catch (e: any) {
-          toast(e?.data?.detail || 'Failed to delete metric', 'danger')
-        }
-      },
-      title: 'Delete Metric',
-      yesText: 'Delete',
-    })
-  }
+  const handleDelete = useDeleteMetricConfirm({
+    environmentId,
+    onDeleted: () => history.push(metricsPath),
+  })
 
   return (
     <div className='mb-4'>
@@ -78,7 +58,7 @@ const MetricDetailHeader: FC<MetricDetailHeaderProps> = ({
           </Button>
           <Button
             id='metric-detail-delete'
-            onClick={handleDelete}
+            onClick={() => handleDelete(metric)}
             size='small'
             theme='danger'
           >
@@ -98,7 +78,7 @@ const MetricDetailHeader: FC<MetricDetailHeaderProps> = ({
         title='Edit Metric'
         onClose={() => setIsEditOpen(false)}
       >
-        <EditMetricInModal
+        <MetricFormInModal
           environmentId={environmentId}
           metric={metric}
           onClose={() => setIsEditOpen(false)}
