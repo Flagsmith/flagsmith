@@ -93,7 +93,7 @@ class ClickHouseDialect:
         return f"toFloat64OrZero({expr})"
 
     def float_or_null(self, expr: str) -> str:
-        return f"toFloat64OrNull({expr})"
+        return f"if(match({expr}, '{_NUMERIC_PATTERN}'), toFloat64OrNull({expr}), NULL)"
 
     def sum_if(self, expr: str, cond: str) -> str:
         return f"sumIf({expr}, {cond})"
@@ -162,7 +162,10 @@ class DatabricksDialect:
         return f"coalesce(try_cast({expr} AS DOUBLE), 0)"
 
     def float_or_null(self, expr: str) -> str:
-        return f"try_cast({expr} AS DOUBLE)"
+        return (
+            f"CASE WHEN {expr} RLIKE '{_NUMERIC_PATTERN}' "
+            f"THEN try_cast({expr} AS DOUBLE) END"
+        )
 
     def sum_if(self, expr: str, cond: str) -> str:
         return f"coalesce(sum(CASE WHEN {cond} THEN {expr} END), 0)"

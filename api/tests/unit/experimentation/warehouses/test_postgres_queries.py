@@ -375,3 +375,32 @@ def test_postgres_float_or_zero__value__casts_numbers_and_zeroes_the_rest(
 
     # Then
     assert rows[0][0] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        ("2.5", 2.5),
+        ("nan", None),
+        ("inf", None),
+        ("1e400", None),
+        ("abc", None),
+        (None, None),
+    ],
+    ids=["number", "nan", "inf", "overflow", "junk", "null"],
+)
+def test_postgres_float_or_null__value__casts_only_finite_numbers(
+    db: None,
+    value: str | None,
+    expected: float | None,
+) -> None:
+    # Given
+    expr = f"{POSTGRES_DIALECT.param('value')}::text"
+
+    # When
+    rows, _columns = _run_query(
+        f"SELECT {POSTGRES_DIALECT.float_or_null(expr)}", {"value": value}
+    )
+
+    # Then
+    assert rows[0][0] == expected

@@ -510,6 +510,7 @@ class ExperimentQueryParamSerializer(serializers.Serializer):  # type: ignore[ty
 
 class MetricStatsQueryParamSerializer(serializers.Serializer):  # type: ignore[type-arg]
     days = serializers.ChoiceField(choices=METRIC_STATS_DAYS_CHOICES, default=30)
+    refresh = serializers.BooleanField(default=False)
 
 
 class MetricEventTotalsSerializer(serializers.Serializer):  # type: ignore[type-arg]

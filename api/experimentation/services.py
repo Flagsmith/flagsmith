@@ -257,6 +257,7 @@ def get_metric_event_stats(
     environment_key: str,
     window_start: datetime,
     window_end: datetime,
+    refresh: bool = False,
 ) -> MetricEventStats | None:
     return get_warehouse(connection.warehouse_type).get_metric_event_stats(
         connection,
@@ -264,6 +265,7 @@ def get_metric_event_stats(
         event=metric.definition["event"],
         window_start=window_start,
         window_end=window_end,
+        refresh=refresh,
     )
 
 

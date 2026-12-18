@@ -58,6 +58,8 @@ from experimentation.warehouses.exceptions import (
 from experimentation.warehouses.queries import (
     QueryResult,
     QueryRunner,
+    TimedQueryRunner,
+    budgeted_query_runner,
     build_event_names,
     build_event_stats,
     event_names_query,
@@ -317,6 +319,16 @@ def _query_runner(cursor: "Cursor") -> QueryRunner:
     return run_query
 
 
+def _timed_query_runner(cursor: "Cursor") -> TimedQueryRunner:
+    def run_query(
+        query: str, params: dict[str, object], timeout_seconds: int
+    ) -> QueryResult:
+        cursor.execute("SET LOCAL statement_timeout = %s", (f"{timeout_seconds}s",))
+        return _query_runner(cursor)(query, params)
+
+    return run_query
+
+
 def _config_error(field: str, message: str) -> serializers.ValidationError:
     return serializers.ValidationError({"config": {field: message}})
 
@@ -504,6 +516,7 @@ class PostgresWarehouse:
         event: str,
         window_start: "datetime",
         window_end: "datetime",
+        refresh: bool = False,
     ) -> MetricEventStats | None:
         cache_key = customer_cache_key(
             "metric_event_stats",
@@ -513,7 +526,7 @@ class PostgresWarehouse:
             window_start.isoformat(),
             window_end.isoformat(),
         )
-        cached = cache.get(cache_key)
+        cached = None if refresh else cache.get(cache_key)
         if isinstance(cached, MetricEventStats):
             return cached
         if cached == CUSTOMER_EVENT_UNAVAILABLE:
@@ -523,7 +536,9 @@ class PostgresWarehouse:
                 connection, statement_timeout=METRIC_EVENT_STATS_TIMEOUT_SECONDS
             ) as cursor:
                 stats = read_metric_event_stats(
-                    _query_runner(cursor),
+                    budgeted_query_runner(
+                        _timed_query_runner(cursor), METRIC_EVENT_STATS_TIMEOUT_SECONDS
+                    ),
                     _get_connection_dialect(connection),
                     environment_key=environment_key,
                     event=event,

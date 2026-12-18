@@ -501,12 +501,12 @@ def test_list_metrics__unknown_environment__returns_403(
 
 @freeze_time("2026-12-18T10:42:00Z")
 @pytest.mark.parametrize(
-    "query, expected_window_start",
+    "query, expected_window_start, expected_refresh",
     [
-        ("", datetime(2026, 11, 19, tzinfo=timezone.utc)),
-        ("?days=7", datetime(2026, 12, 12, tzinfo=timezone.utc)),
+        ("", datetime(2026, 11, 19, tzinfo=timezone.utc), False),
+        ("?days=7&refresh=true", datetime(2026, 12, 12, tzinfo=timezone.utc), True),
     ],
-    ids=["default-30-days", "7-days"],
+    ids=["defaults", "7-days-refreshed"],
 )
 def test_metric_stats__warehouse_reachable__returns_stats(
     admin_client_new: APIClient,
@@ -516,6 +516,7 @@ def test_metric_stats__warehouse_reachable__returns_stats(
     mocker: MockerFixture,
     query: str,
     expected_window_start: datetime,
+    expected_refresh: bool,
 ) -> None:
     # Given
     get_warehouse = mocker.patch("experimentation.services.get_warehouse")
@@ -566,6 +567,7 @@ def test_metric_stats__warehouse_reachable__returns_stats(
         event="session_started",
         window_start=expected_window_start,
         window_end=datetime(2026, 12, 19, tzinfo=timezone.utc),
+        refresh=expected_refresh,
     )
 
 

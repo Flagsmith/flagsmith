@@ -69,9 +69,10 @@ class Warehouse(Protocol):
         event: str,
         window_start: datetime,
         window_end: datetime,
+        refresh: bool = False,
     ) -> MetricEventStats | None:
         """Daily counts, values and SDKs of one event in the window, or None
-        when unreachable."""
+        when unreachable. ``refresh`` skips cached reads, then caches anew."""
 
     def get_exposure_buckets(
         self,

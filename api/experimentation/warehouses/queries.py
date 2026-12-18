@@ -1,3 +1,5 @@
+import math
+import time
 import typing
 from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
@@ -38,6 +40,22 @@ class QueryResult(NamedTuple):
 
 
 QueryRunner = Callable[[str, dict[str, object]], QueryResult]
+TimedQueryRunner = Callable[[str, dict[str, object], int], QueryResult]
+
+
+def budgeted_query_runner(
+    run_query: TimedQueryRunner,
+    budget_seconds: int,
+) -> QueryRunner:
+    deadline = time.monotonic() + budget_seconds
+
+    def run_within_budget(query: str, params: dict[str, object]) -> QueryResult:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError()
+        return run_query(query, params, math.ceil(remaining))
+
+    return run_within_budget
 
 
 def event_names_query(dialect: "Dialect") -> str:
@@ -195,8 +213,8 @@ def build_metric_event_stats(
         ],
         sdks=[
             MetricEventSDK(
-                sdk_language=sdk_language,
-                sdk_version=sdk_version,
+                sdk_language=sdk_language or None,
+                sdk_version=sdk_version or None,
                 events=int(sdk_total),
             )
             for sdk_language, sdk_version, sdk_total in sdk_rows

@@ -3,6 +3,7 @@ from typing import Any, Literal
 from unittest.mock import MagicMock, call
 
 import pytest
+from freezegun.api import FrozenDateTimeFactory
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
 
@@ -11,7 +12,14 @@ from experimentation.models import MetricAggregation, WarehouseConnection
 from experimentation.types import ExposureGranularity
 from experimentation.warehouses.base import Warehouse
 from experimentation.warehouses.clickhouse import ClickHouseWarehouse
+from experimentation.warehouses.dialect import (
+    CLICKHOUSE_DIALECT,
+    DATABRICKS_DIALECT,
+    SNOWFLAKE_DIALECT,
+    Dialect,
+)
 from experimentation.warehouses.flagsmith import FlagsmithWarehouse
+from experimentation.warehouses.queries import QueryResult, budgeted_query_runner
 
 Provider = Literal["customer", "managed"]
 
@@ -41,10 +49,16 @@ METRIC_EVENT_TOTALS_SQL = (
     f"SELECT {METRIC_EVENT_COUNTS_SQL}, "
     f"toTimeZone(max(timestamp), 'UTC') AS last_event_at {METRIC_EVENT_WINDOW_SQL}"
 )
+NUMERIC_PATTERN = (
+    "^[-+]?([0-9]{1,30}([.][0-9]{0,30})?|[.][0-9]{1,30})([eE][-+]?[0-9]{1,2})?$"
+)
+NUMERIC_VALUE_SQL = (
+    f"if(match(value, '{NUMERIC_PATTERN}'), toFloat64OrNull(value), NULL)"
+)
 METRIC_EVENT_DAILY_SQL = (
     f"SELECT toStartOfDay(timestamp, 'UTC') AS bucket, {METRIC_EVENT_COUNTS_SQL}, "
-    "sum(toFloat64OrNull(value)) AS value_sum, "
-    "count(toFloat64OrNull(value)) AS value_count "
+    f"sum({NUMERIC_VALUE_SQL}) AS value_sum, "
+    f"count({NUMERIC_VALUE_SQL}) AS value_count "
     f"{METRIC_EVENT_WINDOW_SQL} GROUP BY bucket ORDER BY bucket"
 )
 METRIC_EVENT_SDKS_SQL = (
@@ -244,6 +258,94 @@ def _read_call(provider: Provider, sql: str, params: dict[str, object]) -> Any:
     return call(sql, params, with_column_types=True)
 
 
+def _budgeted_read_call(provider: Provider, sql: str) -> Any:
+    if provider == "customer":
+        return call(
+            sql,
+            parameters=METRIC_EVENT_PARAMS,
+            settings={
+                "join_use_nulls": 0,
+                "aggregate_functions_null_for_empty": 0,
+                "max_execution_time": 15,
+            },
+            tz_mode="aware",
+        )
+    return call(
+        sql,
+        METRIC_EVENT_PARAMS,
+        with_column_types=True,
+        settings={"max_execution_time": 15},
+    )
+
+
+@pytest.mark.parametrize(
+    "dialect, expected_sql",
+    [
+        (
+            CLICKHOUSE_DIALECT,
+            f"if(match(value, '{NUMERIC_PATTERN}'), toFloat64OrNull(value), NULL)",
+        ),
+        (
+            DATABRICKS_DIALECT,
+            f"CASE WHEN value RLIKE '{NUMERIC_PATTERN}' "
+            "THEN try_cast(value AS DOUBLE) END",
+        ),
+        (
+            SNOWFLAKE_DIALECT,
+            f"iff(regexp_like(value, '{NUMERIC_PATTERN}'), try_to_double(value), NULL)",
+        ),
+    ],
+    ids=["clickhouse", "databricks", "snowflake"],
+)
+def test_float_or_null__dialect__casts_only_finite_numbers(
+    dialect: Dialect,
+    expected_sql: str,
+) -> None:
+    # Given / When
+    sql = dialect.float_or_null("value")
+
+    # Then
+    assert sql == expected_sql
+
+
+@pytest.mark.parametrize(
+    "elapsed_seconds, expected_timeout_seconds",
+    [(0, 15), (10.5, 5)],
+    ids=["fresh-budget", "partly-spent-budget"],
+)
+def test_budgeted_query_runner__budget_left__passes_remaining_seconds(
+    freezer: FrozenDateTimeFactory,
+    mocker: MockerFixture,
+    elapsed_seconds: float,
+    expected_timeout_seconds: int,
+) -> None:
+    # Given
+    run_query = mocker.Mock(return_value=QueryResult([], []))
+    run_within_budget = budgeted_query_runner(run_query, 15)
+    freezer.tick(elapsed_seconds)
+
+    # When
+    run_within_budget("SELECT 1", {})
+
+    # Then
+    run_query.assert_called_once_with("SELECT 1", {}, expected_timeout_seconds)
+
+
+def test_budgeted_query_runner__budget_spent__raises_timeout(
+    freezer: FrozenDateTimeFactory,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    run_query = mocker.Mock()
+    run_within_budget = budgeted_query_runner(run_query, 15)
+    freezer.tick(15)
+
+    # When / Then
+    with pytest.raises(TimeoutError):
+        run_within_budget("SELECT 1", {})
+    run_query.assert_not_called()
+
+
 def test_get_event_names__any_provider__sends_expected_sql(
     provider: Provider,
     target: tuple[Warehouse, WarehouseConnection, MagicMock],
@@ -299,7 +401,7 @@ def test_get_metric_event_stats__any_provider__sends_expected_sql(
 
     # Then
     assert run.call_args_list == [
-        _read_call(provider, sql, METRIC_EVENT_PARAMS)
+        _budgeted_read_call(provider, sql)
         for sql in (
             METRIC_EVENT_TOTALS_SQL,
             METRIC_EVENT_DAILY_SQL,

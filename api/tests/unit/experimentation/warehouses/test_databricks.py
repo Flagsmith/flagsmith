@@ -71,10 +71,14 @@ METRIC_EVENT_TOTALS_SQL = (
     f"SELECT {METRIC_EVENT_COUNTS_SQL}, max(timestamp) AS last_event_at "
     f"{METRIC_EVENT_WINDOW_SQL}"
 )
+NUMERIC_VALUE_SQL = (
+    "CASE WHEN value RLIKE '^[-+]?([0-9]{1,30}([.][0-9]{0,30})?|[.][0-9]{1,30})"
+    "([eE][-+]?[0-9]{1,2})?$' THEN try_cast(value AS DOUBLE) END"
+)
 METRIC_EVENT_DAILY_SQL = (
     "SELECT timestamp_seconds(floor(unix_seconds(timestamp) / 86400) * 86400) AS bucket, "
-    f"{METRIC_EVENT_COUNTS_SQL}, sum(try_cast(value AS DOUBLE)) AS value_sum, "
-    "count(try_cast(value AS DOUBLE)) AS value_count "
+    f"{METRIC_EVENT_COUNTS_SQL}, sum({NUMERIC_VALUE_SQL}) AS value_sum, "
+    f"count({NUMERIC_VALUE_SQL}) AS value_count "
     f"{METRIC_EVENT_WINDOW_SQL} GROUP BY bucket ORDER BY bucket"
 )
 METRIC_EVENT_SDKS_SQL = (

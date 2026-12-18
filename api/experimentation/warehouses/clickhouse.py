@@ -52,6 +52,7 @@ from experimentation.warehouses.exceptions import (
 from experimentation.warehouses.queries import (
     QueryResult,
     QueryRunner,
+    budgeted_query_runner,
     build_event_names,
     build_event_stats,
     event_names_query,
@@ -189,13 +190,13 @@ RESULTS_QUERY_SETTINGS = {
 }
 
 
-def _customer_query_runner(client: "Client") -> QueryRunner:
+def _customer_query_runner(client: "Client", **settings: int) -> QueryRunner:
     def run_query(query: str, params: dict[str, object]) -> QueryResult:
         # "aware" keeps UTC on bucket datetimes so charts serialise with an offset.
         result = client.query(
             query,
             parameters=params,
-            settings=RESULTS_QUERY_SETTINGS,
+            settings={**RESULTS_QUERY_SETTINGS, **settings},
             tz_mode="aware",
         )
         return QueryResult(result.result_rows, list(result.column_names))
@@ -358,6 +359,7 @@ class ClickHouseWarehouse:
         event: str,
         window_start: "datetime",
         window_end: "datetime",
+        refresh: bool = False,
     ) -> MetricEventStats | None:
         cache_key = customer_cache_key(
             "metric_event_stats",
@@ -367,7 +369,7 @@ class ClickHouseWarehouse:
             window_start.isoformat(),
             window_end.isoformat(),
         )
-        cached = cache.get(cache_key)
+        cached = None if refresh else cache.get(cache_key)
         if isinstance(cached, MetricEventStats):
             return cached
         if cached == CUSTOMER_EVENT_UNAVAILABLE:
@@ -378,7 +380,12 @@ class ClickHouseWarehouse:
                 send_receive_timeout=METRIC_EVENT_STATS_TIMEOUT_SECONDS,
             ) as client:
                 stats = read_metric_event_stats(
-                    _customer_query_runner(client),
+                    budgeted_query_runner(
+                        lambda query, params, timeout_seconds: _customer_query_runner(
+                            client, max_execution_time=timeout_seconds
+                        )(query, params),
+                        METRIC_EVENT_STATS_TIMEOUT_SECONDS,
+                    ),
                     CLICKHOUSE_DIALECT,
                     environment_key=environment_key,
                     event=event,

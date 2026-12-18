@@ -897,6 +897,7 @@ class MetricViewSet(
                 environment_key=environment_key,
                 window_start=window_start,
                 window_end=window_end,
+                refresh=query_params.validated_data["refresh"],
             )
         except UnsupportedWarehouseOperation:
             return Response(

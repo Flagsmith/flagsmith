@@ -339,7 +339,7 @@ METRIC_STATS_WINDOW_END = datetime(2026, 1, 3, tzinfo=timezone.utc)
 METRIC_STATS_ROWS = [
     [(2, 1, 1, datetime(2026, 1, 2, 9, tzinfo=timezone.utc))],
     [(datetime(2026, 1, 2, tzinfo=timezone.utc), 2, 1, 1, 7.5, 2)],
-    [("js", "10.1.0", 2)],
+    [("js", "10.1.0", 2), ("", "", 1)],
 ]
 METRIC_STATS = MetricEventStats(
     as_of=datetime(2026, 1, 2, 10, tzinfo=timezone.utc),
@@ -353,7 +353,7 @@ METRIC_STATS = MetricEventStats(
         MetricEventDay(date(2026, 1, 1), 0, 0, 0, 0.0, None),
         MetricEventDay(date(2026, 1, 2), 2, 1, 1, 7.5, 3.75),
     ],
-    sdks=[MetricEventSDK("js", "10.1.0", 2)],
+    sdks=[MetricEventSDK("js", "10.1.0", 2), MetricEventSDK(None, None, 1)],
 )
 
 
@@ -398,6 +398,40 @@ def test_get_metric_event_stats__clickhouse_connection__caches_outcome(
     assert any(
         event["event"] == "connection.metric_event_stats_failed" for event in log.events
     ) == (expected is None)
+
+
+@freeze_time("2026-01-02T10:00:00Z")
+def test_get_metric_event_stats__refresh__bypasses_cached_failure_and_recaches(
+    clickhouse_connection: WarehouseConnection,
+    metric: Metric,
+    reset_cache: None,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    get_client = mocker.patch(
+        "experimentation.warehouses.clickhouse.clickhouse_connect.get_client",
+    )
+    get_client.return_value.query.side_effect = [
+        Exception("connection refused"),
+        *(mocker.Mock(result_rows=rows, column_names=[]) for rows in METRIC_STATS_ROWS),
+    ]
+
+    def read(refresh: bool) -> MetricEventStats | None:
+        return services.get_metric_event_stats(
+            clickhouse_connection,
+            metric,
+            environment_key="test-env-key",
+            window_start=METRIC_STATS_WINDOW_START,
+            window_end=METRIC_STATS_WINDOW_END,
+            refresh=refresh,
+        )
+
+    # When
+    results = [read(refresh=False), read(refresh=True), read(refresh=False)]
+
+    # Then
+    assert results == [None, METRIC_STATS, METRIC_STATS]
+    assert get_client.call_count == 2
 
 
 @freeze_time("2026-01-02T10:00:00Z")

@@ -32,6 +32,7 @@ from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from experimentation.warehouses.queries import (
     QueryResult,
     QueryRunner,
+    budgeted_query_runner,
     build_event_names,
     build_event_stats,
     event_names_query,
@@ -91,10 +92,10 @@ def get_warehouse_event_stats(environment_key: str) -> WarehouseEventStats:
 
 
 @contextmanager
-def _query_runner(
-    send_receive_timeout: int = CLICKHOUSE_BACKGROUND_QUERY_TIMEOUT_SECONDS,
-) -> Iterator[QueryRunner]:
-    client = _get_clickhouse_client(send_receive_timeout=send_receive_timeout)
+def _background_query_runner() -> Iterator[QueryRunner]:
+    client = _get_clickhouse_client(
+        send_receive_timeout=CLICKHOUSE_BACKGROUND_QUERY_TIMEOUT_SECONDS,
+    )
 
     def run_query(query: str, params: dict[str, object]) -> QueryResult:
         rows, columns = client.execute(query, params, with_column_types=True)
@@ -102,6 +103,27 @@ def _query_runner(
 
     try:
         yield run_query
+    finally:
+        client.disconnect()
+
+
+@contextmanager
+def _budgeted_query_runner(budget_seconds: int) -> Iterator[QueryRunner]:
+    client = _get_clickhouse_client(send_receive_timeout=budget_seconds)
+
+    def run_query(
+        query: str, params: dict[str, object], timeout_seconds: int
+    ) -> QueryResult:
+        rows, columns = client.execute(
+            query,
+            params,
+            with_column_types=True,
+            settings={"max_execution_time": timeout_seconds},
+        )
+        return QueryResult(rows, [name for name, _type in columns])
+
+    try:
+        yield budgeted_query_runner(run_query, budget_seconds)
     finally:
         client.disconnect()
 
@@ -114,7 +136,7 @@ def get_exposure_buckets(
     window_end: datetime,
     granularity: ExposureGranularity,
 ) -> list[ExposureBucket]:
-    with _query_runner() as run_query:
+    with _background_query_runner() as run_query:
         return read_exposure_buckets(
             run_query,
             CLICKHOUSE_DIALECT,
@@ -135,7 +157,7 @@ def get_results_aggregates(
     specs: Sequence[MetricSpec],
     granularity: ExposureGranularity,
 ) -> ResultsAggregates:
-    with _query_runner() as run_query:
+    with _background_query_runner() as run_query:
         return read_results_aggregates(
             run_query,
             CLICKHOUSE_DIALECT,
@@ -190,7 +212,7 @@ def get_daily_exposed_identifiers(
     window_end: datetime,
 ) -> list[DailyExposedIdentifiers]:
     """Read exposed identifiers per environment and UTC day in the window."""
-    with _query_runner() as run_query:
+    with _background_query_runner() as run_query:
         rows, _columns = run_query(
             _DAILY_EXPOSED_IDENTIFIERS_QUERY,
             {
@@ -286,6 +308,7 @@ class FlagsmithWarehouse:
         event: str,
         window_start: datetime,
         window_end: datetime,
+        refresh: bool = False,
     ) -> MetricEventStats | None:
         if not settings.EXPERIMENTATION_CLICKHOUSE_URL:
             return None
@@ -297,11 +320,13 @@ class FlagsmithWarehouse:
             window_start.isoformat(),
             window_end.isoformat(),
         )
-        cached = cache.get(cache_key)
+        cached = None if refresh else cache.get(cache_key)
         if isinstance(cached, MetricEventStats):
             return cached
         try:
-            with _query_runner(METRIC_EVENT_STATS_TIMEOUT_SECONDS) as run_query:
+            with _budgeted_query_runner(
+                METRIC_EVENT_STATS_TIMEOUT_SECONDS
+            ) as run_query:
                 stats = read_metric_event_stats(
                     run_query,
                     CLICKHOUSE_DIALECT,

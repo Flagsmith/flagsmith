@@ -518,9 +518,10 @@ class DatabricksWarehouse:
         budget_seconds: float,
         read: Callable[[_Session], T],
         cache_scope: "Sequence[str]" = (),
+        refresh: bool = False,
     ) -> T | None:
         cache_key = customer_cache_key(kind, connection, *cache_scope)
-        cached = cache.get(cache_key)
+        cached = None if refresh else cache.get(cache_key)
         if isinstance(cached, result_type):
             return cached
         if cached == CUSTOMER_EVENT_UNAVAILABLE:
@@ -595,6 +596,7 @@ class DatabricksWarehouse:
         event: str,
         window_start: datetime,
         window_end: datetime,
+        refresh: bool = False,
     ) -> MetricEventStats | None:
         return self._cached_read(
             connection,
@@ -617,6 +619,7 @@ class DatabricksWarehouse:
                 window_start.isoformat(),
                 window_end.isoformat(),
             ),
+            refresh=refresh,
         )
 
     def get_exposure_buckets(

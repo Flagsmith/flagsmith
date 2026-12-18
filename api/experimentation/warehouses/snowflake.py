@@ -611,6 +611,7 @@ class SnowflakeWarehouse:
         event: str,
         window_start: datetime,
         window_end: datetime,
+        refresh: bool = False,
     ) -> MetricEventStats | None:
         cache_key = customer_cache_key(
             "metric_event_stats",
@@ -620,7 +621,7 @@ class SnowflakeWarehouse:
             window_start.isoformat(),
             window_end.isoformat(),
         )
-        cached = cache.get(cache_key)
+        cached = None if refresh else cache.get(cache_key)
         if isinstance(cached, MetricEventStats):
             return cached
         if cached == CUSTOMER_EVENT_UNAVAILABLE:
