@@ -1253,7 +1253,7 @@ def test_event_lookup__warehouse_starting__retries_after_short_window(
     assert submit.call_count == expected_submits
 
 
-def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches(
+def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches_until_refreshed(
     databricks_connection: WarehouseConnection,
     requests_mock: RequestsMockerFixture,
     freezer: FrozenDateTimeFactory,
@@ -1266,38 +1266,36 @@ def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches(
         ("identified", "BIGINT"),
         ("unique_identities", "BIGINT"),
     ]
-    requests_mock.post(
-        STATEMENTS_URL,
-        [
-            {
-                "json": _succeeded(
-                    [*counts, ("last_event_at", "TIMESTAMP")],
-                    [["2", "1", "1", "2026-01-02T09:00:00Z"]],
-                )
-            },
-            {
-                "json": _succeeded(
-                    [
-                        ("bucket", "TIMESTAMP"),
-                        *counts,
-                        ("value_sum", "DOUBLE"),
-                        ("value_count", "BIGINT"),
-                    ],
-                    [["2026-01-02T00:00:00Z", "2", "1", "1", "7.5", "2"]],
-                )
-            },
-            {
-                "json": _succeeded(
-                    [
-                        ("sdk_language", "STRING"),
-                        ("sdk_version", "STRING"),
-                        ("total", "BIGINT"),
-                    ],
-                    [["js", "10.1.0", "2"]],
-                )
-            },
-        ],
-    )
+    responses = [
+        {
+            "json": _succeeded(
+                [*counts, ("last_event_at", "TIMESTAMP")],
+                [["2", "1", "1", "2026-01-02T09:00:00Z"]],
+            )
+        },
+        {
+            "json": _succeeded(
+                [
+                    ("bucket", "TIMESTAMP"),
+                    *counts,
+                    ("value_sum", "DOUBLE"),
+                    ("value_count", "BIGINT"),
+                ],
+                [["2026-01-02T00:00:00Z", "2", "1", "1", "7.5", "2"]],
+            )
+        },
+        {
+            "json": _succeeded(
+                [
+                    ("sdk_language", "STRING"),
+                    ("sdk_version", "STRING"),
+                    ("total", "BIGINT"),
+                ],
+                [["js", "10.1.0", "2"]],
+            )
+        },
+    ]
+    requests_mock.post(STATEMENTS_URL, responses * 2)
     window_params = [
         {"name": "environment_key", "value": "env-key", "type": "STRING"},
         {"name": "event", "value": "purchase", "type": "STRING"},
@@ -1322,8 +1320,9 @@ def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches(
             event="purchase",
             window_start=WINDOW_START,
             window_end=datetime(2026, 1, 3, tzinfo=timezone.utc),
+            refresh=refresh,
         )
-        for _ in range(2)
+        for refresh in (False, False, True)
     ]
 
     # Then
@@ -1341,9 +1340,7 @@ def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches(
         ],
         sdks=[MetricEventSDK("js", "10.1.0", 2)],
     )
-    assert results == [expected, expected]
-    assert _sent(requests_mock) == [
-        "/oidc/v1/token",
+    statement_bodies = [
         _body(METRIC_EVENT_TOTALS_SQL, window_params, "15s"),
         _body(METRIC_EVENT_DAILY_SQL, window_params, "15s"),
         _body(
@@ -1352,6 +1349,42 @@ def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches(
             "15s",
         ),
     ]
+    assert results == [expected, expected, expected]
+    assert _sent(requests_mock) == [
+        "/oidc/v1/token",
+        *statement_bodies,
+        *statement_bodies,
+    ]
+
+
+def test_get_metric_event_stats__unreachable__caches_failure_until_refreshed(
+    databricks_connection: WarehouseConnection,
+    requests_mock: RequestsMockerFixture,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    token = requests_mock.post(TOKEN_URL, exc=requests.ConnectionError)
+    warehouse = DatabricksWarehouse()
+
+    # When
+    results = [
+        warehouse.get_metric_event_stats(
+            databricks_connection,
+            environment_key="env-key",
+            event="purchase",
+            window_start=WINDOW_START,
+            window_end=WINDOW_END,
+            refresh=refresh,
+        )
+        for refresh in (False, False, True)
+    ]
+
+    # Then
+    assert results == [None, None, None]
+    assert token.call_count == 2
+    assert [event["event"] for event in log.events] == [
+        "connection.metric_event_stats_failed"
+    ] * 2
 
 
 @pytest.mark.parametrize(

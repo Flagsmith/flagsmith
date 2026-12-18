@@ -1478,7 +1478,7 @@ METRIC_EVENT_STATS_RESPONSES = [
     "responses, expected, expected_statements",
     [
         (
-            METRIC_EVENT_STATS_RESPONSES,
+            METRIC_EVENT_STATS_RESPONSES * 2,
             MetricEventStats(
                 as_of=datetime(2026, 1, 2, 10, tzinfo=timezone.utc),
                 totals=MetricEventTotals(
@@ -1493,13 +1493,13 @@ METRIC_EVENT_STATS_RESPONSES = [
                 ],
                 sdks=[MetricEventSDK("js", "10.1.0", 2)],
             ),
-            3,
+            6,
         ),
-        ([{"exc": requests.ConnectionError}], None, 1),
+        ([{"exc": requests.ConnectionError}], None, 2),
     ],
     ids=["reachable", "unreachable"],
 )
-def test_get_metric_event_stats__snowflake__caches_outcome(
+def test_get_metric_event_stats__snowflake__caches_outcome_until_refreshed(
     snowflake_connection: WarehouseConnection,
     requests_mock: RequestsMockerFixture,
     reset_cache: None,
@@ -1522,15 +1522,16 @@ def test_get_metric_event_stats__snowflake__caches_outcome(
             event="purchase",
             window_start=WINDOW_START,
             window_end=datetime(2026, 1, 3, tzinfo=timezone.utc),
+            refresh=refresh,
         )
-        for _ in range(2)
+        for refresh in (False, False, True)
     ]
 
     # Then
-    assert results == [expected, expected]
+    assert results == [expected, expected, expected]
     assert statements.call_count == expected_statements
     assert [event["event"] for event in log.events] == (
-        ["connection.metric_event_stats_failed"] if expected is None else []
+        ["connection.metric_event_stats_failed"] * 2 if expected is None else []
     )
 
 

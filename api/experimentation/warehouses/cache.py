@@ -38,12 +38,15 @@ def cache_warehouse_read_unless_empty(
     warehouse_read: WarehouseEventNames | WarehouseEventStats | MetricEventStats,
     ttl_seconds: int,
 ) -> None:
-    """A read before the first event lands must not pin "no events" for the TTL."""
+    """A read before the first event lands must not pin "no events" for the TTL,
+    nor leave an earlier read or failure cached in its place."""
     if isinstance(warehouse_read, WarehouseEventNames):
         is_empty = not warehouse_read.events
     elif isinstance(warehouse_read, MetricEventStats):
         is_empty = not warehouse_read.totals.events
     else:
         is_empty = not warehouse_read.total_events_received
-    if not is_empty:
+    if is_empty:
+        cache.delete(cache_key)
+    else:
         cache.set(cache_key, warehouse_read, ttl_seconds)

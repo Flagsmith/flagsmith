@@ -502,7 +502,7 @@ def test_event_reads__unreachable__return_none_and_cache_failure(
     ["postgres_connection", "flagsmith_database_connection"],
     ids=["customer-postgres", "flagsmith-database"],
 )
-def test_get_metric_event_stats__seeded_events__returns_and_caches(
+def test_get_metric_event_stats__seeded_events__caches_until_refreshed(
     seeded_connection: WarehouseConnection,
     mocker: MockerFixture,
 ) -> None:
@@ -518,8 +518,9 @@ def test_get_metric_event_stats__seeded_events__returns_and_caches(
             event="purchase",
             window_start=_at(1, 0),
             window_end=_at(2, 0),
+            refresh=refresh,
         )
-        for _ in range(2)
+        for refresh in (False, False, True)
     ]
 
     # Then
@@ -531,11 +532,11 @@ def test_get_metric_event_stats__seeded_events__returns_and_caches(
         daily=[MetricEventDay(date(2026, 1, 1), 1, 1, 1, 0.0, None)],
         sdks=[MetricEventSDK(None, None, 1)],
     )
-    assert results == [expected, expected]
-    assert connect.call_count == 1
+    assert results == [expected, expected, expected]
+    assert connect.call_count == 2
 
 
-def test_get_metric_event_stats__unreachable__returns_none_and_caches_failure(
+def test_get_metric_event_stats__unreachable__caches_failure_until_refreshed(
     postgres_connection: WarehouseConnection,
     mocker: MockerFixture,
 ) -> None:
@@ -552,13 +553,14 @@ def test_get_metric_event_stats__unreachable__returns_none_and_caches_failure(
             event="purchase",
             window_start=WINDOW_START,
             window_end=WINDOW_END,
+            refresh=refresh,
         )
-        for _ in range(2)
+        for refresh in (False, False, True)
     ]
 
     # Then
-    assert results == [None, None]
-    assert connect.call_count == 1
+    assert results == [None, None, None]
+    assert connect.call_count == 2
 
 
 def test_get_exposure_buckets__naive_column_and_non_utc_role__buckets_in_utc(

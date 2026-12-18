@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 import typing
 from contextlib import contextmanager
 from typing import Any
@@ -109,6 +110,7 @@ def _background_query_runner() -> Iterator[QueryRunner]:
 
 @contextmanager
 def _budgeted_query_runner(budget_seconds: int) -> Iterator[QueryRunner]:
+    deadline = time.monotonic() + budget_seconds
     client = _get_clickhouse_client(send_receive_timeout=budget_seconds)
 
     def run_query(
@@ -123,7 +125,7 @@ def _budgeted_query_runner(budget_seconds: int) -> Iterator[QueryRunner]:
         return QueryResult(rows, [name for name, _type in columns])
 
     try:
-        yield budgeted_query_runner(run_query, budget_seconds)
+        yield budgeted_query_runner(run_query, deadline)
     finally:
         client.disconnect()
 

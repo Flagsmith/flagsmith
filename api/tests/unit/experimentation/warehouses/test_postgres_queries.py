@@ -327,6 +327,35 @@ def test_read_metric_event_stats__postgres__returns_totals_daily_and_sdks(
     )
 
 
+def test_read_metric_event_stats__no_matching_events__returns_zero_filled_stats(
+    events_table: None,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # Given
+    freezer.move_to("2026-01-03T18:00:00Z")
+
+    # When
+    stats = read_metric_event_stats(
+        _run_query,
+        POSTGRES_DIALECT,
+        environment_key=ENV,
+        event="never_sent",
+        window_start=_at(1, 0),
+        window_end=_at(3, 0),
+    )
+
+    # Then
+    assert stats == MetricEventStats(
+        as_of=datetime(2026, 1, 3, 18, tzinfo=timezone.utc),
+        totals=MetricEventTotals(0, 0, 0, None),
+        daily=[
+            MetricEventDay(date(2026, 1, 1), 0, 0, 0, 0.0, None),
+            MetricEventDay(date(2026, 1, 2), 0, 0, 0, 0.0, None),
+        ],
+        sdks=[],
+    )
+
+
 @pytest.mark.parametrize(
     "value, expected",
     [

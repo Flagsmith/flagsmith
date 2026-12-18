@@ -45,10 +45,8 @@ TimedQueryRunner = Callable[[str, dict[str, object], int], QueryResult]
 
 def budgeted_query_runner(
     run_query: TimedQueryRunner,
-    budget_seconds: int,
+    deadline: float,
 ) -> QueryRunner:
-    deadline = time.monotonic() + budget_seconds
-
     def run_within_budget(query: str, params: dict[str, object]) -> QueryResult:
         remaining = deadline - time.monotonic()
         if remaining <= 0:

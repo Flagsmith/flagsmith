@@ -1,3 +1,4 @@
+import time
 import typing
 from contextlib import contextmanager
 from functools import lru_cache
@@ -374,6 +375,7 @@ class ClickHouseWarehouse:
             return cached
         if cached == CUSTOMER_EVENT_UNAVAILABLE:
             return None
+        deadline = time.monotonic() + METRIC_EVENT_STATS_TIMEOUT_SECONDS
         try:
             with delivery_client(
                 connection,
@@ -384,7 +386,7 @@ class ClickHouseWarehouse:
                         lambda query, params, timeout_seconds: _customer_query_runner(
                             client, max_execution_time=timeout_seconds
                         )(query, params),
-                        METRIC_EVENT_STATS_TIMEOUT_SECONDS,
+                        deadline,
                     ),
                     CLICKHOUSE_DIALECT,
                     environment_key=environment_key,

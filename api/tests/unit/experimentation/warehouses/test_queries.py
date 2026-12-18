@@ -1,3 +1,4 @@
+import time
 from datetime import datetime, timezone
 from typing import Any, Literal
 from unittest.mock import MagicMock, call
@@ -321,7 +322,7 @@ def test_budgeted_query_runner__budget_left__passes_remaining_seconds(
 ) -> None:
     # Given
     run_query = mocker.Mock(return_value=QueryResult([], []))
-    run_within_budget = budgeted_query_runner(run_query, 15)
+    run_within_budget = budgeted_query_runner(run_query, time.monotonic() + 15)
     freezer.tick(elapsed_seconds)
 
     # When
@@ -337,7 +338,7 @@ def test_budgeted_query_runner__budget_spent__raises_timeout(
 ) -> None:
     # Given
     run_query = mocker.Mock()
-    run_within_budget = budgeted_query_runner(run_query, 15)
+    run_within_budget = budgeted_query_runner(run_query, time.monotonic() + 15)
     freezer.tick(15)
 
     # When / Then

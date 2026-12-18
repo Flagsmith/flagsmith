@@ -1,5 +1,6 @@
 import ipaddress
 import re
+import time
 import typing
 from contextlib import closing, contextmanager
 from typing import Any
@@ -531,14 +532,13 @@ class PostgresWarehouse:
             return cached
         if cached == CUSTOMER_EVENT_UNAVAILABLE:
             return None
+        deadline = time.monotonic() + METRIC_EVENT_STATS_TIMEOUT_SECONDS
         try:
             with read_cursor(
                 connection, statement_timeout=METRIC_EVENT_STATS_TIMEOUT_SECONDS
             ) as cursor:
                 stats = read_metric_event_stats(
-                    budgeted_query_runner(
-                        _timed_query_runner(cursor), METRIC_EVENT_STATS_TIMEOUT_SECONDS
-                    ),
+                    budgeted_query_runner(_timed_query_runner(cursor), deadline),
                     _get_connection_dialect(connection),
                     environment_key=environment_key,
                     event=event,

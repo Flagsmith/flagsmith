@@ -12,6 +12,7 @@ from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
 from rest_framework import status
 from rest_framework.test import APIClient
+from rest_framework.throttling import ScopedRateThrottle
 
 from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
@@ -32,6 +33,7 @@ from experimentation.models import (
     MetricDirection,
     WarehouseConnection,
 )
+from experimentation.views import MetricViewSet
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 
 if TYPE_CHECKING:
@@ -665,3 +667,25 @@ def test_metric_stats__warehouse_unreadable__returns_error_code(
     # Then
     assert response.status_code == expected_status
     assert response.json() == expected_body
+
+
+@pytest.mark.parametrize(
+    "action, expected_scope",
+    [("stats", "warehouse_connection_read"), ("list", None)],
+)
+def test_get_throttles__metric_action__scopes_only_stats(
+    action: str,
+    expected_scope: str | None,
+) -> None:
+    # Given
+    view = MetricViewSet()
+    view.action = action
+
+    # When
+    throttles = view.get_throttles()
+
+    # Then
+    assert any(isinstance(t, ScopedRateThrottle) for t in throttles) is (
+        expected_scope is not None
+    )
+    assert getattr(view, "throttle_scope", None) == expected_scope

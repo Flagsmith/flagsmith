@@ -792,6 +792,12 @@ class MetricViewSet(
     lookup_field = "id"
     lookup_url_kwarg = "pk"
 
+    def get_throttles(self) -> list[BaseThrottle]:
+        if self.action == "stats":
+            self.throttle_scope = "warehouse_connection_read"
+            return [*super().get_throttles(), ScopedRateThrottle()]
+        return super().get_throttles()
+
     def get_queryset(self) -> "QuerySet[Metric]":
         if getattr(self, "swagger_fake_view", False):
             return super().get_queryset().none()
