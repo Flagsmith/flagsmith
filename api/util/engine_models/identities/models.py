@@ -86,11 +86,7 @@ class IdentityModel(BaseModel):
         self.identity_traits = list(existing_traits.values())
         return self.identity_traits, traits_changed
 
-    def prune_features(self, valid_feature_names: typing.List[str]) -> None:
+    def prune_features(self, valid_feature_ids: typing.List[int]) -> None:
         self.identity_features = IdentityFeaturesList(
-            [
-                fs
-                for fs in self.identity_features
-                if fs.feature.name in valid_feature_names
-            ]
+            [fs for fs in self.identity_features if fs.feature.id in valid_feature_ids]
         )
