@@ -1,4 +1,4 @@
-import { FC, useState } from 'react'
+import { FC, useEffect, useState } from 'react'
 import { useHistory, useParams } from 'react-router-dom'
 import { useExperimentationEnabled } from 'common/hooks/useExperimentationEnabled'
 import {
@@ -69,12 +69,15 @@ const MetricDetailPage: FC = () => {
     { skip: !hasFeature },
   )
 
-  if (!isLoadingFeature && !hasFeature) {
-    history.replace(
-      `/project/${projectId}/environment/${environmentId}/features`,
-    )
-    return null
-  }
+  useEffect(() => {
+    if (!isLoadingFeature && !hasFeature) {
+      history.replace(
+        `/project/${projectId}/environment/${environmentId}/features`,
+      )
+    }
+  }, [isLoadingFeature, hasFeature, environmentId, projectId, history])
+
+  if (!isLoadingFeature && !hasFeature) return null
 
   if (isLoadingFeature || isLoading) {
     return (
@@ -173,6 +176,7 @@ const MetricDetailPage: FC = () => {
       <div className='d-flex justify-content-between align-items-center mb-3'>
         <InlinePillToggle
           onChange={(value) => {
+            if (value === `${days}`) return
             setRefresh(false)
             setDays(
               METRIC_STATS_DAYS_OPTIONS.find((d) => `${d}` === value) ??
