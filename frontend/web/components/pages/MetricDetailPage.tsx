@@ -14,6 +14,7 @@ import MetricDetailHeader from 'components/experiments/metric-detail/MetricDetai
 import MetricDetailCard from 'components/experiments/metric-detail/MetricDetailCard'
 import MetricStatCards from 'components/experiments/metric-detail/MetricStatCards'
 import MetricDailyEventsCard from 'components/experiments/metric-detail/MetricDailyEventsCard'
+import MetricUniqueIdentitiesCard from 'components/experiments/metric-detail/MetricUniqueIdentitiesCard'
 import MetricValueCard from 'components/experiments/metric-detail/MetricValueCard'
 import MetricExperimentsCard from 'components/experiments/metric-detail/MetricExperimentsCard'
 import MetricSdksCard from 'components/experiments/metric-detail/MetricSdksCard'
@@ -149,6 +150,13 @@ const MetricDetailPage: FC = () => {
           }
           totalEvents={stats.totals.events}
         />
+        {hasEvents && (
+          <MetricUniqueIdentitiesCard
+            daily={stats.daily}
+            days={days}
+            uniqueIdentities={stats.totals.unique_identities}
+          />
+        )}
         {valueSeries && hasEvents && (
           <MetricValueCard
             daily={stats.daily}
