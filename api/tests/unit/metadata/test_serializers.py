@@ -117,7 +117,9 @@ def test_metadata_model_field_serializer__various_content_types__validates_corre
     }
 
     # When
-    serializer = MetaDataModelFieldSerializer(data=data)
+    serializer = MetaDataModelFieldSerializer(
+        data=data, context={"organisation_id": a_metadata_field.organisation_id}
+    )
     result = serializer.is_valid()
 
     # Then
@@ -138,7 +140,9 @@ def test_metadata_model_field_serializer__empty_is_required_for__is_valid(
         "is_required_for": [],
     }
     # When
-    serializer = MetaDataModelFieldSerializer(data=data)
+    serializer = MetaDataModelFieldSerializer(
+        data=data, context={"organisation_id": a_metadata_field.organisation_id}
+    )
     result: bool = serializer.is_valid()
     # Then
     assert result is True
@@ -165,7 +169,9 @@ def test_metadata_model_field_serializer__invalid_content_type__returns_error(
     }
 
     # When
-    serializer = MetaDataModelFieldSerializer(data=data)
+    serializer = MetaDataModelFieldSerializer(
+        data=data, context={"organisation_id": a_metadata_field.organisation_id}
+    )
     result = serializer.is_valid()
 
     # Then

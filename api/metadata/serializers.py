@@ -17,6 +17,7 @@ from projects.models import Project
 from util.drf_writable_nested.serializers import (
     DeleteBeforeUpdateWritableNestedModelSerializer,
 )
+from util.serializer_fields import ScopedPrimaryKeyRelatedField
 
 
 class MetadataFieldQuerySerializer(serializers.Serializer):  # type: ignore[type-arg]
@@ -121,6 +122,11 @@ class MetadataFieldSerializer(serializers.ModelSerializer):  # type: ignore[type
 
 
 class MetaDataModelFieldSerializer(DeleteBeforeUpdateWritableNestedModelSerializer):
+    field = ScopedPrimaryKeyRelatedField(
+        queryset=MetadataField.objects.all(),
+        scope_field="organisation_id",
+        scope_context_key="organisation_id",
+    )
     is_required_for = MetadataModelFieldRequirementSerializer(many=True, required=False)
 
     class Meta:
