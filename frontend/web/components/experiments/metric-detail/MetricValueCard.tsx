@@ -26,6 +26,7 @@ const MetricValueCard: FC<MetricValueCardProps> = ({ daily, valueSeries }) => {
             colour: buildChartColorMap([valueSeries.key])[valueSeries.key],
             key: valueSeries.key,
             label: valueSeries.label,
+            showDots: true,
             summable: false,
           },
         ]}

@@ -12,6 +12,7 @@ export type ChartSeries = {
   label?: string
   colour: string
   dashed?: boolean
+  showDots?: boolean
   /** False where adding this to the others means nothing, as for a running total. */
   summable?: boolean
 }

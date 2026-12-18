@@ -123,7 +123,7 @@ const LineChart: FC<LineChartProps> = ({
             stroke={line.colour}
             strokeWidth={2}
             strokeDasharray={line.dashed ? '6 6' : undefined}
-            dot={false}
+            dot={line.showDots ? { fill: line.colour, r: 3 } : false}
             // Recharts' default, pinned: a gap in a series must stay a gap.
             connectNulls={false}
             animationBegin={index * 80}
