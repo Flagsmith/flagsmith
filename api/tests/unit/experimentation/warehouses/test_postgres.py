@@ -1,17 +1,22 @@
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any
 
 import psycopg2
 import pytest
+from freezegun import freeze_time
 from psycopg2 import sql
 from psycopg2.extensions import cursor as PgCursor
 from pytest_mock import MockerFixture
 from rest_framework import serializers
 
 from experimentation.dataclasses import (
+    MetricEventDay,
+    MetricEventSDK,
+    MetricEventStats,
+    MetricEventTotals,
     MetricSpec,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -485,6 +490,71 @@ def test_event_reads__unreachable__return_none_and_cache_failure(
 
     # When
     results = [read(postgres_connection, ENV), read(postgres_connection, ENV)]
+
+    # Then
+    assert results == [None, None]
+    assert connect.call_count == 1
+
+
+@freeze_time("2026-01-02T10:00:00Z")
+@pytest.mark.parametrize(
+    "connection_fixture",
+    ["postgres_connection", "flagsmith_database_connection"],
+    ids=["customer-postgres", "flagsmith-database"],
+)
+def test_get_metric_event_stats__seeded_events__returns_and_caches(
+    seeded_connection: WarehouseConnection,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    connect = mocker.spy(psycopg2, "connect")
+    warehouse = PostgresWarehouse()
+
+    # When
+    results = [
+        warehouse.get_metric_event_stats(
+            seeded_connection,
+            environment_key=ENV,
+            event="purchase",
+            window_start=_at(1, 0),
+            window_end=_at(2, 0),
+        )
+        for _ in range(2)
+    ]
+
+    # Then
+    expected = MetricEventStats(
+        as_of=_at(2, 10),
+        totals=MetricEventTotals(
+            events=1, identified_events=1, unique_identities=1, last_event_at=_at(1, 12)
+        ),
+        daily=[MetricEventDay(date(2026, 1, 1), 1, 1, 1, 0.0, None)],
+        sdks=[MetricEventSDK(None, None, 1)],
+    )
+    assert results == [expected, expected]
+    assert connect.call_count == 1
+
+
+def test_get_metric_event_stats__unreachable__returns_none_and_caches_failure(
+    postgres_connection: WarehouseConnection,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    _override_config(postgres_connection, port=1)
+    connect = mocker.spy(psycopg2, "connect")
+    warehouse = PostgresWarehouse()
+
+    # When
+    results = [
+        warehouse.get_metric_event_stats(
+            postgres_connection,
+            environment_key=ENV,
+            event="purchase",
+            window_start=WINDOW_START,
+            window_end=WINDOW_END,
+        )
+        for _ in range(2)
+    ]
 
     # Then
     assert results == [None, None]

@@ -1,11 +1,15 @@
 import typing
 from collections.abc import Callable
-from datetime import timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, NamedTuple
 
 from experimentation.dataclasses import (
     ConversionBucket,
     ExposureBucket,
+    MetricEventDay,
+    MetricEventSDK,
+    MetricEventStats,
+    MetricEventTotals,
     ResultsAggregates,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -15,11 +19,13 @@ from experimentation.results_query import (
     exposure_window_params,
     exposures_cte,
 )
-from experimentation.warehouses.constants import EVENT_NAMES_LIMIT
+from experimentation.warehouses.constants import (
+    EVENT_NAMES_LIMIT,
+    METRIC_EVENT_SDKS_LIMIT,
+)
 
 if typing.TYPE_CHECKING:
     from collections.abc import Sequence
-    from datetime import datetime
 
     from experimentation.dataclasses import MetricSpec
     from experimentation.types import ExposureGranularity
@@ -76,6 +82,155 @@ def build_event_stats(rows: "Sequence[Sequence[Any]]") -> WarehouseEventStats:
         unique_events_count=int(unique),
         # ClickHouse answers max() over no rows with the epoch, not NULL.
         last_event_at=last_event_at if total else None,
+    )
+
+
+_IDENTIFIED = "identifier != ''"
+
+
+def _as_utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
+def _metric_event_window_source(dialect: "Dialect") -> str:
+    return (
+        f"FROM {dialect.events_table_name} "
+        f"WHERE environment_key = {dialect.param('environment_key')} "
+        f"AND event = {dialect.param('event')} "
+        f"AND timestamp >= {dialect.param('window_start')} "
+        f"AND timestamp < {dialect.param('window_end')}"
+    )
+
+
+def _metric_event_counts(dialect: "Dialect") -> str:
+    return (
+        f"{dialect.count_all()} AS total, "
+        f"{dialect.count_if(_IDENTIFIED)} AS identified, "
+        f"{dialect.count_distinct(f'CASE WHEN {_IDENTIFIED} THEN identifier END')} "
+        "AS unique_identities"
+    )
+
+
+def metric_event_totals_query(dialect: "Dialect") -> str:
+    return (
+        f"SELECT {_metric_event_counts(dialect)}, "
+        f"{dialect.max_utc('timestamp')} AS last_event_at "
+        f"{_metric_event_window_source(dialect)}"
+    )
+
+
+def metric_event_daily_query(dialect: "Dialect") -> str:
+    value = dialect.float_or_null("value")
+    return (
+        f"SELECT {dialect.time_bucket('timestamp', 'day')} AS bucket, "
+        f"{_metric_event_counts(dialect)}, "
+        f"sum({value}) AS value_sum, count({value}) AS value_count "
+        f"{_metric_event_window_source(dialect)} "
+        "GROUP BY bucket ORDER BY bucket"
+    )
+
+
+def metric_event_sdks_query(dialect: "Dialect") -> str:
+    return (
+        f"SELECT sdk_language, sdk_version, {dialect.count_all()} AS total "
+        f"{_metric_event_window_source(dialect)} "
+        "GROUP BY sdk_language, sdk_version "
+        f"ORDER BY total DESC, sdk_language, sdk_version LIMIT {dialect.param('limit')}"
+    )
+
+
+def build_metric_event_stats(
+    *,
+    totals_rows: "Sequence[Sequence[Any]]",
+    daily_rows: "Sequence[Sequence[Any]]",
+    sdk_rows: "Sequence[Sequence[Any]]",
+    window_start: datetime,
+    window_end: datetime,
+    as_of: datetime,
+) -> MetricEventStats:
+    total, identified, unique_identities, last_event_at = (
+        totals_rows[0] if totals_rows else (0, 0, 0, None)
+    )
+    days_by_date = {
+        _as_utc(bucket).date(): MetricEventDay(
+            day=_as_utc(bucket).date(),
+            events=int(day_total),
+            identified_events=int(day_identified),
+            unique_identities=int(day_unique_identities),
+            value_sum=float(value_sum or 0),
+            value_mean=float(value_sum) / int(value_count) if value_count else None,
+        )
+        for (
+            bucket,
+            day_total,
+            day_identified,
+            day_unique_identities,
+            value_sum,
+            value_count,
+        ) in daily_rows
+    }
+    window_days: list[date] = [
+        window_start.date() + timedelta(days=offset)
+        for offset in range((window_end - window_start).days)
+    ]
+    return MetricEventStats(
+        as_of=as_of,
+        totals=MetricEventTotals(
+            events=int(total),
+            identified_events=int(identified),
+            unique_identities=int(unique_identities),
+            last_event_at=_as_utc(last_event_at) if total and last_event_at else None,
+        ),
+        daily=[
+            days_by_date.get(day)
+            or MetricEventDay(
+                day=day,
+                events=0,
+                identified_events=0,
+                unique_identities=0,
+                value_sum=0.0,
+                value_mean=None,
+            )
+            for day in window_days
+        ],
+        sdks=[
+            MetricEventSDK(
+                sdk_language=sdk_language,
+                sdk_version=sdk_version,
+                events=int(sdk_total),
+            )
+            for sdk_language, sdk_version, sdk_total in sdk_rows
+        ],
+    )
+
+
+def read_metric_event_stats(
+    run_query: QueryRunner,
+    dialect: "Dialect",
+    *,
+    environment_key: str,
+    event: str,
+    window_start: datetime,
+    window_end: datetime,
+) -> MetricEventStats:
+    as_of = datetime.now(timezone.utc)
+    params: dict[str, object] = {
+        "environment_key": environment_key,
+        "event": event,
+        "window_start": window_start,
+        "window_end": window_end,
+        "limit": METRIC_EVENT_SDKS_LIMIT,
+    }
+    totals_rows, _columns = run_query(metric_event_totals_query(dialect), params)
+    daily_rows, _columns = run_query(metric_event_daily_query(dialect), params)
+    sdk_rows, _columns = run_query(metric_event_sdks_query(dialect), params)
+    return build_metric_event_stats(
+        totals_rows=totals_rows,
+        daily_rows=daily_rows,
+        sdk_rows=sdk_rows,
+        window_start=window_start,
+        window_end=window_end,
+        as_of=as_of,
     )
 
 

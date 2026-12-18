@@ -14,11 +14,19 @@ from rest_framework import serializers
 from experimentation.constants import EXPOSURE_EVENT_NAME
 from experimentation.dataclasses import (
     DailyExposedIdentifiers,
+    MetricEventStats,
     WarehouseEventNames,
     WarehouseEventStats,
 )
-from experimentation.warehouses.cache import cache_warehouse_read_unless_empty
-from experimentation.warehouses.constants import EVENT_NAMES_CACHE_SECONDS
+from experimentation.warehouses.cache import (
+    cache_warehouse_read_unless_empty,
+    customer_cache_key,
+)
+from experimentation.warehouses.constants import (
+    EVENT_NAMES_CACHE_SECONDS,
+    METRIC_EVENT_STATS_CACHE_SECONDS,
+    METRIC_EVENT_STATS_TIMEOUT_SECONDS,
+)
 from experimentation.warehouses.dialect import CLICKHOUSE_DIALECT
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from experimentation.warehouses.queries import (
@@ -30,6 +38,7 @@ from experimentation.warehouses.queries import (
     event_names_query_params,
     event_stats_query,
     read_exposure_buckets,
+    read_metric_event_stats,
     read_results_aggregates,
 )
 
@@ -82,10 +91,10 @@ def get_warehouse_event_stats(environment_key: str) -> WarehouseEventStats:
 
 
 @contextmanager
-def _background_query_runner() -> Iterator[QueryRunner]:
-    client = _get_clickhouse_client(
-        send_receive_timeout=CLICKHOUSE_BACKGROUND_QUERY_TIMEOUT_SECONDS,
-    )
+def _query_runner(
+    send_receive_timeout: int = CLICKHOUSE_BACKGROUND_QUERY_TIMEOUT_SECONDS,
+) -> Iterator[QueryRunner]:
+    client = _get_clickhouse_client(send_receive_timeout=send_receive_timeout)
 
     def run_query(query: str, params: dict[str, object]) -> QueryResult:
         rows, columns = client.execute(query, params, with_column_types=True)
@@ -105,7 +114,7 @@ def get_exposure_buckets(
     window_end: datetime,
     granularity: ExposureGranularity,
 ) -> list[ExposureBucket]:
-    with _background_query_runner() as run_query:
+    with _query_runner() as run_query:
         return read_exposure_buckets(
             run_query,
             CLICKHOUSE_DIALECT,
@@ -126,7 +135,7 @@ def get_results_aggregates(
     specs: Sequence[MetricSpec],
     granularity: ExposureGranularity,
 ) -> ResultsAggregates:
-    with _background_query_runner() as run_query:
+    with _query_runner() as run_query:
         return read_results_aggregates(
             run_query,
             CLICKHOUSE_DIALECT,
@@ -181,7 +190,7 @@ def get_daily_exposed_identifiers(
     window_end: datetime,
 ) -> list[DailyExposedIdentifiers]:
     """Read exposed identifiers per environment and UTC day in the window."""
-    with _background_query_runner() as run_query:
+    with _query_runner() as run_query:
         rows, _columns = run_query(
             _DAILY_EXPOSED_IDENTIFIERS_QUERY,
             {
@@ -268,6 +277,50 @@ class FlagsmithWarehouse:
             return get_warehouse_event_stats(environment_key)
         except Exception:
             return None
+
+    def get_metric_event_stats(
+        self,
+        connection: WarehouseConnection,
+        *,
+        environment_key: str,
+        event: str,
+        window_start: datetime,
+        window_end: datetime,
+    ) -> MetricEventStats | None:
+        if not settings.EXPERIMENTATION_CLICKHOUSE_URL:
+            return None
+        cache_key = customer_cache_key(
+            "metric_event_stats",
+            connection,
+            environment_key,
+            event,
+            window_start.isoformat(),
+            window_end.isoformat(),
+        )
+        cached = cache.get(cache_key)
+        if isinstance(cached, MetricEventStats):
+            return cached
+        try:
+            with _query_runner(METRIC_EVENT_STATS_TIMEOUT_SECONDS) as run_query:
+                stats = read_metric_event_stats(
+                    run_query,
+                    CLICKHOUSE_DIALECT,
+                    environment_key=environment_key,
+                    event=event,
+                    window_start=window_start,
+                    window_end=window_end,
+                )
+        except Exception:
+            logger.warning(
+                "connection.metric_event_stats_failed",
+                environment__key=environment_key,
+                exc_info=True,
+            )
+            return None
+        cache_warehouse_read_unless_empty(
+            cache_key, stats, METRIC_EVENT_STATS_CACHE_SECONDS
+        )
+        return stats
 
     def get_exposure_buckets(
         self,

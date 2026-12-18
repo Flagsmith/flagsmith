@@ -9,6 +9,7 @@ from core.dataclasses import AuthorData
 from environments.models import Environment
 from experimentation.constants import (
     MAX_AUDIENCE_SEGMENTS,
+    METRIC_STATS_DAYS_CHOICES,
     WAREHOUSE_CONNECTION_NAME_MAX_LENGTH,
 )
 from experimentation.dataclasses import (
@@ -505,6 +506,41 @@ class ExperimentQueryParamSerializer(serializers.Serializer):  # type: ignore[ty
         child=serializers.ChoiceField(choices=ExperimentStatus.choices),
         required=False,
     )
+
+
+class MetricStatsQueryParamSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    days = serializers.ChoiceField(choices=METRIC_STATS_DAYS_CHOICES, default=30)
+
+
+class MetricEventTotalsSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    events = serializers.IntegerField()
+    identified_events = serializers.IntegerField()
+    unique_identities = serializers.IntegerField()
+    last_event_at = serializers.DateTimeField(allow_null=True)
+
+
+class MetricEventDaySerializer(serializers.Serializer):  # type: ignore[type-arg]
+    day = serializers.DateField()
+    events = serializers.IntegerField()
+    identified_events = serializers.IntegerField()
+    unique_identities = serializers.IntegerField()
+    value_sum = serializers.FloatField()
+    value_mean = serializers.FloatField(allow_null=True)
+
+
+class MetricEventSDKSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    sdk_language = serializers.CharField(allow_null=True)
+    sdk_version = serializers.CharField(allow_null=True)
+    events = serializers.IntegerField()
+
+
+class MetricStatsSerializer(serializers.Serializer):  # type: ignore[type-arg]
+    window_start = serializers.DateField()
+    window_end = serializers.DateField()
+    as_of = serializers.DateTimeField()
+    totals = MetricEventTotalsSerializer()
+    daily = MetricEventDaySerializer(many=True)
+    sdks = MetricEventSDKSerializer(many=True)
 
 
 class ExperimentListSerializer(ExperimentSerializer):

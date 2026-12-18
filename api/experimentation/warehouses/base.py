@@ -14,6 +14,7 @@ if typing.TYPE_CHECKING:
 
     from experimentation.dataclasses import (
         ExposureBucket,
+        MetricEventStats,
         MetricSpec,
         ResultsAggregates,
         WarehouseEventNames,
@@ -59,6 +60,18 @@ class Warehouse(Protocol):
         environment_key: str,
     ) -> WarehouseEventStats | None:
         """Event counts received, or None when unreachable."""
+
+    def get_metric_event_stats(
+        self,
+        connection: WarehouseConnection,
+        *,
+        environment_key: str,
+        event: str,
+        window_start: datetime,
+        window_end: datetime,
+    ) -> MetricEventStats | None:
+        """Daily counts, values and SDKs of one event in the window, or None
+        when unreachable."""
 
     def get_exposure_buckets(
         self,

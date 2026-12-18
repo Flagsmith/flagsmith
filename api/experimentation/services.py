@@ -41,6 +41,7 @@ from experimentation.dataclasses import (
     ExposuresSummary,
     ExposuresTimeseries,
     ExposuresTimeseriesPoint,
+    MetricEventStats,
     MetricResult,
     MetricSpec,
     ResultsAggregates,
@@ -239,6 +240,30 @@ def get_warehouse_event_names(
 ) -> WarehouseEventNames | None:
     return get_warehouse(connection.warehouse_type).get_event_names(
         connection, environment_key
+    )
+
+
+def get_metric_stats_window(days: int) -> tuple[datetime, datetime]:
+    window_end = datetime.combine(
+        timezone.now().date() + timedelta(days=1), time(), tzinfo=dt_timezone.utc
+    )
+    return window_end - timedelta(days=days), window_end
+
+
+def get_metric_event_stats(
+    connection: WarehouseConnection,
+    metric: Metric,
+    *,
+    environment_key: str,
+    window_start: datetime,
+    window_end: datetime,
+) -> MetricEventStats | None:
+    return get_warehouse(connection.warehouse_type).get_metric_event_stats(
+        connection,
+        environment_key=environment_key,
+        event=metric.definition["event"],
+        window_start=window_start,
+        window_end=window_end,
     )
 
 

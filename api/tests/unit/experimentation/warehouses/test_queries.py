@@ -28,6 +28,38 @@ EVENT_STATS_SQL = (
     "FROM events WHERE environment_key = %(environment_key)s"
 )
 
+METRIC_EVENT_WINDOW_SQL = (
+    "FROM events WHERE environment_key = %(environment_key)s "
+    "AND event = %(event)s AND timestamp >= %(window_start)s "
+    "AND timestamp < %(window_end)s"
+)
+METRIC_EVENT_COUNTS_SQL = (
+    "count() AS total, countIf(identifier != '') AS identified, "
+    "uniqExact(CASE WHEN identifier != '' THEN identifier END) AS unique_identities"
+)
+METRIC_EVENT_TOTALS_SQL = (
+    f"SELECT {METRIC_EVENT_COUNTS_SQL}, "
+    f"toTimeZone(max(timestamp), 'UTC') AS last_event_at {METRIC_EVENT_WINDOW_SQL}"
+)
+METRIC_EVENT_DAILY_SQL = (
+    f"SELECT toStartOfDay(timestamp, 'UTC') AS bucket, {METRIC_EVENT_COUNTS_SQL}, "
+    "sum(toFloat64OrNull(value)) AS value_sum, "
+    "count(toFloat64OrNull(value)) AS value_count "
+    f"{METRIC_EVENT_WINDOW_SQL} GROUP BY bucket ORDER BY bucket"
+)
+METRIC_EVENT_SDKS_SQL = (
+    f"SELECT sdk_language, sdk_version, count() AS total {METRIC_EVENT_WINDOW_SQL} "
+    "GROUP BY sdk_language, sdk_version "
+    "ORDER BY total DESC, sdk_language, sdk_version LIMIT %(limit)s"
+)
+METRIC_EVENT_PARAMS: dict[str, object] = {
+    "environment_key": "env-key",
+    "event": "purchase",
+    "window_start": WINDOW_START,
+    "window_end": WINDOW_END,
+    "limit": 5,
+}
+
 EXPOSURES_CTE_SQL = """
 WITH exposures AS (
     SELECT
@@ -245,6 +277,34 @@ def test_get_event_stats__any_provider__sends_expected_sql(
     # Then
     assert run.call_args_list == [
         _lookup_call(provider, EVENT_STATS_SQL, {"environment_key": "env-key"})
+    ]
+
+
+def test_get_metric_event_stats__any_provider__sends_expected_sql(
+    provider: Provider,
+    target: tuple[Warehouse, WarehouseConnection, MagicMock],
+    reset_cache: None,
+) -> None:
+    # Given
+    warehouse, connection, run = target
+
+    # When
+    warehouse.get_metric_event_stats(
+        connection,
+        environment_key="env-key",
+        event="purchase",
+        window_start=WINDOW_START,
+        window_end=WINDOW_END,
+    )
+
+    # Then
+    assert run.call_args_list == [
+        _read_call(provider, sql, METRIC_EVENT_PARAMS)
+        for sql in (
+            METRIC_EVENT_TOTALS_SQL,
+            METRIC_EVENT_DAILY_SQL,
+            METRIC_EVENT_SDKS_SQL,
+        )
     ]
 
 

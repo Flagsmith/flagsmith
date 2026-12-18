@@ -14,6 +14,7 @@ from rest_framework import serializers
 
 from experimentation.dataclasses import (
     ExposureBucket,
+    MetricEventStats,
     ResultsAggregates,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -34,10 +35,13 @@ from experimentation.warehouses.constants import (
     BACKGROUND_QUERY_TIMEOUT_SECONDS,
     CUSTOMER_EVENT_NAMES_FAILURE_CACHE_SECONDS,
     CUSTOMER_EVENT_STATS_CACHE_SECONDS,
+    CUSTOMER_METRIC_EVENT_STATS_FAILURE_CACHE_SECONDS,
     EVENT_NAMES_CACHE_SECONDS,
     EVENT_NAMES_TIMEOUT_SECONDS,
     FLAGSMITH_DATABASE_SOURCE,
     FLAGSMITH_DATABASE_UNAVAILABLE_DETAIL,
+    METRIC_EVENT_STATS_CACHE_SECONDS,
+    METRIC_EVENT_STATS_TIMEOUT_SECONDS,
     MISSING_EVENTS_TABLE_DETAIL,
     PERMISSION_DENIED_DETAIL,
     QUERY_TIMEOUT_DETAIL,
@@ -60,6 +64,7 @@ from experimentation.warehouses.queries import (
     event_names_query_params,
     event_stats_query,
     read_exposure_buckets,
+    read_metric_event_stats,
     read_results_aggregates,
 )
 
@@ -488,6 +493,57 @@ class PostgresWarehouse:
             return None
         cache_warehouse_read_unless_empty(
             cache_key, stats, CUSTOMER_EVENT_STATS_CACHE_SECONDS
+        )
+        return stats
+
+    def get_metric_event_stats(
+        self,
+        connection: "WarehouseConnection",
+        *,
+        environment_key: str,
+        event: str,
+        window_start: "datetime",
+        window_end: "datetime",
+    ) -> MetricEventStats | None:
+        cache_key = customer_cache_key(
+            "metric_event_stats",
+            connection,
+            environment_key,
+            event,
+            window_start.isoformat(),
+            window_end.isoformat(),
+        )
+        cached = cache.get(cache_key)
+        if isinstance(cached, MetricEventStats):
+            return cached
+        if cached == CUSTOMER_EVENT_UNAVAILABLE:
+            return None
+        try:
+            with read_cursor(
+                connection, statement_timeout=METRIC_EVENT_STATS_TIMEOUT_SECONDS
+            ) as cursor:
+                stats = read_metric_event_stats(
+                    _query_runner(cursor),
+                    _get_connection_dialect(connection),
+                    environment_key=environment_key,
+                    event=event,
+                    window_start=window_start,
+                    window_end=window_end,
+                )
+        except Exception:
+            cache.set(
+                cache_key,
+                CUSTOMER_EVENT_UNAVAILABLE,
+                CUSTOMER_METRIC_EVENT_STATS_FAILURE_CACHE_SECONDS,
+            )
+            logger.warning(
+                "connection.metric_event_stats_failed",
+                environment__id=connection.environment_id,
+                exc_info=True,
+            )
+            return None
+        cache_warehouse_read_unless_empty(
+            cache_key, stats, METRIC_EVENT_STATS_CACHE_SECONDS
         )
         return stats
 
