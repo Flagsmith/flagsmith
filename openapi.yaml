@@ -24276,6 +24276,9 @@ components:
         api_limit_grace_period_used:
           type: boolean
           readOnly: true
+        api_limit_access_blocked:
+          type: boolean
+          readOnly: true
         overage_billing_eligible:
           type: boolean
           readOnly: true
@@ -26277,6 +26280,9 @@ components:
           type: boolean
           readOnly: true
         api_limit_grace_period_used:
+          type: boolean
+          readOnly: true
+        api_limit_access_blocked:
           type: boolean
           readOnly: true
         overage_billing_eligible:
