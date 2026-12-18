@@ -32,7 +32,6 @@ export default {
     }
 
     if (!isExternal) {
-      // Attributes the API's log events to this browser's Amplitude identity
       const baggage = getAmplitudeBaggage()
       if (baggage) {
         options.headers.baggage = baggage
