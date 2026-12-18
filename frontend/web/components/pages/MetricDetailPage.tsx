@@ -41,6 +41,7 @@ const MetricDetailPage: FC = () => {
   const history = useHistory()
   const numericId = Number(metricId)
   const [days, setDays] = useState<MetricStatsDays>(DEFAULT_METRIC_STATS_DAYS)
+  const [refresh, setRefresh] = useState(false)
   const { enabled: hasFeature, isLoading: isLoadingFeature } =
     useExperimentationEnabled()
 
@@ -59,7 +60,12 @@ const MetricDetailPage: FC = () => {
     isFetching: isFetchingStats,
     refetch: refetchStats,
   } = useGetMetricStatsQuery(
-    { days, environmentId, metricId: numericId },
+    {
+      days,
+      environmentId,
+      metricId: numericId,
+      refresh: refresh || undefined,
+    },
     { skip: !hasFeature },
   )
 
@@ -95,6 +101,14 @@ const MetricDetailPage: FC = () => {
   const hasEvents = !!stats && stats.totals.events > 0
   const hasExperiments = metric.experiments.length > 0
 
+  const handleRetry = () => {
+    if (refresh) {
+      refetchStats()
+    } else {
+      setRefresh(true)
+    }
+  }
+
   const renderStats = () => {
     if (isFetchingStats && !stats) {
       return <MetricStatsSkeleton />
@@ -104,7 +118,7 @@ const MetricDetailPage: FC = () => {
         <ContentCard className='mb-4'>
           <MetricStatsError
             code={getMetricStatsErrorCode(statsError)}
-            onRetry={refetchStats}
+            onRetry={handleRetry}
             settingsUrl={settingsUrl}
           />
         </ContentCard>
@@ -158,12 +172,13 @@ const MetricDetailPage: FC = () => {
       />
       <div className='d-flex justify-content-between align-items-center mb-3'>
         <InlinePillToggle
-          onChange={(value) =>
+          onChange={(value) => {
+            setRefresh(false)
             setDays(
               METRIC_STATS_DAYS_OPTIONS.find((d) => `${d}` === value) ??
                 DEFAULT_METRIC_STATS_DAYS,
             )
-          }
+          }}
           options={METRIC_STATS_DAYS_OPTIONS.map((d) => ({
             label: `${d}d`,
             value: `${d}`,

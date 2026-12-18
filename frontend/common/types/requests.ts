@@ -1280,6 +1280,7 @@ export type Req = {
     environmentId: string
     metricId: number
     days: MetricStatsDays
+    refresh?: boolean
   }
   createMetric: {
     environmentId: string

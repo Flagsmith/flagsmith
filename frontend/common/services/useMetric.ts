@@ -38,9 +38,9 @@ export const metricService = service
         providesTags: (_res, _err, { metricId }) => [
           { id: metricId, type: 'Metric' },
         ],
-        query: ({ days, environmentId, metricId }) => ({
+        query: ({ days, environmentId, metricId, refresh }) => ({
           url: `environments/${environmentId}/experiment-metrics/${metricId}/stats/?${Utils.toParam(
-            { days },
+            { days, refresh },
           )}`,
         }),
       }),
