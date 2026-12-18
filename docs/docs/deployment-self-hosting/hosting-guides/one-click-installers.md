@@ -1,6 +1,6 @@
 ---
 title: "One-Click Installers"
-description: "A dedicated page for the Deploy to options (DigitalOcean, Render, Railway) and guides for Fly.io and Caprover."
+description: "A dedicated page for the Deploy to options (DigitalOcean, Render, Railway, Weeny Cloud) and guides for Fly.io and Caprover."
 sidebar_position: 4
 ---
 
@@ -17,6 +17,10 @@ This guide provides instructions for deploying Flagsmith using one-click install
 ## Deploy on Railway
 
 [![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/36mGw8?referralCode=DGxv1S)
+
+## Deploy on Weeny Cloud
+
+[![Deploy on Weeny Cloud](/img/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/flagsmith)
 
 ## Deploy to Fly.io
 
