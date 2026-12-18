@@ -3,20 +3,14 @@ import {
   buildDailyEventsChartData,
   buildUniqueIdentitiesChartData,
   buildValueChartData,
-  formatEventsPerIdentity,
   formatLastEvent,
   formatSharePct,
-  getEventsPerIdentity,
   getMetricStatsErrorCode,
   getPageItems,
   getSdkShares,
   getValueSeries,
 } from 'components/experiments/metric-detail/derive'
-import {
-  MetricAggregation,
-  MetricStatsDay,
-  MetricStatsTotals,
-} from 'common/types/responses'
+import { MetricAggregation, MetricStatsDay } from 'common/types/responses'
 
 const day = (over: Partial<MetricStatsDay> = {}): MetricStatsDay => ({
   day: '2026-11-19',
@@ -25,14 +19,6 @@ const day = (over: Partial<MetricStatsDay> = {}): MetricStatsDay => ({
   unique_identities: 0,
   value_mean: null,
   value_sum: 0,
-  ...over,
-})
-
-const totals = (over: Partial<MetricStatsTotals> = {}): MetricStatsTotals => ({
-  events: 0,
-  identified_events: 0,
-  last_event_at: null,
-  unique_identities: 0,
   ...over,
 })
 
@@ -78,24 +64,6 @@ describe('buildValueChartData', () => {
       { day: '19 Nov', value_mean: 40.36 },
       { day: '20 Nov', value_mean: null },
     ])
-  })
-})
-
-describe('getEventsPerIdentity', () => {
-  it.each([
-    [
-      totals({ identified_events: 42427, unique_identities: 9874 }),
-      42427 / 9874,
-    ],
-    [totals({ identified_events: 0, unique_identities: 0 }), null],
-  ])('%j → %s', (input, expected) => {
-    expect(getEventsPerIdentity(input)).toBe(expected)
-  })
-})
-
-describe('formatEventsPerIdentity', () => {
-  it('rounds to one decimal place', () => {
-    expect(formatEventsPerIdentity(42427 / 9874)).toBe('4.3')
   })
 })
 

@@ -10,7 +10,7 @@ const MetricStatsSkeleton: FC = () => (
     <div className='row g-3 mb-4'>
       {STAT_LABELS.map((label) => (
         <div className='col-md-4' key={label}>
-          <StatCard label={label} loading />
+          <StatCard className='h-100' label={label} loading />
         </div>
       ))}
     </div>

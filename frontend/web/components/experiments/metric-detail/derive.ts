@@ -6,7 +6,6 @@ import {
   MetricStatsDays,
   MetricStatsErrorCode,
   MetricStatsSdk,
-  MetricStatsTotals,
 } from 'common/types/responses'
 import { RequestError } from 'common/utils/requestError'
 
@@ -80,16 +79,6 @@ export const buildValueChartData = (
   key: ValueSeriesKey,
 ): ChartDataPoint[] =>
   daily.map((d) => ({ day: formatStatsDay(d.day), [key]: d[key] }))
-
-export const getEventsPerIdentity = (
-  totals: MetricStatsTotals,
-): number | null =>
-  totals.unique_identities > 0
-    ? totals.identified_events / totals.unique_identities
-    : null
-
-export const formatEventsPerIdentity = (value: number): string =>
-  value.toLocaleString(undefined, { maximumFractionDigits: 1 })
 
 export const formatLastEvent = (lastEventAt: string | null): string =>
   lastEventAt ? moment(lastEventAt).fromNow() : '—'
