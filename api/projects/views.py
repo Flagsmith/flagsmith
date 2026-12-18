@@ -234,10 +234,12 @@ class BaseProjectPermissionsViewSet(viewsets.ModelViewSet):  # type: ignore[type
         return self.model_class.objects.filter(project__pk=self.kwargs["project_pk"])  # type: ignore[attr-defined]
 
     def perform_create(self, serializer):  # type: ignore[no-untyped-def]
-        serializer.save(project_id=self.kwargs["project_pk"])
+        project = get_object_or_404(Project, pk=self.kwargs["project_pk"])
+        serializer.save(project=project)
 
     def perform_update(self, serializer):  # type: ignore[no-untyped-def]
-        serializer.save(project_id=self.kwargs["project_pk"])
+        project = get_object_or_404(Project, pk=self.kwargs["project_pk"])
+        serializer.save(project=project)
 
 
 class UserProjectPermissionsViewSet(BaseProjectPermissionsViewSet):
@@ -266,7 +268,12 @@ class UserPermissionGroupProjectPermissionsViewSet(BaseProjectPermissionsViewSet
 def get_user_project_permissions(request, **kwargs):  # type: ignore[no-untyped-def]
     user_id = kwargs["user_pk"]
     project = get_object_or_404(Project, pk=kwargs["project_pk"])
-    user = get_object_or_404(FFAdminUser, pk=user_id)
+    user = get_object_or_404(
+        FFAdminUser,
+        pk=user_id,
+        userorganisation__organisation_id=project.organisation_id,
+        userorganisation__is_active=True,
+    )
 
     permission_data = get_project_permission_data(project, user=user)
     # TODO: expose `user` and `groups` attributes from user_permissions_data

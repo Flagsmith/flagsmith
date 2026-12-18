@@ -332,12 +332,14 @@ def test_list_user_permissions__admin_client__returns_permissions(
     assert len(response.json()) == 1
 
 
-def test_create_user_permission__valid_data__returns_201_and_creates_permission(
+def test_create_user_permission__member_of_multiple_organisations__creates_permission(
     staff_user: FFAdminUser,
     admin_client: APIClient,
     project: Project,
 ) -> None:
     # Given
+    other_organisation = Organisation.objects.create(name="Another organisation")
+    staff_user.add_organisation(other_organisation, role=OrganisationRole.USER)
     data = {
         "user": staff_user.id,
         "permissions": [VIEW_PROJECT, CREATE_ENVIRONMENT],
