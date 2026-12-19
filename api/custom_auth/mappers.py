@@ -16,12 +16,13 @@ def map_signup_error_to_reason(error: APIException) -> SignupErrorInfo:
             return SignupErrorInfo(reason="invite_required", field=None)
         return SignupErrorInfo(reason=str(error.default_code), field=None)
 
-    codes = error.get_codes()
+    if not (codes := error.get_codes()):
+        return SignupErrorInfo(reason=str(error.default_code), field=None)
+
     field = None
-    if isinstance(codes, dict) and codes:
+    if isinstance(codes, dict):
         field, codes = next(iter(codes.items()))
-    if isinstance(codes, list) and codes:
+    if isinstance(codes, list):
         codes = codes[0]
-    if not codes:
-        return SignupErrorInfo(reason=str(error.default_code), field=field)
+
     return SignupErrorInfo(reason=str(codes), field=field)
