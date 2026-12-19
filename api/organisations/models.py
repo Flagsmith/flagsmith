@@ -293,7 +293,7 @@ class Subscription(LifecycleModelMixin, SoftDeleteExportableModel):  # type: ign
     # Intentionally avoid the AuditLog for subscriptions.
     history = HistoricalRecords()
 
-    def update_plan(self, plan_id):  # type: ignore[no-untyped-def]
+    def update_plan(self, plan_id: str) -> None:
         plan_metadata = get_plan_meta_data(plan_id)
         self.cancellation_date = None
         self.plan = plan_id
