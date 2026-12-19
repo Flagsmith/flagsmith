@@ -3,12 +3,12 @@ export type ChartDataPoint = {
   [key: string]: string | number | null
 }
 
+export type LineCurve = 'monotone' | 'linear'
+
 /**
  * One line on a chart. Keyed by the field it reads from `ChartDataPoint`,
  * carrying everything that used to live in a map beside it.
  */
-export type LineCurve = 'monotone' | 'linear'
-
 export type ChartSeries = {
   key: string
   label?: string
