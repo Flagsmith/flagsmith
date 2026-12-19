@@ -26,11 +26,12 @@ const useDeleteMetricConfirm = ({
         onYes: async () => {
           try {
             await deleteMetric({ environmentId, metricId: metric.id }).unwrap()
-            toast('Metric deleted')
-            onDeleted?.()
           } catch (e: any) {
             toast(e?.data?.detail || 'Failed to delete metric', 'danger')
+            return
           }
+          toast('Metric deleted')
+          onDeleted?.()
         },
         title: 'Delete Metric',
         yesText: 'Delete',
