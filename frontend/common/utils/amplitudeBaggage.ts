@@ -5,9 +5,14 @@ export const getAmplitudeBaggage = (): string | undefined => {
   const deviceId = amplitude.getDeviceId()
   const sessionId = amplitude.getSessionId()
   const userId = amplitude.getUserId()
-  const entries: string[] = []
-  if (deviceId) entries.push(`amplitude.device_id=${deviceId}`)
-  if (sessionId) entries.push(`amplitude.session_id=${sessionId}`)
-  if (userId) entries.push(`amplitude.user_id=${userId}`)
-  return entries.length ? entries.join(',') : undefined
+  return (
+    [
+      ['amplitude.device_id', deviceId],
+      ['amplitude.session_id', sessionId],
+      ['amplitude.user_id', userId],
+    ]
+      .filter(([, value]) => value)
+      .map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`)
+      .join(',') || undefined
+  )
 }
