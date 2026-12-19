@@ -154,7 +154,8 @@ Logged at `info` from:
  - `api/custom_auth/serializers.py:67`
  - `api/custom_auth/serializers.py:70`
  - `api/custom_auth/serializers.py:74`
- - `api/custom_auth/views.py:124`
+ - `api/custom_auth/signals.py:48`
+ - `api/custom_auth/views.py:125`
 
 Attributes:
  - `amplitude.user_id`
@@ -177,7 +178,7 @@ Attributes:
 
 Logged at `info` from:
  - `api/custom_auth/oauth/serializers.py:125`
- - `api/custom_auth/views.py:180`
+ - `api/custom_auth/views.py:177`
 
 Attributes:
  - `auth_type`
@@ -198,7 +199,7 @@ Attributes:
 
 Logged at `info` from:
  - `api/custom_auth/oauth/serializers.py:79`
- - `api/custom_auth/views.py:187`
+ - `api/custom_auth/views.py:184`
 
 Attributes:
  - `amplitude.user_id`

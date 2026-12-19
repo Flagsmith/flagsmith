@@ -290,6 +290,7 @@ def test_mfa_login__invalid_code__logs_login_failed(
             "event": "login.failed",
             "http__request__method": "POST",
             "http__route": "/api/v1/auth/login/code/",
+            "amplitude__user_id": str(admin_user.uuid),
             "auth_type": "EMAIL",
             "reason": "mfa_invalid_code",
         }

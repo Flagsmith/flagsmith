@@ -40,6 +40,19 @@ def log_user_activated(
     )
 
 
+@receiver(user_login_2fa_code_rejected)
+def log_mfa_code_rejected(
+    user: FFAdminUser,
+    **kwargs: Any,
+) -> None:
+    logger.info(
+        "login.failed",
+        amplitude__user_id=str(user.uuid),
+        auth_type=AuthType.EMAIL.value,
+        reason="mfa_invalid_code",
+    )
+
+
 @receiver(user_activated)
 def create_hubspot_contact_on_activation(
     user: FFAdminUser,

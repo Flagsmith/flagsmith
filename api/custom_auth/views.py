@@ -121,15 +121,12 @@ class CustomAuthTokenLoginWithMFACode(TokenCreateView):  # type: ignore[misc]
                 return authorise_response(user, Response(status=HTTP_204_NO_CONTENT))
             return self._action(serializer)  # type: ignore[no-any-return]
         except MFAValidationError as cause:
-            logger.info(
-                "login.failed",
-                auth_type=AuthType.EMAIL.value,
-                reason=(
-                    "mfa_session_expired"
-                    if isinstance(cause, InvalidTokenError)
-                    else "mfa_invalid_code"
-                ),
-            )
+            if isinstance(cause, InvalidTokenError):
+                logger.info(
+                    "login.failed",
+                    auth_type=AuthType.EMAIL.value,
+                    reason="mfa_session_expired",
+                )
             return ErrorResponse(error=cause, status=status.HTTP_401_UNAUTHORIZED)  # type: ignore[arg-type]
 
 
