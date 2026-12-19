@@ -18924,6 +18924,14 @@ paths:
                 $ref: '#/components/schemas/V1EnvironmentDocumentResponse'
       tags:
         - sdk
+  /api/v1/proxy/identity-integrations/:
+    post:
+      operationId: api_v1_proxy_identity_integrations_create
+      responses:
+        '200':
+          description: No response body
+      tags:
+        - Other
   /api/v1/proxy/usage/:
     post:
       operationId: api_v1_proxy_usage_create
@@ -21282,6 +21290,10 @@ components:
           readOnly: true
         organisation_id:
           type: integer
+          readOnly: true
+        has_identity_integrations:
+          description: Whether the environment has at least one identity integration that is not deleted.
+          type: boolean
           readOnly: true
       required:
         - client_side_key
