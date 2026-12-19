@@ -1,8 +1,10 @@
 import json
 from typing import Any
 
+import structlog
 from django.conf import settings
 from django.dispatch import Signal, receiver
+from django.utils import timezone
 from djoser.signals import user_activated  # type: ignore[import-untyped]
 from openfeature.evaluation_context import EvaluationContext
 
@@ -10,7 +12,10 @@ from integrations.flagsmith.client import get_openfeature_client
 from integrations.lead_tracking.hubspot.tasks import (
     create_hubspot_contact_for_user,
 )
+from users.auth_type import AuthType
 from users.models import FFAdminUser
+
+logger = structlog.get_logger("auth")
 
 user_password_changed = Signal()
 user_login_password_verified = Signal()
@@ -20,6 +25,32 @@ user_login_2fa_code_rejected = Signal()
 user_login_sso_completed = Signal()
 user_2fa_enabled = Signal()
 user_2fa_disabled = Signal()
+
+
+@receiver(user_activated)
+def log_user_activated(
+    user: FFAdminUser,
+    **kwargs: Any,
+) -> None:
+    logger.info(
+        "user.activated",
+        amplitude__user_id=str(user.uuid),
+        auth_type=AuthType.EMAIL.value,
+        seconds_since_signup=int((timezone.now() - user.date_joined).total_seconds()),
+    )
+
+
+@receiver(user_login_2fa_code_rejected)
+def log_mfa_code_rejected(
+    user: FFAdminUser,
+    **kwargs: Any,
+) -> None:
+    logger.info(
+        "login.failed",
+        amplitude__user_id=str(user.uuid),
+        auth_type=AuthType.EMAIL.value,
+        reason="mfa_invalid_code",
+    )
 
 
 @receiver(user_activated)

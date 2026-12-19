@@ -145,6 +145,68 @@ Attributes:
  - `organisation.id`
  - `project.id`
 
+### `auth.login.failed`
+
+Logged at `info` from:
+ - `api/custom_auth/oauth/views.py:52`
+ - `api/custom_auth/oauth/views.py:85`
+ - `api/custom_auth/serializers.py:53`
+ - `api/custom_auth/serializers.py:67`
+ - `api/custom_auth/serializers.py:70`
+ - `api/custom_auth/serializers.py:74`
+ - `api/custom_auth/signals.py:48`
+ - `api/custom_auth/views.py:125`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `reason`
+
+### `auth.login.succeeded`
+
+Logged at `info` from:
+ - `api/custom_auth/oauth/serializers.py:85`
+ - `api/custom_auth/views.py:85`
+ - `api/custom_auth/views.py:114`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `mfa_used`
+
+### `auth.signup.failed`
+
+Logged at `info` from:
+ - `api/custom_auth/oauth/serializers.py:125`
+ - `api/custom_auth/views.py:177`
+
+Attributes:
+ - `auth_type`
+ - `field`
+ - `reason`
+
+### `auth.user.activated`
+
+Logged at `info` from:
+ - `api/custom_auth/signals.py:35`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `seconds_since_signup`
+
+### `auth.user.signed_up`
+
+Logged at `info` from:
+ - `api/custom_auth/oauth/serializers.py:79`
+ - `api/custom_auth/views.py:184`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `email_verification_required`
+ - `sign_up_type`
+
 ### `billing.seat.added`
 
 Logged at `info` from:

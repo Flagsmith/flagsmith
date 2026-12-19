@@ -1,9 +1,12 @@
 import json
+from datetime import timedelta
 from unittest.mock import MagicMock
 
 import openfeature.api as openfeature_api
 import pytest
+from django.utils import timezone
 from djoser.signals import user_activated  # type: ignore[import-untyped]
+from freezegun.api import FrozenDateTimeFactory
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
@@ -64,9 +67,11 @@ def test_user_activated__no_signup_anonymous_id__does_not_track(
 def test_user_activated__events_disabled__does_not_raise(
     admin_user: FFAdminUser,
     settings: SettingsWrapper,
+    freezer: FrozenDateTimeFactory,
     log: StructuredLogCapture,
 ) -> None:
     # Given
+    admin_user.date_joined = timezone.now()
     settings.FLAGSMITH_ON_FLAGSMITH_SERVER_OFFLINE_MODE = True
     openfeature_api.clear_providers()
     admin_user.onboarding_data = json.dumps(
@@ -77,4 +82,37 @@ def test_user_activated__events_disabled__does_not_raise(
     user_activated.send(sender=FFAdminUser, user=admin_user, request=None)
 
     # Then
-    assert log.events == []
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "user.activated",
+            "amplitude__user_id": str(admin_user.uuid),
+            "auth_type": "EMAIL",
+            "seconds_since_signup": 0,
+        }
+    ]
+
+
+def test_user_activated__any_user__logs_activated_event(
+    admin_user: FFAdminUser,
+    mock_openfeature_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    admin_user.date_joined = timezone.now()
+    freezer.tick(timedelta(minutes=5))
+
+    # When
+    user_activated.send(sender=FFAdminUser, user=admin_user, request=None)
+
+    # Then
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "user.activated",
+            "amplitude__user_id": str(admin_user.uuid),
+            "auth_type": "EMAIL",
+            "seconds_since_signup": 300,
+        }
+    ]
