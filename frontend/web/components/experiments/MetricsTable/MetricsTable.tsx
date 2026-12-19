@@ -1,4 +1,5 @@
 import { FC } from 'react'
+import { Link, useHistory } from 'react-router-dom'
 import IconButton from 'components/base/IconButton'
 import moment from 'moment'
 import { Metric } from 'common/types/responses'
@@ -11,11 +12,18 @@ import './MetricsTable.scss'
 
 type MetricsTableProps = {
   metrics: Metric[]
+  getMetricUrl: (metric: Metric) => string
   onEdit: (metric: Metric) => void
   onDelete: (metric: Metric) => void
 }
 
-const MetricsTable: FC<MetricsTableProps> = ({ metrics, onDelete, onEdit }) => {
+const MetricsTable: FC<MetricsTableProps> = ({
+  getMetricUrl,
+  metrics,
+  onDelete,
+  onEdit,
+}) => {
+  const history = useHistory()
   return (
     <table className='metrics-table'>
       <thead>
@@ -29,9 +37,19 @@ const MetricsTable: FC<MetricsTableProps> = ({ metrics, onDelete, onEdit }) => {
       </thead>
       <tbody>
         {metrics.map((metric) => (
-          <tr key={metric.id} className='metrics-table__row'>
+          <tr
+            key={metric.id}
+            className='metrics-table__row metrics-table__row--clickable'
+            onClick={() => history.push(getMetricUrl(metric))}
+          >
             <td>
-              <span className='metrics-table__name'>{metric.name}</span>
+              <Link
+                className='metrics-table__name'
+                to={getMetricUrl(metric)}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {metric.name}
+              </Link>
               <span className='metrics-table__subline'>
                 <Icon
                   name='layers'
@@ -48,7 +66,10 @@ const MetricsTable: FC<MetricsTableProps> = ({ metrics, onDelete, onEdit }) => {
             <td className='text-muted'>
               {moment(metric.updated_at).fromNow()}
             </td>
-            <td className='metrics-table__actions'>
+            <td
+              className='metrics-table__actions'
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className='d-inline-flex gap-2'>
                 <IconButton
                   variant='secondary'

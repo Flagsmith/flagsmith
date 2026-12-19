@@ -32,6 +32,7 @@ import {
   MetricAggregation,
   MetricDirection,
   MetricDefinition,
+  MetricStatsDays,
   FlagsmithValue,
   TagStrategy,
   FeatureType,
@@ -1275,6 +1276,12 @@ export type Req = {
     q?: string
   }>
   getMetric: { environmentId: string; metricId: number }
+  getMetricStats: {
+    environmentId: string
+    metricId: number
+    days: MetricStatsDays
+    refresh?: boolean
+  }
   createMetric: {
     environmentId: string
     body: {
