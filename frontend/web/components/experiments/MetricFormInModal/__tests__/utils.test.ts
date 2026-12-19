@@ -91,15 +91,25 @@ describe('submitMetricForm', () => {
   })
 
   it.each([
-    [undefined, 'Failed to create metric'],
-    [metric, 'Failed to update metric'],
+    [undefined, { status: 500 }, 'Failed to create metric'],
+    [metric, { status: 500 }, 'Failed to update metric'],
+    [
+      undefined,
+      { data: { name: ['A metric with this name exists.'] }, status: 400 },
+      'A metric with this name exists.',
+    ],
+    [
+      metric,
+      { data: { detail: 'Metric not found.' }, status: 404 },
+      'Metric not found.',
+    ],
   ])(
-    'warns and does not report a save when the request fails (metric: %j)',
-    async (existing, message) => {
+    'warns and does not report a save when the request fails (metric: %j, error: %j)',
+    async (existing, error, message) => {
       // Given
       const { createMetric, updateMetric } = mutations()
-      createMetric.mockRejectedValue({ status: 400 })
-      updateMetric.mockRejectedValue({ status: 400 })
+      createMetric.mockRejectedValue(error)
+      updateMetric.mockRejectedValue(error)
       const onSaved = jest.fn()
 
       // When

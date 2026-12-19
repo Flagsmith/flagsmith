@@ -1,4 +1,5 @@
 import { Req } from 'common/types/requests'
+import { getApiErrorMessage } from 'common/utils/apiErrorMessage'
 import { Metric } from 'common/types/responses'
 import {
   buildMetricPayload,
@@ -32,9 +33,12 @@ export const submitMetricForm = async ({
       metric ? 'Metric updated successfully' : 'Metric created successfully',
     )
     onSaved(saved)
-  } catch {
+  } catch (error) {
     toast(
-      metric ? 'Failed to update metric' : 'Failed to create metric',
+      getApiErrorMessage(
+        error,
+        metric ? 'Failed to update metric' : 'Failed to create metric',
+      ),
       'danger',
     )
   }
