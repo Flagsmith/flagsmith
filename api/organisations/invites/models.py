@@ -1,3 +1,4 @@
+import structlog
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.db import models
@@ -16,6 +17,8 @@ from core.models import AbstractBaseExportableModel
 from organisations.invites.exceptions import InviteLinksDisabledError
 from organisations.models import Organisation, OrganisationRole
 from users.models import FFAdminUser, UserPermissionGroup
+
+logger = structlog.get_logger("invites")
 
 
 class AbstractBaseInviteModel(models.Model):
@@ -53,6 +56,16 @@ class InviteLink(
         if settings.DISABLE_INVITE_LINKS:
             raise InviteLinksDisabledError()
 
+    @hook(AFTER_CREATE)  # type: ignore[misc]
+    def log_creation(self) -> None:
+        logger.info(
+            "invite.created",
+            organisation__id=self.organisation.id,
+            invite__id=self.id,
+            invite__type="link",
+            invite__role=str(self.role),
+        )
+
 
 class Invite(LifecycleModelMixin, AbstractBaseInviteModel):  # type: ignore[misc]
     email = models.EmailField()
@@ -69,6 +82,16 @@ class Invite(LifecycleModelMixin, AbstractBaseInviteModel):  # type: ignore[misc
 
     def get_invite_uri(self):  # type: ignore[no-untyped-def]
         return f"{get_current_site_url()}/invite/{str(self.hash)}"
+
+    @hook(AFTER_CREATE)  # type: ignore[misc]
+    def log_creation(self) -> None:
+        logger.info(
+            "invite.created",
+            organisation__id=self.organisation.id,
+            invite__id=self.id,
+            invite__type="email",
+            invite__role=str(self.role),
+        )
 
     @hook(AFTER_CREATE)
     def send_invite_mail(self):  # type: ignore[no-untyped-def]

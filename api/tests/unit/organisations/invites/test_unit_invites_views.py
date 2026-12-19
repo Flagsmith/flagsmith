@@ -11,6 +11,7 @@ from django.utils import timezone
 from pytest_django.fixtures import SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock.plugin import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -22,6 +23,8 @@ from users.models import FFAdminUser, UserPermissionGroup
 def test_create_invite_link__with_expiry_date__returns_created(
     organisation: Organisation,
     admin_client: APIClient,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse(
@@ -42,6 +45,19 @@ def test_create_invite_link__with_expiry_date__returns_created(
     assert response.data["id"]
     assert response.data["expires_at"] == expires_at
     assert response.data["role"] == "USER"
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "invite.created",
+            "organisation__id": organisation.id,
+            "invite__id": response.data["id"],
+            "invite__type": "link",
+            "invite__role": "USER",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/invite-links/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_get_invite_links__multiple_roles_exist__returns_all_links(
@@ -165,6 +181,7 @@ def test_join_organisation__invite_with_permission_groups__adds_user_to_groups(
     user_permission_group: UserPermissionGroup,
     enterprise_subscription: Subscription,
     api_client: APIClient,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     new_user = FFAdminUser.objects.create(
@@ -174,6 +191,7 @@ def test_join_organisation__invite_with_permission_groups__adds_user_to_groups(
 
     invite = Invite.objects.create(email=new_user.email, organisation=organisation)
     invite.permission_groups.add(user_permission_group)
+    invite_id = invite.id
 
     # update subscription to add another seat
     current_seats = organisation.users.count()
@@ -195,6 +213,28 @@ def test_join_organisation__invite_with_permission_groups__adds_user_to_groups(
     # and invite is deleted
     with pytest.raises(Invite.DoesNotExist):
         invite.refresh_from_db()
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "invite.created",
+            "organisation__id": organisation.id,
+            "invite__id": invite_id,
+            "invite__type": "email",
+            "invite__role": "USER",
+        },
+        {
+            "level": "info",
+            "event": "invite.accepted",
+            "organisation__id": organisation.id,
+            "invite__id": invite_id,
+            "invite__type": "email",
+            "invite__role": "USER",
+            "amplitude__user_id": str(new_user.uuid),
+            "http__request__method": "POST",
+            "http__route": "/api/v1/users/join/{hash}/",
+            "user__id": str(new_user.uuid),
+        },
+    ]
 
 
 @pytest.mark.saas_mode
@@ -204,6 +244,7 @@ def test_create_invite__with_permission_groups__returns_created(
     user_permission_group: UserPermissionGroup,
     admin_user: FFAdminUser,
     chargebee_subscription: Subscription,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     # update subscription to add another seat
@@ -227,6 +268,19 @@ def test_create_invite__with_permission_groups__returns_created(
     invite = Invite.objects.get(email=email)
     assert invite.permission_groups.first() == user_permission_group
     assert invite.invited_by == admin_user
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "invite.created",
+            "organisation__id": organisation.id,
+            "invite__id": invite.id,
+            "invite__type": "email",
+            "invite__role": "USER",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/invites/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 @pytest.mark.saas_mode
@@ -340,17 +394,31 @@ def test_update_invite__put_request__returns_405(  # type: ignore[no-untyped-def
 
 @pytest.mark.saas_mode
 @pytest.mark.parametrize(
-    "invite_object, url",
+    "invite_object, url, invite_type, route",
     [
-        (lazy_fixture("invite"), "api-v1:users:user-join-organisation"),
-        (lazy_fixture("invite_link"), "api-v1:users:user-join-organisation-link"),
+        (
+            lazy_fixture("invite"),
+            "api-v1:users:user-join-organisation",
+            "email",
+            "/api/v1/users/join/{hash}/",
+        ),
+        (
+            lazy_fixture("invite_link"),
+            "api-v1:users:user-join-organisation-link",
+            "link",
+            "/api/v1/users/join/link/{hash}/",
+        ),
     ],
 )
 def test_join_organisation__exceeds_plan_limit_saas__returns_400(
     staff_client: APIClient,
+    staff_user: FFAdminUser,
     invite_object: Invite | InviteLink,
     url: str,
+    invite_type: str,
+    route: str,
     settings: SettingsWrapper,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     settings.ENABLE_CHARGEBEE = True
@@ -364,6 +432,20 @@ def test_join_organisation__exceeds_plan_limit_saas__returns_400(
         response.json()["detail"]
         == "Please upgrade your plan to add additional seats/users"
     )
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "invite.accept_failed",
+            "organisation__id": invite_object.organisation_id,
+            "invite__id": invite_object.id,
+            "invite__type": invite_type,
+            "reason": "seat_limit_reached",
+            "amplitude__user_id": str(staff_user.uuid),
+            "http__request__method": "POST",
+            "http__route": route,
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 @pytest.mark.enterprise_mode
@@ -400,19 +482,33 @@ def test_join_organisation__exceeds_plan_limit_self_hosted__returns_400(
 
 @pytest.mark.saas_mode
 @pytest.mark.parametrize(
-    "invite_object, url",
+    "invite_object, url, invite_type, route",
     [
-        (lazy_fixture("invite"), "api-v1:users:user-join-organisation"),
-        (lazy_fixture("invite_link"), "api-v1:users:user-join-organisation-link"),
+        (
+            lazy_fixture("invite"),
+            "api-v1:users:user-join-organisation",
+            "email",
+            "/api/v1/users/join/{hash}/",
+        ),
+        (
+            lazy_fixture("invite_link"),
+            "api-v1:users:user-join-organisation-link",
+            "link",
+            "/api/v1/users/join/link/{hash}/",
+        ),
     ],
 )
 def test_join_organisation__payment_fails__returns_400(
     staff_client: APIClient,
+    staff_user: FFAdminUser,
     invite_object: Invite | InviteLink,
     url: str,
+    invite_type: str,
+    route: str,
     subscription: Subscription,
     settings: SettingsWrapper,
     mocker: MockerFixture,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     settings.ENABLE_CHARGEBEE = True
@@ -451,6 +547,20 @@ def test_join_organisation__payment_fails__returns_400(
         response.json()["detail"]
         == "Joining the organisation has failed due to a payment issue. Please contact your organisation's admin."
     )
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "invite.accept_failed",
+            "organisation__id": invite_object.organisation_id,
+            "invite__id": invite_object.id,
+            "invite__type": invite_type,
+            "reason": "seat_payment_failed",
+            "amplitude__user_id": str(staff_user.uuid),
+            "http__request__method": "POST",
+            "http__route": route,
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 def test_join_organisation_from_link__invite_links_disabled__returns_403(
