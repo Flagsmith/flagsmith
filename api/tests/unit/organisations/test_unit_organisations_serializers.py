@@ -1,6 +1,7 @@
 import pytest
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 
 from organisations.models import Organisation, OrganisationBreachedGracePeriod
 from organisations.serializers import (
@@ -8,6 +9,7 @@ from organisations.serializers import (
     UpdateSubscriptionSerializer,
 )
 from tests.types import EnableFeaturesFixture
+from users.models import FFAdminUser
 
 
 def test_organisation_serializer_full__create_with_targeting_key__persists_write_only(
@@ -102,8 +104,10 @@ def test_organisation_serializer_full__update_api_limit_state__ignored(
 
 def test_update_subscription_serializer__create__updates_subscription(
     organisation: Organisation,
+    admin_user: FFAdminUser,
     mocker: MockerFixture,
     settings: SettingsWrapper,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     settings.ENABLE_CHARGEBEE = True
@@ -122,7 +126,10 @@ def test_update_subscription_serializer__create__updates_subscription(
 
     serializer = UpdateSubscriptionSerializer(
         data={"hosted_page_id": "hp-123"},
-        context={"organisation": organisation.id},
+        context={
+            "organisation": organisation.id,
+            "request": mocker.Mock(user=admin_user),
+        },
     )
     serializer.is_valid(raise_exception=True)
 
@@ -134,3 +141,12 @@ def test_update_subscription_serializer__create__updates_subscription(
     organisation.subscription.refresh_from_db()
     assert organisation.subscription.subscription_id == "new-sub-id"
     assert organisation.subscription.plan == "startup-v2"
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "checkout.completed",
+            "organisation__id": organisation.id,
+            "amplitude__user_id": str(admin_user.uuid),
+            "subscription__plan": "startup-v2",
+        }
+    ]

@@ -949,7 +949,7 @@ def test_update_plan__valid_plan_id__updates_fields_from_chargebee(
     )
 
     # When
-    subscription.update_plan(plan_id)  # type: ignore[no-untyped-call]
+    subscription.update_plan(plan_id)
 
     # Then
     subscription.refresh_from_db()

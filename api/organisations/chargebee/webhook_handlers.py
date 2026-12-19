@@ -1,7 +1,9 @@
 import logging
 from datetime import datetime
 from datetime import timezone as dttz
+from typing import Any
 
+import structlog
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
@@ -26,6 +28,7 @@ from .serializers import (
 )
 
 logger = logging.getLogger(__name__)
+billing_logger = structlog.get_logger("billing")
 
 
 def cache_rebuild_event(request: Request) -> Response:
@@ -104,7 +107,7 @@ def payment_succeeded(request: Request) -> Response:
     return Response(status=status.HTTP_200_OK)
 
 
-def process_subscription(request: Request) -> Response:  # noqa: C901
+def process_subscription(request: Request) -> Response:
     serializer = ProcessSubscriptionSerializer(data=request.data)
 
     # Since this function is a catchall, we're not surprised if
@@ -126,6 +129,26 @@ def process_subscription(request: Request) -> Response:  # noqa: C901
         )
         return Response(status=status.HTTP_200_OK)
 
+    previous_plan = existing_subscription.plan
+    _apply_subscription_update(existing_subscription, subscription, customer)
+    billing_logger.info(
+        "subscription.updated",
+        organisation__id=existing_subscription.organisation_id,
+        chargebee__event_type=request.data.get("event_type"),
+        subscription__status=subscription["status"],
+        subscription__plan=existing_subscription.plan,
+        subscription__previous_plan=previous_plan,
+        amplitude__group_properties__plan=existing_subscription.plan,
+        amplitude__group_properties__subscription_status=subscription["status"],
+    )
+    return Response(status=status.HTTP_200_OK)
+
+
+def _apply_subscription_update(
+    existing_subscription: Subscription,
+    subscription: dict[str, Any],
+    customer: dict[str, Any],
+) -> None:
     if subscription["status"] in ("non_renewing", "cancelled"):
         cancellation_date = subscription.get("current_term_end")
         if cancellation_date is not None:
@@ -138,11 +161,10 @@ def process_subscription(request: Request) -> Response:  # noqa: C901
             cancellation_date,
             update_chargebee=False,
         )
-        return Response(status=status.HTTP_200_OK)
+        return
 
     if subscription["status"] not in ("active", "in_trial"):
-        # Nothing to do, so return early.
-        return Response(status=status.HTTP_200_OK)
+        return
 
     if subscription["plan_id"] != existing_subscription.plan:
         existing_subscription.update_plan(subscription["plan_id"])
@@ -184,4 +206,3 @@ def process_subscription(request: Request) -> Response:  # noqa: C901
         organisation_id=existing_subscription.organisation_id,
         defaults=osic_defaults,
     )
-    return Response(status=status.HTTP_200_OK)
