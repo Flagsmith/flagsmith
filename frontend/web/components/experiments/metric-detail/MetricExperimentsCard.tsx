@@ -10,6 +10,7 @@ import Table, {
 } from 'components/base/Table'
 import Paging from 'components/Paging'
 import StatusBadge from 'components/experiments/StatusBadge'
+import Icon from 'components/icons/Icon'
 import { getMetricUsageLabel } from 'components/experiments/CreateMetricForm/utils'
 import MetricDetailCard from './MetricDetailCard'
 import { getPageItems } from './derive'
@@ -56,13 +57,19 @@ const MetricExperimentsCard: FC<MetricExperimentsCardProps> = ({
             >
               <TableCell className='font-weight-medium'>
                 <a
-                  className='text-default'
+                  className='d-inline-flex align-items-center gap-1 text-default'
                   href={getExperimentUrl(experiment)}
                   target='_blank'
                   rel='noopener noreferrer'
                   onClick={(e) => e.stopPropagation()}
                 >
                   {experiment.name}
+                  <Icon
+                    name='open-external-link'
+                    width={12}
+                    role='img'
+                    aria-label='opens in a new tab'
+                  />
                 </a>
               </TableCell>
               <TableCell>
