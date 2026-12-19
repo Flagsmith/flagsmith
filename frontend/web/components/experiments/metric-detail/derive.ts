@@ -41,6 +41,12 @@ const METRIC_STATS_ERROR_CODES: MetricStatsErrorCode[] = [
   'warehouse_unavailable',
 ]
 
+const DAILY_BAR_SIZE = 14
+const MAX_DAYS_FOR_FIXED_BAR_SIZE = 31
+
+export const getDailyBarSize = (dayCount: number): number | undefined =>
+  dayCount <= MAX_DAYS_FOR_FIXED_BAR_SIZE ? DAILY_BAR_SIZE : undefined
+
 export const formatStatsDay = (day: string): string =>
   moment.utc(day).format('D MMM')
 

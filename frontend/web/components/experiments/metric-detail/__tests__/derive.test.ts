@@ -5,6 +5,7 @@ import {
   buildValueChartData,
   formatLastEvent,
   formatSharePct,
+  getDailyBarSize,
   getMetricStatsErrorCode,
   getPageItems,
   getSdkShares,
@@ -32,6 +33,16 @@ describe('buildDailyEventsChartData', () => {
       { day: '19 Nov', identified_events: 1340, identityless_events: 192 },
       { day: '20 Nov', identified_events: 0, identityless_events: 0 },
     ])
+  })
+})
+
+describe('getDailyBarSize', () => {
+  it.each([
+    [7, 14],
+    [30, 14],
+    [90, undefined],
+  ])('%s days → %s', (dayCount, expected) => {
+    expect(getDailyBarSize(dayCount)).toBe(expected)
   })
 })
 

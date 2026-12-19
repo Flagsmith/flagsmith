@@ -8,6 +8,7 @@ import {
   DAILY_EVENTS_LABELS,
   DAILY_EVENTS_SERIES,
   buildDailyEventsChartData,
+  getDailyBarSize,
 } from './derive'
 
 type MetricDailyEventsCardProps = {
@@ -35,7 +36,7 @@ const MetricDailyEventsCard: FC<MetricDailyEventsCardProps> = ({
     >
       {totalEvents > 0 ? (
         <BarChart
-          barSize={14}
+          barSize={getDailyBarSize(daily.length)}
           colorMap={DAILY_EVENTS_COLOURS}
           data={events}
           series={DAILY_EVENTS_SERIES}
