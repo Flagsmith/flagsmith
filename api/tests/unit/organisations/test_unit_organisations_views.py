@@ -17,6 +17,7 @@ from freezegun import freeze_time
 from pytest_django.fixtures import SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from pytz import UTC
 from rest_framework import status
 from rest_framework.test import (  # type: ignore[attr-defined]
@@ -118,6 +119,7 @@ def test_get_by_uuid__organisation_not_belonging_to_user__returns_404(
 def test_create_organisation__non_superuser_default_settings__returns_201(
     staff_client: APIClient,
     staff_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     org_name = "Test create org"
@@ -140,6 +142,20 @@ def test_create_organisation__non_superuser_default_settings__returns_201(
         Organisation.objects.get(name=org_name).webhook_notification_email
         == webhook_notification_email
     )
+    organisation = Organisation.objects.get(name=org_name)
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "organisation.created",
+            "organisation__id": organisation.id,
+            "amplitude__user_id": str(staff_user.uuid),
+            "user__organisations__count": 1,
+            "amplitude__group_properties__plan": "free",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 def test_create_organisation__colliding_hubspot_cookie__ignores_cookie(

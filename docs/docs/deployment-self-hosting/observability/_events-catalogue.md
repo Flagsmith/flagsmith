@@ -744,6 +744,46 @@ Attributes:
  - `organisation.id`
  - `project.id`
 
+### `invites.invite.accept_failed`
+
+Logged at `info` from:
+ - `api/organisations/invites/views.py:62`
+ - `api/organisations/invites/views.py:66`
+ - `api/organisations/invites/views.py:92`
+ - `api/organisations/invites/views.py:98`
+
+Attributes:
+ - `amplitude.user_id`
+ - `invite.id`
+ - `invite.type`
+ - `organisation.id`
+ - `reason`
+
+### `invites.invite.accepted`
+
+Logged at `info` from:
+ - `api/organisations/invites/views.py:69`
+ - `api/organisations/invites/views.py:101`
+
+Attributes:
+ - `amplitude.user_id`
+ - `invite.id`
+ - `invite.role`
+ - `invite.type`
+ - `organisation.id`
+
+### `invites.invite.created`
+
+Logged at `info` from:
+ - `api/organisations/invites/models.py:61`
+ - `api/organisations/invites/models.py:88`
+
+Attributes:
+ - `invite.id`
+ - `invite.role`
+ - `invite.type`
+ - `organisation.id`
+
 ### `launch_darkly.import_failed`
 
 Logged at `exception` from:
@@ -821,6 +861,17 @@ Attributes:
  - `billing_term.ends_at`
  - `billing_term.starts_at`
  - `organisation.id`
+
+### `organisations.organisation.created`
+
+Logged at `info` from:
+ - `api/organisations/views.py:134`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `amplitude.user_id`
+ - `organisation.id`
+ - `user.organisations.count`
 
 ### `platform_hub.no_analytics_database_configured`
 
