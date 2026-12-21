@@ -135,7 +135,7 @@ class OrganisationViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
                 "organisation.created",
                 organisation__id=org.id,
                 amplitude__user_id=str(user.uuid),
-                user__organisations__count=user.organisations.count(),
+                user__organisations__count=user.get_active_organisations().count(),
                 amplitude__group_properties__plan=org.subscription.plan,
             )
 

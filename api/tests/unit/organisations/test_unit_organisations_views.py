@@ -158,6 +158,38 @@ def test_create_organisation__non_superuser_default_settings__returns_201(
     ]
 
 
+def test_create_organisation__user_has_inactive_membership__logs_active_organisations_count(
+    staff_client: APIClient,
+    staff_user: FFAdminUser,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    former_organisation = Organisation.objects.create(name="Former organisation")
+    staff_user.add_organisation(former_organisation)
+    staff_user.set_organisation_membership_active(former_organisation, False)
+    url = reverse("api-v1:organisations:organisation-list")
+
+    # When
+    response = staff_client.post(url, data={"name": "New organisation"})
+
+    # Then
+    assert response.status_code == status.HTTP_201_CREATED
+    organisation = Organisation.objects.get(name="New organisation")
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "organisation.created",
+            "organisation__id": organisation.id,
+            "amplitude__user_id": str(staff_user.uuid),
+            "user__organisations__count": 1,
+            "amplitude__group_properties__plan": "free",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
+
+
 def test_create_organisation__colliding_hubspot_cookie__ignores_cookie(
     staff_client: APIClient,
     staff_user: FFAdminUser,
