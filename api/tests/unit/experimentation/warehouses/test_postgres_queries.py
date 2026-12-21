@@ -1,12 +1,17 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, cast
 
 import pytest
 from django.db import connection
+from freezegun.api import FrozenDateTimeFactory
 
 from experimentation.dataclasses import (
     ConversionBucket,
     ExposureBucket,
+    MetricEventDay,
+    MetricEventSDK,
+    MetricEventStats,
+    MetricEventTotals,
     MetricSpec,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -23,6 +28,7 @@ from experimentation.warehouses.queries import (
     event_names_query_params,
     event_stats_query,
     read_exposure_buckets,
+    read_metric_event_stats,
     read_results_aggregates,
 )
 
@@ -266,6 +272,90 @@ def test_read_results_aggregates__every_aggregation__returns_expected_stats(
     }
 
 
+def test_read_metric_event_stats__postgres__returns_totals_daily_and_sdks(
+    events_table: None,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # Given
+    freezer.move_to("2026-01-03T18:00:00Z")
+    with connection.cursor() as cursor:
+        cursor.executemany(
+            "INSERT INTO events "
+            "(environment_key, identifier, event, value, sdk_language, sdk_version, timestamp) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            [
+                (ENV, "u1", "checkout", "10", "js", "10.1.0", _at(1, 10)),
+                (ENV, "u1", "checkout", "abc", "js", "10.1.0", _at(1, 11)),
+                (ENV, "", "checkout", "5", "js", "10.1.0", _at(1, 12)),
+                (ENV, "u2", "checkout", None, "python", "3.0.0", _at(3, 9)),
+                (ENV, "u3", "checkout", "2.5", "python", "3.0.0", _at(3, 17, 59)),
+                # Outside the window, environment or event.
+                (ENV, "u4", "checkout", "1", "js", "10.1.0", _at(4, 0)),
+                (OTHER_ENV, "u1", "checkout", "1", "js", "10.1.0", _at(1, 10)),
+                (ENV, "u1", "purchase", "1", "js", "10.1.0", _at(1, 10)),
+            ],
+        )
+
+    # When
+    stats = read_metric_event_stats(
+        _run_query,
+        POSTGRES_DIALECT,
+        environment_key=ENV,
+        event="checkout",
+        window_start=_at(1, 0),
+        window_end=_at(4, 0),
+    )
+
+    # Then
+    assert stats == MetricEventStats(
+        as_of=datetime(2026, 1, 3, 18, tzinfo=timezone.utc),
+        totals=MetricEventTotals(
+            events=5,
+            identified_events=4,
+            unique_identities=3,
+            last_event_at=_at(3, 17, 59),
+        ),
+        daily=[
+            MetricEventDay(date(2026, 1, 1), 3, 2, 1, 15.0, 7.5),
+            MetricEventDay(date(2026, 1, 2), 0, 0, 0, 0.0, None),
+            MetricEventDay(date(2026, 1, 3), 2, 2, 2, 2.5, 2.5),
+        ],
+        sdks=[
+            MetricEventSDK("js", "10.1.0", 3),
+            MetricEventSDK("python", "3.0.0", 2),
+        ],
+    )
+
+
+def test_read_metric_event_stats__no_matching_events__returns_zero_filled_stats(
+    events_table: None,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # Given
+    freezer.move_to("2026-01-03T18:00:00Z")
+
+    # When
+    stats = read_metric_event_stats(
+        _run_query,
+        POSTGRES_DIALECT,
+        environment_key=ENV,
+        event="never_sent",
+        window_start=_at(1, 0),
+        window_end=_at(3, 0),
+    )
+
+    # Then
+    assert stats == MetricEventStats(
+        as_of=datetime(2026, 1, 3, 18, tzinfo=timezone.utc),
+        totals=MetricEventTotals(0, 0, 0, None),
+        daily=[
+            MetricEventDay(date(2026, 1, 1), 0, 0, 0, 0.0, None),
+            MetricEventDay(date(2026, 1, 2), 0, 0, 0, 0.0, None),
+        ],
+        sdks=[],
+    )
+
+
 @pytest.mark.parametrize(
     "value, expected",
     [
@@ -314,3 +404,32 @@ def test_postgres_float_or_zero__value__casts_numbers_and_zeroes_the_rest(
 
     # Then
     assert rows[0][0] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        ("2.5", 2.5),
+        ("nan", None),
+        ("inf", None),
+        ("1e400", None),
+        ("abc", None),
+        (None, None),
+    ],
+    ids=["number", "nan", "inf", "overflow", "junk", "null"],
+)
+def test_postgres_float_or_null__value__casts_only_finite_numbers(
+    db: None,
+    value: str | None,
+    expected: float | None,
+) -> None:
+    # Given
+    expr = f"{POSTGRES_DIALECT.param('value')}::text"
+
+    # When
+    rows, _columns = _run_query(
+        f"SELECT {POSTGRES_DIALECT.float_or_null(expr)}", {"value": value}
+    )
+
+    # Then
+    assert rows[0][0] == expected

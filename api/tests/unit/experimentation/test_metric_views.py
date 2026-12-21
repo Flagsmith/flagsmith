@@ -1,18 +1,28 @@
 from __future__ import annotations
 
+from datetime import date, datetime, timezone
 from typing import TYPE_CHECKING
 
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from freezegun import freeze_time
 from pytest_django.fixtures import SettingsWrapper
+from pytest_mock import MockerFixture
 from rest_framework import status
 from rest_framework.test import APIClient
+from rest_framework.throttling import ScopedRateThrottle
 
 from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
 from environments.models import Environment
+from experimentation.dataclasses import (
+    MetricEventDay,
+    MetricEventSDK,
+    MetricEventStats,
+    MetricEventTotals,
+)
 from experimentation.models import (
     ExpectedDirection,
     Experiment,
@@ -21,7 +31,10 @@ from experimentation.models import (
     Metric,
     MetricAggregation,
     MetricDirection,
+    WarehouseConnection,
 )
+from experimentation.views import MetricViewSet
+from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 
 if TYPE_CHECKING:
     from projects.models import Project
@@ -267,6 +280,8 @@ def test_list_metrics__attached_experiments__included(
             "id": experiment.id,
             "name": experiment.name,
             "status": experiment.status,
+            "feature_name": experiment.feature.name,
+            "started_at": None,
         }
     ]
 
@@ -484,3 +499,193 @@ def test_list_metrics__unknown_environment__returns_403(
 
     # Then
     assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+@freeze_time("2026-12-18T10:42:00Z")
+@pytest.mark.parametrize(
+    "query, expected_window_start, expected_refresh",
+    [
+        ("", datetime(2026, 11, 19, tzinfo=timezone.utc), False),
+        ("?days=7&refresh=true", datetime(2026, 12, 12, tzinfo=timezone.utc), True),
+    ],
+    ids=["defaults", "7-days-refreshed"],
+)
+def test_metric_stats__warehouse_reachable__returns_stats(
+    admin_client_new: APIClient,
+    environment: Environment,
+    metric: Metric,
+    warehouse_connection: WarehouseConnection,
+    mocker: MockerFixture,
+    query: str,
+    expected_window_start: datetime,
+    expected_refresh: bool,
+) -> None:
+    # Given
+    get_warehouse = mocker.patch("experimentation.services.get_warehouse")
+    get_warehouse.return_value.get_metric_event_stats.return_value = MetricEventStats(
+        as_of=datetime(2026, 12, 18, 10, 42, tzinfo=timezone.utc),
+        totals=MetricEventTotals(
+            events=3,
+            identified_events=2,
+            unique_identities=1,
+            last_event_at=datetime(2026, 12, 18, 10, 39, 12, tzinfo=timezone.utc),
+        ),
+        daily=[MetricEventDay(date(2026, 12, 18), 3, 2, 1, 61.5, 30.75)],
+        sdks=[MetricEventSDK("js", "10.1.0", 3)],
+    )
+
+    # When
+    response = admin_client_new.get(
+        f"/api/v1/environments/{environment.api_key}/experiment-metrics/{metric.id}/stats/{query}"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == {
+        "window_start": expected_window_start.date().isoformat(),
+        "window_end": "2026-12-18",
+        "as_of": "2026-12-18T10:42:00Z",
+        "totals": {
+            "events": 3,
+            "identified_events": 2,
+            "unique_identities": 1,
+            "last_event_at": "2026-12-18T10:39:12Z",
+        },
+        "daily": [
+            {
+                "day": "2026-12-18",
+                "events": 3,
+                "identified_events": 2,
+                "unique_identities": 1,
+                "value_sum": 61.5,
+                "value_mean": 30.75,
+            }
+        ],
+        "sdks": [{"sdk_language": "js", "sdk_version": "10.1.0", "events": 3}],
+    }
+    get_warehouse.return_value.get_metric_event_stats.assert_called_once_with(
+        warehouse_connection,
+        environment_key=environment.api_key,
+        event="session_started",
+        window_start=expected_window_start,
+        window_end=datetime(2026, 12, 19, tzinfo=timezone.utc),
+        refresh=expected_refresh,
+    )
+
+
+@pytest.mark.parametrize("days", ["14", "abc"])
+def test_metric_stats__invalid_days__returns_400(
+    admin_client_new: APIClient,
+    environment: Environment,
+    metric: Metric,
+    warehouse_connection: WarehouseConnection,
+    days: str,
+) -> None:
+    # Given / When
+    response = admin_client_new.get(
+        f"/api/v1/environments/{environment.api_key}/experiment-metrics/{metric.id}/stats/?days={days}"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {"days": [f'"{days}" is not a valid choice.']}
+
+
+def test_metric_stats__metric_in_other_environment__returns_404(
+    admin_client_new: APIClient,
+    environment: Environment,
+    project: "Project",
+) -> None:
+    # Given
+    other_environment = Environment.objects.create(name="Other", project=project)
+    other_metric = _metric(other_environment, "theirs")
+
+    # When
+    response = admin_client_new.get(
+        f"/api/v1/environments/{environment.api_key}/experiment-metrics/{other_metric.id}/stats/"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.parametrize(
+    "has_connection, warehouse_read, expected_status, expected_body",
+    [
+        (
+            False,
+            None,
+            status.HTTP_409_CONFLICT,
+            {
+                "detail": "This environment has no warehouse connection.",
+                "code": "no_warehouse_connection",
+            },
+        ),
+        (
+            True,
+            UnsupportedWarehouseOperation(),
+            status.HTTP_409_CONFLICT,
+            {
+                "detail": "Metric stats are not supported for this warehouse type.",
+                "code": "unsupported_warehouse",
+            },
+        ),
+        (
+            True,
+            None,
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            {
+                "detail": "The warehouse is currently unreachable.",
+                "code": "warehouse_unavailable",
+            },
+        ),
+    ],
+    ids=["no-connection", "unsupported-warehouse", "warehouse-unavailable"],
+)
+def test_metric_stats__warehouse_unreadable__returns_error_code(
+    admin_client_new: APIClient,
+    environment: Environment,
+    metric: Metric,
+    mocker: MockerFixture,
+    request: pytest.FixtureRequest,
+    has_connection: bool,
+    warehouse_read: Exception | None,
+    expected_status: int,
+    expected_body: dict[str, str],
+) -> None:
+    # Given
+    if has_connection:
+        request.getfixturevalue("warehouse_connection")
+    get_warehouse = mocker.patch("experimentation.services.get_warehouse")
+    get_warehouse.return_value.get_metric_event_stats.side_effect = [warehouse_read]
+
+    # When
+    response = admin_client_new.get(
+        f"/api/v1/environments/{environment.api_key}/experiment-metrics/{metric.id}/stats/"
+    )
+
+    # Then
+    assert response.status_code == expected_status
+    assert response.json() == expected_body
+
+
+@pytest.mark.parametrize(
+    "action, expected_scope",
+    [("stats", "warehouse_connection_read"), ("list", None)],
+)
+def test_get_throttles__metric_action__scopes_only_stats(
+    action: str,
+    expected_scope: str | None,
+) -> None:
+    # Given
+    view = MetricViewSet()
+    view.action = action
+
+    # When
+    throttles = view.get_throttles()
+
+    # Then
+    assert any(isinstance(t, ScopedRateThrottle) for t in throttles) is (
+        expected_scope is not None
+    )
+    assert getattr(view, "throttle_scope", None) == expected_scope

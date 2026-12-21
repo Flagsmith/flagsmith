@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 import typing
 from contextlib import contextmanager
 from typing import Any
@@ -14,22 +15,31 @@ from rest_framework import serializers
 from experimentation.constants import EXPOSURE_EVENT_NAME
 from experimentation.dataclasses import (
     DailyExposedIdentifiers,
+    MetricEventStats,
     WarehouseEventNames,
     WarehouseEventStats,
 )
-from experimentation.warehouses.cache import cache_warehouse_read_unless_empty
-from experimentation.warehouses.constants import EVENT_NAMES_CACHE_SECONDS
+from experimentation.warehouses.cache import (
+    cache_warehouse_read_unless_empty,
+    read_metric_event_stats_with_cache,
+)
+from experimentation.warehouses.constants import (
+    EVENT_NAMES_CACHE_SECONDS,
+    METRIC_EVENT_STATS_TIMEOUT_SECONDS,
+)
 from experimentation.warehouses.dialect import CLICKHOUSE_DIALECT
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from experimentation.warehouses.queries import (
     QueryResult,
     QueryRunner,
+    budgeted_query_runner,
     build_event_names,
     build_event_stats,
     event_names_query,
     event_names_query_params,
     event_stats_query,
     read_exposure_buckets,
+    read_metric_event_stats,
     read_results_aggregates,
 )
 
@@ -93,6 +103,28 @@ def _background_query_runner() -> Iterator[QueryRunner]:
 
     try:
         yield run_query
+    finally:
+        client.disconnect()
+
+
+@contextmanager
+def _budgeted_query_runner(budget_seconds: int) -> Iterator[QueryRunner]:
+    deadline = time.monotonic() + budget_seconds
+    client = _get_clickhouse_client(send_receive_timeout=budget_seconds)
+
+    def run_query(
+        query: str, params: dict[str, object], timeout_seconds: int
+    ) -> QueryResult:
+        rows, columns = client.execute(
+            query,
+            params,
+            with_column_types=True,
+            settings={"max_execution_time": timeout_seconds},
+        )
+        return QueryResult(rows, [name for name, _type in columns])
+
+    try:
+        yield budgeted_query_runner(run_query, deadline)
     finally:
         client.disconnect()
 
@@ -268,6 +300,42 @@ class FlagsmithWarehouse:
             return get_warehouse_event_stats(environment_key)
         except Exception:
             return None
+
+    def get_metric_event_stats(
+        self,
+        connection: WarehouseConnection,
+        *,
+        environment_key: str,
+        event: str,
+        window_start: datetime,
+        window_end: datetime,
+        refresh: bool = False,
+    ) -> MetricEventStats | None:
+        if not settings.EXPERIMENTATION_CLICKHOUSE_URL:
+            return None
+
+        def read() -> MetricEventStats:
+            with _budgeted_query_runner(
+                METRIC_EVENT_STATS_TIMEOUT_SECONDS
+            ) as run_query:
+                return read_metric_event_stats(
+                    run_query,
+                    CLICKHOUSE_DIALECT,
+                    environment_key=environment_key,
+                    event=event,
+                    window_start=window_start,
+                    window_end=window_end,
+                )
+
+        return read_metric_event_stats_with_cache(
+            connection,
+            environment_key=environment_key,
+            event=event,
+            window_start=window_start,
+            window_end=window_end,
+            refresh=refresh,
+            read=read,
+        )
 
     def get_exposure_buckets(
         self,
