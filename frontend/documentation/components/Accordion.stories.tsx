@@ -87,6 +87,36 @@ export const Group: Story = {
   ),
 }
 
+// Card only. The border takes the status colour, with Banner's tokens; the
+// collapsed card keeps it.
+export const Tones: Story = {
+  render: () => (
+    <div className='d-flex flex-column gap-3'>
+      <Accordion title='Default'>Description text</Accordion>
+      <Accordion tone='warning' title='Warning'>
+        Description text
+      </Accordion>
+      <Accordion tone='success' defaultOpen title='Success'>
+        Description text
+      </Accordion>
+    </div>
+  ),
+}
+
+// The toggle sits inside a heading, so the section shows in the page outline.
+export const WithHeading: Story = {
+  args: { headingLevel: 2, title: 'Connect your app' },
+}
+
+// A close button beside the toggle, for a section the user can put away.
+export const Dismissible: Story = {
+  args: {
+    defaultOpen: true,
+    dismissLabel: 'Dismiss section',
+    onDismiss: () => {},
+  },
+}
+
 // An item in a list: no card border, and the list draws the dividers.
 export const Row: Story = {
   args: { defaultOpen: true, variant: 'row' },

@@ -1,2 +1,6 @@
 export { default } from './Accordion'
-export type { AccordionProps, AccordionVariant } from './Accordion'
+export type {
+  AccordionProps,
+  AccordionTone,
+  AccordionVariant,
+} from './Accordion'
