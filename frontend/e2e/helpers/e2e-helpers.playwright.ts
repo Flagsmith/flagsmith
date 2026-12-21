@@ -531,25 +531,21 @@ export class E2EHelpers {
     await this.closeModal();
   }
 
-  // The identity's values can lag a trait, override or segment change, so
-  // reload until the expected value shows rather than reloading once.
+  // Reload until the expected value shows, as the identity's values can lag the change
   async assertUserFeatureValueAfterReload(name: string, expectedValue: string) {
     await expect(async () => {
       await this.page.reload();
       await this.waitForPageFullyLoaded();
-      const featureRow = this.page.locator('[data-test^="user-feature-"]', { hasText: name }).first();
-      await expect(featureRow.locator('[data-test^="user-feature-value-"]')).toHaveText(expectedValue, {
-        timeout: SHORT_TIMEOUT,
-      });
+      await this.assertUserFeatureValue(name, expectedValue, SHORT_TIMEOUT);
     }).toPass({ timeout: LONG_TIMEOUT * 2 });
   }
 
   // Assert user feature value
-  async assertUserFeatureValue(name: string, expectedValue: string) {
+  async assertUserFeatureValue(name: string, expectedValue: string, timeout = LONG_TIMEOUT) {
     const featureRow = this.page.locator('[data-test^="user-feature-"]', { hasText: name }).first();
-    await featureRow.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
+    await featureRow.waitFor({ state: 'visible', timeout });
     const valueElement = featureRow.locator('[data-test^="user-feature-value-"]');
-    await expect(valueElement).toHaveText(expectedValue, { timeout: LONG_TIMEOUT });
+    await expect(valueElement).toHaveText(expectedValue, { timeout });
   }
 
   // Wait for user feature switch state
@@ -715,21 +711,6 @@ export class E2EHelpers {
     if (value) {
       await this.click(byId(`segment-override-toggle-${index}`));
     }
-  }
-
-  // Add a remote config override for a segment picked by name, so other
-  // segments in a shared project can't shift the selection
-  async addSegmentOverrideConfigForSegment(segmentName: string, value: string) {
-    await this.openFeatureTab('Segment Overrides');
-    await this.page.getByRole('combobox', { name: 'Segment' }).first().click();
-    await this.page
-      .getByRole('option')
-      .filter({ hasText: segmentName })
-      .first()
-      .click();
-    await this.waitForElementVisible(this.segmentOverrideValueField(0));
-    await this.setText(this.segmentOverrideValueField(0), value);
-    await this.click(byId('segment-override-toggle-0'));
   }
 
   // Add segment override for remote configs
