@@ -1,11 +1,12 @@
 import React, { FC, ReactNode } from 'react'
-import { NavLink, NavLinkProps } from 'react-router-dom'
-import classNames from 'classnames'
+import { NavLinkProps } from 'react-router-dom'
 import Icon, { IconName } from 'components/icons/Icon'
 import { DropdownMenuLink } from 'components/base/DropdownMenu'
+import { NavItem } from 'components/base/Nav'
 import { useIsInOverflowMenu } from './OverflowNav'
 
-type SidebarLinkType = Partial<NavLinkProps> & {
+type SidebarLinkType = Omit<Partial<NavLinkProps>, 'className'> & {
+  className?: string
   icon?: IconName
   children?: ReactNode
   to?: string
@@ -13,42 +14,54 @@ type SidebarLinkType = Partial<NavLinkProps> & {
   onClick?: () => void
 }
 
+// A sidebar entry: a page link when it has a `to`, otherwise an action whose
+// active state the caller owns. Inside the overflow menu it becomes a menu link.
 const SidebarLink: FC<SidebarLinkType> = ({
   active,
   children,
   className,
   icon,
+  id,
+  onClick,
   to,
   ...rest
 }) => {
   const inMenu = useIsInOverflowMenu()
   if (inMenu && to) {
     return (
-      <DropdownMenuLink {...rest} to={to} exact>
+      <DropdownMenuLink {...rest} id={id} onClick={onClick} to={to} exact>
         {!!icon && <Icon name={icon} />}
         {children}
       </DropdownMenuLink>
     )
   }
-  const Tag = (to ? NavLink : 'div') as any
-
+  if (to) {
+    return (
+      <NavItem
+        {...rest}
+        id={id}
+        onClick={onClick}
+        to={to}
+        exact
+        icon={icon}
+        size='compact'
+        className={className}
+      >
+        {children}
+      </NavItem>
+    )
+  }
   return (
-    <Tag
-      {...rest}
-      to={to}
-      activeClassName='sidebar-link--active'
-      exact={true}
-      className={classNames(
-        className,
-        'sidebar-link d-flex gap-2 cursor-pointer align-items-center p-2 rounded',
-        {
-          'sidebar-link--active': !to && active,
-        },
-      )}
+    <NavItem
+      id={id}
+      onClick={onClick}
+      active={active}
+      icon={icon}
+      size='compact'
+      className={className}
     >
-      {!!icon && <Icon width={18} name={icon} />}
       {children}
-    </Tag>
+    </NavItem>
   )
 }
 

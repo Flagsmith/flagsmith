@@ -1,0 +1,113 @@
+.ds-nav {
+  // Nested so it beats the list reset order.
+  .ds-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.ds-nav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  // Nested so it beats the body text margin.
+  .ds-nav__group-label {
+    margin-bottom: 4px;
+    padding-inline: 8px;
+  }
+}
+
+// Sizes match the environment sidebar: 8px padding and gap, 6px radius.
+.ds-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-default);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+
+  &--default {
+    min-height: 40px;
+  }
+
+  &--compact {
+    min-height: 36px;
+  }
+
+  &:hover,
+  &.ds-nav-item--active {
+    color: var(--color-text-action);
+    background-color: var(--color-surface-action-subtle);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-action);
+    outline-offset: -2px;
+  }
+
+  &--disabled,
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+
+    &:hover {
+      color: var(--color-text-default);
+      background-color: transparent;
+    }
+  }
+
+  &__leading {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  // DS icons follow the item's state. Logos keep their brand colours.
+  &__icon {
+    color: var(--color-icon-secondary);
+
+    path {
+      fill: currentColor;
+    }
+  }
+
+  &:hover &__icon,
+  &--active &__icon {
+    color: var(--color-icon-action);
+  }
+
+  &__text {
+    min-width: 0;
+  }
+
+  // Nested so the weight beats the body text default.
+  &.ds-nav-item--active .ds-nav-item__label {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

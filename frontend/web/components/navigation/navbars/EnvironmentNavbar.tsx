@@ -102,26 +102,26 @@ const EnvironmentNavbar: FC<EnvironmentNavType> = ({
                 icon='timer'
                 to={`/project/${projectId}/environment/${environmentId}/scheduled-changes/`}
               >
-                <div>
+                <>
                   Scheduling
                   {scheduled ? (
                     <span className='ml-1 unread d-inline'>{scheduled}</span>
                   ) : null}
-                </div>
+                </>
               </SidebarLink>
               <SidebarLink
                 id={mobile ? undefined : 'change-requests-link'}
                 icon='request'
                 to={`/project/${projectId}/environment/${environmentId}/change-requests/`}
               >
-                <div>
+                <>
                   Feature Change Requests{' '}
                   {changeRequests ? (
                     <span className='ms-1 unread d-inline'>
                       {changeRequests}
                     </span>
                   ) : null}
-                </div>
+                </>
               </SidebarLink>
               <SidebarLink
                 id={mobile ? undefined : 'users-link'}

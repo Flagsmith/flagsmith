@@ -13,7 +13,12 @@ const OrganisationUsageSideBar = ({
   organisationId,
 }: OrganisationUsageSideBarProps) => {
   const history = useHistory()
-  const sideBarItems = [
+  const sideBarItems: {
+    icon: IconName
+    id: string
+    label: string
+    to: string
+  }[] = [
     {
       icon: 'bar-chart',
       id: 'global',
@@ -34,12 +39,11 @@ const OrganisationUsageSideBar = ({
         <SidebarLink
           key={item.id}
           id={item.id}
-          icon={item.icon as IconName}
+          icon={item.icon}
           onClick={() => {
             history.push(item.to)
           }}
           active={item.id === activeTab}
-          inactiveClassName='fw-bold'
         >
           {item.label}
         </SidebarLink>
