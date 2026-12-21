@@ -18,9 +18,6 @@ logger = logging.getLogger(__name__)
 
 class RudderstackWrapper(AbstractBaseIdentityIntegrationWrapper):  # type: ignore[type-arg]
     def __init__(self, config: RudderstackConfiguration):
-        # Each environment has its own key and URL, so each wrapper needs its
-        # own client. Without sync_mode, each client would start its own
-        # upload thread.
         self.analytics = RudderstackClient(
             write_key=config.api_key, sync_mode=True, host=config.base_url
         )
