@@ -1,5 +1,6 @@
 import React, { FC } from 'react'
 import Icon from 'components/icons/Icon'
+import { BodyText } from 'components/base/typography'
 
 export const ROLLOUT_GUIDE_URL =
   'https://docs.flagsmith.com/managing-flags/rollout/rollout-by-percentage'
@@ -24,7 +25,7 @@ export const getRolloutSteps = (
 // Sits with the steps rather than in docs: without it the override reaches
 // nobody and the user has no way to tell.
 export const RolloutPrerequisite: FC = () => (
-  <p className='fs-captionSmall lh-sm text-secondary d-flex gap-2 m-0'>
+  <BodyText size='xs' muted className='d-flex gap-2'>
     {/* info hardcodes a blue fill, so it needs telling to inherit. */}
     <Icon name='info' width={14} fill='currentColor' />
     <span>
@@ -32,5 +33,5 @@ export const RolloutPrerequisite: FC = () => (
       call <code className='fs-captionSmall'>flagsmith.identify(...)</code> yet,
       add it first, or everyone keeps getting the same value.
     </span>
-  </p>
+  </BodyText>
 )

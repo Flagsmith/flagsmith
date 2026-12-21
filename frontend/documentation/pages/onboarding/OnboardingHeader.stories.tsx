@@ -1,29 +1,29 @@
 import type { Meta, StoryObj } from 'storybook'
 
-import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
+import { OnboardingResourceNames } from 'components/pages/onboarding/OnboardingHeader'
 
-const meta: Meta<typeof OnboardingHeader> = {
+const meta: Meta<typeof OnboardingResourceNames> = {
   args: {
     caseSensitive: true,
     featureName: 'show_demo_button',
     organisationName: 'Acme Inc',
     projectName: 'Web App',
   },
-  component: OnboardingHeader,
+  component: OnboardingResourceNames,
   parameters: {
     docs: {
       description: {
         component:
-          'The top of the single-page onboarding flow: a welcome title and a sentence naming the resources we pre-created, with organisation / project / flag inline-editable in place via the shared GhostInput. Presentational - the rename handlers are owned by the page that assembles the flow.',
+          'The sentence naming the resources we pre-created in the single_page flow, with organisation, project and flag editable in place. The page that assembles the flow owns the rename handlers.',
       },
     },
     layout: 'padded',
   },
-  title: 'Pages/Onboarding/OnboardingHeader',
+  title: 'Pages/Onboarding/OnboardingResourceNames',
 }
 export default meta
 
-type Story = StoryObj<typeof OnboardingHeader>
+type Story = StoryObj<typeof OnboardingResourceNames>
 
 export const Default: Story = {}
 

@@ -1,0 +1,11 @@
+// Stays in view below long snippets, so the connection status is never off screen.
+.onboarding-status-strip {
+  position: sticky;
+  bottom: 16px;
+  z-index: 1;
+
+  &__flag {
+    font-size: var(--font-size-body-sm);
+    color: var(--color-text-default);
+  }
+}

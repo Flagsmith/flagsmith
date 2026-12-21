@@ -3,6 +3,7 @@ import flagsmith from '@flagsmith/flagsmith'
 import Button from 'components/base/forms/Button'
 import Chip from 'components/base/Chip'
 import Icon from 'components/icons/Icon'
+import { BodyText, HeadingText } from 'components/base/typography'
 import { ROLLOUT_BETA_REQUESTED } from './trackRolloutInterest'
 
 export const ROLLOUT_FEEDBACK_URL =
@@ -38,17 +39,23 @@ const RolloutComingSoonCard: FC<RolloutComingSoonCardProps> = ({
         <Icon name='flash' width={12} />
         Coming soon
       </Chip>
-      <h6 className='m-0'>We’re making gradual rollouts one-click</h6>
-      <p className='fs-caption lh-sm text-secondary m-0'>
+      <HeadingText level={6}>
+        We’re making gradual rollouts one-click
+      </HeadingText>
+      <BodyText size='sm' muted>
         Automatically release according to a schedule, without manual editing of
         segments. Want early access?
-      </p>
+      </BodyText>
       <div className='d-flex align-items-center gap-3'>
         {alreadyAsked ? (
-          <span className='fs-caption d-inline-flex align-items-center gap-2 text-action'>
+          <BodyText
+            inline
+            size='sm'
+            className='d-inline-flex align-items-center gap-2 text-action'
+          >
             <Icon name='checkmark-circle' width={16} />
             Thanks, we’ll be in touch.
-          </span>
+          </BodyText>
         ) : (
           <Button onClick={notifyMe}>
             <Icon name='bell' width={14} />

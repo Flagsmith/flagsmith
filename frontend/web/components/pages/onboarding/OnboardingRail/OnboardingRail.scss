@@ -1,0 +1,83 @@
+@import '../../../../styles/variables';
+
+// Rail from xl up, top bar below it.
+.onboarding-rail {
+  display: none;
+  position: sticky;
+  top: 0;
+  flex: 0 0 260px;
+  height: 100vh;
+  padding: 32px 24px;
+  background: var(--color-surface-subtle);
+  border-right: 1px solid var(--color-border-default);
+
+  @include media-breakpoint-up(xl) {
+    display: flex;
+  }
+
+  &__step {
+    color: var(--color-text-tertiary);
+  }
+
+  &__marker {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border-strong);
+  }
+
+  &__step--current {
+    color: var(--color-text-action);
+
+    .onboarding-rail__marker {
+      border-color: var(--color-border-action);
+      background: var(--color-surface-action-subtle);
+    }
+  }
+
+  &__step--done {
+    color: var(--color-text-default);
+
+    .onboarding-rail__marker {
+      border-color: var(--color-border-action);
+      color: var(--color-icon-action);
+    }
+
+    .onboarding-rail__step-description {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__help {
+    font-size: var(--font-size-body-sm);
+    color: var(--color-text-secondary);
+  }
+}
+
+.onboarding-topbar {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 12px 16px;
+  background: var(--color-surface-subtle);
+  border-bottom: 1px solid var(--color-border-default);
+
+  @include media-breakpoint-up(xl) {
+    display: none;
+  }
+
+  &__segment {
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--color-border-default);
+
+    &--filled {
+      background: var(--color-surface-action);
+    }
+  }
+}

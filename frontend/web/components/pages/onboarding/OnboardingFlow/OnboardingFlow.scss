@@ -1,10 +1,34 @@
-// Reading-column width for the onboarding flow - a focused, single-task flow
-// (prose + code), constrained for readability rather than full-width. A
-// per-flow constraint, deliberately not the legacy 1220px app-container rail.
-// Centring is the `mx-auto` utility on the element.
+@import '../../../../styles/variables';
+
+// Rail beside the content from xl up, top bar above it below that.
 .onboarding-flow {
-  max-width: 1100px;
-  // Top padding gives the theme-toggle row room to breathe from the very edge;
-  // sides + bottom keep the reading column off the edges.
-  padding: 24px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+
+  @include media-breakpoint-up(xl) {
+    flex-direction: row;
+  }
+
+  // Uses the width up to a cap, left aligned rather than centred.
+  &__content {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 1600px;
+    padding: 24px 16px 40px;
+
+    @include media-breakpoint-up(md) {
+      padding: 48px;
+    }
+
+    @media (min-width: 1600px) {
+      padding: 64px;
+    }
+  }
+
+  // Loading and error states, outside the rail layout.
+  &__message {
+    max-width: 640px;
+    padding: 48px 24px;
+  }
 }
