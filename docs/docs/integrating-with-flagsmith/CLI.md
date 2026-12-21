@@ -194,6 +194,6 @@ flagsmith self telemetry inspect
 
 Opt out by setting `FLAGSMITH_ON_FLAGSMITH_EVENTS_ENABLED=false`.
 
-Point the CLI to your own events API by setting `FLAGSMITH_ON_FLAGSMITH_EVENTS_API_URL` to your full SDK API URL,
+Point the CLI to your own events API by setting `FLAGSMITH_ON_FLAGSMITH_EVENTS_API_URL` to your full events API URL,
 and a `FLAGSMITH_ON_FLAGSMITH_ENVIRONMENT_KEY` variable scoped to your events API host, for example
 `FLAGSMITH_ON_FLAGSMITH_ENVIRONMENT_KEY_flagsmith_corp__internal_io_8000`.
