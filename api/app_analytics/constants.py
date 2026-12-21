@@ -28,6 +28,8 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
     "flagsmith-cli": [
         "unknown",
         "2.0.0",
+        "2.1.0",
+    
     ],
     "flagsmith-dotnet-sdk": [
         "unknown",
