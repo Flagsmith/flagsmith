@@ -531,12 +531,30 @@ export class E2EHelpers {
     await this.closeModal();
   }
 
+  // Wait for the save before moving on, as a reload would cancel it
+  async saveUserFeature() {
+    const saved = this.page.waitForResponse(
+      (response) => response.request().method() !== 'GET' && /featurestates\//.test(response.url()),
+    );
+    await this.click('#update-feature-btn');
+    await saved;
+  }
+
+  // Reload until the expected value shows, as the identity's values can lag the change
+  async reloadUntilUserFeatureValue(name: string, expectedValue: string) {
+    await expect(async () => {
+      await this.page.reload();
+      await this.waitForPageFullyLoaded();
+      await this.assertUserFeatureValue(name, expectedValue, SHORT_TIMEOUT);
+    }).toPass({ timeout: LONG_TIMEOUT * 2 });
+  }
+
   // Assert user feature value
-  async assertUserFeatureValue(name: string, expectedValue: string) {
+  async assertUserFeatureValue(name: string, expectedValue: string, timeout = LONG_TIMEOUT) {
     const featureRow = this.page.locator('[data-test^="user-feature-"]', { hasText: name }).first();
-    await featureRow.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
+    await featureRow.waitFor({ state: 'visible', timeout });
     const valueElement = featureRow.locator('[data-test^="user-feature-value-"]');
-    await expect(valueElement).toHaveText(expectedValue, { timeout: LONG_TIMEOUT });
+    await expect(valueElement).toHaveText(expectedValue, { timeout });
   }
 
   // Wait for user feature switch state
@@ -671,21 +689,21 @@ export class E2EHelpers {
       .waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
   }
 
-  // Open segment override dropdown and select a segment
-  private async openSegmentOverride(index: number, selectionIndex: number = 0) {
+  // By name: other tests share the project, so the option order varies
+  private async openSegmentOverride(index: number, segmentName: string) {
     const dropdown = this.page.getByRole('combobox', { name: 'Segment' }).first();
     const isDropdownVisible = await dropdown.isVisible().catch(() => false);
     if (!isDropdownVisible) {
       await this.openFeatureTab('Segment Overrides');
     }
     await dropdown.click();
-    await this.page.getByRole('option').nth(selectionIndex).click();
+    await this.page.getByRole('option').filter({ hasText: segmentName }).first().click();
     await this.waitForElementVisible(this.segmentOverrideValueField(index));
   }
 
   // Add segment override for boolean flags
-  async addSegmentOverride(index: number, value: boolean, selectionIndex: number = 0, mvs: MultiVariate[] = []) {
-    await this.openSegmentOverride(index, selectionIndex);
+  async addSegmentOverride(index: number, value: boolean, segmentName: string, mvs: MultiVariate[] = []) {
+    await this.openSegmentOverride(index, segmentName);
     if (mvs && mvs.length > 0) {
       for (const v of mvs) {
         const weightSelector = `.segment-overrides ${byId(`featureVariationWeight${v.value}`)}`;
@@ -700,24 +718,9 @@ export class E2EHelpers {
     }
   }
 
-  // Add a remote config override for a segment picked by name, so other
-  // segments in a shared project can't shift the selection
-  async addSegmentOverrideConfigForSegment(segmentName: string, value: string) {
-    await this.openFeatureTab('Segment Overrides');
-    await this.page.getByRole('combobox', { name: 'Segment' }).first().click();
-    await this.page
-      .getByRole('option')
-      .filter({ hasText: segmentName })
-      .first()
-      .click();
-    await this.waitForElementVisible(this.segmentOverrideValueField(0));
-    await this.setText(this.segmentOverrideValueField(0), value);
-    await this.click(byId('segment-override-toggle-0'));
-  }
-
   // Add segment override for remote configs
-  async addSegmentOverrideConfig(index: number, value: string | number | boolean, selectionIndex: number = 0) {
-    await this.openSegmentOverride(index, selectionIndex);
+  async addSegmentOverrideConfig(index: number, value: string | number | boolean, segmentName: string) {
+    await this.openSegmentOverride(index, segmentName);
     await this.setText(this.segmentOverrideValueField(index), `${value}`);
     await this.click(byId(`segment-override-toggle-${index}`));
   }
