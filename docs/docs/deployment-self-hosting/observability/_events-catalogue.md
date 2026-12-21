@@ -1076,10 +1076,10 @@ Attributes:
 ### `warehouse.connection.event_names_failed`
 
 Logged at `warning` from:
- - `api/experimentation/warehouses/clickhouse.py:305`
- - `api/experimentation/warehouses/flagsmith.py:279`
- - `api/experimentation/warehouses/postgres.py:462`
- - `api/experimentation/warehouses/snowflake.py:557`
+ - `api/experimentation/warehouses/clickhouse.py:304`
+ - `api/experimentation/warehouses/flagsmith.py:278`
+ - `api/experimentation/warehouses/postgres.py:461`
+ - `api/experimentation/warehouses/snowflake.py:556`
 
 Attributes:
  - `environment.id`
@@ -1089,9 +1089,9 @@ Attributes:
 ### `warehouse.connection.event_stats_failed`
 
 Logged at `warning` from:
- - `api/experimentation/warehouses/clickhouse.py:344`
- - `api/experimentation/warehouses/postgres.py:501`
- - `api/experimentation/warehouses/snowflake.py:595`
+ - `api/experimentation/warehouses/clickhouse.py:343`
+ - `api/experimentation/warehouses/postgres.py:500`
+ - `api/experimentation/warehouses/snowflake.py:594`
 
 Attributes:
  - `environment.id`
@@ -1100,14 +1100,10 @@ Attributes:
 ### `warehouse.connection.metric_event_stats_failed`
 
 Logged at `warning` from:
- - `api/experimentation/warehouses/clickhouse.py:403`
- - `api/experimentation/warehouses/flagsmith.py:341`
- - `api/experimentation/warehouses/postgres.py:554`
- - `api/experimentation/warehouses/snowflake.py:647`
+ - `api/experimentation/warehouses/cache.py:93`
 
 Attributes:
  - `environment.id`
- - `environment.key`
  - `exc_info`
 
 ### `warehouse.connection.test_event_sent`
