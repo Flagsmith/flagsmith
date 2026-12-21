@@ -1,0 +1,60 @@
+// Column direction here, not .flex-column: that utility adds side margins.
+.ds-stepper {
+  &--vertical,
+  .ds-stepper__text {
+    flex-direction: column;
+  }
+
+  &__step {
+    color: var(--color-text-tertiary);
+
+    &--current {
+      color: var(--color-text-action);
+
+      .ds-stepper__marker {
+        border-color: var(--color-border-action);
+        background: var(--color-surface-action-subtle);
+      }
+    }
+
+    &--done {
+      color: var(--color-text-default);
+
+      .ds-stepper__marker {
+        border-color: var(--color-border-action);
+        color: var(--color-icon-action);
+      }
+
+      .ds-stepper__description {
+        color: var(--color-text-secondary);
+      }
+    }
+  }
+
+  &__marker {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border-strong);
+  }
+
+  &__button {
+    width: 100%;
+    text-align: left;
+    color: inherit;
+    border-radius: var(--radius-md);
+
+    &:hover .ds-stepper__marker {
+      background: var(--color-surface-action-subtle);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-border-action);
+      outline-offset: 2px;
+    }
+  }
+}

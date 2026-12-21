@@ -2,8 +2,7 @@
 
 // "Choose your next quest" section. Layout comes from utilities in the markup
 // and text from the typography components; this file holds the dimmed locked
-// state and the small per-card preview shapes (rollout track, A/B segmented,
-// value pill).
+// state and the small per-card preview shapes (A/B segmented).
 .onboarding-next-steps {
   // Locked affordance: intentionally faint (disabled look). The lock icon
   // inherits this via currentColor.
@@ -42,23 +41,6 @@
     margin-top: 6px;
   }
 
-  // Rollout: a part-filled pill track.
-  &__track {
-    display: block;
-    width: 100%;
-    height: 8px;
-    border-radius: var(--radius-full);
-    background: var(--color-border-default);
-  }
-
-  &__track-fill {
-    display: block;
-    width: 25%;
-    height: 100%;
-    border-radius: var(--radius-full);
-    background: var(--color-surface-action);
-  }
-
   // Experiment: an A/B segmented control.
   &__segmented {
     align-self: flex-start;
@@ -76,12 +58,5 @@
       color: var(--color-text-action);
       background: var(--color-surface-action-subtle);
     }
-  }
-
-  // Remote config: a value chip.
-  &__value-pill {
-    align-self: flex-start;
-    padding: 5px 10px;
-    border-radius: var(--radius-md);
   }
 }

@@ -1,6 +1,8 @@
 import React, { FC, ReactNode } from 'react'
 import cn from 'classnames'
+import Chip from 'components/base/Chip'
 import Icon from 'components/icons/Icon'
+import ProgressBar from 'components/base/ProgressBar'
 import SelectableCard from 'components/base/SelectableCard/SelectableCard'
 import { BodyText, HeadingText } from 'components/base/typography'
 import { NextStep } from 'components/connect/nextSteps'
@@ -14,11 +16,7 @@ export type OnboardingNextStepsProps = {
 }
 
 // A 25%-filled track: "ship to a % of your users".
-const RolloutPreview: FC = () => (
-  <span className='onboarding-next-steps__track'>
-    <span className='onboarding-next-steps__track-fill' />
-  </span>
-)
+const RolloutPreview: FC = () => <ProgressBar decorative value={0.25} />
 
 // An A/B segmented control, A selected.
 const ExperimentPreview: FC = () => (
@@ -38,13 +36,9 @@ const ExperimentPreview: FC = () => (
 
 // A value chip: "serve a value, not just on/off".
 const RemoteConfigPreview: FC = () => (
-  <BodyText
-    inline
-    size='xs'
-    className='onboarding-next-steps__value-pill bg-surface-action-subtle text-action'
-  >
+  <Chip variant='accent' size='sm' className='align-self-start'>
     {'"theme": "dark"'}
-  </BodyText>
+  </Chip>
 )
 
 const STEPS: {

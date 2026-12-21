@@ -1,14 +1,13 @@
 import React, { FC, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
-import OnboardingChoiceGroup from './OnboardingChoiceGroup'
+import { SelectableCardRadioGroup } from 'components/base/SelectableCard'
 import {
   GOAL_OPTIONS,
   OnboardingGoal,
   OnboardingRole,
   ROLE_OPTIONS,
 } from './aboutOptions'
-import './OnboardingAbout.scss'
 
 export type OnboardingAboutAnswers = {
   role: OnboardingRole
@@ -28,19 +27,19 @@ const OnboardingAbout: FC<OnboardingAboutProps> = ({
   const [goal, setGoal] = useState<OnboardingGoal>('feature_flags')
 
   return (
-    <section className='onboarding-about d-flex flex-column gap-5'>
+    <section className='d-flex flex-column gap-5'>
       <OnboardingHeader
         title={firstName ? `Welcome, ${firstName} 👋` : 'Welcome 👋'}
         subtitle='Two quick questions so we can learn what helps.'
       />
-      <OnboardingChoiceGroup
+      <SelectableCardRadioGroup
         name='onboarding-role'
         legend='What best describes you?'
         options={ROLE_OPTIONS}
         value={role}
         onChange={setRole}
       />
-      <OnboardingChoiceGroup
+      <SelectableCardRadioGroup
         name='onboarding-goal'
         legend='What brings you to Flagsmith?'
         options={GOAL_OPTIONS}

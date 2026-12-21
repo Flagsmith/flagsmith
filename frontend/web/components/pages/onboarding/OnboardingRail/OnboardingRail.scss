@@ -15,43 +15,6 @@
     display: flex;
   }
 
-  &__step {
-    color: var(--color-text-tertiary);
-  }
-
-  &__marker {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--color-border-strong);
-  }
-
-  &__step--current {
-    color: var(--color-text-action);
-
-    .onboarding-rail__marker {
-      border-color: var(--color-border-action);
-      background: var(--color-surface-action-subtle);
-    }
-  }
-
-  &__step--done {
-    color: var(--color-text-default);
-
-    .onboarding-rail__marker {
-      border-color: var(--color-border-action);
-      color: var(--color-icon-action);
-    }
-
-    .onboarding-rail__step-description {
-      color: var(--color-text-secondary);
-    }
-  }
-
   &__help {
     font-size: var(--font-size-body-sm);
     color: var(--color-text-secondary);
@@ -69,15 +32,5 @@
 
   @include media-breakpoint-up(xl) {
     display: none;
-  }
-
-  &__segment {
-    height: 4px;
-    border-radius: var(--radius-full);
-    background: var(--color-border-default);
-
-    &--filled {
-      background: var(--color-surface-action);
-    }
   }
 }

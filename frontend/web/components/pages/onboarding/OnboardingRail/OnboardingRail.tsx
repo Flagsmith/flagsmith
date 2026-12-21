@@ -1,17 +1,23 @@
 import React, { FC } from 'react'
-import cn from 'classnames'
 import Button from 'components/base/forms/Button'
 import ThemeToggle from 'components/ThemeToggle'
+import ProgressBar from 'components/base/ProgressBar'
+import Stepper from 'components/base/Stepper'
 import { BodyText } from 'components/base/typography'
 import {
   ONBOARDING_STEPS,
   OnboardingStep,
   getOnboardingStepIndex,
 } from 'components/pages/onboarding/hooks/onboardingStep'
-import OnboardingStepper from './OnboardingStepper'
 import './OnboardingRail.scss'
 
 const HELP_URL = 'https://docs.flagsmith.com'
+
+const RAIL_STEPS = ONBOARDING_STEPS.map(({ description, key, name }) => ({
+  description,
+  key,
+  title: name,
+}))
 
 export type OnboardingRailProps = {
   step: OnboardingStep
@@ -53,7 +59,7 @@ const OnboardingRail: FC<OnboardingRailProps> = ({ step, ...exit }) => {
             Flagsmith
           </BodyText>
           <nav aria-label='Onboarding progress'>
-            <OnboardingStepper step={step} />
+            <Stepper steps={RAIL_STEPS} currentIndex={currentIndex} />
           </nav>
         </div>
         <div className='d-flex flex-column align-items-start gap-3'>
@@ -77,19 +83,12 @@ const OnboardingRail: FC<OnboardingRailProps> = ({ step, ...exit }) => {
             Step {currentIndex + 1} of {ONBOARDING_STEPS.length} ·{' '}
             {ONBOARDING_STEPS[currentIndex].name}
           </BodyText>
-          <span
-            className='onboarding-topbar__progress d-flex gap-1'
-            aria-hidden
-          >
-            {ONBOARDING_STEPS.map(({ key }, index) => (
-              <span
-                key={key}
-                className={cn('onboarding-topbar__segment flex-fill', {
-                  'onboarding-topbar__segment--filled': index <= currentIndex,
-                })}
-              />
-            ))}
-          </span>
+          <ProgressBar
+            label='Onboarding progress'
+            size='sm'
+            segments={ONBOARDING_STEPS.length}
+            value={(currentIndex + 1) / ONBOARDING_STEPS.length}
+          />
         </div>
         <ThemeToggle />
         <ExitAction finished={finished} {...exit} />
