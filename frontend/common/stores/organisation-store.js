@@ -270,9 +270,17 @@ store.dispatcherIndex = Dispatcher.register(store, (payload) => {
   const action = payload.action // this is our action from handleViewAction
 
   switch (action.actionType) {
-    case Actions.GET_ORGANISATION:
-      controller.getOrganisation(action.id || store.id, action.force)
+    case Actions.GET_ORGANISATION: {
+      // 'account' is the placeholder before any organisation loads; a refresh
+      // then falls back to the account's selected organisation.
+      const id =
+        action.id ||
+        (store.id !== 'account' ? store.id : AccountStore.getOrganisation()?.id)
+      if (id) {
+        controller.getOrganisation(id, action.force)
+      }
       break
+    }
     case Actions.CREATE_PROJECT:
       controller.createProject(action.name)
       break
