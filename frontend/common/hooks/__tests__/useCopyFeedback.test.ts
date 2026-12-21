@@ -1,4 +1,4 @@
-import { useCopyFeedback } from 'components/connect/hooks/useCopyFeedback'
+import { useCopyFeedback } from 'common/hooks/useCopyFeedback'
 
 const setCopied = jest.fn()
 const copyToClipboard = jest.fn()
@@ -9,10 +9,10 @@ jest.mock('react', () => ({
   useRef: () => ({ current: undefined }),
   useState: (initial: boolean) => [initial, setCopied],
 }))
-// Utils pulls in the Flux stores, which Jest can't load
-jest.mock('common/utils/utils', () => ({
+// The real helper toasts through a global Jest doesn't have
+jest.mock('common/utils/copyToClipboard', () => ({
   __esModule: true,
-  default: { copyToClipboard: (text: string) => copyToClipboard(text) },
+  default: (text: string) => copyToClipboard(text),
 }))
 
 beforeEach(() => {

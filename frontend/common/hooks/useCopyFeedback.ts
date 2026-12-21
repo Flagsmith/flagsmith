@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import Utils from 'common/utils/utils'
+import copyToClipboard from 'common/utils/copyToClipboard'
 
 // Copy text to the clipboard and flash a "copied" flag for `duration` ms. The
 // timer is cleared on unmount so switching tabs mid-flash doesn't setState on an
@@ -14,7 +14,7 @@ export const useCopyFeedback = (duration = 1500) => {
   // already toasted by copyToClipboard.
   const copy = async (text: string): Promise<boolean> => {
     try {
-      await Utils.copyToClipboard(text)
+      await copyToClipboard(text)
     } catch {
       return false
     }

@@ -1,16 +1,16 @@
 import React, { FC, useState } from 'react'
 import Button from 'components/base/forms/Button'
+import ChipRadioGroup, { ChipRadioOption } from 'components/base/ChipRadioGroup'
 import { BodyText } from 'components/base/typography'
 import ConnectWithAiPanel from 'components/connect/ConnectWithAiPanel'
 import { SDK_SETUP_ID } from 'components/pages/features/components/FeaturesSDKIntegration'
-import ChoiceChips, { ChoiceOption } from './ChoiceChips'
 import CurlCommand from './CurlCommand'
 import { scrollToSection } from './scrollToSection'
 import { trackConnectBannerAction } from './tracking'
 
 type ConnectChoice = 'ai' | 'curl'
 
-const CHOICES: ChoiceOption<ConnectChoice>[] = [
+const CHOICES: ChipRadioOption<ConnectChoice>[] = [
   { id: 'ai', label: 'Ask your AI assistant' },
   { id: 'curl', label: 'Run one command' },
 ]
@@ -42,11 +42,11 @@ const WaitingBody: FC<WaitingBodyProps> = ({ environmentKey, featureName }) => {
         <Button size='small' onClick={goToSnippets}>
           Add the SDK
         </Button>
-        <ChoiceChips
+        <ChipRadioGroup
           aria-label='Other ways to connect'
           options={CHOICES}
-          selected={choice}
-          onSelect={onSelect}
+          value={choice}
+          onChange={onSelect}
         />
       </div>
       {choice === 'ai' && (

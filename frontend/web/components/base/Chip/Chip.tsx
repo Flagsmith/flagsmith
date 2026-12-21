@@ -29,7 +29,7 @@ export type ChipProps = ChipVariantProps & {
   // Opt into membership of a keyboard group (e.g. a radiogroup): supply the
   // role, roving tabIndex, checked state, key handler and ref. These override
   // the button semantics onClick applies by default, so the group owner can
-  // drive arrow-key navigation. See SdkPicker.
+  // drive arrow key navigation. See ChipRadioGroup.
   role?: 'button' | 'radio'
   tabIndex?: number
   'aria-checked'?: boolean
