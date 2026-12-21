@@ -159,3 +159,41 @@ Or in a shell script:
 ```bash
 flagsmith eval canary-deploys --test && ./deploy.sh
 ```
+
+## CLI feature flags and telemetry
+
+We roll out some of the CLI's features, and track its usage, with the Flagsmith SDK. Opt out by setting `DO_NOT_TRACK=1`,
+or individual environment variables (see below). You can also point your CLI to self-hosted Flagsmith and event ingestion service.
+
+A random UUID installation identifier is used both for gradual rollout and usage tracking.
+
+You can check how your CLI is configured:
+
+```bash
+flagsmith self config
+```
+
+### Feature flags
+
+We segment feature rollout by SaaS organisation identifier, OS, architecture, and the installation ID.
+
+Opt out to prevent the Flagsmith SDK from fetching flags by setting `FLAGSMITH_ON_FLAGSMITH_ENABLED=false`.
+
+Point the CLI to your own SDK API by setting `FLAGSMITH_ON_FLAGSMITH_SDK_API_URL` to your full SDK API URL,
+and a `FLAGSMITH_ON_FLAGSMITH_ENVIRONMENT_KEY` variable scoped to your SDK API host, for example
+`FLAGSMITH_ON_FLAGSMITH_ENVIRONMENT_KEY_flagsmith_corp__internal_io_8000`.
+
+### Telemetry
+
+The anonymised usage data is briefly queued on disk before being sent.
+You can inspect it:
+
+```bash
+flagsmith self telemetry inspect
+```
+
+Opt out by setting `FLAGSMITH_ON_FLAGSMITH_EVENTS_ENABLED=false`.
+
+Point the CLI to your own events API by setting `FLAGSMITH_ON_FLAGSMITH_EVENTS_API_URL` to your full SDK API URL,
+and a `FLAGSMITH_ON_FLAGSMITH_ENVIRONMENT_KEY` variable scoped to your events API host, for example
+`FLAGSMITH_ON_FLAGSMITH_ENVIRONMENT_KEY_flagsmith_corp__internal_io_8000`.
