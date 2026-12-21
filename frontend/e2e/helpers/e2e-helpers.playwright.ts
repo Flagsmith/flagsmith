@@ -532,7 +532,7 @@ export class E2EHelpers {
   }
 
   // Reload until the expected value shows, as the identity's values can lag the change
-  async assertUserFeatureValueAfterReload(name: string, expectedValue: string) {
+  async reloadUntilUserFeatureValue(name: string, expectedValue: string) {
     await expect(async () => {
       await this.page.reload();
       await this.waitForPageFullyLoaded();
@@ -680,25 +680,21 @@ export class E2EHelpers {
       .waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
   }
 
-  // Open segment override dropdown and select a segment
-  // Pick the segment by name where other tests share the project, since the
-  // option order then depends on what they created
-  private async openSegmentOverride(index: number, segment: number | string = 0) {
+  // By name: other tests share the project, so the option order varies
+  private async openSegmentOverride(index: number, segmentName: string) {
     const dropdown = this.page.getByRole('combobox', { name: 'Segment' }).first();
     const isDropdownVisible = await dropdown.isVisible().catch(() => false);
     if (!isDropdownVisible) {
       await this.openFeatureTab('Segment Overrides');
     }
     await dropdown.click();
-    const options = this.page.getByRole('option');
-    const option = typeof segment === 'string' ? options.filter({ hasText: segment }).first() : options.nth(segment);
-    await option.click();
+    await this.page.getByRole('option').filter({ hasText: segmentName }).first().click();
     await this.waitForElementVisible(this.segmentOverrideValueField(index));
   }
 
   // Add segment override for boolean flags
-  async addSegmentOverride(index: number, value: boolean, segment: number | string = 0, mvs: MultiVariate[] = []) {
-    await this.openSegmentOverride(index, segment);
+  async addSegmentOverride(index: number, value: boolean, segmentName: string, mvs: MultiVariate[] = []) {
+    await this.openSegmentOverride(index, segmentName);
     if (mvs && mvs.length > 0) {
       for (const v of mvs) {
         const weightSelector = `.segment-overrides ${byId(`featureVariationWeight${v.value}`)}`;
@@ -714,8 +710,8 @@ export class E2EHelpers {
   }
 
   // Add segment override for remote configs
-  async addSegmentOverrideConfig(index: number, value: string | number | boolean, segment: number | string = 0) {
-    await this.openSegmentOverride(index, segment);
+  async addSegmentOverrideConfig(index: number, value: string | number | boolean, segmentName: string) {
+    await this.openSegmentOverride(index, segmentName);
     await this.setText(this.segmentOverrideValueField(index), `${value}`);
     await this.click(byId(`segment-override-toggle-${index}`));
   }

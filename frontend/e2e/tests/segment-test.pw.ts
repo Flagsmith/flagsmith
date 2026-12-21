@@ -86,7 +86,7 @@ test('Segment test 1 - Create, update, and manage segments with multivariate fla
   const {
     addSegmentOverride,
     assertInputValue,
-    assertUserFeatureValueAfterReload,
+    reloadUntilUserFeatureValue,
     click,
     clickUserFeature,
     cloneSegment,
@@ -154,8 +154,7 @@ test('Segment test 1 - Create, update, and manage segments with multivariate fla
 
   await createTrait('age', 18)
 
-  // Wait for trait to be applied and feature values to load
-  await assertUserFeatureValueAfterReload('mv_flag', '"medium"')
+  await reloadUntilUserFeatureValue('mv_flag', '"medium"')
   await gotoFeatures()
   await gotoFeature('mv_flag')
 
@@ -170,7 +169,7 @@ test('Segment test 1 - Create, update, and manage segments with multivariate fla
   await closeModal()
 
   await gotoTraits(E2E_TEST_IDENTITY)
-  await assertUserFeatureValueAfterReload('mv_flag', '"small"')
+  await reloadUntilUserFeatureValue('mv_flag', '"small"')
 
   // log('Check user now belongs to segment');
   const segmentElement = page.locator('[data-test^="segment-"][data-test$="-name"]').filter({ hasText: '18_or_19' });
@@ -183,7 +182,7 @@ test('Segment test 1 - Create, update, and manage segments with multivariate fla
   await clickUserFeature('mv_flag')
   await click(byId('select-variation-medium'))
   await click(byId('update-feature-btn'))
-  await assertUserFeatureValueAfterReload('mv_flag', '"medium"')
+  await reloadUntilUserFeatureValue('mv_flag', '"medium"')
 
   log('Clone segment')
   await gotoSegments()
@@ -255,14 +254,14 @@ test('Segment test 2 - Test segment priority and overrides @oss', async ({ page 
 
   log('Set segment overrides features')
   await gotoFeature('config')
-  await addSegmentOverrideConfig(0, 1, 0)
-  await addSegmentOverrideConfig(1, 2, 0)
-  await addSegmentOverrideConfig(2, 3, 0)
+  await addSegmentOverrideConfig(0, 1, 'segment_1')
+  await addSegmentOverrideConfig(1, 2, 'segment_2')
+  await addSegmentOverrideConfig(2, 3, 'segment_3')
   await saveFeatureSegments()
   await gotoFeature('flag')
-  await addSegmentOverride(0, true, 0)
-  await addSegmentOverride(1, false, 0)
-  await addSegmentOverride(2, true, 0)
+  await addSegmentOverride(0, true, 'segment_1')
+  await addSegmentOverride(1, false, 'segment_2')
+  await addSegmentOverride(2, true, 'segment_3')
   await saveFeatureSegments()
 
   log('Set user in segment_1')
@@ -308,7 +307,7 @@ test('Segment test 2 - Test segment priority and overrides @oss', async ({ page 
 test('Segment test 3 - Test user-specific feature overrides @oss', async ({ page }, testInfo) => {
   const {
       featureValueField,
-    assertUserFeatureValueAfterReload,
+    reloadUntilUserFeatureValue,
     click,
     clickUserFeature,
     clickUserFeatureSwitch,
@@ -348,7 +347,7 @@ test('Segment test 3 - Test user-specific feature overrides @oss', async ({ page
   await clickUserFeature(REMOTE_CONFIG_FEATURE)
   await setText(featureValueField(), 'small')
   await click('#update-feature-btn')
-  await assertUserFeatureValueAfterReload(REMOTE_CONFIG_FEATURE, '"small"')
+  await reloadUntilUserFeatureValue(REMOTE_CONFIG_FEATURE, '"small"')
 
   log('Verify identity override appears in feature modal')
   await gotoFeatures()
@@ -389,7 +388,7 @@ test('Segment test 4 - Create ANY rule type segment and verify match changes whe
   const ANY_SEGMENT = 'any_segment_test'
   const {
     addSegmentOverrideConfig,
-    assertUserFeatureValueAfterReload,
+    reloadUntilUserFeatureValue,
     click,
     createRemoteConfig,
     createSegment,
@@ -445,7 +444,7 @@ test('Segment test 4 - Create ANY rule type segment and verify match changes whe
 
   log('Verify user is in the segment (gets overridden value)')
   await goToUser(E2E_TEST_IDENTITY)
-  await assertUserFeatureValueAfterReload(ANY_FEATURE, '"overridden"')
+  await reloadUntilUserFeatureValue(ANY_FEATURE, '"overridden"')
 
   log('Update segment so user no longer matches')
   await gotoSegments()
@@ -457,7 +456,7 @@ test('Segment test 4 - Create ANY rule type segment and verify match changes whe
 
   log('Verify user is no longer in the segment (gets default value)')
   await goToUser(E2E_TEST_IDENTITY)
-  await assertUserFeatureValueAfterReload(ANY_FEATURE, '"default"')
+  await reloadUntilUserFeatureValue(ANY_FEATURE, '"default"')
 
   log('Clean up feature, segment, and traits')
   await gotoFeatures()
