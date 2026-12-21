@@ -44,7 +44,22 @@ validation status when it is recompiled from unmodified source, but the affirmat
 vendor. This satisfies most enterprise procurement requirements; programmes that mandate a listed operational
 environment, such as FedRAMP High, require a vendor-validated platform instead.
 
+## Prerequisites
+
+Your PostgreSQL server must use `scram-sha-256` password authentication, which has been the default since PostgreSQL 14.
+MD5 password authentication is not FIPS-approved, and connections fail with `could not encrypt password: unsupported`.
+Check your server with:
+
+```sql
+SHOW password_encryption;
+```
+
+If it reports `md5`, migrate the server to `scram-sha-256` before enabling FIPS mode.
+
 ## Known limitations
+
+If you export telemetry over OTLP gRPC, note that `grpcio` statically links its own BoringSSL, so that connection does
+not use the validated module. Use the OTLP HTTP exporter if telemetry egress must stay within the FIPS boundary.
 
 MD5 is unavailable for security use. Code that explicitly opts out, such as Django naming database indexes, still works.
 If you have built integrations that hash with MD5 for security purposes, they will raise errors.
