@@ -43,6 +43,10 @@
 
 .ds-accordion__label {
   min-width: 0;
+  // A chip after the title drops below it on narrow screens instead of
+  // squeezing the title onto several lines.
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 
 .ds-accordion__heading {

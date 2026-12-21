@@ -40,7 +40,7 @@ const ConnectTabButton = ({
     onClick={onSelect}
     onKeyDown={onKeyDown}
   >
-    <BodyText inline size='lg' weight='semibold'>
+    <BodyText inline weight='semibold'>
       {label}
     </BodyText>
   </button>

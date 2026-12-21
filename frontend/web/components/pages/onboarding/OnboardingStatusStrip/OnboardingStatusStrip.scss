@@ -1,11 +1,19 @@
+@import '../../../../styles/variables';
+
 // Stays in view below long snippets, so the connection status is never off screen.
 .onboarding-status-strip {
   position: sticky;
   bottom: 16px;
   z-index: 1;
 
+  // The title already names the flag; on phones the text needs the width.
   &__flag {
+    display: none;
     font-size: var(--font-size-body-sm);
     color: var(--color-text-default);
+
+    @include media-breakpoint-up(md) {
+      display: inline;
+    }
   }
 }
