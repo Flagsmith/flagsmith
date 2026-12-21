@@ -1,107 +1,127 @@
-import React, { FC, useEffect, useRef } from 'react'
-import Banner from 'components/base/Banner'
+import React, { FC } from 'react'
+import { useHistory } from 'react-router-dom'
+import Accordion from 'components/base/Accordion'
 import Chip from 'components/base/Chip'
-import Button from 'components/base/forms/Button'
-import Constants from 'common/constants'
-import API from 'project/api'
-import { SDK_SETUP_ID } from 'components/pages/features/components/FeaturesSDKIntegration'
+import Icon from 'components/icons/Icon'
+import { colorIconSuccess, colorIconWarning } from 'common/theme/tokens'
+import { FALLBACK_FEATURE_NAME } from 'components/pages/features/components/connectDefaults'
+import { NextStep, getNextStepPath } from 'components/connect/nextSteps'
+import { getConnectBannerTone } from './connectBannerState'
+import ConnectedBody from './ConnectedBody'
+import WaitingBody from './WaitingBody'
+import { scrollToSection } from './scrollToSection'
+import { trackConnectBannerAction } from './tracking'
 import { useConnectBanner } from './useConnectBanner'
+import { useTrackBannerView } from './useTrackBannerView'
 
-type ConnectBannerAction = 'add_sdk' | 'hide' | 'show'
+// FeaturesPage gives the list this id.
+const FEATURES_LIST_ID = 'features-list'
 
 type ConnectBannerProps = {
   environmentKey: string
+  projectId: number
+  // A flag of this project, for the AI prompt and the next steps.
+  featureId?: number
+  featureName?: string
 }
 
-const trackAction = (action: ConnectBannerAction) =>
-  API.trackEvent({
-    ...Constants.events.ONBOARDING_CONNECT_BANNER_ACTION,
-    extra: { action },
-  })
+// Asks single_page users for a first evaluation after they leave onboarding,
+// then shows what the flag can do next until they dismiss it.
+const ConnectBanner: FC<ConnectBannerProps> = ({
+  environmentKey,
+  featureId,
+  featureName = FALLBACK_FEATURE_NAME,
+  projectId,
+}) => {
+  const history = useHistory()
+  const { collapsed, dismiss, justEvaluated, setCollapsed, status } =
+    useConnectBanner(environmentKey)
+  useTrackBannerView(status)
 
-const scrollToSdkSetup = () => {
-  const reduceMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)',
-  ).matches
-  document
-    .getElementById(SDK_SETUP_ID)
-    ?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
-}
+  if (status === 'none') return null
 
-// Keeps asking single_page users for a first evaluation after they leave
-// onboarding, until their app connects.
-const ConnectBanner: FC<ConnectBannerProps> = ({ environmentKey }) => {
-  const { hide, show, state } = useConnectBanner(environmentKey)
+  const connected = status === 'connected'
+  const pathFor = (step: NextStep) =>
+    getNextStepPath({ environmentKey, featureId, projectId, step })
 
-  const trackedView = useRef(false)
-  useEffect(() => {
-    if (state !== 'banner' || trackedView.current) return
-    trackedView.current = true
-    API.trackEvent(Constants.events.ONBOARDING_CONNECT_BANNER_VIEWED)
-  }, [state])
+  const onNextStep = (step: NextStep) => {
+    const path = pathFor(step)
+    if (!path) return
+    trackConnectBannerAction('next_step', step)
+    history.push(path)
+  }
 
-  if (state === 'none') return null
-
-  if (state === 'strip') {
-    return (
-      <Banner
-        className='mb-4'
-        action={
-          <Button
-            theme='text'
-            size='small'
-            onClick={() => {
-              trackAction('show')
-              show()
-            }}
-          >
-            Show
-          </Button>
-        }
-      >
-        Your app isn’t connected to this environment yet.
-      </Banner>
-    )
+  const onFlip = () => {
+    trackConnectBannerAction('next_step', 'flip')
+    setCollapsed(true)
+    scrollToSection(FEATURES_LIST_ID)
   }
 
   return (
-    <Banner
-      className='mb-4'
-      title={
-        <span className='d-inline-flex align-items-center gap-2'>
-          Connect your app
-          <Chip variant='warning' size='sm'>
-            Waiting for your first evaluation
-          </Chip>
-        </span>
-      }
-      action={
-        <div className='d-flex align-items-center gap-2'>
-          <Button
-            size='small'
-            onClick={() => {
-              trackAction('add_sdk')
-              scrollToSdkSetup()
-            }}
-          >
-            Add the SDK
-          </Button>
-          <Button
-            theme='text'
-            size='small'
-            onClick={() => {
-              trackAction('hide')
-              hide()
-            }}
-          >
-            Hide
-          </Button>
-        </div>
-      }
-    >
-      Install an SDK so your app can read your flags. This updates on its own
-      once it does.
-    </Banner>
+    <div className='mb-4'>
+      <span role='status' className='visually-hidden'>
+        {connected ? 'Your app is connected to this environment.' : ''}
+      </span>
+      <Accordion
+        variant='card'
+        tone={getConnectBannerTone(status)}
+        headingLevel={2}
+        open={!collapsed}
+        onOpenChange={(open) => {
+          trackConnectBannerAction(open ? 'expand' : 'collapse')
+          setCollapsed(!open)
+        }}
+        onDismiss={() => {
+          trackConnectBannerAction('dismiss')
+          dismiss()
+        }}
+        dismissLabel='Dismiss for this environment'
+        title={
+          connected ? (
+            <>
+              <Icon
+                name='checkmark-circle'
+                width={20}
+                fill={colorIconSuccess}
+                aria-hidden
+              />
+              You’re live 🎉
+              {justEvaluated && (
+                <Chip variant='success' size='sm'>
+                  Evaluated just now
+                </Chip>
+              )}
+            </>
+          ) : (
+            <>
+              <Icon
+                name='code'
+                width={20}
+                fill={colorIconWarning}
+                aria-hidden
+              />
+              Connect your app
+              <Chip variant='warning' size='sm'>
+                Waiting for your first evaluation
+              </Chip>
+            </>
+          )
+        }
+      >
+        {connected ? (
+          <ConnectedBody
+            canOpen={(step) => pathFor(step) !== null}
+            onFlip={onFlip}
+            onNextStep={onNextStep}
+          />
+        ) : (
+          <WaitingBody
+            environmentKey={environmentKey}
+            featureName={featureName}
+          />
+        )}
+      </Accordion>
+    </div>
   )
 }
 

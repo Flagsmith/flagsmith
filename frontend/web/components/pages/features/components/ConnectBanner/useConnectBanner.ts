@@ -1,47 +1,59 @@
 import { useState } from 'react'
-import { useGetEnvironmentOnboardingStatusQuery } from 'common/services/useEnvironmentOnboardingStatus'
 import { getStoredOnboardingVariant } from 'common/utils/onboardingEntry'
 import { storageGet, storageSet, storageRemove } from 'common/safeLocalStorage'
-import { ConnectBannerState, getConnectBannerState } from './connectBannerState'
+import { useFirstEvaluation } from 'components/connect/hooks/useFirstEvaluation'
+import { ConnectBannerView, getConnectBannerView } from './connectBannerState'
 
-const POLL_INTERVAL_MS = 5000
+const collapsedKey = (environmentKey: string) =>
+  `connect_banner_collapsed_${environmentKey}`
+const dismissedKey = (environmentKey: string) =>
+  `connect_banner_dismissed_${environmentKey}`
 
-const hiddenKey = (environmentKey: string) =>
-  `connect_banner_hidden_${environmentKey}`
+const storeFlag = (key: string, value: boolean) => {
+  if (value) storageSet(key, 'true')
+  else storageRemove(key)
+}
 
-export type ConnectBanner = {
-  state: ConnectBannerState
-  hide: () => void
-  show: () => void
+export type ConnectBanner = ConnectBannerView & {
+  setCollapsed: (collapsed: boolean) => void
+  dismiss: () => void
 }
 
 export const useConnectBanner = (environmentKey: string): ConnectBanner => {
   const variant = getStoredOnboardingVariant()
-  const [hidden, setHidden] = useState(
-    () => storageGet(hiddenKey(environmentKey)) === 'true',
+  const [collapsed, setCollapsedState] = useState(
+    () => storageGet(collapsedKey(environmentKey)) === 'true',
   )
-  // Polling stops once the first evaluation lands. The query's own data can't
-  // drive its options, so the landing is kept in state.
-  const [evaluated, setEvaluated] = useState(false)
-  const { data, isError } = useGetEnvironmentOnboardingStatusQuery(
-    { environmentKey },
-    {
-      pollingInterval: evaluated ? 0 : POLL_INTERVAL_MS,
-      skip: variant !== 'single_page' || !environmentKey,
-      skipPollingIfUnfocused: true,
-    },
+  const [dismissed, setDismissed] = useState(
+    () => storageGet(dismissedKey(environmentKey)) === 'true',
   )
-  if (data?.first_evaluated_at && !evaluated) setEvaluated(true)
-
-  const setHiddenStored = (next: boolean) => {
-    setHidden(next)
-    if (next) storageSet(hiddenKey(environmentKey), 'true')
-    else storageRemove(hiddenKey(environmentKey))
+  const { connectedThisVisit, isError, status } = useFirstEvaluation({
+    environmentKey,
+    skip: variant !== 'single_page' || dismissed,
+  })
+  // Landing while they watch: open it so the success is seen.
+  const [openedOnLanding, setOpenedOnLanding] = useState(false)
+  if (connectedThisVisit && !openedOnLanding) {
+    setOpenedOnLanding(true)
+    setCollapsedState(false)
   }
 
   return {
-    hide: () => setHiddenStored(true),
-    show: () => setHiddenStored(false),
-    state: getConnectBannerState({ hidden, isError, status: data, variant }),
+    ...getConnectBannerView({
+      collapsed,
+      connectedThisVisit,
+      dismissed,
+      firstEvaluation: status,
+      isError,
+      variant,
+    }),
+    dismiss: () => {
+      setDismissed(true)
+      storeFlag(dismissedKey(environmentKey), true)
+    },
+    setCollapsed: (next: boolean) => {
+      setCollapsedState(next)
+      storeFlag(collapsedKey(environmentKey), next)
+    },
   }
 }

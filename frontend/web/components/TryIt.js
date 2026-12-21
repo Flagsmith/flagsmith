@@ -62,7 +62,7 @@ const TryIt = class extends Component {
       <div>
         <Row space>
           <Flex className='align-items-start'>
-            <h5 className='mb-2'>Try it out</h5>
+            <h5 className='mb-2'>{this.props.heading || 'Try it out'}</h5>
             <div className='fs-small lh-sm'>{this.props.title}</div>
           </Flex>
           <div>
