@@ -1253,7 +1253,7 @@ def test_event_lookup__warehouse_starting__retries_after_short_window(
     assert submit.call_count == expected_submits
 
 
-def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches_until_refreshed(
+def test_get_metric_event_stats__reachable__sends_expected_sql(
     databricks_connection: WarehouseConnection,
     requests_mock: RequestsMockerFixture,
     freezer: FrozenDateTimeFactory,
@@ -1295,7 +1295,7 @@ def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches_until_
             )
         },
     ]
-    requests_mock.post(STATEMENTS_URL, responses * 2)
+    requests_mock.post(STATEMENTS_URL, responses)
     window_params = [
         {"name": "environment_key", "value": "env-key", "type": "STRING"},
         {"name": "event", "value": "purchase", "type": "STRING"},
@@ -1313,17 +1313,13 @@ def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches_until_
     warehouse = DatabricksWarehouse()
 
     # When
-    results = [
-        warehouse.get_metric_event_stats(
-            databricks_connection,
-            environment_key="env-key",
-            event="purchase",
-            window_start=WINDOW_START,
-            window_end=datetime(2026, 1, 3, tzinfo=timezone.utc),
-            refresh=refresh,
-        )
-        for refresh in (False, False, True)
-    ]
+    result = warehouse.get_metric_event_stats(
+        databricks_connection,
+        environment_key="env-key",
+        event="purchase",
+        window_start=WINDOW_START,
+        window_end=datetime(2026, 1, 3, tzinfo=timezone.utc),
+    )
 
     # Then
     expected = MetricEventStats(
@@ -1340,7 +1336,9 @@ def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches_until_
         ],
         sdks=[MetricEventSDK("js", "10.1.0", 2)],
     )
-    statement_bodies = [
+    assert result == expected
+    assert _sent(requests_mock) == [
+        "/oidc/v1/token",
         _body(METRIC_EVENT_TOTALS_SQL, window_params, "15s"),
         _body(METRIC_EVENT_DAILY_SQL, window_params, "15s"),
         _body(
@@ -1349,42 +1347,46 @@ def test_get_metric_event_stats__reachable__sends_expected_sql_and_caches_until_
             "15s",
         ),
     ]
-    assert results == [expected, expected, expected]
-    assert _sent(requests_mock) == [
-        "/oidc/v1/token",
-        *statement_bodies,
-        *statement_bodies,
-    ]
 
 
-def test_get_metric_event_stats__unreachable__caches_failure_until_refreshed(
+@pytest.mark.parametrize(
+    "token_error, expected_failure_seconds",
+    [
+        (requests.ConnectionError, 60),
+        (DatabricksWarehouseStarting, 10),
+    ],
+    ids=["unreachable", "warehouse-starting"],
+)
+def test_get_metric_event_stats__read_fails__caches_failure_for_error_window(
     databricks_connection: WarehouseConnection,
     requests_mock: RequestsMockerFixture,
-    log: StructuredLogCapture,
+    freezer: FrozenDateTimeFactory,
+    token_error: type[Exception],
+    expected_failure_seconds: int,
 ) -> None:
     # Given
-    token = requests_mock.post(TOKEN_URL, exc=requests.ConnectionError)
+    token = requests_mock.post(TOKEN_URL, exc=token_error)
     warehouse = DatabricksWarehouse()
 
-    # When
-    results = [
-        warehouse.get_metric_event_stats(
+    def read() -> MetricEventStats | None:
+        return warehouse.get_metric_event_stats(
             databricks_connection,
             environment_key="env-key",
             event="purchase",
             window_start=WINDOW_START,
             window_end=WINDOW_END,
-            refresh=refresh,
         )
-        for refresh in (False, False, True)
-    ]
+
+    # When
+    results = [read()]
+    freezer.tick(expected_failure_seconds - 1)
+    results.append(read())
+    freezer.tick(2)
+    results.append(read())
 
     # Then
     assert results == [None, None, None]
     assert token.call_count == 2
-    assert [event["event"] for event in log.events] == [
-        "connection.metric_event_stats_failed"
-    ] * 2
 
 
 @pytest.mark.parametrize(

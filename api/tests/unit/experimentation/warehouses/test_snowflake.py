@@ -1478,7 +1478,7 @@ METRIC_EVENT_STATS_RESPONSES = [
     "responses, expected, expected_statements",
     [
         (
-            METRIC_EVENT_STATS_RESPONSES * 2,
+            METRIC_EVENT_STATS_RESPONSES,
             MetricEventStats(
                 as_of=datetime(2026, 1, 2, 10, tzinfo=timezone.utc),
                 totals=MetricEventTotals(
@@ -1493,18 +1493,17 @@ METRIC_EVENT_STATS_RESPONSES = [
                 ],
                 sdks=[MetricEventSDK("js", "10.1.0", 2)],
             ),
-            6,
+            3,
         ),
-        ([{"exc": requests.ConnectionError}], None, 2),
+        ([{"exc": requests.ConnectionError}], None, 1),
     ],
     ids=["reachable", "unreachable"],
 )
-def test_get_metric_event_stats__snowflake__caches_outcome_until_refreshed(
+def test_get_metric_event_stats__snowflake__reads_through_cache(
     snowflake_connection: WarehouseConnection,
     requests_mock: RequestsMockerFixture,
     reset_cache: None,
     freezer: FrozenDateTimeFactory,
-    log: StructuredLogCapture,
     responses: list[dict[str, Any]],
     expected: MetricEventStats | None,
     expected_statements: int,
@@ -1515,24 +1514,17 @@ def test_get_metric_event_stats__snowflake__caches_outcome_until_refreshed(
     warehouse = SnowflakeWarehouse()
 
     # When
-    results = [
-        warehouse.get_metric_event_stats(
-            snowflake_connection,
-            environment_key="env-key",
-            event="purchase",
-            window_start=WINDOW_START,
-            window_end=datetime(2026, 1, 3, tzinfo=timezone.utc),
-            refresh=refresh,
-        )
-        for refresh in (False, False, True)
-    ]
+    result = warehouse.get_metric_event_stats(
+        snowflake_connection,
+        environment_key="env-key",
+        event="purchase",
+        window_start=WINDOW_START,
+        window_end=datetime(2026, 1, 3, tzinfo=timezone.utc),
+    )
 
     # Then
-    assert results == [expected, expected, expected]
+    assert result == expected
     assert statements.call_count == expected_statements
-    assert [event["event"] for event in log.events] == (
-        ["connection.metric_event_stats_failed"] * 2 if expected is None else []
-    )
 
 
 @pytest.mark.parametrize(

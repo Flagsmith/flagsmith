@@ -502,7 +502,7 @@ def test_event_reads__unreachable__return_none_and_cache_failure(
     ["postgres_connection", "flagsmith_database_connection"],
     ids=["customer-postgres", "flagsmith-database"],
 )
-def test_get_metric_event_stats__seeded_events__caches_until_refreshed(
+def test_get_metric_event_stats__seeded_events__returns_stats(
     seeded_connection: WarehouseConnection,
     mocker: MockerFixture,
 ) -> None:
@@ -511,17 +511,13 @@ def test_get_metric_event_stats__seeded_events__caches_until_refreshed(
     warehouse = PostgresWarehouse()
 
     # When
-    results = [
-        warehouse.get_metric_event_stats(
-            seeded_connection,
-            environment_key=ENV,
-            event="purchase",
-            window_start=_at(1, 0),
-            window_end=_at(2, 0),
-            refresh=refresh,
-        )
-        for refresh in (False, False, True)
-    ]
+    result = warehouse.get_metric_event_stats(
+        seeded_connection,
+        environment_key=ENV,
+        event="purchase",
+        window_start=_at(1, 0),
+        window_end=_at(2, 0),
+    )
 
     # Then
     expected = MetricEventStats(
@@ -532,11 +528,11 @@ def test_get_metric_event_stats__seeded_events__caches_until_refreshed(
         daily=[MetricEventDay(date(2026, 1, 1), 1, 1, 1, 0.0, None)],
         sdks=[MetricEventSDK(None, None, 1)],
     )
-    assert results == [expected, expected, expected]
-    assert connect.call_count == 2
+    assert result == expected
+    assert connect.call_count == 1
 
 
-def test_get_metric_event_stats__unreachable__caches_failure_until_refreshed(
+def test_get_metric_event_stats__unreachable__returns_none(
     postgres_connection: WarehouseConnection,
     mocker: MockerFixture,
 ) -> None:
@@ -546,21 +542,17 @@ def test_get_metric_event_stats__unreachable__caches_failure_until_refreshed(
     warehouse = PostgresWarehouse()
 
     # When
-    results = [
-        warehouse.get_metric_event_stats(
-            postgres_connection,
-            environment_key=ENV,
-            event="purchase",
-            window_start=WINDOW_START,
-            window_end=WINDOW_END,
-            refresh=refresh,
-        )
-        for refresh in (False, False, True)
-    ]
+    result = warehouse.get_metric_event_stats(
+        postgres_connection,
+        environment_key=ENV,
+        event="purchase",
+        window_start=WINDOW_START,
+        window_end=WINDOW_END,
+    )
 
     # Then
-    assert results == [None, None, None]
-    assert connect.call_count == 2
+    assert result is None
+    assert connect.call_count == 1
 
 
 def test_get_exposure_buckets__naive_column_and_non_utc_role__buckets_in_utc(

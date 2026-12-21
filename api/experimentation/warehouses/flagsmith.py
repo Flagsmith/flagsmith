@@ -21,11 +21,10 @@ from experimentation.dataclasses import (
 )
 from experimentation.warehouses.cache import (
     cache_warehouse_read_unless_empty,
-    customer_cache_key,
+    read_metric_event_stats_with_cache,
 )
 from experimentation.warehouses.constants import (
     EVENT_NAMES_CACHE_SECONDS,
-    METRIC_EVENT_STATS_CACHE_SECONDS,
     METRIC_EVENT_STATS_TIMEOUT_SECONDS,
 )
 from experimentation.warehouses.dialect import CLICKHOUSE_DIALECT
@@ -314,22 +313,12 @@ class FlagsmithWarehouse:
     ) -> MetricEventStats | None:
         if not settings.EXPERIMENTATION_CLICKHOUSE_URL:
             return None
-        cache_key = customer_cache_key(
-            "metric_event_stats",
-            connection,
-            environment_key,
-            event,
-            window_start.isoformat(),
-            window_end.isoformat(),
-        )
-        cached = None if refresh else cache.get(cache_key)
-        if isinstance(cached, MetricEventStats):
-            return cached
-        try:
+
+        def read() -> MetricEventStats:
             with _budgeted_query_runner(
                 METRIC_EVENT_STATS_TIMEOUT_SECONDS
             ) as run_query:
-                stats = read_metric_event_stats(
+                return read_metric_event_stats(
                     run_query,
                     CLICKHOUSE_DIALECT,
                     environment_key=environment_key,
@@ -337,17 +326,16 @@ class FlagsmithWarehouse:
                     window_start=window_start,
                     window_end=window_end,
                 )
-        except Exception:
-            logger.warning(
-                "connection.metric_event_stats_failed",
-                environment__key=environment_key,
-                exc_info=True,
-            )
-            return None
-        cache_warehouse_read_unless_empty(
-            cache_key, stats, METRIC_EVENT_STATS_CACHE_SECONDS
+
+        return read_metric_event_stats_with_cache(
+            connection,
+            environment_key=environment_key,
+            event=event,
+            window_start=window_start,
+            window_end=window_end,
+            refresh=refresh,
+            read=read,
         )
-        return stats
 
     def get_exposure_buckets(
         self,

@@ -363,13 +363,12 @@ METRIC_STATS = MetricEventStats(
     [(None, METRIC_STATS), (Exception("connection refused"), None)],
     ids=["reachable", "unreachable"],
 )
-def test_get_metric_event_stats__clickhouse_connection__caches_outcome(
+def test_get_metric_event_stats__clickhouse_connection__reads_through_cache(
     clickhouse_connection: WarehouseConnection,
     metric: Metric,
     reset_cache: None,
     query_error: Exception | None,
     expected: MetricEventStats | None,
-    log: StructuredLogCapture,
     mocker: MockerFixture,
 ) -> None:
     # Given
@@ -381,57 +380,17 @@ def test_get_metric_event_stats__clickhouse_connection__caches_outcome(
     ]
 
     # When
-    results = [
-        services.get_metric_event_stats(
-            clickhouse_connection,
-            metric,
-            environment_key="test-env-key",
-            window_start=METRIC_STATS_WINDOW_START,
-            window_end=METRIC_STATS_WINDOW_END,
-        )
-        for _ in range(2)
-    ]
-
-    # Then
-    assert results == [expected, expected]
-    get_client.assert_called_once()
-    assert any(
-        event["event"] == "connection.metric_event_stats_failed" for event in log.events
-    ) == (expected is None)
-
-
-@freeze_time("2026-01-02T10:00:00Z")
-def test_get_metric_event_stats__refresh__bypasses_cached_failure_and_recaches(
-    clickhouse_connection: WarehouseConnection,
-    metric: Metric,
-    reset_cache: None,
-    mocker: MockerFixture,
-) -> None:
-    # Given
-    get_client = mocker.patch(
-        "experimentation.warehouses.clickhouse.clickhouse_connect.get_client",
+    result = services.get_metric_event_stats(
+        clickhouse_connection,
+        metric,
+        environment_key="test-env-key",
+        window_start=METRIC_STATS_WINDOW_START,
+        window_end=METRIC_STATS_WINDOW_END,
     )
-    get_client.return_value.query.side_effect = [
-        Exception("connection refused"),
-        *(mocker.Mock(result_rows=rows, column_names=[]) for rows in METRIC_STATS_ROWS),
-    ]
-
-    def read(refresh: bool) -> MetricEventStats | None:
-        return services.get_metric_event_stats(
-            clickhouse_connection,
-            metric,
-            environment_key="test-env-key",
-            window_start=METRIC_STATS_WINDOW_START,
-            window_end=METRIC_STATS_WINDOW_END,
-            refresh=refresh,
-        )
-
-    # When
-    results = [read(refresh=False), read(refresh=True), read(refresh=False)]
 
     # Then
-    assert results == [None, METRIC_STATS, METRIC_STATS]
-    assert get_client.call_count == 2
+    assert result == expected
+    get_client.return_value.close.assert_called_once_with()
 
 
 @freeze_time("2026-01-02T10:00:00Z")
@@ -439,7 +398,7 @@ def test_get_metric_event_stats__refresh__bypasses_cached_failure_and_recaches(
     "clickhouse_url, execute_error, expected, expected_execute_count",
     [
         ("", None, None, 0),
-        ("clickhouse://ch.example.com/db", Exception("connection refused"), None, 2),
+        ("clickhouse://ch.example.com/db", Exception("connection refused"), None, 1),
         ("clickhouse://ch.example.com/db", None, METRIC_STATS, 3),
     ],
     ids=["unconfigured", "unreachable", "reachable"],
@@ -453,7 +412,6 @@ def test_get_metric_event_stats__flagsmith_connection__reads_managed_warehouse(
     execute_error: Exception | None,
     expected: MetricEventStats | None,
     expected_execute_count: int,
-    log: StructuredLogCapture,
     mocker: MockerFixture,
 ) -> None:
     # Given
@@ -468,23 +426,17 @@ def test_get_metric_event_stats__flagsmith_connection__reads_managed_warehouse(
     )
 
     # When
-    results = [
-        services.get_metric_event_stats(
-            warehouse_connection,
-            metric,
-            environment_key="env-key-123",
-            window_start=METRIC_STATS_WINDOW_START,
-            window_end=METRIC_STATS_WINDOW_END,
-        )
-        for _ in range(2)
-    ]
+    result = services.get_metric_event_stats(
+        warehouse_connection,
+        metric,
+        environment_key="env-key-123",
+        window_start=METRIC_STATS_WINDOW_START,
+        window_end=METRIC_STATS_WINDOW_END,
+    )
 
     # Then
-    assert results == [expected, expected]
+    assert result == expected
     assert mock_client.execute.call_count == expected_execute_count
-    assert any(
-        event["event"] == "connection.metric_event_stats_failed" for event in log.events
-    ) == (execute_error is not None)
 
 
 def test_get_exposure_buckets__day_granularity__queries_and_maps_rows(

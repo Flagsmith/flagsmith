@@ -31,15 +31,15 @@ from experimentation.warehouses.cache import (
     CUSTOMER_EVENT_UNAVAILABLE,
     cache_warehouse_read_unless_empty,
     customer_cache_key,
+    read_metric_event_stats_with_cache,
 )
 from experimentation.warehouses.constants import (
     BACKGROUND_QUERY_TIMEOUT_SECONDS,
     CUSTOMER_EVENT_NAMES_FAILURE_CACHE_SECONDS,
     CUSTOMER_EVENT_STATS_CACHE_SECONDS,
-    CUSTOMER_METRIC_EVENT_STATS_FAILURE_CACHE_SECONDS,
     EVENT_NAMES_CACHE_SECONDS,
     EVENT_NAMES_TIMEOUT_SECONDS,
-    METRIC_EVENT_STATS_CACHE_SECONDS,
+    METRIC_EVENT_STATS_FAILURE_CACHE_SECONDS,
     METRIC_EVENT_STATS_TIMEOUT_SECONDS,
     MISSING_EVENTS_TABLE_DETAIL,
     VERIFY_TIMEOUT_SECONDS,
@@ -67,7 +67,7 @@ if typing.TYPE_CHECKING:
 
 logger = structlog.get_logger("warehouse")
 
-T = TypeVar("T", WarehouseEventNames, WarehouseEventStats, MetricEventStats)
+T = TypeVar("T", WarehouseEventNames, WarehouseEventStats)
 
 HOST_SUFFIXES = (".cloud.databricks.com", ".azuredatabricks.net", ".gcp.databricks.com")
 _HOSTNAME = re.compile(r"(?!-)[a-z0-9-]+(?<!-)(\.(?!-)[a-z0-9-]+(?<!-))+")
@@ -517,11 +517,9 @@ class DatabricksWarehouse:
         failure_seconds: int,
         budget_seconds: float,
         read: Callable[[_Session], T],
-        cache_scope: "Sequence[str]" = (),
-        refresh: bool = False,
     ) -> T | None:
-        cache_key = customer_cache_key(kind, connection, *cache_scope)
-        cached = None if refresh else cache.get(cache_key)
+        cache_key = customer_cache_key(kind, connection)
+        cached = cache.get(cache_key)
         if isinstance(cached, result_type):
             return cached
         if cached == CUSTOMER_EVENT_UNAVAILABLE:
@@ -598,28 +596,32 @@ class DatabricksWarehouse:
         window_end: datetime,
         refresh: bool = False,
     ) -> MetricEventStats | None:
-        return self._cached_read(
+        def read() -> MetricEventStats:
+            with databricks_session(
+                connection, budget_seconds=METRIC_EVENT_STATS_TIMEOUT_SECONDS
+            ) as session:
+                return read_metric_event_stats(
+                    session.run,
+                    DATABRICKS_DIALECT,
+                    environment_key=environment_key,
+                    event=event,
+                    window_start=window_start,
+                    window_end=window_end,
+                )
+
+        return read_metric_event_stats_with_cache(
             connection,
-            kind="metric_event_stats",
-            result_type=MetricEventStats,
-            success_seconds=METRIC_EVENT_STATS_CACHE_SECONDS,
-            failure_seconds=CUSTOMER_METRIC_EVENT_STATS_FAILURE_CACHE_SECONDS,
-            budget_seconds=METRIC_EVENT_STATS_TIMEOUT_SECONDS,
-            read=lambda session: read_metric_event_stats(
-                session.run,
-                DATABRICKS_DIALECT,
-                environment_key=environment_key,
-                event=event,
-                window_start=window_start,
-                window_end=window_end,
-            ),
-            cache_scope=(
-                environment_key,
-                event,
-                window_start.isoformat(),
-                window_end.isoformat(),
-            ),
+            environment_key=environment_key,
+            event=event,
+            window_start=window_start,
+            window_end=window_end,
             refresh=refresh,
+            read=read,
+            failure_seconds=lambda error: (
+                WAREHOUSE_STARTING_CACHE_SECONDS
+                if isinstance(error, DatabricksWarehouseStarting)
+                else METRIC_EVENT_STATS_FAILURE_CACHE_SECONDS
+            ),
         )
 
     def get_exposure_buckets(
