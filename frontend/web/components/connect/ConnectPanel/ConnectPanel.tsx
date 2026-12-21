@@ -1,0 +1,101 @@
+import React, { FC, useState } from 'react'
+import ConnectTabs, {
+  ConnectTabItem,
+  ConnectTabPanel,
+} from 'components/connect/ConnectTabs'
+import ConnectWithAiPanel from 'components/connect/ConnectWithAiPanel'
+import ConnectYourCodePanel from 'components/connect/ConnectYourCodePanel'
+import './ConnectPanel.scss'
+
+export type ConnectTab = 'manual' | 'ai'
+
+const CONNECT_TABS: ConnectTabItem<ConnectTab>[] = [
+  { id: 'manual', label: 'Connect your code' },
+  {
+    alignEnd: true,
+    id: 'ai',
+    label: (
+      <>
+        <span className='text-action' aria-hidden>
+          ✦
+        </span>{' '}
+        Connect with AI
+      </>
+    ),
+  },
+]
+
+export type ConnectPanelProps = {
+  environmentKey: string
+  featureName: string
+  onCopyInstall?: (sdk: string) => void
+  onCopyWire?: (sdk: string) => void
+  onCopyPrompt?: () => void
+  onSelectSdk?: (sdk: string) => void
+  onSelectTab?: (tab: ConnectTab) => void
+  // Setup still running: no environment key or flag yet.
+  loading?: boolean
+}
+
+// Two ways to connect an app to a real flag, shared by onboarding and the
+// features page: paste an agent-agnostic
+// prompt ("Connect with AI"), or copy the install + wire snippets for a chosen
+// SDK ("Connect your code"). Both carry the real env key + flag; nothing faked.
+// This is the shell; the tabs and each panel's content live in their own files.
+const ConnectPanel: FC<ConnectPanelProps> = ({
+  environmentKey,
+  featureName,
+  loading,
+  onCopyInstall,
+  onCopyPrompt,
+  onCopyWire,
+  onSelectSdk,
+  onSelectTab,
+}) => {
+  const [tab, setTab] = useState<ConnectTab>('manual')
+
+  return (
+    <div className='connect-panel rounded-lg shadow-md bg-surface-subtle'>
+      <ConnectTabs
+        aria-label='Connect your app'
+        tabs={CONNECT_TABS}
+        activeId={tab}
+        onChange={(next) => {
+          if (next === tab) return
+          setTab(next)
+          onSelectTab?.(next)
+        }}
+      />
+
+      <ConnectTabPanel
+        tabId='ai'
+        active={tab === 'ai'}
+        className='d-flex flex-column gap-3'
+      >
+        <ConnectWithAiPanel
+          loading={loading}
+          environmentKey={environmentKey}
+          featureName={featureName}
+          onCopyPrompt={onCopyPrompt}
+        />
+      </ConnectTabPanel>
+
+      <ConnectTabPanel
+        tabId='manual'
+        active={tab === 'manual'}
+        className='d-flex flex-column gap-4'
+      >
+        <ConnectYourCodePanel
+          loading={loading}
+          environmentKey={environmentKey}
+          featureName={featureName}
+          onCopyInstall={onCopyInstall}
+          onCopyWire={onCopyWire}
+          onSelectSdk={onSelectSdk}
+        />
+      </ConnectTabPanel>
+    </div>
+  )
+}
+
+export default ConnectPanel

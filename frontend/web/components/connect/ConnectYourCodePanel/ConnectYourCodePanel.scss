@@ -1,0 +1,62 @@
+@import '../../../styles/variables';
+
+// Below xl the SDK chips sit above the code; from xl a list sits beside it.
+.connect-your-code {
+  display: flex;
+  flex-direction: column;
+
+  @include media-breakpoint-up(xl) {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  &__list {
+    display: none;
+
+    @include media-breakpoint-up(xl) {
+      display: block;
+    }
+  }
+
+  &__picker {
+    @include media-breakpoint-up(xl) {
+      display: none;
+    }
+  }
+
+  &__main {
+    min-width: 0;
+  }
+
+  &__step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background-color: var(--color-icon-action);
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  &__pm {
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--color-border-default);
+  }
+
+  &__pm-opt {
+    background: transparent;
+    border: 0;
+    padding: 3px 12px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+
+    &--active {
+      background-color: var(--color-icon-action);
+      color: #ffffff;
+    }
+  }
+}
