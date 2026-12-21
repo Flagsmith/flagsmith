@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.300.1](https://github.com/Flagsmith/flagsmith/compare/v2.300.0...v2.300.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **Rudderstack:** Create a client for each environment ([#9356](https://github.com/Flagsmith/flagsmith/issues/9356)) ([d01aa0f](https://github.com/Flagsmith/flagsmith/commit/d01aa0f6eaffde9ba79c5223c5f04b1eb4b38bd9))
+
 ## [2.300.0](https://github.com/Flagsmith/flagsmith/compare/v2.299.2...v2.300.0) (2026-12-21)
 
 
