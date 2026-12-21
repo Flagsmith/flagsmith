@@ -198,7 +198,7 @@ test.describe('Deep link to feature slideout', () => {
     log('Select the feature to compare')
     // The page opens on Environments; the per-environment rows are behind
     // Feature Values.
-    await page.getByRole('button', { name: 'Feature Values' }).click()
+    await page.getByRole('tab', { name: 'Feature Values' }).click()
     await page.getByRole('combobox', { name: 'Feature' }).click()
     await page.getByRole('option', { name: featureName, exact: true }).click()
 
@@ -226,7 +226,7 @@ test.describe('Deep link to feature slideout', () => {
     // uses for its own tabs, so it opens on one that does not exist here.
     const slideout = page.locator('#create-feature-modal')
     await expect(slideout).toBeVisible({ timeout: LONG_TIMEOUT })
-    await slideout.getByRole('button', { name: 'Value', exact: true }).click()
+    await slideout.getByRole('tab', { name: 'Value', exact: true }).click()
 
     await expect(featureValueField()).toHaveText(firstRowValue, {
       timeout: LONG_TIMEOUT,

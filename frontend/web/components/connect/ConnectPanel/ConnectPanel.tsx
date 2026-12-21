@@ -1,29 +1,14 @@
 import React, { FC, useState } from 'react'
-import ConnectTabs, {
-  ConnectTabItem,
-  ConnectTabPanel,
-} from 'components/connect/ConnectTabs'
+import Tabs from 'components/navigation/TabMenu/Tabs'
+import TabItem from 'components/navigation/TabMenu/TabItem'
 import ConnectWithAiPanel from 'components/connect/ConnectWithAiPanel'
 import ConnectYourCodePanel from 'components/connect/ConnectYourCodePanel'
 import './ConnectPanel.scss'
 
 export type ConnectTab = 'manual' | 'ai'
 
-const CONNECT_TABS: ConnectTabItem<ConnectTab>[] = [
-  { id: 'manual', label: 'Connect your code' },
-  {
-    alignEnd: true,
-    id: 'ai',
-    label: (
-      <>
-        <span className='text-action' aria-hidden>
-          ✦
-        </span>{' '}
-        Connect with AI
-      </>
-    ),
-  },
-]
+// In the order the tabs show: your code first, AI at the end of the row
+const CONNECT_TABS: ConnectTab[] = ['manual', 'ai']
 
 export type ConnectPanelProps = {
   environmentKey: string
@@ -41,7 +26,7 @@ export type ConnectPanelProps = {
 // features page: paste an agent-agnostic
 // prompt ("Connect with AI"), or copy the install + wire snippets for a chosen
 // SDK ("Connect your code"). Both carry the real env key + flag; nothing faked.
-// This is the shell; the tabs and each panel's content live in their own files.
+// This is the shell; each panel's content lives in its own file.
 const ConnectPanel: FC<ConnectPanelProps> = ({
   environmentKey,
   featureName,
@@ -56,44 +41,50 @@ const ConnectPanel: FC<ConnectPanelProps> = ({
 
   return (
     <div className='connect-panel rounded-lg shadow-md bg-surface-subtle'>
-      <ConnectTabs
+      <Tabs
         aria-label='Connect your app'
-        tabs={CONNECT_TABS}
-        activeId={tab}
-        onChange={(next) => {
+        value={CONNECT_TABS.indexOf(tab)}
+        onChange={(index) => {
+          const next = CONNECT_TABS[index]
           if (next === tab) return
           setTab(next)
           onSelectTab?.(next)
         }}
-      />
-
-      <ConnectTabPanel
-        tabId='ai'
-        active={tab === 'ai'}
-        className='d-flex flex-column gap-3'
       >
-        <ConnectWithAiPanel
-          loading={loading}
-          environmentKey={environmentKey}
-          featureName={featureName}
-          onCopyPrompt={onCopyPrompt}
-        />
-      </ConnectTabPanel>
-
-      <ConnectTabPanel
-        tabId='manual'
-        active={tab === 'manual'}
-        className='d-flex flex-column gap-4'
-      >
-        <ConnectYourCodePanel
-          loading={loading}
-          environmentKey={environmentKey}
-          featureName={featureName}
-          onCopyInstall={onCopyInstall}
-          onCopyWire={onCopyWire}
-          onSelectSdk={onSelectSdk}
-        />
-      </ConnectTabPanel>
+        <TabItem tabLabel='Connect your code'>
+          <div className='d-flex flex-column gap-4 mt-4'>
+            <ConnectYourCodePanel
+              loading={loading}
+              environmentKey={environmentKey}
+              featureName={featureName}
+              onCopyInstall={onCopyInstall}
+              onCopyWire={onCopyWire}
+              onSelectSdk={onSelectSdk}
+            />
+          </div>
+        </TabItem>
+        <TabItem
+          alignEnd
+          tabLabelString='Connect with AI'
+          tabLabel={
+            <>
+              <span className='text-action' aria-hidden>
+                ✦
+              </span>{' '}
+              Connect with AI
+            </>
+          }
+        >
+          <div className='d-flex flex-column gap-3 mt-4'>
+            <ConnectWithAiPanel
+              loading={loading}
+              environmentKey={environmentKey}
+              featureName={featureName}
+              onCopyPrompt={onCopyPrompt}
+            />
+          </div>
+        </TabItem>
+      </Tabs>
     </div>
   )
 }

@@ -1,6 +1,6 @@
-import React, { FC, KeyboardEvent, useRef } from 'react'
+import React, { FC } from 'react'
 import { NavGroup, NavItem } from 'components/base/Nav'
-import { getRovingIndex } from 'components/connect/rovingIndex'
+import { useRovingSelection } from 'common/hooks/useRovingSelection'
 import {
   SDK_LANGS,
   SdkLang,
@@ -15,21 +15,21 @@ export type SdkListProps = {
 }
 
 const { popular, rest } = splitSdkLangs(SDK_LANGS)
+const SDK_LABELS = SDK_LANGS.map((lang) => lang.label)
 
 // The wide screen SDK picker: a listbox of every SDK, the popular ones as
-// larger rows with their key type, the rest compact. Arrow, Home and End rove
-// across the options and selection follows focus, as in SdkPicker.
+// larger rows with their key type, the rest compact. Up, Down, Home and End
+// rove across the options and selection follows focus, as in SdkPicker.
 const SdkList: FC<SdkListProps> = ({ onSelect, selected }) => {
-  const refs = useRef<Record<string, HTMLButtonElement | null>>({})
-
-  const onKeyDown = (e: KeyboardEvent, lang: SdkLang) => {
-    const index = SDK_LANGS.findIndex((l) => l.label === lang.label)
-    const next = getRovingIndex(e.key, index, SDK_LANGS.length)
-    if (next === null) return
-    e.preventDefault()
-    onSelect(SDK_LANGS[next])
-    refs.current[SDK_LANGS[next].label]?.focus()
-  }
+  const { getItemProps } = useRovingSelection({
+    ids: SDK_LABELS,
+    onSelect: (label) => {
+      const lang = SDK_LANGS.find((l) => l.label === label)
+      if (lang) onSelect(lang)
+    },
+    orientation: 'vertical',
+    selectedId: selected.label,
+  })
 
   const renderOption = (lang: SdkLang, compact: boolean) => {
     const Logo = lang.logo
@@ -37,18 +37,14 @@ const SdkList: FC<SdkListProps> = ({ onSelect, selected }) => {
     return (
       <NavItem
         key={lang.label}
-        ref={(el) => {
-          refs.current[lang.label] = el
-        }}
+        {...getItemProps(lang.label)}
         role='option'
         aria-selected={isSelected}
-        tabIndex={isSelected ? 0 : -1}
         active={isSelected}
         size={compact ? 'compact' : 'default'}
         leading={<Logo />}
         description={compact ? undefined : getKeyTypeLabel(lang.keyType)}
         onClick={() => onSelect(lang)}
-        onKeyDown={(e) => onKeyDown(e, lang)}
       >
         {lang.label}
       </NavItem>

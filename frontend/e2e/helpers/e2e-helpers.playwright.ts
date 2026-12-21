@@ -895,9 +895,9 @@ export class E2EHelpers {
 
   async openFeatureTab(name: string) {
     const label = new RegExp(`^${name}`);
-    // A tab is a button; in the "More tabs" menu it is an option
+    // In the "More tabs" menu a tab is a menu item
     const tab = this.page
-      .getByRole('button', { name: label })
+      .getByRole('tab', { name: label })
       .or(this.page.getByRole('menuitemradio', { name: label }))
       .filter({ visible: true });
     if (!(await tab.count())) {

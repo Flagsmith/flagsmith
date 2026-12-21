@@ -3,6 +3,7 @@ import React, {
   ReactElement,
   ReactNode,
   useCallback,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -21,6 +22,12 @@ import Icon from 'components/icons/Icon'
 import { useOverflowVisibleCount } from 'common/hooks/useOverflowVisibleCount'
 import { useBreakpoint } from 'common/hooks/useBreakpoint'
 import { useTabScroller } from 'components/navigation/TabMenu/useTabScroller'
+import {
+  getTabId,
+  getTabPanelId,
+  toTabParam,
+} from 'components/navigation/TabMenu/tabIds'
+import { useRovingSelection } from 'common/hooks/useRovingSelection'
 import './Tabs.scss'
 
 // Room for the "More tabs" button, with some spare
@@ -41,9 +48,12 @@ interface TabsProps {
   history?: any
   overflowX?: boolean
   cta?: ReactNode
+  // Names the tab list for screen readers, e.g. "Feature settings"
+  'aria-label'?: string
 }
 
 const Tabs: React.FC<TabsProps> = ({
+  'aria-label': ariaLabel,
   buttonTheme,
   children,
   className = '',
@@ -74,9 +84,8 @@ const Tabs: React.FC<TabsProps> = ({
     if (tabParam) {
       const idx = tabChildren.findIndex(
         (v) =>
-          String(v?.props?.tabLabelString || v?.props?.tabLabel)
-            .toLowerCase()
-            .replace(/ /g, '-') === tabParam,
+          toTabParam(String(v?.props?.tabLabelString || v?.props?.tabLabel)) ===
+          tabParam,
       )
       if (idx !== -1) value = idx
     }
@@ -106,9 +115,14 @@ const Tabs: React.FC<TabsProps> = ({
     () => (disableOverflow ? [] : tabChildren.slice(visibleCount)),
     [tabChildren, visibleCount, disableOverflow],
   )
-  // Growing tabs would shrink to fit instead of scrolling
+  // Growing tabs would shrink to fit instead of scrolling, and would leave no
+  // room to push a tab to the end
+  const hasEndTab = tabChildren.some((child) => child.props.alignEnd)
   const canGrow =
-    !scrollTabs && !isMeasuring && visibleCount === tabChildren.length
+    !scrollTabs &&
+    !hasEndTab &&
+    !isMeasuring &&
+    visibleCount === tabChildren.length
   const hasOverflow = overflow.length > 0 && !isMeasuring
   const tabLabelOf = (child: ReactElement<TabItemProps>) =>
     String(child.props.tabLabelString || child.props.tabLabel)
@@ -117,10 +131,7 @@ const Tabs: React.FC<TabsProps> = ({
     (tabLabel: string, i: number) => {
       if (urlParam) {
         const searchParams = new URLSearchParams(window.location.search)
-        searchParams.set(
-          urlParam,
-          String(tabLabel).toLowerCase().replace(/ /g, '-'),
-        )
+        searchParams.set(urlParam, toTabParam(tabLabel))
         routerHistory?.replace({
           pathname: window.location.pathname,
           search: searchParams.toString(),
@@ -133,6 +144,22 @@ const Tabs: React.FC<TabsProps> = ({
     [onChange, routerHistory, uncontrolled, urlParam],
   )
 
+  const baseId = useId()
+  const tabIds = tabChildren.map((child, i) =>
+    getTabId(baseId, i, child.props.id),
+  )
+  const shownTabs = isMeasuring ? tabChildren : visible
+  // Tabs in the "More tabs" menu are menu items, not part of the tab list
+  const { getItemProps } = useRovingSelection({
+    ids: tabIds.slice(0, shownTabs.length),
+    onSelect: (id) => {
+      const i = tabIds.indexOf(id)
+      handleChange(tabLabelOf(tabChildren[i]), i)
+    },
+    orientation: 'horizontal',
+    selectedId: isMeasuring ? null : tabIds[value] ?? null,
+  })
+
   return (
     <div className={`tabs ${className}`}>
       <div
@@ -143,16 +170,21 @@ const Tabs: React.FC<TabsProps> = ({
       >
         <div
           ref={itemsContainerRef}
+          role='tablist'
+          aria-label={ariaLabel}
           className={classNames('d-flex align-items-center flex-1 gap-2', {
             'opacity-0': isMeasuring,
             'tabs-nav__scroller': scrollTabs,
           })}
         >
-          {(isMeasuring ? tabChildren : visible).map((child, i) => {
+          {shownTabs.map((child, i) => {
             const isSelected = !isMeasuring && value === i
             return (
               <TabButton
                 key={`button-${i}`}
+                {...getItemProps(tabIds[i])}
+                tabId={tabIds[i]}
+                panelId={getTabPanelId(tabIds[i])}
                 isSelected={isSelected}
                 className={canGrow ? 'tab-nav-full' : ''}
                 noFocus={noFocus}
@@ -206,9 +238,15 @@ const Tabs: React.FC<TabsProps> = ({
       <div className='tabs-content'>
         {tabChildren.map((child, i) => {
           const isSelected = value === i
+          const isTabShown = i < shownTabs.length
           return (
             <div
               key={`content-${i}`}
+              role='tabpanel'
+              id={getTabPanelId(tabIds[i])}
+              // A tab in the "More tabs" menu has no element to point at
+              aria-labelledby={isTabShown ? tabIds[i] : undefined}
+              aria-label={isTabShown ? undefined : child.props.tabLabelString}
               className={`tab-item ${isSelected ? ' tab-active' : ''} ${
                 isRoles && 'p-0'
               } ${child.props.className || ''}`}

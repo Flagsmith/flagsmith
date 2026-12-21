@@ -1,9 +1,9 @@
-import React, { FC, KeyboardEvent, useRef, useState } from 'react'
+import React, { FC, useState } from 'react'
 import classNames from 'classnames'
 import Icon from 'components/icons/Icon'
 import Chip from 'components/base/Chip'
+import ChipRadioGroup, { ChipRadioOption } from 'components/base/ChipRadioGroup'
 import { colorIconSecondary } from 'common/theme/tokens'
-import { getRovingIndex } from 'components/connect/rovingIndex'
 import { SDK_LANGS, SdkLang, splitSdkLangs } from 'components/connect/sdkLangs'
 import './SdkPicker.scss'
 
@@ -12,90 +12,71 @@ export type SdkPickerProps = {
   onSelect: (lang: SdkLang) => void
 }
 
-// The language / framework picker: popular SDKs as quick-pick chips with a
+const { popular: popularLangs, rest: moreLangs } = splitSdkLangs(SDK_LANGS)
+
+const toOption = (lang: SdkLang): ChipRadioOption<string> => {
+  const Logo = lang.logo
+  return { id: lang.label, label: lang.label, leading: <Logo /> }
+}
+
+const POPULAR_OPTIONS = popularLangs.map(toOption)
+const MORE_OPTIONS = moreLangs.map(toOption)
+
+// The language / framework picker: popular SDKs as quick pick chips with a
 // "More" toggle pinned at the end of the first row, and the long tail opening as
-// a second row beneath - so "More" never moves and open/close happens in place.
-// A single-select radiogroup with Arrow/Home/End roving across the *visible*
-// chips (selection follows focus). The overflow row stays mounted for the
+// a second row beneath, so "More" never moves and open/close happens in place.
+// Each row is its own radiogroup with Arrow/Home/End roving (selection follows
+// focus); they share one value. The overflow row stays mounted for the
 // open/close transition but is `inert` while collapsed, so keyboard and screen
 // readers skip it.
 const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
   const [moreOpen, setMoreOpen] = useState(false)
-  const refs = useRef<Record<string, HTMLSpanElement | null>>({})
 
-  const { popular: popularLangs, rest: moreLangs } = splitSdkLangs(SDK_LANGS)
-  const visibleLangs = moreOpen ? SDK_LANGS : popularLangs
-
-  // Exactly one chip is the tab stop: the selected one, or the first visible if
-  // the selection is hidden in the collapsed tail.
-  const tabStopLabel = visibleLangs.some((l) => l.label === selected.label)
-    ? selected.label
-    : visibleLangs[0]?.label
-
-  const onKeyDown = (e: KeyboardEvent, lang: SdkLang) => {
-    const index = visibleLangs.findIndex((l) => l.label === lang.label)
-    const next = getRovingIndex(e.key, index, visibleLangs.length)
-    if (next === null) return
-    e.preventDefault()
-    const target = visibleLangs[next]
-    onSelect(target)
-    refs.current[target.label]?.focus()
-  }
-
-  const renderOption = (lang: SdkLang) => {
-    const Logo = lang.logo
-    const isSelected = selected.label === lang.label
-    return (
-      <Chip
-        key={lang.label}
-        ref={(el) => {
-          refs.current[lang.label] = el
-        }}
-        className='font-weight-medium'
-        role='radio'
-        aria-checked={isSelected}
-        tabIndex={lang.label === tabStopLabel ? 0 : -1}
-        variant={isSelected ? 'accent' : 'neutral'}
-        onClick={() => onSelect(lang)}
-        onKeyDown={(e) => onKeyDown(e, lang)}
-      >
-        <Logo />
-        {lang.label}
-      </Chip>
-    )
+  const onChange = (label: string) => {
+    const lang = SDK_LANGS.find((l) => l.label === label)
+    if (lang) onSelect(lang)
   }
 
   return (
     <div
-      role='radiogroup'
+      role='group'
       aria-label='SDK'
       className='sdk-picker d-flex flex-column align-items-start'
     >
-      <div className='d-flex flex-wrap align-items-center gap-2'>
-        {popularLangs.map(renderOption)}
-        <Chip
-          className='font-weight-medium'
-          onClick={() => setMoreOpen((open) => !open)}
-          aria-expanded={moreOpen}
-        >
-          {moreOpen ? 'Less' : 'More'}
-          <Icon
-            name={moreOpen ? 'chevron-up' : 'chevron-down'}
-            width={14}
-            fill={colorIconSecondary}
-            aria-hidden
-          />
-        </Chip>
-      </div>
+      <ChipRadioGroup
+        aria-label='Popular SDKs'
+        options={POPULAR_OPTIONS}
+        value={selected.label}
+        onChange={onChange}
+        trailing={
+          <Chip
+            className='font-weight-medium'
+            onClick={() => setMoreOpen((open) => !open)}
+            aria-expanded={moreOpen}
+          >
+            {moreOpen ? 'Less' : 'More'}
+            <Icon
+              name={moreOpen ? 'chevron-up' : 'chevron-down'}
+              width={14}
+              fill={colorIconSecondary}
+              aria-hidden
+            />
+          </Chip>
+        }
+      />
       <div
         className={classNames('sdk-picker__overflow', {
           'sdk-picker__overflow--open': moreOpen,
         })}
         inert={!moreOpen}
       >
-        <div className='d-flex flex-wrap gap-2 pt-2'>
-          {moreLangs.map(renderOption)}
-        </div>
+        <ChipRadioGroup
+          aria-label='More SDKs'
+          className='pt-2'
+          options={MORE_OPTIONS}
+          value={selected.label}
+          onChange={onChange}
+        />
       </div>
     </div>
   )

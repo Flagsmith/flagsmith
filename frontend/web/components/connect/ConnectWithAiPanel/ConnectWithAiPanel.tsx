@@ -1,10 +1,8 @@
 import React, { FC } from 'react'
-import Button from 'components/base/forms/Button'
-import Icon from 'components/icons/Icon'
+import CopyButton from 'components/base/CopyButton'
 import Constants from 'common/constants'
 import { BodyText } from 'components/base/typography'
 import CodePlaceholder from 'components/connect/CodePlaceholder'
-import { useCopyFeedback } from 'components/connect/hooks/useCopyFeedback'
 import './ConnectWithAiPanel.scss'
 
 const PROMPT_PLACEHOLDER_WIDTHS = ['70%', '90%', '55%']
@@ -29,8 +27,6 @@ const ConnectWithAiPanel: FC<ConnectWithAiPanelProps> = ({
   loading,
   onCopyPrompt,
 }) => {
-  const { copied, copy } = useCopyFeedback()
-
   const apiBaseUrl = Constants.getFlagsmithSDKUrl()
   const apiLine = Constants.isCustomFlagsmithUrl()
     ? `\n- API base URL: ${apiBaseUrl} (use as the SDK's api/apiUrl)`
@@ -56,24 +52,14 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
             {aiPrompt}
           </code>
         )}
-        <Button
+        <CopyButton
+          text={aiPrompt}
           theme='outline'
-          size='small'
           disabled={loading}
-          onClick={async () => {
-            if (await copy(aiPrompt)) {
-              onCopyPrompt?.()
-            }
-          }}
+          onCopied={onCopyPrompt}
         >
-          <span
-            className='d-inline-flex align-items-center gap-1'
-            aria-live='polite'
-          >
-            <Icon name='copy' width={14} />
-            {copied ? 'Copied' : 'Copy'}
-          </span>
-        </Button>
+          Copy
+        </CopyButton>
       </div>
       <div>
         <BodyText weight='semibold' className='text-default'>

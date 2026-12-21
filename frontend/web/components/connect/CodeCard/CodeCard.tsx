@@ -1,9 +1,7 @@
 import React, { FC, ReactNode } from 'react'
-import Button from 'components/base/forms/Button'
-import Icon from 'components/icons/Icon'
+import CopyButton from 'components/base/CopyButton'
 import Highlight from 'components/Highlight'
 import CodePlaceholder from 'components/connect/CodePlaceholder'
-import { useCopyFeedback } from 'components/connect/hooks/useCopyFeedback'
 import './CodeCard.scss'
 
 export type CodeCardProps = {
@@ -28,43 +26,26 @@ const CodeCard: FC<CodeCardProps> = ({
   language,
   loading,
   onCopy,
-}) => {
-  const { copied, copy } = useCopyFeedback()
-
-  return (
-    <div className='code-card bg-surface-muted'>
-      <div className='code-card__head d-flex align-items-center'>
-        <div className='d-flex align-items-center gap-2'>{headerLeft}</div>
-        <Button
-          theme='primary'
-          size='small'
-          className='ms-auto'
-          aria-label={copyLabel}
-          disabled={loading}
-          onClick={async () => {
-            if (await copy(code)) {
-              onCopy?.()
-            }
-          }}
-        >
-          <span
-            className='d-inline-flex align-items-center gap-1'
-            aria-live='polite'
-          >
-            <Icon name='copy' width={14} />
-            {copied ? 'Copied' : 'Copy Code'}
-          </span>
-        </Button>
-      </div>
-      {loading ? (
-        <CodePlaceholder className='p-3' widths={CODE_PLACEHOLDER_WIDTHS} />
-      ) : (
-        <Highlight embedded forceExpanded className={language}>
-          {code}
-        </Highlight>
-      )}
+}) => (
+  <div className='code-card bg-surface-muted'>
+    <div className='code-card__head d-flex align-items-center'>
+      <div className='d-flex align-items-center gap-2'>{headerLeft}</div>
+      <CopyButton
+        text={code}
+        className='ms-auto'
+        aria-label={copyLabel}
+        disabled={loading}
+        onCopied={onCopy}
+      />
     </div>
-  )
-}
+    {loading ? (
+      <CodePlaceholder className='p-3' widths={CODE_PLACEHOLDER_WIDTHS} />
+    ) : (
+      <Highlight embedded forceExpanded className={language}>
+        {code}
+      </Highlight>
+    )}
+  </div>
+)
 
 export default CodeCard
