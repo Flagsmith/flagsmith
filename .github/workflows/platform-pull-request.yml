@@ -48,7 +48,7 @@ jobs:
               "test": "testing",
               "chore": "chore"
             }
-          ignored_types: "[]"
+          ignored_types: '[]'
 
   docker-prepare-report-comment:
     if: github.event.pull_request.draft == false && needs.permissions-check.outputs.can-write == 'true'
@@ -114,6 +114,43 @@ jobs:
       image-name: flagsmith-frontend
       ephemeral: ${{ needs.permissions-check.outputs.can-write == 'false' }}
       comment: ${{ needs.docker-prepare-report-comment.result == 'success' }}
+
+  verify-fips:
+    if: github.event.pull_request.draft == false && !cancelled()
+    needs: [permissions-check, docker-build-api, docker-build-frontend]
+    name: Verify FIPS mode
+    runs-on: depot-ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ${{ needs.docker-build-api.outputs.image }}
+            runtime: python
+          - image: ${{ needs.docker-build-frontend.outputs.image }}
+            runtime: node
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/
+          sparse-checkout-cone-mode: false
+      - name: Set up Depot CLI
+        uses: depot/setup-action@91bc8495a33ebfc504ffc89e5674379ccf23c29c # v1.7.2
+      - name: Login to Github Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Login to Depot Registry
+        run: depot pull-token | docker login -u x-token --password-stdin registry.depot.dev
+      - uses: ./.github/actions/verify-fips
+        with:
+          image: ${{ matrix.image }}
+          runtime: ${{ matrix.runtime }}
 
   docker-build-api-test:
     if: github.event.pull_request.draft == false && !cancelled()

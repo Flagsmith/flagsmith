@@ -36,6 +36,7 @@
 # * build-node-selfhosted [build-node]
 # * build-python [wolfi-base]
 # * build-python-private [build-python]
+# * fips-provider [wolfi-base]
 # * api-runtime [wolfi-base]
 # * api-runtime-private [api-runtime]
 
@@ -56,6 +57,13 @@ ARG CI_COMMIT_SHA=dev
 # Pin runtimes versions
 ARG NODE_VERSION=24
 ARG PYTHON_VERSION=3.13
+
+# CMVP-validated OpenSSL FIPS provider (certificate #5586, active to 2031-11-12).
+# OpenSSL supports loading a validated provider against libcrypto from any
+# release 3.0 onwards, so this pairs with the newer OpenSSL in wolfi-base.
+# The checksum pin is load-bearing: the validation covers this source only.
+ARG OPENSSL_FIPS_VERSION=3.5.9
+ARG OPENSSL_FIPS_SHA256=603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a
 
 FROM public.ecr.aws/docker/library/node:${NODE_VERSION}-bookworm AS node
 FROM cgr.dev/chainguard/wolfi-base:latest AS wolfi-base
@@ -92,6 +100,7 @@ WORKDIR /build
 
 ARG PYTHON_VERSION
 RUN apk add build-base linux-headers curl git \
+  openssl-dev rust \
   python-${PYTHON_VERSION} \
   python-${PYTHON_VERSION}-dev \
   py${PYTHON_VERSION}-pip
@@ -102,7 +111,8 @@ ENV UV_PROJECT_ENVIRONMENT=/build/.venv \
   UV_PYTHON=python${PYTHON_VERSION} \
   UV_LINK_MODE=copy \
   UV_NO_SYNC=1 \
-  UV_CACHE_DIR=/root/.cache/uv
+  UV_CACHE_DIR=/root/.cache/uv \
+  UV_NO_BINARY_PACKAGE=cryptography
 RUN --mount=type=cache,target=/root/.cache/uv \
   make install opts='--no-install-project'
 
@@ -117,6 +127,23 @@ RUN --mount=type=secret,id=codeartifact_token \
   UV_INDEX_FLAGSMITH_PYPI_PRODUCTION_PASSWORD="$(cat /run/secrets/codeartifact_token)" \
   make install-packages opts="--no-install-project ${EXTRAS}"
 
+# * fips-provider
+FROM wolfi-base AS fips-provider
+
+ARG OPENSSL_FIPS_VERSION
+ARG OPENSSL_FIPS_SHA256
+RUN apk add build-base linux-headers perl curl
+
+WORKDIR /src
+RUN curl -fsSLO https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_FIPS_VERSION}/openssl-${OPENSSL_FIPS_VERSION}.tar.gz && \
+  echo "${OPENSSL_FIPS_SHA256}  openssl-${OPENSSL_FIPS_VERSION}.tar.gz" | sha256sum -c - && \
+  tar xzf openssl-${OPENSSL_FIPS_VERSION}.tar.gz
+
+WORKDIR /src/openssl-${OPENSSL_FIPS_VERSION}
+RUN ./Configure enable-fips --prefix=/usr --libdir=lib --openssldir=/etc/ssl && \
+  make -j"$(nproc)" && \
+  make install_fips
+
 # * api-runtime
 FROM wolfi-base AS api-runtime
 
@@ -124,6 +151,11 @@ FROM wolfi-base AS api-runtime
 ARG PYTHON_VERSION
 RUN apk add python-${PYTHON_VERSION} && \
   mkdir /build/ && ln -s /usr/local/ /build/.venv
+
+# FIPS mode is opt-in: set OPENSSL_CONF=/etc/ssl/openssl-fips.cnf to activate.
+COPY --from=fips-provider /usr/lib/ossl-modules/fips.so /usr/lib/ossl-modules/
+COPY --from=fips-provider /etc/ssl/fipsmodule.cnf /etc/ssl/fipsmodule.cnf
+COPY docker/common/openssl-fips.cnf /etc/ssl/openssl-fips.cnf
 
 WORKDIR /app
 
@@ -236,6 +268,11 @@ FROM wolfi-base AS oss-frontend
 
 ARG NODE_VERSION
 RUN apk add nodejs-${NODE_VERSION}
+
+# FIPS mode is opt-in: set OPENSSL_CONF=/etc/ssl/openssl-fips.cnf to activate.
+COPY --from=fips-provider /usr/lib/ossl-modules/fips.so /usr/lib/ossl-modules/
+COPY --from=fips-provider /etc/ssl/fipsmodule.cnf /etc/ssl/fipsmodule.cnf
+COPY docker/common/openssl-fips.cnf /etc/ssl/openssl-fips.cnf
 
 WORKDIR /srv/bt
 

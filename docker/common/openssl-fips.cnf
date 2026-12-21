@@ -1,0 +1,31 @@
+# Activates the CMVP-validated OpenSSL FIPS provider shipped in this image.
+# Select it with OPENSSL_CONF=/etc/ssl/openssl-fips.cnf; it is not the default.
+#
+# default_properties pins implicit algorithm fetches to the FIPS provider, so
+# non-approved algorithms fail closed. The default provider stays loaded to
+# service explicit usedforsecurity=False fetches, which Django relies on to
+# name database indexes; without it Django cannot start. This mirrors how
+# FIPS-enabled RHEL configures OpenSSL.
+
+config_diagnostics = 1
+openssl_conf = openssl_init
+
+.include /etc/ssl/fipsmodule.cnf
+
+[openssl_init]
+providers = provider_sect
+alg_section = algorithm_sect
+
+[provider_sect]
+fips = fips_sect
+base = base_sect
+default = default_sect
+
+[default_sect]
+activate = 1
+
+[base_sect]
+activate = 1
+
+[algorithm_sect]
+default_properties = fips=yes
