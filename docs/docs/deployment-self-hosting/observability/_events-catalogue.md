@@ -151,6 +151,7 @@ Logged at `info` from:
  - `api/organisations/serializers.py:273`
 
 Attributes:
+ - `amplitude.group_properties.plan`
  - `amplitude.user_id`
  - `organisation.id`
  - `subscription.plan`

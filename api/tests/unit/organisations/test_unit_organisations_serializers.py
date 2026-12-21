@@ -148,5 +148,6 @@ def test_update_subscription_serializer__create__updates_subscription(
             "organisation__id": organisation.id,
             "amplitude__user_id": str(admin_user.uuid),
             "subscription__plan": "startup-v2",
+            "amplitude__group_properties__plan": "startup-v2",
         }
     ]

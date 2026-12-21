@@ -614,6 +614,7 @@ def test_update_subscription__valid_hosted_page__updates_from_chargebee(
             "organisation__id": organisation.id,
             "amplitude__user_id": str(admin_user.uuid),
             "subscription__plan": "plan-id",
+            "amplitude__group_properties__plan": "plan-id",
             "http__request__method": "POST",
             "http__route": "/api/v1/organisations/{id}/update-subscription/",
             "user__id": str(admin_user.uuid),

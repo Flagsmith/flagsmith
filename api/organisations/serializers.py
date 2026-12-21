@@ -275,6 +275,7 @@ class UpdateSubscriptionSerializer(serializers.Serializer):  # type: ignore[type
                     organisation__id=organisation.id,
                     amplitude__user_id=str(self.context["request"].user.uuid),
                     subscription__plan=subscription_data["plan"],
+                    amplitude__group_properties__plan=subscription_data["plan"],
                 )
             else:
                 raise serializers.ValidationError(
