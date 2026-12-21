@@ -363,7 +363,7 @@ METRIC_STATS = MetricEventStats(
     [(None, METRIC_STATS), (Exception("connection refused"), None)],
     ids=["reachable", "unreachable"],
 )
-def test_get_metric_event_stats__clickhouse_connection__reads_through_cache(
+def test_get_metric_event_stats__clickhouse_reachable_or_not__returns_stats_or_none(
     clickhouse_connection: WarehouseConnection,
     metric: Metric,
     reset_cache: None,

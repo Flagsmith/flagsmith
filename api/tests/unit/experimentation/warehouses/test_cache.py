@@ -197,3 +197,28 @@ def test_read_metric_event_stats_with_cache__read_runs__returns_and_caches_outco
     assert cache.get(_cache_key(warehouse_connection)) == expected_cached
     freezer.tick(2)
     assert cache.get(_cache_key(warehouse_connection)) is None
+
+
+def test_read_metric_event_stats_with_cache__read_fails_after_concurrent_populate__keeps_cached_read(
+    warehouse_connection: WarehouseConnection,
+    reset_cache: None,
+) -> None:
+    # Given
+    def read() -> MetricEventStats:
+        cache.set(_cache_key(warehouse_connection), FRESH_READ, 300)
+        raise READ_ERROR
+
+    # When
+    result = read_metric_event_stats_with_cache(
+        warehouse_connection,
+        environment_key="env-key",
+        event="purchase",
+        window_start=WINDOW_START,
+        window_end=WINDOW_END,
+        refresh=False,
+        read=read,
+    )
+
+    # Then
+    assert result is None
+    assert cache.get(_cache_key(warehouse_connection)) == FRESH_READ

@@ -97,7 +97,7 @@ def read_metric_event_stats_with_cache(
         )
         if isinstance(cached, MetricEventStats):
             return cached
-        cache.set(cache_key, CUSTOMER_EVENT_UNAVAILABLE, failure_seconds(error))
+        cache.add(cache_key, CUSTOMER_EVENT_UNAVAILABLE, failure_seconds(error))
         return None
     cache.set(
         cache_key,

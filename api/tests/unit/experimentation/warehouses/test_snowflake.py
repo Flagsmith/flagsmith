@@ -1499,7 +1499,7 @@ METRIC_EVENT_STATS_RESPONSES = [
     ],
     ids=["reachable", "unreachable"],
 )
-def test_get_metric_event_stats__snowflake__reads_through_cache(
+def test_get_metric_event_stats__snowflake_reachable_or_not__returns_stats_or_none(
     snowflake_connection: WarehouseConnection,
     requests_mock: RequestsMockerFixture,
     reset_cache: None,
