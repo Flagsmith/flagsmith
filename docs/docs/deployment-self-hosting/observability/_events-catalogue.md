@@ -747,10 +747,10 @@ Attributes:
 ### `invites.invite.accept_failed`
 
 Logged at `info` from:
- - `api/organisations/invites/views.py:62`
- - `api/organisations/invites/views.py:66`
- - `api/organisations/invites/views.py:92`
- - `api/organisations/invites/views.py:98`
+ - `api/organisations/invites/views.py:64`
+ - `api/organisations/invites/views.py:68`
+ - `api/organisations/invites/views.py:94`
+ - `api/organisations/invites/views.py:100`
 
 Attributes:
  - `amplitude.user_id`
@@ -762,8 +762,8 @@ Attributes:
 ### `invites.invite.accepted`
 
 Logged at `info` from:
- - `api/organisations/invites/views.py:69`
- - `api/organisations/invites/views.py:101`
+ - `api/organisations/invites/views.py:71`
+ - `api/organisations/invites/views.py:103`
 
 Attributes:
  - `amplitude.user_id`

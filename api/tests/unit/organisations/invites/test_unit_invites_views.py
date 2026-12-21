@@ -498,13 +498,34 @@ def test_join_organisation__exceeds_plan_limit_self_hosted__returns_400(
         ),
     ],
 )
-def test_join_organisation__payment_fails__returns_400(
+@pytest.mark.parametrize(
+    "api_error_code, expected_status_code, expected_detail, expected_reason",
+    [
+        (
+            "payment_processing_failed",
+            status.HTTP_400_BAD_REQUEST,
+            "Joining the organisation has failed due to a payment issue. Please contact your organisation's admin.",
+            "seat_payment_failed",
+        ),
+        (
+            "internal_error",
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "Failed to add additional seat to CB subscription for subscription id: chargemepls",
+            "seat_upgrade_failed",
+        ),
+    ],
+)
+def test_join_organisation__seat_upgrade_fails__logs_accept_failed(
     staff_client: APIClient,
     staff_user: FFAdminUser,
     invite_object: Invite | InviteLink,
     url: str,
     invite_type: str,
     route: str,
+    api_error_code: str,
+    expected_status_code: int,
+    expected_detail: str,
+    expected_reason: str,
     subscription: Subscription,
     settings: SettingsWrapper,
     mocker: MockerFixture,
@@ -529,7 +550,7 @@ def test_join_organisation__payment_fails__returns_400(
     chargebee_response_data = {
         "message": "Subscription cannot be created as the payment collection failed. Gateway Error: Card declined.",
         "type": "payment",
-        "api_error_code": "payment_processing_failed",
+        "api_error_code": api_error_code,
         "param": "item_id",
         "error_code": "DeprecatedField",
     }
@@ -542,11 +563,8 @@ def test_join_organisation__payment_fails__returns_400(
     response = staff_client.post(url)
 
     # Then
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert (
-        response.json()["detail"]
-        == "Joining the organisation has failed due to a payment issue. Please contact your organisation's admin."
-    )
+    assert response.status_code == expected_status_code
+    assert response.json()["detail"] == expected_detail
     assert log.events == [
         {
             "level": "info",
@@ -554,7 +572,7 @@ def test_join_organisation__payment_fails__returns_400(
             "organisation__id": invite_object.organisation_id,
             "invite__id": invite_object.id,
             "invite__type": invite_type,
-            "reason": "seat_payment_failed",
+            "reason": expected_reason,
             "amplitude__user_id": str(staff_user.uuid),
             "http__request__method": "POST",
             "http__route": route,

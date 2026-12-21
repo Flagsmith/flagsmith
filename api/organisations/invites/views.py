@@ -34,6 +34,7 @@ from organisations.serializers import (
 )
 from organisations.subscriptions.exceptions import (
     SubscriptionDoesNotSupportSeatUpgrade,
+    UpgradeSeatsError,
     UpgradeSeatsPaymentFailure,
 )
 from users.exceptions import InvalidInviteError
@@ -43,6 +44,7 @@ logger = structlog.get_logger("invites")
 SEAT_ERROR_REASONS = {
     SubscriptionDoesNotSupportSeatUpgrade: "seat_limit_reached",
     UpgradeSeatsPaymentFailure: "seat_payment_failed",
+    UpgradeSeatsError: "seat_upgrade_failed",
 }
 
 
@@ -62,7 +64,7 @@ def join_organisation_from_email(request, hash):  # type: ignore[no-untyped-def]
         log.info("invite.accept_failed", reason="email_mismatch")
         error_data = {"detail": str(e)}
         return Response(data=error_data, status=status.HTTP_400_BAD_REQUEST)
-    except (SubscriptionDoesNotSupportSeatUpgrade, UpgradeSeatsPaymentFailure) as e:
+    except tuple(SEAT_ERROR_REASONS) as e:
         log.info("invite.accept_failed", reason=SEAT_ERROR_REASONS[type(e)])
         raise
 
@@ -94,7 +96,7 @@ def join_organisation_from_link(request, hash):  # type: ignore[no-untyped-def]
 
     try:
         request.user.join_organisation_from_invite_link(invite)
-    except (SubscriptionDoesNotSupportSeatUpgrade, UpgradeSeatsPaymentFailure) as e:
+    except tuple(SEAT_ERROR_REASONS) as e:
         log.info("invite.accept_failed", reason=SEAT_ERROR_REASONS[type(e)])
         raise
 
