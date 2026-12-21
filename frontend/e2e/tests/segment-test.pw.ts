@@ -86,7 +86,6 @@ test('Segment test 1 - Create, update, and manage segments with multivariate fla
   const {
     addSegmentOverride,
     assertInputValue,
-    reloadUntilUserFeatureValue,
     click,
     clickUserFeature,
     cloneSegment,
@@ -105,6 +104,8 @@ test('Segment test 1 - Create, update, and manage segments with multivariate fla
     gotoTraits,
     login,
     navigateToSegment,
+    reloadUntilUserFeatureValue,
+    saveUserFeature,
     setSegmentRule,
     waitForElementVisible,
     waitForToast,
@@ -181,7 +182,7 @@ test('Segment test 1 - Create, update, and manage segments with multivariate fla
   log('Set user MV override')
   await clickUserFeature('mv_flag')
   await click(byId('select-variation-medium'))
-  await click(byId('update-feature-btn'))
+  await saveUserFeature()
   await reloadUntilUserFeatureValue('mv_flag', '"medium"')
 
   log('Clone segment')
@@ -308,6 +309,7 @@ test('Segment test 3 - Test user-specific feature overrides @oss', async ({ page
   const {
       featureValueField,
     reloadUntilUserFeatureValue,
+    saveUserFeature,
     click,
     clickUserFeature,
     clickUserFeatureSwitch,
@@ -346,7 +348,7 @@ test('Segment test 3 - Test user-specific feature overrides @oss', async ({ page
   log('Edit flag for user')
   await clickUserFeature(REMOTE_CONFIG_FEATURE)
   await setText(featureValueField(), 'small')
-  await click('#update-feature-btn')
+  await saveUserFeature()
   await reloadUntilUserFeatureValue(REMOTE_CONFIG_FEATURE, '"small"')
 
   log('Verify identity override appears in feature modal')

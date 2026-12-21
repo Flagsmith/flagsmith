@@ -531,6 +531,15 @@ export class E2EHelpers {
     await this.closeModal();
   }
 
+  // Wait for the save before moving on, as a reload would cancel it
+  async saveUserFeature() {
+    const saved = this.page.waitForResponse(
+      (response) => response.request().method() !== 'GET' && /featurestates\//.test(response.url()),
+    );
+    await this.click('#update-feature-btn');
+    await saved;
+  }
+
   // Reload until the expected value shows, as the identity's values can lag the change
   async reloadUntilUserFeatureValue(name: string, expectedValue: string) {
     await expect(async () => {
