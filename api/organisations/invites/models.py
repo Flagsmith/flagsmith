@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 import structlog
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
@@ -22,6 +24,8 @@ logger = structlog.get_logger("invites")
 
 
 class AbstractBaseInviteModel(models.Model):
+    invite_type: ClassVar[str]
+
     hash = models.CharField(max_length=100, default=create_hash, unique=True)
     date_created = models.DateTimeField("DateCreated", auto_now_add=True)
     organisation = models.ForeignKey(Organisation, on_delete=models.CASCADE)
@@ -34,12 +38,24 @@ class AbstractBaseInviteModel(models.Model):
     class Meta:
         abstract = True
 
+    @hook(AFTER_CREATE)  # type: ignore[misc]
+    def log_creation(self) -> None:
+        logger.info(
+            "invite.created",
+            organisation__id=self.organisation.id,
+            invite__id=self.pk,
+            invite__type=self.invite_type,
+            invite__role=str(self.role),
+        )
+
 
 class InviteLink(
     LifecycleModelMixin,  # type: ignore[misc]
     AbstractBaseInviteModel,
     AbstractBaseExportableModel,
 ):
+    invite_type = "link"
+
     expires_at = models.DateTimeField(
         blank=True,
         null=True,
@@ -56,18 +72,10 @@ class InviteLink(
         if settings.DISABLE_INVITE_LINKS:
             raise InviteLinksDisabledError()
 
-    @hook(AFTER_CREATE)  # type: ignore[misc]
-    def log_creation(self) -> None:
-        logger.info(
-            "invite.created",
-            organisation__id=self.organisation.id,
-            invite__id=self.id,
-            invite__type="link",
-            invite__role=str(self.role),
-        )
-
 
 class Invite(LifecycleModelMixin, AbstractBaseInviteModel):  # type: ignore[misc]
+    invite_type = "email"
+
     email = models.EmailField()
     invited_by = models.ForeignKey(
         FFAdminUser, related_name="sent_invites", null=True, on_delete=models.CASCADE
@@ -82,16 +90,6 @@ class Invite(LifecycleModelMixin, AbstractBaseInviteModel):  # type: ignore[misc
 
     def get_invite_uri(self):  # type: ignore[no-untyped-def]
         return f"{get_current_site_url()}/invite/{str(self.hash)}"
-
-    @hook(AFTER_CREATE)  # type: ignore[misc]
-    def log_creation(self) -> None:
-        logger.info(
-            "invite.created",
-            organisation__id=self.organisation.id,
-            invite__id=self.id,
-            invite__type="email",
-            invite__role=str(self.role),
-        )
 
     @hook(AFTER_CREATE)
     def send_invite_mail(self):  # type: ignore[no-untyped-def]

@@ -775,8 +775,7 @@ Attributes:
 ### `invites.invite.created`
 
 Logged at `info` from:
- - `api/organisations/invites/models.py:61`
- - `api/organisations/invites/models.py:88`
+ - `api/organisations/invites/models.py:43`
 
 Attributes:
  - `invite.id`
