@@ -1,10 +1,11 @@
-import React, { FC, useState } from 'react'
+import React, { FC, ReactNode, useState } from 'react'
 import classNames from 'classnames'
 import Chip from 'components/base/Chip'
 import { BodyText } from 'components/base/typography'
 import CodeCard from 'components/connect/CodeCard'
 import SdkList from 'components/connect/SdkList'
 import SdkPicker from 'components/connect/SdkPicker'
+import StepHeading from 'components/connect/StepHeading'
 import { getSdkSnippet } from 'components/connect/sdkSnippets'
 import { SDK_LANGS, SdkLang } from 'components/connect/sdkLangs'
 import { ServerSideKey } from 'components/connect/hooks/useServerSideKey'
@@ -37,6 +38,11 @@ export type ConnectYourCodePanelProps = {
   onSelectSdk?: (sdk: string) => void
   // When given, server-side SDKs are wired with it instead of the client key.
   serverSideKey?: ServerSideKey
+  // chips: one row of SDK chips at every width, for pages where the panel
+  // shares the space. list: an SDK list beside the code from xl.
+  layout?: 'list' | 'chips'
+  // An optional step after wiring, given the chosen SDK.
+  extraStep?: (lang: SdkLang) => ReactNode
 }
 
 // "Connect your code" tab: pick an SDK, then copy the install and wire
@@ -45,7 +51,9 @@ export type ConnectYourCodePanelProps = {
 // actions feed the verify checklist.
 const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   environmentKey,
+  extraStep,
   featureName,
+  layout = 'list',
   loading,
   onCopyInstall,
   onCopyWire,
@@ -76,7 +84,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   }
 
   return (
-    <div className='connect-your-code'>
+    <div className={`connect-your-code connect-your-code--${layout}`}>
       <div className='connect-your-code__list'>
         <SdkList selected={sdkLang} onSelect={selectSdk} />
       </div>
@@ -85,18 +93,8 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
           <SdkPicker selected={sdkLang} onSelect={selectSdk} />
         </div>
         <div>
-          <div className='d-flex align-items-center gap-2 mb-2'>
-            <BodyText
-              inline
-              size='xs'
-              weight='semibold'
-              className='connect-your-code__step-num'
-            >
-              1
-            </BodyText>
-            <BodyText inline weight='semibold' className='text-default'>
-              Install the SDK
-            </BodyText>
+          <div className='mb-2'>
+            <StepHeading step={1}>Install the SDK</StepHeading>
           </div>
           <CodeCard
             code={installCode}
@@ -128,24 +126,17 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
           />
         </div>
         <div>
-          <div className='d-flex align-items-center gap-2 mb-2'>
-            <BodyText
-              inline
-              size='xs'
-              weight='semibold'
-              className='connect-your-code__step-num'
-            >
-              2
-            </BodyText>
-            <BodyText inline weight='semibold' className='text-default'>
+          <div className='mb-2'>
+            <StepHeading step={2}>
               Wire it in &amp; take instant control of what users see
-            </BodyText>
+            </StepHeading>
           </div>
           <CodeCard
             code={sdkSnippet.wire}
             language={sdkSnippet.language}
             onCopy={() => onCopyWire?.(sdkLang.label)}
             loading={wireLoading}
+            compact={layout === 'chips'}
             copyLabel='Copy code snippet'
           />
           <BodyText size='sm' muted className='mt-2'>
@@ -154,6 +145,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
               : 'All your keys are in Environment settings → SDK keys. Server SDKs use a server-side key.'}
           </BodyText>
         </div>
+        {extraStep?.(sdkLang)}
       </div>
     </div>
   )

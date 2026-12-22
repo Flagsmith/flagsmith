@@ -15,12 +15,15 @@ export type CodeCardProps = {
   copyLabel?: string
   // Setup still running: no environment key yet.
   loading?: boolean
+  // Caps the code's height and scrolls inside, for pages where it shares space.
+  compact?: boolean
 }
 
 const CODE_PLACEHOLDER_WIDTHS = ['60%', '85%', '45%', '70%']
 
 const CodeCard: FC<CodeCardProps> = ({
   code,
+  compact,
   copyLabel,
   headerLeft,
   language,
@@ -41,9 +44,11 @@ const CodeCard: FC<CodeCardProps> = ({
     {loading ? (
       <CodePlaceholder className='p-3' widths={CODE_PLACEHOLDER_WIDTHS} />
     ) : (
-      <Highlight embedded forceExpanded className={language}>
-        {code}
-      </Highlight>
+      <div className={compact ? 'code-card__body--compact' : undefined}>
+        <Highlight embedded forceExpanded className={language}>
+          {code}
+        </Highlight>
+      </div>
     )}
   </div>
 )

@@ -1,9 +1,10 @@
-import React, { FC, useState } from 'react'
+import React, { FC, ReactNode, useState } from 'react'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 import ConnectWithAiPanel from 'components/connect/ConnectWithAiPanel'
 import ConnectYourCodePanel from 'components/connect/ConnectYourCodePanel'
 import { ServerSideKey } from 'components/connect/hooks/useServerSideKey'
+import { SdkLang } from 'components/connect/sdkLangs'
 import './ConnectPanel.scss'
 
 export type ConnectTab = 'manual' | 'ai'
@@ -22,6 +23,11 @@ export type ConnectPanelProps = {
   // Setup still running: no environment key or flag yet.
   loading?: boolean
   serverSideKey?: ServerSideKey
+  codeLayout?: 'list' | 'chips'
+  // An optional step after wiring the code, given the chosen SDK.
+  codeExtraStep?: (lang: SdkLang) => ReactNode
+  // Shown under the AI prompt.
+  aiFooter?: ReactNode
 }
 
 // Two ways to connect an app to a real flag, shared by onboarding and the
@@ -30,6 +36,9 @@ export type ConnectPanelProps = {
 // SDK ("Connect your code"). Both carry the real env key + flag; nothing faked.
 // This is the shell; each panel's content lives in its own file.
 const ConnectPanel: FC<ConnectPanelProps> = ({
+  aiFooter,
+  codeExtraStep,
+  codeLayout,
   environmentKey,
   featureName,
   loading,
@@ -64,6 +73,8 @@ const ConnectPanel: FC<ConnectPanelProps> = ({
               onCopyWire={onCopyWire}
               onSelectSdk={onSelectSdk}
               serverSideKey={serverSideKey}
+              layout={codeLayout}
+              extraStep={codeExtraStep}
             />
           </div>
         </TabItem>
@@ -86,6 +97,7 @@ const ConnectPanel: FC<ConnectPanelProps> = ({
               featureName={featureName}
               onCopyPrompt={onCopyPrompt}
             />
+            {aiFooter}
           </div>
         </TabItem>
       </Tabs>

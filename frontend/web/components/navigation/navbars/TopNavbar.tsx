@@ -8,13 +8,19 @@ import Headway from 'components/Headway'
 import { Project } from 'common/types/responses'
 import AccountDropdown from 'components/navigation/AccountDropdown'
 import ThemeToggle from 'components/ThemeToggle'
+import SetupPendingDot from 'components/navigation/SetupPendingDot'
 
 type TopNavType = {
   activeProject: Project | undefined
   projectId?: number
+  environmentId?: string
 }
 
-const TopNavbar: FC<TopNavType> = ({ activeProject, projectId }) => {
+const TopNavbar: FC<TopNavType> = ({
+  activeProject,
+  environmentId,
+  projectId,
+}) => {
   return (
     <React.Fragment>
       <nav className='mt-2 mb-1 space flex-row hidden-xs-down'>
@@ -36,8 +42,9 @@ const TopNavbar: FC<TopNavType> = ({ activeProject, projectId }) => {
             to={'/getting-started'}
             className='d-flex gap-1 d-none d-md-flex text-end lh-1 align-items-center'
           >
-            <span>
+            <span className='position-relative d-inline-flex'>
               <Icon name='rocket' width={20} fill='#9DA4AE' />
+              <SetupPendingDot environmentKey={environmentId} />
             </span>
             <span className='d-none d-md-block'>Getting Started</span>
           </NavLink>

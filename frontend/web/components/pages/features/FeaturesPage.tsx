@@ -427,6 +427,7 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
             )}
 
             <FeaturesSDKIntegration
+              projectId={projectId}
               environmentId={environmentId}
               environmentName={currentEnvironment?.name}
               featureName={firstFlag?.name}

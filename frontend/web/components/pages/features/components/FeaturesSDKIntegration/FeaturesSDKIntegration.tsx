@@ -3,13 +3,18 @@ import TryIt from 'components/TryIt'
 import ContentCard from 'components/base/grid/ContentCard'
 import Link from 'components/base/link'
 import ConnectPanel from 'components/connect/ConnectPanel'
+import { useServerSideKey } from 'components/connect/hooks/useServerSideKey'
+import Utils from 'common/utils/utils'
 import { FALLBACK_FEATURE_NAME } from 'components/pages/features/components/connectDefaults'
+import McpStep from './McpStep'
+import OfflineStep from './OfflineStep'
 import './FeaturesSDKIntegration.scss'
 
 // The connect banner scrolls here.
 export const SDK_SETUP_ID = 'sdk-setup'
 
 type FeaturesSDKIntegrationProps = {
+  projectId: number
   environmentId: string
   environmentName?: string
   // A flag of this project, so the snippets wire in something real.
@@ -21,30 +26,50 @@ export const FeaturesSDKIntegration: FC<FeaturesSDKIntegrationProps> = ({
   environmentId,
   environmentName,
   featureName = FALLBACK_FEATURE_NAME,
+  projectId,
   totalFeatures,
-}) => (
-  <div id={SDK_SETUP_ID} className='features-sdk-integration mt-5 pb-4'>
-    <ContentCard
-      background='white'
-      title='Use these flags in your code'
-      description={`Snippets carry this environment’s key. Everything here works for ${
-        environmentName || 'this environment'
-      } only.`}
-      action={
-        <Link href='https://docs.flagsmith.com' target='_blank'>
-          Docs ↗
-        </Link>
-      }
-    >
-      <ConnectPanel environmentKey={environmentId} featureName={featureName} />
-      {/* TryIt keeps its own gating and heading; it renders nothing until
+}) => {
+  // Lists an existing server-side key only; nothing is created from here.
+  const serverSideKey = useServerSideKey(environmentId, { create: false })
+  return (
+    <div id={SDK_SETUP_ID} className='features-sdk-integration mt-5 pb-4'>
+      <ContentCard
+        background='white'
+        title='Use these flags in your code'
+        description={`Snippets carry this environment’s key. Everything here works for ${
+          environmentName || 'this environment'
+        } only.`}
+        action={
+          <Link href='https://docs.flagsmith.com' target='_blank'>
+            Docs ↗
+          </Link>
+        }
+      >
+        <ConnectPanel
+          environmentKey={environmentId}
+          featureName={featureName}
+          codeLayout='chips'
+          serverSideKey={serverSideKey}
+          codeExtraStep={(lang) => (
+            <OfflineStep
+              lang={lang}
+              environmentKey={environmentId}
+              projectId={projectId}
+            />
+          )}
+          aiFooter={
+            Utils.hasIntegration('mcp') && <McpStep projectId={projectId} />
+          }
+        />
+        {/* TryIt keeps its own gating and heading; it renders nothing until
           the try_it flag is on and the project has enough flags. */}
-      <TryIt
-        heading='See what your app gets'
-        title='Calls the API with this environment’s key and shows what your app gets.'
-        environmentId={environmentId}
-        totalFeatures={totalFeatures}
-      />
-    </ContentCard>
-  </div>
-)
+        <TryIt
+          heading='See what your app gets'
+          title='Calls the API with this environment’s key and shows what your app gets.'
+          environmentId={environmentId}
+          totalFeatures={totalFeatures}
+        />
+      </ContentCard>
+    </div>
+  )
+}
