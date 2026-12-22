@@ -92,7 +92,9 @@ class InviteLinkValidationMixin:
                 valid = Invite.objects.filter(email__iexact=email.lower()).exists()
 
         if not valid:
-            raise PermissionDenied(USER_REGISTRATION_WITHOUT_INVITE_ERROR_MESSAGE)
+            raise PermissionDenied(
+                USER_REGISTRATION_WITHOUT_INVITE_ERROR_MESSAGE, code="invite_required"
+            )
 
 
 class CustomUserCreateSerializer(UserCreateSerializer, InviteLinkValidationMixin):  # type: ignore[misc]

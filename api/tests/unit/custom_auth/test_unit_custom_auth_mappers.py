@@ -6,7 +6,6 @@ from rest_framework.exceptions import (
     ValidationError,
 )
 
-from custom_auth.constants import USER_REGISTRATION_WITHOUT_INVITE_ERROR_MESSAGE
 from custom_auth.mappers import map_signup_error_to_reason
 from custom_auth.types import SignupErrorInfo
 
@@ -15,7 +14,7 @@ from custom_auth.types import SignupErrorInfo
     "error, expected_error_info",
     [
         (
-            PermissionDenied(USER_REGISTRATION_WITHOUT_INVITE_ERROR_MESSAGE),
+            PermissionDenied("An invite is required.", code="invite_required"),
             SignupErrorInfo(reason="invite_required", field=None),
         ),
         (
