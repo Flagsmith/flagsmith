@@ -101,6 +101,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
             language='bash'
             onCopy={() => onCopyInstall?.(sdkLang.label)}
             copyLabel='Copy install command'
+            compact={layout === 'chips'}
             headerLeft={
               sdkSnippet.installYarn ? (
                 <div className='connect-your-code__pm d-inline-flex'>

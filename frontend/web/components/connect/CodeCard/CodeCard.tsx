@@ -33,13 +33,17 @@ const CodeCard: FC<CodeCardProps> = ({
   <div className='code-card bg-surface-muted'>
     <div className='code-card__head d-flex align-items-center'>
       <div className='d-flex align-items-center gap-2'>{headerLeft}</div>
+      {/* Compact: a quiet text button, as the card shares the page. */}
       <CopyButton
+        theme={compact ? 'text' : undefined}
         text={code}
         className='ms-auto'
         aria-label={copyLabel}
         disabled={loading}
         onCopied={onCopy}
-      />
+      >
+        {compact ? 'Copy' : undefined}
+      </CopyButton>
     </div>
     {loading ? (
       <CodePlaceholder className='p-3' widths={CODE_PLACEHOLDER_WIDTHS} />

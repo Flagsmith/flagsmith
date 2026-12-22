@@ -117,6 +117,7 @@ const OfflineStep: FC<OfflineStepProps> = ({
 
   return (
     <Accordion
+      variant='row'
       title={
         <StepHeading step={3} optional>
           Optional: add defaults and offline support
