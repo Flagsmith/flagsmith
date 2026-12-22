@@ -11,7 +11,11 @@ import AppLoader from './AppLoader'
 import ButterBar from './ButterBar'
 import AccountSettingsPage from './pages/AccountSettingsPage'
 import ProjectStore from 'common/stores/project-store'
-import { getStoredOnboardingVariant } from 'common/utils/onboardingEntry'
+import {
+  getStoredOnboardingVariant,
+  hasLeftOnboarding,
+  markOnboardingLeftOnProjectPage,
+} from 'common/utils/onboardingEntry'
 import { resolveOnboardingEntry } from './pages/onboarding/hooks/resolveOnboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
 import { Provider } from 'react-redux'
@@ -92,6 +96,7 @@ const App = class extends Component {
       amplitude.add(sessionReplayTracking)
     }
     getBuildVersion(getStore(), {})
+    markOnboardingLeftOnProjectPage(this.props.location.pathname)
     this.state.projectId = this.getProjectId(this.props)
     if (this.state.projectId) {
       AppActions.getProject(this.state.projectId)
@@ -106,6 +111,7 @@ const App = class extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.location.pathname !== this.props.location.pathname) {
+      markOnboardingLeftOnProjectPage(this.props.location.pathname)
       const newProjectId = this.getProjectId(this.props)
       if (this.state.projectId !== newProjectId && !!newProjectId) {
         this.state.projectId = newProjectId
@@ -245,7 +251,8 @@ const App = class extends Component {
     const pathname = location.pathname
     const isOnboardingFlow =
       pathname === '/getting-started' &&
-      getStoredOnboardingVariant() === 'single_page'
+      getStoredOnboardingVariant() === 'single_page' &&
+      !hasLeftOnboarding()
 
     // The usage dashboard says the same thing in its own banner, with the
     // detail this one cannot reach.

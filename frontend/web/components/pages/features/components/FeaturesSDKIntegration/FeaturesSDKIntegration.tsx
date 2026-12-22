@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import React, { FC, useEffect, useRef } from 'react'
 import TryIt from 'components/TryIt'
 import ContentCard from 'components/base/grid/ContentCard'
 import Link from 'components/base/link'
@@ -33,8 +33,21 @@ export const FeaturesSDKIntegration: FC<FeaturesSDKIntegrationProps> = ({
   // Lists an existing server-side key only; nothing is created from here.
   const serverSideKey = useServerSideKey(environmentId, { create: false })
   const { status } = useFirstEvaluation({ environmentKey: environmentId })
+  // Getting started links here with #sdk-setup; the section renders after the
+  // list, so the browser's own jump to the hash misses it.
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (window.location.hash !== `#${SDK_SETUP_ID}`) return
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)')
+      .matches
+    ref.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
+  }, [])
   return (
-    <div id={SDK_SETUP_ID} className='features-sdk-integration mt-5 pb-4'>
+    <div
+      ref={ref}
+      id={SDK_SETUP_ID}
+      className='features-sdk-integration mt-5 pb-4'
+    >
       <ContentCard
         background='white'
         title='Use these flags in your code'

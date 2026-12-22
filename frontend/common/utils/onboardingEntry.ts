@@ -72,3 +72,19 @@ export const clearOnboardingEntry = (): void => {
   storageRemove(TARGETING_KEY_STORAGE_KEY)
   storageRemove(VARIANT_STORAGE_KEY)
 }
+
+const LEFT_STORAGE_KEY = 'onboarding_left'
+
+// Set when someone leaves the onboarding flow, by finishing or skipping. From
+// then on Getting started is the hub page, not the flow again.
+export const markOnboardingLeft = (): void =>
+  storageSet(LEFT_STORAGE_KEY, 'true')
+
+export const hasLeftOnboarding = (): boolean =>
+  storageGet(LEFT_STORAGE_KEY) === 'true'
+
+// Onboarding never sends anyone to a project page, so being on one means they
+// have left it. Covers people who left before the marker existed.
+export const markOnboardingLeftOnProjectPage = (pathname: string): void => {
+  if (pathname.startsWith('/project/')) markOnboardingLeft()
+}

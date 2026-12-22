@@ -11,6 +11,7 @@ import OnboardingAbout, {
 import OnboardingRail from 'components/pages/onboarding/OnboardingRail'
 import OnboardingStatusStrip from 'components/pages/onboarding/OnboardingStatusStrip'
 import ConnectPanel, { ConnectTab } from 'components/connect/ConnectPanel'
+import { markOnboardingLeft } from 'common/utils/onboardingEntry'
 import { useServerSideKey } from 'components/connect/hooks/useServerSideKey'
 import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
 import Confetti from 'components/connect/Confetti'
@@ -217,6 +218,7 @@ const OnboardingFlow: FC = () => {
   }, [status])
   // Land on the features page, where the connect banner picks up from here.
   const goToApp = () => {
+    markOnboardingLeft()
     if (projectId !== null && environmentKey) {
       history.push(
         `/project/${projectId}/environment/${environmentKey}/features`,

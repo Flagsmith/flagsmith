@@ -4,6 +4,8 @@ import {
   decideOnboardingEntry,
   getStoredOnboardingTargetingKey,
   getStoredOnboardingVariant,
+  hasLeftOnboarding,
+  markOnboardingLeftOnProjectPage,
   persistOnboardingEntry,
   shouldDecideOnboardingEntry,
 } from 'common/utils/onboardingEntry'
@@ -109,5 +111,19 @@ describe('clearOnboardingEntry', () => {
     // Then
     expect(getStoredOnboardingVariant()).toBeNull()
     expect(getStoredOnboardingTargetingKey()).toBeNull()
+  })
+})
+
+describe('markOnboardingLeftOnProjectPage', () => {
+  beforeEach(() => storage.clear())
+
+  it.each`
+    pathname                                 | left
+    ${'/project/1/environment/abc/features'} | ${true}
+    ${'/getting-started'}                    | ${false}
+    ${'/organisation/1/projects'}            | ${false}
+  `('$pathname marks left: $left', ({ left, pathname }) => {
+    markOnboardingLeftOnProjectPage(pathname)
+    expect(hasLeftOnboarding()).toBe(left)
   })
 })
