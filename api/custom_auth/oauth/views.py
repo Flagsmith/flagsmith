@@ -1,5 +1,3 @@
-import logging
-
 import structlog
 from django.conf import settings
 from drf_spectacular.utils import extend_schema
@@ -19,8 +17,7 @@ from custom_auth.oauth.serializers import (
 )
 from users.auth_type import AuthType
 
-logger = logging.getLogger(__name__)
-auth_logger = structlog.get_logger("auth")
+logger = structlog.get_logger("auth")
 
 AUTH_ERROR_MESSAGE = "An error occurred authenticating with {}"
 GITHUB_AUTH_ERROR_MESSAGE = AUTH_ERROR_MESSAGE.format("GITHUB")
@@ -48,11 +45,11 @@ def login_with_google(request):  # type: ignore[no-untyped-def]
             ).data
         )
     except GoogleError as e:
-        logger.warning("%s: %s" % (GOOGLE_AUTH_ERROR_MESSAGE, str(e)))
-        auth_logger.info(
+        logger.warning(
             "login.failed",
             auth_type=AuthType.GOOGLE.value,
             reason="oauth_provider_error",
+            error__message=str(e),
         )
         return Response(
             data={"message": GOOGLE_AUTH_ERROR_MESSAGE},
@@ -81,11 +78,11 @@ def login_with_github(request):  # type: ignore[no-untyped-def]
             ).data
         )
     except GithubError as e:
-        logger.warning("%s: %s" % (GITHUB_AUTH_ERROR_MESSAGE, str(e)))
-        auth_logger.info(
+        logger.warning(
             "login.failed",
             auth_type=AuthType.GITHUB.value,
             reason="oauth_provider_error",
+            error__message=str(e),
         )
         return Response(
             data={"message": GITHUB_AUTH_ERROR_MESSAGE},

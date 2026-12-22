@@ -530,11 +530,12 @@ def test_oauth_login__provider_error__logs_login_failed(
     assert response.status_code == status.HTTP_502_BAD_GATEWAY
     assert log.events == [
         {
-            "level": "info",
+            "level": "warning",
             "event": "login.failed",
             "http__request__method": "POST",
             "http__route": f"/api/v1/auth/oauth/{provider}/",
             "auth_type": auth_type,
             "reason": "oauth_provider_error",
+            "error__message": "boom",
         }
     ]
