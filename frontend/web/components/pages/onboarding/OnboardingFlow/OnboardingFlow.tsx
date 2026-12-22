@@ -12,6 +12,8 @@ import OnboardingRail from 'components/pages/onboarding/OnboardingRail'
 import OnboardingStatusStrip from 'components/pages/onboarding/OnboardingStatusStrip'
 import ConnectPanel, { ConnectTab } from 'components/connect/ConnectPanel'
 import { useServerSideKey } from 'components/connect/hooks/useServerSideKey'
+import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
+import Confetti from 'components/connect/Confetti'
 import { useFirstEvaluation } from 'components/connect/hooks/useFirstEvaluation'
 import { NextStep, getNextStepPath } from 'components/connect/nextSteps'
 import OnboardingNextSteps from 'components/pages/onboarding/OnboardingNextSteps'
@@ -93,6 +95,11 @@ const OnboardingFlow: FC = () => {
   // status until Edge reports its first SDK evaluation.
   const connection = useFirstEvaluation({ environmentKey })
   const serverSideKey = useServerSideKey(environmentKey, { create: true })
+  // First time setup sees it connected, even if it landed while they were away.
+  const party = useCelebrateOnce(
+    environmentKey,
+    connection.status === 'connected',
+  )
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)
   const [snippetCopied, setSnippetCopied] = useState(false)
@@ -333,6 +340,7 @@ const OnboardingFlow: FC = () => {
 
   return (
     <div className='onboarding-flow'>
+      {party.celebrating && <Confetti onDone={party.stop} />}
       <OnboardingRail step={step} onFinish={finishOnboarding} />
       <main className='onboarding-flow__content d-flex flex-column gap-4'>
         {step === 'about' ? (
