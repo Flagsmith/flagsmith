@@ -145,6 +145,17 @@ Attributes:
  - `organisation.id`
  - `project.id`
 
+### `billing.checkout.completed`
+
+Logged at `info` from:
+ - `api/organisations/serializers.py:273`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `amplitude.user_id`
+ - `organisation.id`
+ - `subscription.plan`
+
 ### `billing.seat.added`
 
 Logged at `info` from:
@@ -156,6 +167,20 @@ Attributes:
  - `seats.new`
  - `seats.previous`
  - `subscription.id`
+
+### `billing.subscription.updated`
+
+Logged at `info` from:
+ - `api/organisations/chargebee/webhook_handlers.py:134`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `amplitude.group_properties.subscription_status`
+ - `chargebee.event_type`
+ - `organisation.id`
+ - `subscription.plan`
+ - `subscription.previous_plan`
+ - `subscription.status`
 
 ### `cli.request.made`
 
