@@ -251,6 +251,9 @@ const API = {
   },
 
   reset(): Promise<any> {
+    if (Project.amplitude) {
+      amplitude.setUserId(undefined)
+    }
     return flagsmith.logout()
   },
 
