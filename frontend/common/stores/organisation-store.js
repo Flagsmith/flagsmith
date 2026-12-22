@@ -163,7 +163,9 @@ const controller = {
               .then((links) => {
                 store.model.inviteLinks = links
                 if (!links || !links.length) {
-                  Promise.all([
+                  // Returned so a failed create lands in the catch below
+                  // instead of an unhandled rejection.
+                  return Promise.all([
                     data.post(
                       `${Project.api}organisations/${id}/invite-links/`,
                       {
@@ -176,15 +178,15 @@ const controller = {
                         role: 'USER',
                       },
                     ),
-                  ]).then(() => {
+                  ]).then(() =>
                     data
                       .get(`${Project.api}organisations/${id}/invite-links/`)
                       .then((links) => {
                         store.model.inviteLinks = links
 
                         store.loaded()
-                      })
-                  })
+                      }),
+                  )
                 } else {
                   store.loaded()
                 }
