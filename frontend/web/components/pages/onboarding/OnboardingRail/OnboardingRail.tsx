@@ -1,5 +1,7 @@
 import React, { FC } from 'react'
 import Button from 'components/base/forms/Button'
+import Link from 'components/base/link'
+import { ArrowRightIcon, InformationIcon } from 'components/icons'
 import ThemeToggle from 'components/ThemeToggle'
 import ProgressBar from 'components/base/ProgressBar'
 import Stepper from 'components/base/Stepper'
@@ -46,24 +48,38 @@ const OnboardingRail: FC<OnboardingRailProps> = ({ onFinish, step }) => {
     <>
       <aside className='onboarding-rail flex-column justify-content-between'>
         <div className='d-flex flex-column gap-5'>
-          <BodyText size='lg' weight='semibold' className='text-default'>
-            Flagsmith
-          </BodyText>
+          <div className='d-flex align-items-center gap-2'>
+            <img
+              className='onboarding-rail__logo'
+              src='/static/images/nav-logo.png'
+              alt=''
+            />
+            <BodyText size='lg' weight='semibold' className='text-default'>
+              Flagsmith
+            </BodyText>
+          </div>
           <nav aria-label='Onboarding progress'>
             <Stepper steps={RAIL_STEPS} currentIndex={currentIndex} />
           </nav>
         </div>
-        <div className='d-flex flex-column align-items-start gap-3'>
-          <a
-            className='onboarding-rail__help'
-            href={HELP_URL}
-            target='_blank'
-            rel='noreferrer'
-          >
-            Get help
-          </a>
-          <div className='d-flex align-items-center justify-content-between gap-2 w-100'>
-            <ExitAction finished={finished} onFinish={onFinish} />
+        <div className='d-flex flex-column gap-4'>
+          {finished && (
+            <div className='onboarding-rail__done d-flex flex-column gap-2'>
+              <BodyText weight='semibold'>You’re all set</BodyText>
+              <BodyText size='sm' muted>
+                Your flag is live. Take it from here.
+              </BodyText>
+              <Button size='small' className='mt-1 gap-1' onClick={onFinish}>
+                Go to my project
+                <ArrowRightIcon width={16} />
+              </Button>
+            </div>
+          )}
+          <div className='onboarding-rail__footer d-flex align-items-center justify-content-between'>
+            <Link href={HELP_URL} target='_blank'>
+              <InformationIcon width={16} />
+              Get help
+            </Link>
             <ThemeToggle />
           </div>
         </div>

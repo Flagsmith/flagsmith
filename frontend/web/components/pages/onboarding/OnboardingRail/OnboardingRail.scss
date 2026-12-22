@@ -15,9 +15,21 @@
     display: flex;
   }
 
-  &__help {
-    font-size: var(--font-size-body-sm);
-    color: var(--color-text-secondary);
+  &__logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  &__done {
+    align-items: flex-start;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-action-subtle);
+  }
+
+  &__footer {
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border-default);
   }
 }
 
