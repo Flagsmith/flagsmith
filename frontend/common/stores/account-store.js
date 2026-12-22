@@ -421,12 +421,15 @@ const controller = {
         }
         if (store.organisation?.id) {
           getStore().dispatch(setSelectedOrganisationId(store.organisation.id))
-          setAmplitudeOrganisation(store.organisation.id)
         }
       }
 
       AsyncStorage.setItem('user', JSON.stringify(store.model))
-      API.alias(user.email, user)
+      API.alias(user.email, user).then(() => {
+        if (store.organisation?.id) {
+          setAmplitudeOrganisation(store.organisation.id)
+        }
+      })
       API.identify(user && user.email, user)
       store.loaded()
     } else if (!user) {
