@@ -84,13 +84,10 @@
     }
   }
 
-  // DS icons follow the item's state. Logos keep their brand colours.
+  // DS icons draw in currentColor, so they follow the item's state. Logos
+  // keep their brand colours.
   &__icon {
     color: var(--color-icon-secondary);
-
-    path {
-      fill: currentColor;
-    }
   }
 
   &:hover &__icon,
