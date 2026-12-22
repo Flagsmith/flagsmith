@@ -18,6 +18,7 @@ from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import SlidingToken
 
+from custom_auth.constants import USER_REGISTRATION_WITHOUT_INVITE_ERROR_MESSAGE
 from custom_auth.jwt_cookie.constants import JWT_SLIDING_COOKIE_KEY
 from users.models import FFAdminUser, HubspotTracker
 
@@ -684,13 +685,18 @@ def test_create_user__valid_data__logs_signed_up(
 
 @pytest.mark.parametrize(
     "email, password, registration_without_invite, "
-    "expected_status, expected_reason, expected_field",
+    "expected_status, expected_response, expected_reason, expected_field",
     [
         pytest.param(
             "new-user@example.com",
             "short",
             True,
             status.HTTP_400_BAD_REQUEST,
+            {
+                "password": [
+                    "This password is too short. It must contain at least 8 characters."
+                ]
+            },
             "password_too_short",
             "password",
             id="password-too-short",
@@ -700,6 +706,7 @@ def test_create_user__valid_data__logs_signed_up(
             "12345678901234",
             True,
             status.HTTP_400_BAD_REQUEST,
+            {"password": ["This password is entirely numeric."]},
             "password_entirely_numeric",
             "password",
             id="password-entirely-numeric",
@@ -709,6 +716,7 @@ def test_create_user__valid_data__logs_signed_up(
             "password123456!=&",
             True,
             status.HTTP_400_BAD_REQUEST,
+            {"email": ["Email already exists. Please log in."]},
             "email_exists",
             "email",
             id="email-exists",
@@ -718,6 +726,7 @@ def test_create_user__valid_data__logs_signed_up(
             "password123456!=&",
             False,
             status.HTTP_403_FORBIDDEN,
+            {"detail": USER_REGISTRATION_WITHOUT_INVITE_ERROR_MESSAGE},
             "invite_required",
             None,
             id="invite-required",
@@ -733,6 +742,7 @@ def test_create_user__sign_up_rejected__logs_signup_failed(
     password: str,
     registration_without_invite: bool,
     expected_status: int,
+    expected_response: dict[str, Any],
     expected_reason: str,
     expected_field: str | None,
 ) -> None:
@@ -752,6 +762,7 @@ def test_create_user__sign_up_rejected__logs_signup_failed(
 
     # Then
     assert response.status_code == expected_status
+    assert response.json() == expected_response
     assert log.events == [
         {
             "level": "info",
