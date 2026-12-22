@@ -2,7 +2,8 @@ import React, { FC, useEffect } from 'react'
 import './Confetti.scss'
 
 const PIECES = Array.from({ length: 48 }, (_, index) => index)
-const DURATION_MS = 3200
+// Longest delay (1.2s) plus the fall (3.4s), so no piece is cut off.
+const DURATION_MS = 4700
 
 type ConfettiProps = {
   onDone: () => void

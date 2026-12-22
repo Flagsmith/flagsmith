@@ -17,14 +17,14 @@
     height: 14px;
     border-radius: var(--radius-xs);
     opacity: 0;
-    animation: confetti-fall 2.6s var(--easing-exit) forwards;
+    animation: confetti-fall 3.4s var(--easing-exit) forwards;
   }
 
   // Spread across the width with varied delays, sizes and spins.
   @for $i from 1 through 48 {
     &__piece:nth-child(#{$i}) {
       left: random(100) * 1% - 1%;
-      animation-delay: #{random(600)}ms;
+      animation-delay: #{random(1200)}ms;
       --spin: #{random(720) - 360}deg;
       --drift: #{random(160) - 80}px;
       @if $i % 3 == 0 {

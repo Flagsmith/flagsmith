@@ -7,15 +7,23 @@ const celebratedKey = (environmentKey: string) =>
 // The first evaluation is celebrated once per environment, wherever it is
 // seen first (setup or the features page).
 export const useCelebrateOnce = (environmentKey: string, landed: boolean) => {
-  const [alreadyCelebrated] = useState(
-    () => storageGet(celebratedKey(environmentKey)) === 'true',
-  )
+  // The environment this visit started celebrating, so marking it as seen
+  // doesn't cut the confetti short.
+  const [startedFor, setStartedFor] = useState<string | null>(null)
   const [done, setDone] = useState(false)
-  const celebrating = landed && !alreadyCelebrated && !done
+  const seenBefore =
+    !!environmentKey && storageGet(celebratedKey(environmentKey)) === 'true'
+  const celebrating =
+    landed &&
+    !!environmentKey &&
+    !done &&
+    (startedFor === environmentKey || !seenBefore)
 
   useEffect(() => {
-    if (celebrating) storageSet(celebratedKey(environmentKey), 'true')
-  }, [celebrating, environmentKey])
+    if (!celebrating || startedFor === environmentKey) return
+    storageSet(celebratedKey(environmentKey), 'true')
+    setStartedFor(environmentKey)
+  }, [celebrating, environmentKey, startedFor])
 
   return { celebrating, stop: useCallback(() => setDone(true), []) }
 }
