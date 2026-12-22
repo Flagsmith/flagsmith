@@ -11,6 +11,7 @@ import AccountStore from 'common/stores/account-store'
 import flagsmith from '@flagsmith/flagsmith'
 import Utils from 'common/utils/utils'
 import { identifyChatUser } from 'common/loadChat'
+import { setAmplitudeOrganisation } from 'common/utils/amplitudeOrganisation'
 
 // Days, or an absolute date. This is js-cookie's own attribute type, spelled
 // out because the package ships no types.
@@ -117,6 +118,10 @@ const API = {
     if (Project.amplitude) {
       const amplitudeUserId = user.uuid || id
       amplitude.setUserId(amplitudeUserId)
+      const organisation = AccountStore.getOrganisation()
+      if (organisation) {
+        setAmplitudeOrganisation(organisation.id)
+      }
       API.trackTraits({ email: id })
     }
   },

@@ -370,7 +370,9 @@ const controller = {
     API.setCookie('organisation', `${id}`)
     store.organisation = find(store.model.organisations, { id })
     getStore().dispatch(setSelectedOrganisationId(id))
-    setAmplitudeOrganisation(id)
+    if (!Project.excludeAnalytics?.includes(store.model.email)) {
+      setAmplitudeOrganisation(id)
+    }
     // Keep the org-scoped traits pointing at the organisation on screen, so
     // org-scoped segments are evaluated against it. setTraits rather than
     // identify: the identity is unchanged, so bucketing is undisturbed.
@@ -425,11 +427,7 @@ const controller = {
       }
 
       AsyncStorage.setItem('user', JSON.stringify(store.model))
-      API.alias(user.email, user).then(() => {
-        if (store.organisation?.id) {
-          setAmplitudeOrganisation(store.organisation.id)
-        }
-      })
+      API.alias(user.email, user)
       API.identify(user && user.email, user)
       store.loaded()
     } else if (!user) {
