@@ -1,39 +1,34 @@
-# Contributing to Flagsmith
+# Contributing Guide
 
-Thanks for helping to improve Flagsmith. This guide applies to every Flagsmith repository that doesn't have its own.
+We're always looking to improve this project, and we welcome your participation! Flagsmith accepts contributions via GitHub pull requests (PRs). This guide is intended to help ensure the success of your contribution.
 
-Two things matter most to us: that we agreed the change is needed, and that you understand the change you're submitting.
+## Create an issue
 
-## Before you write code
+Before opening a PR, [create an issue](https://github.com/Flagsmith/flagsmith/issues/new/choose) describing your problem or feature request, and wait for a maintainer to confirm that we want the change. We may close PRs for work we haven't agreed to.
 
-1. **Search the existing issues**, open and closed. If yours isn't there, open one in the repository it affects.
-2. **Wait for a maintainer to confirm** that we want the change. We may close pull requests (PRs) for work we haven't agreed to.
-3. **Check that no open PR already covers it.**
+You can submit a PR directly for spelling mistakes and small documentation fixes.
 
-**Same change in several repositories?** Open one issue that lists them, and start with one PR. We'll agree on the approach there before you open the others.
+Be sure to search for an existing issue first, and check that no open PR already covers it.
 
-Typos and small documentation fixes don't need an issue. Go straight to a PR.
-
-New here? Start with a [good first issue](https://github.com/search?q=org%3AFlagsmith+is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee&type=issues). Those are already confirmed.
-
-## What makes a good issue
-
-- **Bug:** what happened, what you expected, the steps to reproduce it, and how you run Flagsmith (SaaS or self-hosted, and which version).
-- **Feature:** the problem you're trying to solve and how you work around it today.
-
-## What we don't take
+If the same change affects several repositories, open one issue that lists them and start with one PR. We'll agree on the approach there before you open the others.
 
 We don't accept outside PRs on billing, telemetry or private code. If one of these affects you, open an issue instead.
 
-## Opening a PR
+## Find an issue
 
-- Link the issue.
-- Keep it to one change. If it's getting large, agree on how to split it in the issue first.
-- Add or update tests when behaviour changes.
-- Say what you changed and how you tested it. Add a screenshot or recording for UI changes.
-- Write the title as a [Conventional Commit](https://www.conventionalcommits.org), for example `fix: handle empty segment names`.
+If you are prepared to contribute but are uncertain as to how, consider narrowing your search with issue filters. For instance:
+- [is:issue state:open type:Bug no:assignee](https://github.com/Flagsmith/flagsmith/issues?q=is%3Aissue%20state%3Aopen%20type%3ABug%20no%3Aassignee) includes all current bugs.
+- [is:issue state:open label:"good first issue" no:assignee](https://github.com/Flagsmith/flagsmith/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22%20no%3Aassignee) lists issues we think are good for newcomers. These are already confirmed.
 
-Setup, tests and code style are in each repository's `README.md`.
+## Submit a PR
+
+1. The target branch should always be set to `main`, unless otherwise asked in the respective issue.
+1. Link the issue, and keep the PR to one change. If it's getting large, agree on how to split it in the issue first.
+1. Add or update tests when behaviour changes.
+1. Say what you changed and how you tested it. Add a screenshot or recording for UI changes.
+1. Write the title as a [Conventional Commit](https://www.conventionalcommits.org), for example `fix: handle empty segment names`.
+1. If we ask for changes and don't hear back, we may close the PR. Comment when you're ready to continue and we'll reopen it. We'll always tell you why we closed a PR.
+1. An approved PR is eventually merged into `main`. Documentation changes will get deployed immediately afterwards. Your frontend changes will get deployed to SaaS, and you can expect both backend and frontend changes to be included in the next release.
 
 ## Using AI
 
@@ -48,12 +43,6 @@ Disclosing AI use is never a reason to close a PR. It tells reviewers where to l
 
 We close PRs opened by autonomous agents with nobody behind them.
 
-## After you open a PR
-
-A maintainer will review it and may ask for changes. If we don't hear back, we may close it. Comment when you're ready to continue and we'll reopen it.
-
-A closed PR isn't a judgement of your work. We'll tell you why we closed it.
-
-## Security
+## Report a security issue
 
 Report security issues privately to support@flagsmith.com, never in a public issue or PR.
