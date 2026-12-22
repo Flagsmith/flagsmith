@@ -606,8 +606,11 @@ request to the API fails when retrieving flags.
 <TabItem value="python" label="Python">
 
 ```python
+import json
+
 from flagsmith import Flagsmith
 from flagsmith.models import DefaultFlag
+
 
 def default_flag_handler(feature_name: str) -> DefaultFlag:
     """
@@ -618,10 +621,9 @@ def default_flag_handler(feature_name: str) -> DefaultFlag:
         return DefaultFlag(
             enabled=False,
             value=json.dumps({"colour": "#b8b8b8"}),
-            feature_name="secret_button",
         )
-    ],
-    return DefaultFlag(False, None)
+    return DefaultFlag(enabled=False, value=None)
+
 
 flagsmith = Flagsmith(
     environment_key="FLAGSMITH_SERVER_SIDE_ENVIRONMENT_KEY",
@@ -1073,74 +1075,78 @@ You can modify the behaviour of the SDK during initialisation. Full configuratio
 <TabItem value="python" label="Python">
 
 ```python
+from flagsmith import Flagsmith
+from flagsmith.models import DefaultFlag
+
 flagsmith = Flagsmith(
     # Your API Token.
     # Note that this is either the `Environment API` key or the `Server Side SDK Token`
     # depending on if you are using Local or Remote Evaluation
     # Required.
-    environment_key = "FLAGSMITH_SERVER_SIDE_ENVIRONMENT_KEY",
+    environment_key="FLAGSMITH_SERVER_SIDE_ENVIRONMENT_KEY",
 
     # Controls which mode to run in; local or remote evaluation.
     # See the `SDKs Overview Page` for more info
     # Optional.
     # Defaults to False.
-    enable_local_evaluation = False,
+    enable_local_evaluation=False,
 
     # Override the default Flagsmith API URL if you are self-hosting.
     # Optional.
     # Defaults to https://edge.api.flagsmith.com/api/v1/
-    api_url = "https://api.yourselfhostedflagsmith.com/api/v1/",
+    # api_url="https://api.yourselfhostedflagsmith.com/api/v1/",
 
     # The network timeout in seconds.
     # Optional.
     # Defaults to 10 seconds
-    request_timeout_seconds = 10,
+    request_timeout_seconds=10,
 
     # When running in local evaluation mode, defines
     # how often to request an updated Environment document in seconds
     # Optional
     # Defaults to 60 seconds
-    environment_refresh_interval_seconds: int = 60,
+    environment_refresh_interval_seconds=60,
 
-    # A `urllib3` Retries object to control network retry policy
+    # An `urllib3` Retry object to control network retry policy
     # See https://urllib3.readthedocs.io/en/latest/reference/urllib3.util.html#urllib3.util.Retry
     # Optional
     # Defaults to None
-    retries: Retry = None,
+    retries=None,
 
     # Controls whether Flag Analytics data is sent to the Flagsmith API
     # See https://docs.flagsmith.com/advanced-use/flag-analytics
     # Optional
     # Defaults to False
-    enable_analytics: bool = False,
+    enable_analytics=False,
 
     # You can pass custom headers to the Flagsmith API with this Dictionary.
     # This can be helpful, for example, when sending request IDs to help trace requests.
     # Optional
     # Defaults to None
-    custom_headers: typing.Dict[str, typing.Any] = None,
+    custom_headers=None,
 
     # You can specify a function to handle returning defaults in the case that
     # the request to flagsmith fails or the flag requested is not included in the
     # response
     # Optional
-    default_flag_handler = lambda feature_name: return DefaultFlag(enabled=False, value=None),
+    default_flag_handler=lambda feature_name: DefaultFlag(enabled=False, value=None),
 
     # (Available in 3.2.0+) Pass a mapping of protocol to proxy URL as per
     # https://requests.readthedocs.io/en/latest/api/#requests.Session.proxies
     # Optional
-    proxies: typing.Dict[str, str] = None,
+    proxies=None,
 
     # (Available in 3.4.0+) Set the SDK into offline mode.
     # Optional
     # Defaults to False
-    offline_mode: bool = False,
+    offline_mode=False,
 
     # (Available in 3.4.0+) Provide an offline handler to use with offline mode, or
-    # as a means of returning default flags.
+    # as a means of returning default flags. Remove default_flag_handler
+    # before supplying an offline handler.
     # Optional
     # Defaults to None
-    offline_handler: BaseOfflineHander = None,
+    offline_handler=None,
 )
 ```
 
