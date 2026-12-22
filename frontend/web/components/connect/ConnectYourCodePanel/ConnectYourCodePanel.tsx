@@ -7,6 +7,7 @@ import SdkList from 'components/connect/SdkList'
 import SdkPicker from 'components/connect/SdkPicker'
 import { getSdkSnippet } from 'components/connect/sdkSnippets'
 import { SDK_LANGS, SdkLang } from 'components/connect/sdkLangs'
+import { ServerSideKey } from 'components/connect/hooks/useServerSideKey'
 import './ConnectYourCodePanel.scss'
 
 type PackageManager = 'npm' | 'yarn'
@@ -34,6 +35,8 @@ export type ConnectYourCodePanelProps = {
   onCopyInstall?: (sdk: string) => void
   onCopyWire?: (sdk: string) => void
   onSelectSdk?: (sdk: string) => void
+  // When given, server-side SDKs are wired with it instead of the client key.
+  serverSideKey?: ServerSideKey
 }
 
 // "Connect your code" tab: pick an SDK, then copy the install and wire
@@ -47,11 +50,19 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   onCopyInstall,
   onCopyWire,
   onSelectSdk,
+  serverSideKey,
 }) => {
   const [sdkLang, setSdkLang] = useState<SdkLang>(SDK_LANGS[0])
   const [installPm, setInstallPm] = useState<PackageManager>('npm')
 
-  const sdkSnippet = getSdkSnippet(sdkLang, environmentKey, featureName)
+  const serverSide = sdkLang.keyType === 'server'
+  const serverKey = serverSide ? serverSideKey?.key : null
+  const sdkSnippet = getSdkSnippet(
+    sdkLang,
+    serverKey ?? environmentKey,
+    featureName,
+  )
+  const wireLoading = loading || (serverSide && !!serverSideKey?.loading)
   const installCode =
     sdkSnippet.installYarn && installPm === 'yarn'
       ? sdkSnippet.installYarn
@@ -60,6 +71,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   const selectSdk = (lang: SdkLang) => {
     if (lang.label === sdkLang.label) return
     setSdkLang(lang)
+    if (lang.keyType === 'server') serverSideKey?.request()
     onSelectSdk?.(lang.label)
   }
 
@@ -133,12 +145,13 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
             code={sdkSnippet.wire}
             language={sdkSnippet.language}
             onCopy={() => onCopyWire?.(sdkLang.label)}
-            loading={loading}
+            loading={wireLoading}
             copyLabel='Copy code snippet'
           />
           <BodyText size='sm' muted className='mt-2'>
-            All your keys are in Environment settings → SDK keys. Server SDKs
-            use a server-side key.
+            {serverKey
+              ? 'This uses a server-side key for this environment. Keep it on your server, never in client code.'
+              : 'All your keys are in Environment settings → SDK keys. Server SDKs use a server-side key.'}
           </BodyText>
         </div>
       </div>

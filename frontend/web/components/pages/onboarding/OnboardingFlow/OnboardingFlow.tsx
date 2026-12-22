@@ -11,6 +11,7 @@ import OnboardingAbout, {
 import OnboardingRail from 'components/pages/onboarding/OnboardingRail'
 import OnboardingStatusStrip from 'components/pages/onboarding/OnboardingStatusStrip'
 import ConnectPanel, { ConnectTab } from 'components/connect/ConnectPanel'
+import { useServerSideKey } from 'components/connect/hooks/useServerSideKey'
 import { useFirstEvaluation } from 'components/connect/hooks/useFirstEvaluation'
 import { NextStep, getNextStepPath } from 'components/connect/nextSteps'
 import OnboardingNextSteps from 'components/pages/onboarding/OnboardingNextSteps'
@@ -91,6 +92,7 @@ const OnboardingFlow: FC = () => {
   // Real first-evaluation signal: polls the environment's onboarding
   // status until Edge reports its first SDK evaluation.
   const connection = useFirstEvaluation({ environmentKey })
+  const serverSideKey = useServerSideKey(environmentKey, { create: true })
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)
   const [snippetCopied, setSnippetCopied] = useState(false)
@@ -325,17 +327,13 @@ const OnboardingFlow: FC = () => {
       onCopyPrompt={handleCopyPrompt}
       onSelectSdk={handleSelectSdk}
       onSelectTab={handleSelectTab}
+      serverSideKey={serverSideKey}
     />
   )
 
   return (
     <div className='onboarding-flow'>
-      <OnboardingRail
-        step={step}
-        exitDisabled={loading}
-        onSkip={skipToApp}
-        onFinish={finishOnboarding}
-      />
+      <OnboardingRail step={step} onFinish={finishOnboarding} />
       <main className='onboarding-flow__content d-flex flex-column gap-4'>
         {step === 'about' ? (
           <OnboardingAbout
@@ -349,7 +347,7 @@ const OnboardingFlow: FC = () => {
                 <OnboardingHeader
                   crumb='Onboarding / Install'
                   title='Install Flagsmith in your app'
-                  subtitle='Pick how you want to set it up. Your AI coding agent can do it for you, or follow the steps for your stack.'
+                  subtitle='Add the SDK to your app and run it once. Your key and flag are already in the snippets.'
                 >
                   <OnboardingResourceNames
                     loading={loading}
@@ -392,10 +390,12 @@ const OnboardingFlow: FC = () => {
             )}
             <OnboardingStatusStrip
               connected={connected}
+              justConnected={connection.connectedThisVisit}
               featureName={featureName}
               enabled={flagEnabled}
               toggleBusy={!flagStateReady || isToggling}
               onToggle={handleToggleFlag}
+              onLater={loading ? undefined : skipToApp}
             />
             {connected && (
               <OnboardingNextSteps locked={false} onSelect={goToNextStep} />

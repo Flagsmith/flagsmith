@@ -3,6 +3,7 @@ import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 import ConnectWithAiPanel from 'components/connect/ConnectWithAiPanel'
 import ConnectYourCodePanel from 'components/connect/ConnectYourCodePanel'
+import { ServerSideKey } from 'components/connect/hooks/useServerSideKey'
 import './ConnectPanel.scss'
 
 export type ConnectTab = 'manual' | 'ai'
@@ -20,6 +21,7 @@ export type ConnectPanelProps = {
   onSelectTab?: (tab: ConnectTab) => void
   // Setup still running: no environment key or flag yet.
   loading?: boolean
+  serverSideKey?: ServerSideKey
 }
 
 // Two ways to connect an app to a real flag, shared by onboarding and the
@@ -36,6 +38,7 @@ const ConnectPanel: FC<ConnectPanelProps> = ({
   onCopyWire,
   onSelectSdk,
   onSelectTab,
+  serverSideKey,
 }) => {
   const [tab, setTab] = useState<ConnectTab>('manual')
 
@@ -60,6 +63,7 @@ const ConnectPanel: FC<ConnectPanelProps> = ({
               onCopyInstall={onCopyInstall}
               onCopyWire={onCopyWire}
               onSelectSdk={onSelectSdk}
+              serverSideKey={serverSideKey}
             />
           </div>
         </TabItem>

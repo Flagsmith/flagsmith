@@ -21,34 +21,25 @@ const RAIL_STEPS = ONBOARDING_STEPS.map(({ description, key, name }) => ({
 
 export type OnboardingRailProps = {
   step: OnboardingStep
-  exitDisabled?: boolean
-  onSkip: () => void
   onFinish: () => void
 }
 
-type ExitActionProps = Omit<OnboardingRailProps, 'step'> & {
+type ExitActionProps = {
   finished: boolean
+  onFinish: () => void
 }
 
-const ExitAction: FC<ExitActionProps> = ({
-  exitDisabled,
-  finished,
-  onFinish,
-  onSkip,
-}) =>
+// Leaving before connecting lives in the status strip ("I'll connect later").
+const ExitAction: FC<ExitActionProps> = ({ finished, onFinish }) =>
   finished ? (
     <Button size='small' onClick={onFinish}>
       Go to my project
     </Button>
-  ) : (
-    <Button theme='text' disabled={exitDisabled} onClick={onSkip}>
-      Skip setup
-    </Button>
-  )
+  ) : null
 
 // A left rail on wide screens, a top bar below the xl breakpoint. Only one is
 // displayed at a time, so the other stays out of the accessibility tree.
-const OnboardingRail: FC<OnboardingRailProps> = ({ step, ...exit }) => {
+const OnboardingRail: FC<OnboardingRailProps> = ({ onFinish, step }) => {
   const currentIndex = getOnboardingStepIndex(step)
   const finished = step === 'flip'
   return (
@@ -72,7 +63,7 @@ const OnboardingRail: FC<OnboardingRailProps> = ({ step, ...exit }) => {
             Get help
           </a>
           <div className='d-flex align-items-center justify-content-between gap-2 w-100'>
-            <ExitAction finished={finished} {...exit} />
+            <ExitAction finished={finished} onFinish={onFinish} />
             <ThemeToggle />
           </div>
         </div>
@@ -91,7 +82,7 @@ const OnboardingRail: FC<OnboardingRailProps> = ({ step, ...exit }) => {
           />
         </div>
         <ThemeToggle />
-        <ExitAction finished={finished} {...exit} />
+        <ExitAction finished={finished} onFinish={onFinish} />
       </header>
     </>
   )
