@@ -60,7 +60,13 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   onSelectSdk,
   serverSideKey,
 }) => {
-  const [sdkLang, setSdkLang] = useState<SdkLang>(SDK_LANGS[0])
+  const chips = layout === 'chips'
+  // The features page leads with plain JavaScript, as most first apps are web.
+  const [sdkLang, setSdkLang] = useState<SdkLang>(
+    () =>
+      (chips && SDK_LANGS.find(({ label }) => label === 'JavaScript')) ||
+      SDK_LANGS[0],
+  )
   const [installPm, setInstallPm] = useState<PackageManager>('npm')
 
   const serverSide = sdkLang.keyType === 'server'
@@ -89,8 +95,18 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
         <SdkList selected={sdkLang} onSelect={selectSdk} />
       </div>
       <div className='connect-your-code__main d-flex flex-column gap-4'>
-        <div className='connect-your-code__picker'>
-          <SdkPicker selected={sdkLang} onSelect={selectSdk} />
+        <div className='connect-your-code__picker d-flex align-items-start gap-2'>
+          {chips && (
+            <BodyText
+              inline
+              size='sm'
+              muted
+              className='connect-your-code__sdk-label'
+            >
+              SDK
+            </BodyText>
+          )}
+          <SdkPicker selected={sdkLang} onSelect={selectSdk} plain={chips} />
         </div>
         <div>
           <div className='mb-2'>
@@ -101,7 +117,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
             language='bash'
             onCopy={() => onCopyInstall?.(sdkLang.label)}
             copyLabel='Copy install command'
-            compact={layout === 'chips'}
+            compact={chips}
             headerLeft={
               sdkSnippet.installYarn ? (
                 <div className='connect-your-code__pm d-inline-flex'>
@@ -129,7 +145,9 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
         <div>
           <div className='mb-2'>
             <StepHeading step={2}>
-              Wire it in &amp; take instant control of what users see
+              {chips
+                ? 'Initialise it and read your flag'
+                : 'Wire it in & take instant control of what users see'}
             </StepHeading>
           </div>
           <CodeCard
@@ -137,14 +155,16 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
             language={sdkSnippet.language}
             onCopy={() => onCopyWire?.(sdkLang.label)}
             loading={wireLoading}
-            compact={layout === 'chips'}
+            compact={chips}
             copyLabel='Copy code snippet'
           />
-          <BodyText size='sm' muted className='mt-2'>
-            {serverKey
-              ? 'This uses a server-side key for this environment. Keep it on your server, never in client code.'
-              : 'All your keys are in Environment settings → SDK keys. Server SDKs use a server-side key.'}
-          </BodyText>
+          {(!chips || serverKey) && (
+            <BodyText size='sm' muted className='mt-2'>
+              {serverKey
+                ? 'This uses a server-side key for this environment. Keep it on your server, never in client code.'
+                : 'All your keys are in Environment settings → SDK keys. Server SDKs use a server-side key.'}
+            </BodyText>
+          )}
         </div>
         {extraStep?.(sdkLang)}
       </div>

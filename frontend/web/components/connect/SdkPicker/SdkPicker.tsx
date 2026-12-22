@@ -10,6 +10,8 @@ import './SdkPicker.scss'
 export type SdkPickerProps = {
   selected: SdkLang
   onSelect: (lang: SdkLang) => void
+  // Text-only chips, for pages where the picker shares the space.
+  plain?: boolean
 }
 
 const { popular: popularLangs, rest: moreLangs } = splitSdkLangs(SDK_LANGS)
@@ -19,8 +21,15 @@ const toOption = (lang: SdkLang): ChipRadioOption<string> => {
   return { id: lang.label, label: lang.label, leading: <Logo /> }
 }
 
+const toPlainOption = (lang: SdkLang): ChipRadioOption<string> => ({
+  id: lang.label,
+  label: lang.label,
+})
+
 const POPULAR_OPTIONS = popularLangs.map(toOption)
 const MORE_OPTIONS = moreLangs.map(toOption)
+const POPULAR_PLAIN = popularLangs.map(toPlainOption)
+const MORE_PLAIN = moreLangs.map(toPlainOption)
 
 // The language / framework picker: popular SDKs as quick pick chips with a
 // "More" toggle pinned at the end of the first row, and the long tail opening as
@@ -29,7 +38,7 @@ const MORE_OPTIONS = moreLangs.map(toOption)
 // focus); they share one value. The overflow row stays mounted for the
 // open/close transition but is `inert` while collapsed, so keyboard and screen
 // readers skip it.
-const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
+const SdkPicker: FC<SdkPickerProps> = ({ onSelect, plain, selected }) => {
   const [moreOpen, setMoreOpen] = useState(false)
 
   const onChange = (label: string) => {
@@ -45,7 +54,7 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
     >
       <ChipRadioGroup
         aria-label='Popular SDKs'
-        options={POPULAR_OPTIONS}
+        options={plain ? POPULAR_PLAIN : POPULAR_OPTIONS}
         value={selected.label}
         onChange={onChange}
         trailing={
@@ -73,7 +82,7 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
         <ChipRadioGroup
           aria-label='More SDKs'
           className='pt-2'
-          options={MORE_OPTIONS}
+          options={plain ? MORE_PLAIN : MORE_OPTIONS}
           value={selected.label}
           onChange={onChange}
         />

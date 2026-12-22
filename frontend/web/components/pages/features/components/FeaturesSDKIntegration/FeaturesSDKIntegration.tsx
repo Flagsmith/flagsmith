@@ -4,6 +4,7 @@ import ContentCard from 'components/base/grid/ContentCard'
 import Link from 'components/base/link'
 import ConnectPanel from 'components/connect/ConnectPanel'
 import { useServerSideKey } from 'components/connect/hooks/useServerSideKey'
+import { useFirstEvaluation } from 'components/connect/hooks/useFirstEvaluation'
 import Utils from 'common/utils/utils'
 import { FALLBACK_FEATURE_NAME } from 'components/pages/features/components/connectDefaults'
 import McpStep from './McpStep'
@@ -31,6 +32,7 @@ export const FeaturesSDKIntegration: FC<FeaturesSDKIntegrationProps> = ({
 }) => {
   // Lists an existing server-side key only; nothing is created from here.
   const serverSideKey = useServerSideKey(environmentId, { create: false })
+  const { status } = useFirstEvaluation({ environmentKey: environmentId })
   return (
     <div id={SDK_SETUP_ID} className='features-sdk-integration mt-5 pb-4'>
       <ContentCard
@@ -61,13 +63,14 @@ export const FeaturesSDKIntegration: FC<FeaturesSDKIntegrationProps> = ({
             Utils.hasIntegration('mcp') && <McpStep projectId={projectId} />
           }
         />
-        {/* TryIt keeps its own gating and heading; it renders nothing until
-          the try_it flag is on and the project has enough flags. */}
+        {/* Shows once the environment is connected (try_it flag on), so a
+          test call can't stand in for the app's first evaluation. */}
         <TryIt
           heading='See what your app gets'
           title='Calls the API with this environment’s key and shows what your app gets.'
           environmentId={environmentId}
           totalFeatures={totalFeatures}
+          ready={status === 'connected'}
         />
       </ContentCard>
     </div>

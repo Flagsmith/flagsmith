@@ -1,5 +1,4 @@
-import React, { FC, useState } from 'react'
-import Accordion from 'components/base/Accordion'
+import React, { FC, useId, useState } from 'react'
 import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
 import ChipRadioGroup, { ChipRadioOption } from 'components/base/ChipRadioGroup'
@@ -39,6 +38,8 @@ const OfflineStep: FC<OfflineStepProps> = ({
   projectId,
 }) => {
   const [tool, setTool] = useState<OfflineTool>('cli')
+  const [open, setOpen] = useState(false)
+  const contentId = useId()
   const serverSide = lang.keyType === 'server'
   const admin = useHasPermission({
     id: environmentKey,
@@ -116,27 +117,36 @@ const OfflineStep: FC<OfflineStepProps> = ({
   }
 
   return (
-    <Accordion
-      variant='row'
-      title={
+    <div className='d-flex flex-column gap-3'>
+      <div className='d-flex align-items-center justify-content-between gap-3'>
         <StepHeading step={3} optional>
-          Optional: add defaults and offline support
+          Optional: ship defaults so your app works offline
         </StepHeading>
-      }
-    >
-      <div className='d-flex flex-column gap-3'>
-        <BodyText size='sm' muted>
-          Save your flags to a file your app falls back on if Flagsmith can’t be
-          reached, for{' '}
-          <Link href={DEFENSIVE_CODING_URL} target='_blank'>
-            defensive coding
-          </Link>{' '}
-          and offline use.
-          {!serverSide && ' Flags marked server-side only are left out.'}
-        </BodyText>
-        {renderBody()}
+        <Button
+          size='small'
+          theme='text'
+          aria-expanded={open}
+          aria-controls={contentId}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? 'Hide' : 'Show ›'}
+        </Button>
       </div>
-    </Accordion>
+      {open && (
+        <div id={contentId} className='d-flex flex-column gap-3'>
+          <BodyText size='sm' muted>
+            Save your flags to a file your app falls back on if Flagsmith can’t
+            be reached, for{' '}
+            <Link href={DEFENSIVE_CODING_URL} target='_blank'>
+              defensive coding
+            </Link>{' '}
+            and offline use.
+            {!serverSide && ' Flags marked server-side only are left out.'}
+          </BodyText>
+          {renderBody()}
+        </div>
+      )}
+    </div>
   )
 }
 

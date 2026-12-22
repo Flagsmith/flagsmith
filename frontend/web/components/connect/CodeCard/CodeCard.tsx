@@ -29,32 +29,50 @@ const CodeCard: FC<CodeCardProps> = ({
   language,
   loading,
   onCopy,
-}) => (
-  <div className='code-card bg-surface-muted'>
-    <div className='code-card__head d-flex align-items-center'>
-      <div className='d-flex align-items-center gap-2'>{headerLeft}</div>
-      {/* Compact: a quiet text button, as the card shares the page. */}
-      <CopyButton
-        theme={compact ? 'text' : undefined}
-        text={code}
-        className='ms-auto'
-        aria-label={copyLabel}
-        disabled={loading}
-        onCopied={onCopy}
-      >
-        {compact ? 'Copy' : undefined}
-      </CopyButton>
-    </div>
-    {loading ? (
-      <CodePlaceholder className='p-3' widths={CODE_PLACEHOLDER_WIDTHS} />
-    ) : (
-      <div className={compact ? 'code-card__body--compact' : undefined}>
-        <Highlight embedded forceExpanded className={language}>
-          {code}
-        </Highlight>
+}) => {
+  const body = loading ? (
+    <CodePlaceholder className='p-3' widths={CODE_PLACEHOLDER_WIDTHS} />
+  ) : (
+    <Highlight embedded forceExpanded className={language}>
+      {code}
+    </Highlight>
+  )
+
+  // Compact: no header bar, a quiet copy icon in the corner, and a capped
+  // height, for pages where the card shares the space.
+  if (compact) {
+    return (
+      <div className='code-card code-card--compact bg-surface-muted'>
+        <CopyButton
+          theme='text'
+          text={code}
+          className='code-card__copy'
+          aria-label={copyLabel}
+          disabled={loading}
+          onCopied={onCopy}
+        >
+          {''}
+        </CopyButton>
+        <div className='code-card__body--compact'>{body}</div>
       </div>
-    )}
-  </div>
-)
+    )
+  }
+
+  return (
+    <div className='code-card bg-surface-muted'>
+      <div className='code-card__head d-flex align-items-center'>
+        <div className='d-flex align-items-center gap-2'>{headerLeft}</div>
+        <CopyButton
+          text={code}
+          className='ms-auto'
+          aria-label={copyLabel}
+          disabled={loading}
+          onCopied={onCopy}
+        />
+      </div>
+      {body}
+    </div>
+  )
+}
 
 export default CodeCard

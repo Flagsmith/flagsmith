@@ -9,6 +9,17 @@
     border-bottom: 1px solid var(--color-border-default);
   }
 
+  &--compact {
+    position: relative;
+  }
+
+  &__copy {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+  }
+
   &__body--compact {
     max-height: 280px;
     overflow: auto;
