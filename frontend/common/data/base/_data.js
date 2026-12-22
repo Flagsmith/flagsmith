@@ -1,4 +1,5 @@
 import Project from 'common/project'
+import { getAmplitudeBaggage } from 'common/utils/amplitudeBaggage'
 const getQueryString = (params) => {
   const esc = encodeURIComponent
   return Object.keys(params)
@@ -28,6 +29,13 @@ export default {
     ) {
       // add auth tokens to headers of all requests
       options.headers.AUTHORIZATION = `Token ${this.token}`
+    }
+
+    if (!isExternal) {
+      const baggage = getAmplitudeBaggage()
+      if (baggage) {
+        options.headers.baggage = baggage
+      }
     }
 
     let url = _url
