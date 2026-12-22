@@ -1,6 +1,6 @@
 import React, { FC, useState } from 'react'
 import classNames from 'classnames'
-import Icon from 'components/icons/Icon'
+import { ChevronDownIcon, ChevronUpIcon } from 'components/icons'
 import Chip from 'components/base/Chip'
 import ChipRadioGroup, { ChipRadioOption } from 'components/base/ChipRadioGroup'
 import { colorIconSecondary } from 'common/theme/tokens'
@@ -55,12 +55,11 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
             aria-expanded={moreOpen}
           >
             {moreOpen ? 'Less' : 'More'}
-            <Icon
-              name={moreOpen ? 'chevron-up' : 'chevron-down'}
-              width={14}
-              fill={colorIconSecondary}
-              aria-hidden
-            />
+            {moreOpen ? (
+              <ChevronUpIcon width={14} fill={colorIconSecondary} />
+            ) : (
+              <ChevronDownIcon width={14} fill={colorIconSecondary} />
+            )}
           </Chip>
         }
       />

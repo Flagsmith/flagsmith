@@ -1,6 +1,6 @@
 import React, { FC, ReactNode } from 'react'
 import Button, { ButtonType } from 'components/base/forms/Button'
-import Icon from 'components/icons/Icon'
+import { CopyIcon } from 'components/icons'
 import { useCopyFeedback } from 'common/hooks/useCopyFeedback'
 
 export type CopyButtonProps = {
@@ -47,7 +47,7 @@ const CopyButton: FC<CopyButtonProps> = ({
         className='d-inline-flex align-items-center gap-1'
         aria-live='polite'
       >
-        <Icon name='copy' width={14} />
+        <CopyIcon width={16} />
         {copied ? 'Copied' : children}
       </span>
     </Button>

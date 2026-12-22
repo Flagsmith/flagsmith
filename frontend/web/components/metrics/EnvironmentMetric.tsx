@@ -1,6 +1,6 @@
 import React, { FC } from 'react'
 import { Link } from 'react-router-dom'
-import Icon from 'components/icons/Icon'
+import { InformationIcon } from 'components/icons'
 import Tooltip from 'components/Tooltip'
 interface EnvironmentMetricProps {
   label: string
@@ -20,7 +20,7 @@ const EnvironmentMetric: FC<EnvironmentMetricProps> = ({
       {label}
       {tooltip && (
         <Tooltip
-          title={<Icon name='info-outlined' width={12} height={12} />}
+          title={<InformationIcon width={14} />}
           place='top'
           titleClassName='cursor-pointer ml-1'
         >

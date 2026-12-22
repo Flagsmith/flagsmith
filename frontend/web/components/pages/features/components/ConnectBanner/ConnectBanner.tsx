@@ -3,7 +3,7 @@ import { useHistory } from 'react-router-dom'
 import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
 import IconButton from 'components/base/IconButton'
-import Icon from 'components/icons/Icon'
+import { CrossIcon } from 'components/icons'
 import Confetti from 'components/connect/Confetti'
 import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
 import ConnectedBody from './ConnectedBody'
@@ -103,7 +103,7 @@ const ConnectBanner: FC<ConnectBannerProps> = ({
               dismiss()
             }}
           >
-            <Icon name='close' width={16} />
+            <CrossIcon width={16} />
           </IconButton>
         }
       >
