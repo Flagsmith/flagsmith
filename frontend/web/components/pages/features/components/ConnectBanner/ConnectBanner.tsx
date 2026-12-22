@@ -1,44 +1,46 @@
 import React, { FC } from 'react'
-import { useHistory } from 'react-router-dom'
 import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
 import Confetti from 'components/connect/Confetti'
 import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
 import ConnectedBody from './ConnectedBody'
-import { scrollToSection } from './scrollToSection'
 import { trackConnectBannerAction } from './tracking'
 import { useConnectBanner } from './useConnectBanner'
 import { useNextSteps } from './useNextSteps'
 import { useTrackBannerView } from './useTrackBannerView'
-
-// FeaturesPage gives the list this id.
-const FEATURES_LIST_ID = 'features-list'
-const SETUP_PATH = '/getting-started'
+import { SDK_SETUP_ID } from 'components/pages/features/components/FeaturesSDKIntegration/FeaturesSDKIntegration'
 
 type ConnectBannerProps = {
   environmentKey: string
   projectId: number
   // A flag of this project, for the next steps.
   featureId?: number
-  // Whether that flag is on, so "Flip it" only shows while it's off.
-  flagEnabled?: boolean
+  featureName?: string
 }
 
-// Single_page users who left setup before connecting get one line that sends
-// them back to it. Once connected: a calm "You're live" with what to try next,
+// Single_page users who left setup before connecting get one line that points
+// to the connect section below. Once connected: a calm "You're live" with what to try next,
 // celebrated here only if setup didn't.
+// The connect section is on this page, so the banner points at it.
+const scrollToSetup = () => {
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document
+    .getElementById(SDK_SETUP_ID)
+    ?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+}
+
 const ConnectBanner: FC<ConnectBannerProps> = ({
   environmentKey,
   featureId,
-  flagEnabled,
+  featureName,
   projectId,
 }) => {
-  const history = useHistory()
   const { dismiss, hideThisVisit, status, view } =
     useConnectBanner(environmentKey)
   const { canOpen, onNextStep } = useNextSteps({
     environmentKey,
     featureId,
+    featureName,
     projectId,
   })
   const party = useCelebrateOnce(environmentKey, view === 'live')
@@ -71,15 +73,16 @@ const ConnectBanner: FC<ConnectBannerProps> = ({
               theme='outline'
               onClick={() => {
                 trackConnectBannerAction('continue_setup')
-                history.push(SETUP_PATH)
+                scrollToSetup()
               }}
             >
-              Continue setup
+              Show me how
             </Button>
           </div>
         }
       >
-        Finish setup in about 2 minutes. It picks up where you left off.
+        Add the SDK and run your app once. The steps are at the bottom of this
+        page.
       </Banner>
     )
   }
@@ -97,15 +100,7 @@ const ConnectBanner: FC<ConnectBannerProps> = ({
           dismiss()
         }}
       >
-        <ConnectedBody
-          canOpen={canOpen}
-          showFlip={!flagEnabled}
-          onFlip={() => {
-            trackConnectBannerAction('next_step', 'flip')
-            scrollToSection(FEATURES_LIST_ID)
-          }}
-          onNextStep={onNextStep}
-        />
+        <ConnectedBody canOpen={canOpen} onNextStep={onNextStep} />
       </Banner>
     </>
   )
