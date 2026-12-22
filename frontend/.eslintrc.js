@@ -80,6 +80,45 @@ const otherPatterns = [
   },
 ]
 
+// DS components that replace raw markup, as warnings while the migration runs.
+// Stories and the components themselves are exempt.
+const classPatterns = (re, message) => [
+  {
+    message,
+    selector: `JSXAttribute[name.name='className'] Literal[value=/${re}/]:not(CallExpression Literal)`,
+  },
+  {
+    message,
+    selector: `JSXAttribute[name.name='className'] TemplateElement[value.raw=/${re}/]`,
+  },
+  {
+    message,
+    selector: `CallExpression[callee.name=/^(cn|classNames|cx)$/] Literal[value=/${re}/]`,
+  },
+]
+const dsPatterns = [
+  {
+    message: 'Use HeadingText (components/base/typography/HeadingText).',
+    selector: 'JSXOpeningElement[name.name=/^h[1-6]$/]',
+  },
+  {
+    message: 'Use BodyText (components/base/typography/BodyText).',
+    selector: "JSXOpeningElement[name.name='p']",
+  },
+  {
+    message: 'Use the DS Table (components/base/Table).',
+    selector: "JSXOpeningElement[name.name='table']",
+  },
+  ...classPatterns(
+    '(^|\\s)(fs|fw|font-weight)-',
+    'Use the size or weight of BodyText or HeadingText.',
+  ),
+  ...classPatterns(
+    '(^|\\s)text-muted(\\s|$)',
+    'Use text-secondary, or BodyText muted.',
+  ),
+]
+
 module.exports = {
   'env': {
     'browser': true,
@@ -192,7 +231,19 @@ module.exports = {
         'web/components/icons/**',
       ],
       'rules': {
+        'no-restricted-syntax': ['warn', ...otherPatterns, ...dsPatterns],
+      },
+    },
+    {
+      'files': ['documentation/**'],
+      'rules': {
         'no-restricted-syntax': ['warn', ...otherPatterns],
+      },
+    },
+    {
+      'files': ['web/components/base/Table/**'],
+      'rules': {
+        'no-restricted-syntax': ['warn', ...colourLiterals, ...otherPatterns],
       },
     },
     {
@@ -281,7 +332,12 @@ module.exports = {
         property: 'fetch',
       })),
     ],
-    'no-restricted-syntax': ['warn', ...colourLiterals, ...otherPatterns],
+    'no-restricted-syntax': [
+      'warn',
+      ...colourLiterals,
+      ...otherPatterns,
+      ...dsPatterns,
+    ],
     'no-unused-vars': 'off',
     'no-var': 'error',
     'object-curly-spacing': ['error', 'always'],
