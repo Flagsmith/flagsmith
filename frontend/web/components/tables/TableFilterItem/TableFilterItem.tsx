@@ -1,5 +1,6 @@
 import React, { FC, ReactNode } from 'react'
 import Icon from 'components/icons/Icon'
+import { ChevronDownIcon, ChevronUpIcon } from 'components/icons'
 import BareButton from 'components/base/forms/BareButton'
 import classNames from 'classnames'
 import { SortOrder } from 'common/types/requests'
@@ -15,9 +16,19 @@ type TableFilterItemType = {
   onClick: () => void
 }
 
-const markerIcon = (sortOrder?: SortOrder) => {
-  if (!sortOrder) return 'checkmark'
-  return sortOrder === SortOrder.ASC ? 'chevron-up' : 'chevron-down'
+const MARKER_SIZE = 16
+
+// A tick for filters, the direction for sort. The new library has no plain
+// tick yet, so that one stays on the old set.
+const Marker: FC<{ sortOrder?: SortOrder; className: string }> = ({
+  className,
+  sortOrder,
+}) => {
+  if (!sortOrder) {
+    return <Icon name='checkmark' width={MARKER_SIZE} className={className} />
+  }
+  const Chevron = sortOrder === SortOrder.ASC ? ChevronUpIcon : ChevronDownIcon
+  return <Chevron width={MARKER_SIZE} className={className} />
 }
 
 const TableFilterItem: FC<TableFilterItemType> = ({
@@ -45,11 +56,11 @@ const TableFilterItem: FC<TableFilterItemType> = ({
             </BodyText>
           )}
         </span>
-        <Icon
+        <Marker
+          sortOrder={sortOrder}
           className={classNames('text-default flex-shrink-0', {
             'opacity-0': !isActive,
           })}
-          name={markerIcon(sortOrder)}
         />
       </span>
     </BareButton>
