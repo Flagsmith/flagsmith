@@ -51,7 +51,7 @@ const NavItemContent: FC<NavItemOwnProps> = ({
 }) => (
   <>
     {Icon ? (
-      <span className='ds-nav-item__leading ds-nav-item__icon' aria-hidden>
+      <span className='ds-nav-item__leading' aria-hidden>
         <Icon width={20} />
       </span>
     ) : (

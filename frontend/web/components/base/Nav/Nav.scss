@@ -82,17 +82,11 @@
       width: 20px;
       height: 20px;
     }
-  }
 
-  // DS icons draw in currentColor, so they follow the item's state. Logos
-  // keep their brand colours.
-  &__icon {
-    color: var(--color-icon-default);
-  }
-
-  &:hover &__icon,
-  &--active &__icon {
-    color: var(--color-icon-action);
+    // Icons are drawn at 24px; at 20px their 1.5 stroke would shrink to 1.25.
+    svg * {
+      vector-effect: non-scaling-stroke;
+    }
   }
 
   &__text {
