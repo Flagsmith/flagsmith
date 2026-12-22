@@ -86,17 +86,8 @@
 
   // DS icons draw in currentColor, so they follow the item's state. Logos
   // keep their brand colours.
-  // DS icons are drawn on a 24px grid, as in the Figma library; logos keep
-  // the 20px slot above.
   &__icon {
-    width: 24px;
-    height: 24px;
     color: var(--color-icon-default);
-
-    svg {
-      width: 24px;
-      height: 24px;
-    }
   }
 
   &:hover &__icon,
