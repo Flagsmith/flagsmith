@@ -100,6 +100,7 @@ const OfflineStep: FC<OfflineStepProps> = ({
         : Constants.codeHelp.OFFLINE_LOCAL(serverKey ?? '')[tool]
     return (
       <CodeCard
+        compact
         loading={state === 'loading'}
         code={code.trim()}
         language='bash'

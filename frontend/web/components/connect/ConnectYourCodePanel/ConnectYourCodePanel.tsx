@@ -106,7 +106,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
               SDK
             </BodyText>
           )}
-          <SdkPicker selected={sdkLang} onSelect={selectSdk} plain={chips} />
+          <SdkPicker selected={sdkLang} onSelect={selectSdk} />
         </div>
         <div>
           <div className='mb-2'>
