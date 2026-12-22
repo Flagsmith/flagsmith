@@ -67,8 +67,10 @@ const ConnectBanner: FC<ConnectBannerProps> = ({
             >
               I’ll connect later
             </Button>
+            {/* Outline: Create feature stays the page's one primary action. */}
             <Button
               size='small'
+              theme='outline'
               onClick={() => {
                 trackConnectBannerAction('continue_setup')
                 history.push(SETUP_PATH)
