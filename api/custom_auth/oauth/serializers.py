@@ -71,23 +71,14 @@ class OAuthLoginSerializer(InviteLinkValidationMixin, serializers.Serializer):  
             )
 
         user = self._get_user(user_info)
-        log = logger.bind(
-            amplitude__user_id=str(user.uuid),
-            auth_type=self.get_auth_type().value,
-        )
-        if self.is_new_user:
-            log.info(
-                "user.signed_up",
-                sign_up_type=user.sign_up_type,
-                email_verification_required=False,
-            )
-        else:
-            log.info("login.succeeded", mfa_used=False)
         user_logged_in.send(
             sender=UserModel, request=self.context.get("request"), user=user
         )
         user_login_sso_completed.send(
-            sender=UserModel, user=user, auth_type=self.get_auth_type()
+            sender=UserModel,
+            user=user,
+            auth_type=self.get_auth_type(),
+            is_new_user=self.is_new_user,
         )
         return Token.objects.get_or_create(user=user)[0]
 

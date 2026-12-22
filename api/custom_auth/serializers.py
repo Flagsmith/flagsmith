@@ -64,7 +64,6 @@ class CustomTokenCreateSerializer(TokenCreateSerializer):  # type: ignore[misc]
                 password
             ):
                 user_login_password_rejected.send(sender=user.__class__, user=user)
-                log.info("login.failed", reason="invalid_credentials")
                 raise
             if not user.is_active:
                 log.info("login.failed", reason="email_not_verified")

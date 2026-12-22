@@ -11,6 +11,8 @@ from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
 
+from custom_auth.signals import user_login_sso_completed
+from users.auth_type import AuthType
 from users.models import FFAdminUser
 
 SIGNUP_ANONYMOUS_ID = "6f1c5d2e-3b4a-4c8d-9e0f-1a2b3c4d5e6f"
@@ -114,5 +116,26 @@ def test_user_activated__any_user__logs_activated_event(
             "amplitude__user_id": str(admin_user.uuid),
             "auth_type": "EMAIL",
             "seconds_since_signup": 300,
+        }
+    ]
+
+
+def test_user_login_sso_completed__saml__logs_login_succeeded(
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
+) -> None:
+    # Given / When
+    user_login_sso_completed.send(
+        sender=FFAdminUser, user=admin_user, auth_type=AuthType.SAML
+    )
+
+    # Then
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "login.succeeded",
+            "amplitude__user_id": str(admin_user.uuid),
+            "auth_type": "SAML",
+            "mfa_used": False,
         }
     ]

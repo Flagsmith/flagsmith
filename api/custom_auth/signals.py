@@ -40,6 +40,47 @@ def log_user_activated(
     )
 
 
+@receiver(user_login_password_verified)
+def log_password_verified(
+    user: FFAdminUser,
+    is_2fa_required: bool,
+    **kwargs: Any,
+) -> None:
+    if not is_2fa_required:
+        logger.info(
+            "login.succeeded",
+            amplitude__user_id=str(user.uuid),
+            auth_type=AuthType.EMAIL.value,
+            mfa_used=False,
+        )
+
+
+@receiver(user_login_password_rejected)
+def log_password_rejected(
+    user: FFAdminUser,
+    **kwargs: Any,
+) -> None:
+    logger.info(
+        "login.failed",
+        amplitude__user_id=str(user.uuid),
+        auth_type=AuthType.EMAIL.value,
+        reason="invalid_credentials",
+    )
+
+
+@receiver(user_login_2fa_code_verified)
+def log_mfa_code_verified(
+    user: FFAdminUser,
+    **kwargs: Any,
+) -> None:
+    logger.info(
+        "login.succeeded",
+        amplitude__user_id=str(user.uuid),
+        auth_type=AuthType.EMAIL.value,
+        mfa_used=True,
+    )
+
+
 @receiver(user_login_2fa_code_rejected)
 def log_mfa_code_rejected(
     user: FFAdminUser,
@@ -51,6 +92,27 @@ def log_mfa_code_rejected(
         auth_type=AuthType.EMAIL.value,
         reason="mfa_invalid_code",
     )
+
+
+@receiver(user_login_sso_completed)
+def log_sso_completed(
+    user: FFAdminUser,
+    auth_type: AuthType,
+    is_new_user: bool = False,
+    **kwargs: Any,
+) -> None:
+    log = logger.bind(
+        amplitude__user_id=str(user.uuid),
+        auth_type=auth_type.value,
+    )
+    if is_new_user:
+        log.info(
+            "user.signed_up",
+            sign_up_type=user.sign_up_type,
+            email_verification_required=False,
+        )
+    else:
+        log.info("login.succeeded", mfa_used=False)
 
 
 @receiver(user_activated)

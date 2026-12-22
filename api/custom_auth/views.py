@@ -82,12 +82,6 @@ class CustomAuthTokenLoginOrRequestMFACode(TokenCreateView):  # type: ignore[mis
             user_login_password_verified.send(
                 sender=user.__class__, user=user, is_2fa_required=False
             )
-            logger.info(
-                "login.succeeded",
-                amplitude__user_id=str(user.uuid),
-                auth_type=AuthType.EMAIL.value,
-                mfa_used=False,
-            )
             if settings.COOKIE_AUTH_ENABLED:
                 return authorise_response(user, Response(status=HTTP_204_NO_CONTENT))
             return self._action(serializer)  # type: ignore[no-any-return]
@@ -111,12 +105,6 @@ class CustomAuthTokenLoginWithMFACode(TokenCreateView):  # type: ignore[misc]
                 ephemeral_token=serializer.validated_data["ephemeral_token"],
             )
             serializer.user = user  # type: ignore[attr-defined]
-            logger.info(
-                "login.succeeded",
-                amplitude__user_id=str(user.uuid),
-                auth_type=AuthType.EMAIL.value,
-                mfa_used=True,
-            )
             if settings.COOKIE_AUTH_ENABLED:
                 return authorise_response(user, Response(status=HTTP_204_NO_CONTENT))
             return self._action(serializer)  # type: ignore[no-any-return]
