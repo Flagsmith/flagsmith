@@ -63,43 +63,6 @@ const FeatureTags: FC<FeatureTagsType> = ({ editFeature, projectFlag }) => {
         count={projectFlag.num_identity_overrides}
         showPlusIndicator={showPlusIndicator}
       />
-      {hasScannedCodeReferences && (
-        <Tooltip
-          title={
-            <div
-              onClick={(e) => {
-                e.stopPropagation()
-                editFeature(Constants.featurePanelTabs.USAGE)
-              }}
-              style={{ cursor: 'pointer' }}
-            >
-              <VCSProviderTag
-                count={codeReferencesCounts}
-                isWarning={codeReferencesCounts === 0}
-                vcsProvider={VCSProvider.GITHUB}
-              />
-            </div>
-          }
-          place='top'
-        >
-          {`Scanned ${codeReferencesCounts?.toString()} times in ${projectFlag?.code_references_counts?.length?.toString()} repositories`}
-        </Tooltip>
-      )}
-      {projectFlag.is_server_key_only && (
-        <Tooltip
-          title={
-            <span
-              className='chip me-2 chip--xs bg-primary text-white'
-              style={{ border: 'none' }}
-            >
-              <span>{'Server-side only'}</span>
-            </span>
-          }
-          place='top'
-        >
-          {'Prevent this feature from being accessed with client-side SDKs.'}
-        </Tooltip>
-      )}
       <TagValues
         projectId={`${projectFlag.project}`}
         value={projectFlag.tags}
@@ -109,6 +72,43 @@ const FeatureTags: FC<FeatureTagsType> = ({ editFeature, projectFlag }) => {
           }
         }}
       >
+        {hasScannedCodeReferences && (
+          <Tooltip
+            title={
+              <div
+                onClick={(e) => {
+                  e.stopPropagation()
+                  editFeature(Constants.featurePanelTabs.USAGE)
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <VCSProviderTag
+                  count={codeReferencesCounts}
+                  isWarning={codeReferencesCounts === 0}
+                  vcsProvider={VCSProvider.GITHUB}
+                />
+              </div>
+            }
+            place='top'
+          >
+            {`Scanned ${codeReferencesCounts?.toString()} times in ${projectFlag?.code_references_counts?.length?.toString()} repositories`}
+          </Tooltip>
+        )}
+        {projectFlag.is_server_key_only && (
+          <Tooltip
+            title={
+              <span
+                className='chip me-2 chip--xs bg-primary text-white'
+                style={{ border: 'none' }}
+              >
+                <span>{'Server-side only'}</span>
+              </span>
+            }
+            place='top'
+          >
+            {'Prevent this feature from being accessed with client-side SDKs.'}
+          </Tooltip>
+        )}
         {projectFlag.is_archived && (
           <Tag className='chip--xs' tag={Constants.archivedTag} />
         )}

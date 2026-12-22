@@ -1,5 +1,47 @@
 # Changelog
 
+## [2.300.1](https://github.com/Flagsmith/flagsmith/compare/v2.300.0...v2.300.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **Rudderstack:** Create a client for each environment ([#9356](https://github.com/Flagsmith/flagsmith/issues/9356)) ([d01aa0f](https://github.com/Flagsmith/flagsmith/commit/d01aa0f6eaffde9ba79c5223c5f04b1eb4b38bd9))
+
+## [2.300.0](https://github.com/Flagsmith/flagsmith/compare/v2.299.2...v2.300.0) (2026-12-21)
+
+
+### Features
+
+* **Analytics:** Log organisation creation and invite funnel events ([#9353](https://github.com/Flagsmith/flagsmith/issues/9353)) ([3356e40](https://github.com/Flagsmith/flagsmith/commit/3356e40201bfda8149208567c198fd22d1551314))
+* **API:** Add metric stats endpoint ([#9348](https://github.com/Flagsmith/flagsmith/issues/9348)) ([340def9](https://github.com/Flagsmith/flagsmith/commit/340def9775d5f1d8ca5489cd28adcee3bd548be3))
+
+
+### Bug Fixes
+
+* **API:** Flaky "'api-v1' is not a registered namespace" test failures ([#9343](https://github.com/Flagsmith/flagsmith/issues/9343)) ([ca804fe](https://github.com/Flagsmith/flagsmith/commit/ca804fea054ce887ec56d9eb0ae64e706d4b6ab5))
+* **api:** Remove identity overrides their identity no longer has ([#8557](https://github.com/Flagsmith/flagsmith/issues/8557)) ([8318b7c](https://github.com/Flagsmith/flagsmith/commit/8318b7caa1f9ffe28b4f408a64c8c0fc586c6a6e))
+* **Auth:** Google and GitHub sign-in can submit the same callback code twice ([#9336](https://github.com/Flagsmith/flagsmith/issues/9336)) ([e6d10dd](https://github.com/Flagsmith/flagsmith/commit/e6d10dd8b35bfb57dab77f6d56f93effb191d643))
+* **Flags:** Fix truncated tag icons and align GitHub badge height in the features list ([#9335](https://github.com/Flagsmith/flagsmith/issues/9335)) ([e81e9f1](https://github.com/Flagsmith/flagsmith/commit/e81e9f1adbc1116e0459caeab529dc70317142b6))
+* log segment override variant weight ([#9345](https://github.com/Flagsmith/flagsmith/issues/9345)) ([d211db6](https://github.com/Flagsmith/flagsmith/commit/d211db6b4e768abec44b76034cb080409746528c))
+
+
+### Dependency Updates
+
+* **API:** Update dependency flagsmith-private to &gt;=0.20.0,&lt;1 ([#9346](https://github.com/Flagsmith/flagsmith/issues/9346)) ([b416aae](https://github.com/Flagsmith/flagsmith/commit/b416aae7916ea3e9dc8bebe8808816c9616370d8))
+
+## [2.299.2](https://github.com/Flagsmith/flagsmith/compare/v2.299.1...v2.299.2) (2026-12-17)
+
+
+### Dependency Updates
+
+* **API:** Update dependency django to v5.2.20 [SECURITY] ([#9320](https://github.com/Flagsmith/flagsmith/issues/9320)) ([563ef6b](https://github.com/Flagsmith/flagsmith/commit/563ef6b320df244b22f11ff4371b05e97e362953))
+* **Frontend:** Update dependency dompurify to v3.5.0 [SECURITY] ([#9239](https://github.com/Flagsmith/flagsmith/issues/9239)) ([6b3553a](https://github.com/Flagsmith/flagsmith/commit/6b3553abc13b4aa2196a5c87b4e8667d6c6e92f6))
+
+
+### CI
+
+* Add repo-level cubic.yaml for specific config ([#9228](https://github.com/Flagsmith/flagsmith/issues/9228)) ([d2da250](https://github.com/Flagsmith/flagsmith/commit/d2da250a9a28c1cc72ba25cf94ac1deaed4357cc))
+
 ## [2.299.1](https://github.com/Flagsmith/flagsmith/compare/v2.299.0...v2.299.1) (2026-12-15)
 
 

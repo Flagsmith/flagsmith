@@ -1,7 +1,9 @@
 import logging
 import typing
 
-from rudderstack import analytics as rudder_analytics  # type: ignore[import-untyped]
+from rudderstack.analytics import (  # type: ignore[import-untyped]
+    Client as RudderstackClient,
+)
 
 from environments.identities.models import Identity
 from environments.identities.traits.models import Trait
@@ -16,11 +18,12 @@ logger = logging.getLogger(__name__)
 
 class RudderstackWrapper(AbstractBaseIdentityIntegrationWrapper):  # type: ignore[type-arg]
     def __init__(self, config: RudderstackConfiguration):
-        rudder_analytics.write_key = config.api_key
-        rudder_analytics.dataPlaneUrl = config.base_url
+        self.analytics = RudderstackClient(
+            write_key=config.api_key, sync_mode=True, host=config.base_url
+        )
 
     def _identify_user(self, user_data: dict) -> None:  # type: ignore[type-arg]
-        rudder_analytics.identify(**user_data)
+        self.analytics.identify(**user_data)
 
     def generate_user_data(
         self,

@@ -4,6 +4,7 @@ from __future__ import unicode_literals
 import logging
 from datetime import timedelta
 
+import structlog
 from dateutil.relativedelta import relativedelta
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_view
@@ -62,6 +63,7 @@ from webhooks.webhooks import WebhookType
 from .serializers import OrganisationAPIUsageNotificationSerializer
 
 logger = logging.getLogger(__name__)
+organisations_logger = structlog.get_logger("organisations")
 
 
 @extend_schema_view(
@@ -129,6 +131,13 @@ class OrganisationViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
         if serializer.is_valid():
             org = serializer.save()
             user.add_organisation(org, OrganisationRole.ADMIN)
+            organisations_logger.info(
+                "organisation.created",
+                organisation__id=org.id,
+                amplitude__user_id=str(user.uuid),
+                user__organisations__count=user.get_active_organisations().count(),
+                amplitude__group_properties__plan=org.subscription.plan,
+            )
 
             return Response(serializer.data, status.HTTP_201_CREATED)
         else:

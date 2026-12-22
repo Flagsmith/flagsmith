@@ -17,6 +17,7 @@ from freezegun import freeze_time
 from pytest_django.fixtures import SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from pytz import UTC
 from rest_framework import status
 from rest_framework.test import (  # type: ignore[attr-defined]
@@ -118,6 +119,7 @@ def test_get_by_uuid__organisation_not_belonging_to_user__returns_404(
 def test_create_organisation__non_superuser_default_settings__returns_201(
     staff_client: APIClient,
     staff_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     org_name = "Test create org"
@@ -140,6 +142,52 @@ def test_create_organisation__non_superuser_default_settings__returns_201(
         Organisation.objects.get(name=org_name).webhook_notification_email
         == webhook_notification_email
     )
+    organisation = Organisation.objects.get(name=org_name)
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "organisation.created",
+            "organisation__id": organisation.id,
+            "amplitude__user_id": str(staff_user.uuid),
+            "user__organisations__count": 1,
+            "amplitude__group_properties__plan": "free",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
+
+
+def test_create_organisation__user_has_inactive_membership__logs_active_organisations_count(
+    staff_client: APIClient,
+    staff_user: FFAdminUser,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    former_organisation = Organisation.objects.create(name="Former organisation")
+    staff_user.add_organisation(former_organisation)
+    staff_user.set_organisation_membership_active(former_organisation, False)
+    url = reverse("api-v1:organisations:organisation-list")
+
+    # When
+    response = staff_client.post(url, data={"name": "New organisation"})
+
+    # Then
+    assert response.status_code == status.HTTP_201_CREATED
+    organisation = Organisation.objects.get(name="New organisation")
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "organisation.created",
+            "organisation__id": organisation.id,
+            "amplitude__user_id": str(staff_user.uuid),
+            "user__organisations__count": 1,
+            "amplitude__group_properties__plan": "free",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 def test_create_organisation__colliding_hubspot_cookie__ignores_cookie(
@@ -569,6 +617,8 @@ def test_update_subscription__valid_hosted_page__updates_from_chargebee(
     settings: SettingsWrapper,
     organisation: Organisation,
     admin_client: APIClient,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     settings.ENABLE_CHARGEBEE = True
 
@@ -604,6 +654,19 @@ def test_update_subscription__valid_hosted_page__updates_from_chargebee(
     assert organisation.has_paid_subscription()
     assert organisation.subscription.subscription_id == subscription_id
     assert organisation.subscription.customer_id == customer_id
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "checkout.completed",
+            "organisation__id": organisation.id,
+            "amplitude__user_id": str(admin_user.uuid),
+            "subscription__plan": "plan-id",
+            "amplitude__group_properties__plan": "plan-id",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{id}/update-subscription/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 @pytest.mark.parametrize(
@@ -741,6 +804,7 @@ def test_chargebee_webhook__active_or_trial_subscription__updates_cache(
     staff_client: APIClient,
     subscription: Subscription,
     subscription_status: str,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     seats = 3
@@ -753,6 +817,7 @@ def test_chargebee_webhook__active_or_trial_subscription__updates_cache(
     )
     subscription.subscription_id = "subscription-id"
     subscription.save()
+    previous_plan = subscription.plan
     data = {
         "content": {
             "subscription": {
@@ -799,6 +864,75 @@ def test_chargebee_webhook__active_or_trial_subscription__updates_cache(
     assert subscription_cache.allowed_projects is None
     assert subscription_cache.allowed_30d_api_calls == api_calls
     assert subscription_cache.allowed_seats == seats
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "subscription.updated",
+            "organisation__id": subscription.organisation_id,
+            "chargebee__event_type": None,
+            "subscription__status": subscription_status,
+            "subscription__plan": subscription.plan,
+            "subscription__previous_plan": previous_plan,
+            "amplitude__group_properties__plan": subscription.plan,
+            "amplitude__group_properties__subscription_status": subscription_status,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/cb-webhook/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
+
+
+def test_chargebee_webhook__paused_subscription__records_status_without_changes(
+    subscription: Subscription,
+    staff_user: FFAdminUser,
+    staff_client: APIClient,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    subscription.subscription_id = "subscription-id"
+    subscription.save()
+    previous_plan = subscription.plan
+    data = {
+        "event_type": "subscription_paused",
+        "content": {
+            "subscription": {
+                "status": "paused",
+                "id": subscription.subscription_id,
+            },
+            "customer": {"email": staff_user.email},
+        },
+    }
+    url = reverse("api-v1:chargebee-webhook")
+
+    # When
+    response = staff_client.post(
+        url, data=json.dumps(data), content_type="application/json"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    subscription.refresh_from_db()
+    assert subscription.plan == previous_plan
+    assert subscription.cancellation_date is None
+    assert not OrganisationSubscriptionInformationCache.objects.filter(
+        organisation=subscription.organisation, chargebee_updated_at__isnull=False
+    ).exists()
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "subscription.updated",
+            "organisation__id": subscription.organisation_id,
+            "chargebee__event_type": "subscription_paused",
+            "subscription__status": "paused",
+            "subscription__plan": previous_plan,
+            "subscription__previous_plan": previous_plan,
+            "amplitude__group_properties__plan": previous_plan,
+            "amplitude__group_properties__subscription_status": "paused",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/cb-webhook/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 @mock.patch("organisations.models.cancel_chargebee_subscription")
@@ -808,12 +942,14 @@ def test_chargebee_webhook__non_renewing_subscription__sets_cancellation_date_an
     staff_user: FFAdminUser,
     staff_client: APIClient,
     settings: SettingsWrapper,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     cancellation_date = datetime.now(tz=UTC) + timedelta(days=1)
     current_term_end = int(datetime.timestamp(cancellation_date))
     subscription.subscription_id = "subscription-id"
     subscription.save()
+    previous_plan = subscription.plan
 
     data = {
         "content": {
@@ -841,6 +977,22 @@ def test_chargebee_webhook__non_renewing_subscription__sets_cancellation_date_an
     # and
     assert len(mail.outbox) == 1
     mocked_cancel_chargebee_subscription.assert_not_called()
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "subscription.updated",
+            "organisation__id": subscription.organisation_id,
+            "chargebee__event_type": None,
+            "subscription__status": "non_renewing",
+            "subscription__plan": subscription.plan,
+            "subscription__previous_plan": previous_plan,
+            "amplitude__group_properties__plan": subscription.plan,
+            "amplitude__group_properties__subscription_status": "non_renewing",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/cb-webhook/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 @pytest.mark.freeze_time("2023-01-19T09:09:47.325132+00:00")
@@ -851,8 +1003,10 @@ def test_chargebee_webhook__non_renewing_missing_term_end__reverts_to_free_plan(
     staff_user: FFAdminUser,
     staff_client: APIClient,
     settings: SettingsWrapper,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
+    previous_plan = chargebee_subscription.plan
     data = {
         "content": {
             "subscription": {
@@ -879,6 +1033,22 @@ def test_chargebee_webhook__non_renewing_missing_term_end__reverts_to_free_plan(
     assert chargebee_subscription.plan == FREE_PLAN_ID
     assert len(mail.outbox) == 1
     mocked_cancel_chargebee_subscription.assert_not_called()
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "subscription.updated",
+            "organisation__id": chargebee_subscription.organisation_id,
+            "chargebee__event_type": None,
+            "subscription__status": "non_renewing",
+            "subscription__plan": FREE_PLAN_ID,
+            "subscription__previous_plan": previous_plan,
+            "amplitude__group_properties__plan": FREE_PLAN_ID,
+            "amplitude__group_properties__subscription_status": "non_renewing",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/cb-webhook/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 def test_chargebee_webhook__cancelled_subscription__sets_cancellation_date_and_sends_alert(
@@ -886,13 +1056,16 @@ def test_chargebee_webhook__cancelled_subscription__sets_cancellation_date_and_s
     staff_user: FFAdminUser,
     staff_client: APIClient,
     settings: SettingsWrapper,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     cancellation_date = datetime.now(tz=UTC) + timedelta(days=1)
     current_term_end = int(datetime.timestamp(cancellation_date))
     subscription.subscription_id = "subscription-id"
     subscription.save()
+    previous_plan = subscription.plan
     data = {
+        "event_type": "subscription_cancelled",
         "content": {
             "subscription": {
                 "status": "cancelled",
@@ -900,7 +1073,7 @@ def test_chargebee_webhook__cancelled_subscription__sets_cancellation_date_and_s
                 "current_term_end": current_term_end,
             },
             "customer": {"email": staff_user.email},
-        }
+        },
     }
     url = reverse("api-v1:chargebee-webhook")
 
@@ -917,6 +1090,22 @@ def test_chargebee_webhook__cancelled_subscription__sets_cancellation_date_and_s
 
     # and
     assert len(mail.outbox) == 1
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "subscription.updated",
+            "organisation__id": subscription.organisation_id,
+            "chargebee__event_type": "subscription_cancelled",
+            "subscription__status": "cancelled",
+            "subscription__plan": subscription.plan,
+            "subscription__previous_plan": previous_plan,
+            "amplitude__group_properties__plan": subscription.plan,
+            "amplitude__group_properties__subscription_status": "cancelled",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/cb-webhook/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 @mock.patch("organisations.chargebee.webhook_handlers.extract_subscription_metadata")
@@ -925,11 +1114,13 @@ def test_chargebee_webhook__cancelled_subscription_renewed__clears_cancellation_
     subscription: Subscription,
     staff_user: FFAdminUser,
     staff_client: APIClient,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     subscription.cancellation_date = datetime.now(tz=UTC) - timedelta(days=1)
     subscription.subscription_id = "subscription-id"
     subscription.save()
+    previous_plan = subscription.plan
     mail.outbox.clear()
 
     mock_extract_subscription_metadata.return_value = ChargebeeObjMetadata(
@@ -957,6 +1148,22 @@ def test_chargebee_webhook__cancelled_subscription_renewed__clears_cancellation_
 
     # and
     assert not mail.outbox
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "subscription.updated",
+            "organisation__id": subscription.organisation_id,
+            "chargebee__event_type": None,
+            "subscription__status": "active",
+            "subscription__plan": subscription.plan,
+            "subscription__previous_plan": previous_plan,
+            "amplitude__group_properties__plan": subscription.plan,
+            "amplitude__group_properties__subscription_status": "active",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/cb-webhook/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 def test_chargebee_webhook__unknown_subscription_id__returns_200_and_logs_warning(
@@ -1328,12 +1535,14 @@ def test_chargebee_webhook__plan_changed__updates_seats_and_api_calls(  # type: 
     mock_get_plan_meta_data,
     subscription,
     admin_client,
+    admin_user,
     organisation,
     plan_id,
     max_seats,
     max_api_calls,
     max_projects,
     is_updated,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     chargebee_email = "chargebee@test.com"
@@ -1354,8 +1563,10 @@ def test_chargebee_webhook__plan_changed__updates_seats_and_api_calls(  # type: 
     )
     subscription.subscription_id = "sub-id"
     subscription.save()
+    previous_plan = subscription.plan
 
     data = {
+        "event_type": "subscription_changed",
         "content": {
             "subscription": {
                 "status": "active",
@@ -1363,7 +1574,7 @@ def test_chargebee_webhook__plan_changed__updates_seats_and_api_calls(  # type: 
                 "plan_id": plan_id,
             },
             "customer": {"email": chargebee_email},
-        }
+        },
     }
 
     if is_updated:
@@ -1401,6 +1612,22 @@ def test_chargebee_webhook__plan_changed__updates_seats_and_api_calls(  # type: 
     assert subscription_information_cache.influx_updated_at is None
     if is_updated:
         assert subscription_information_cache.chargebee_updated_at > updated_at
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "subscription.updated",
+            "organisation__id": organisation.id,
+            "chargebee__event_type": "subscription_changed",
+            "subscription__status": "active",
+            "subscription__plan": plan_id,
+            "subscription__previous_plan": previous_plan,
+            "amplitude__group_properties__plan": plan_id,
+            "amplitude__group_properties__subscription_status": "active",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/cb-webhook/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_delete_organisation__other_org_exists__preserves_other_subscriptions(  # type: ignore[no-untyped-def]

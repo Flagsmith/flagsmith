@@ -208,6 +208,17 @@ Attributes:
  - `email_verification_required`
  - `sign_up_type`
 
+### `billing.checkout.completed`
+
+Logged at `info` from:
+ - `api/organisations/serializers.py:273`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `amplitude.user_id`
+ - `organisation.id`
+ - `subscription.plan`
+
 ### `billing.seat.added`
 
 Logged at `info` from:
@@ -219,6 +230,20 @@ Attributes:
  - `seats.new`
  - `seats.previous`
  - `subscription.id`
+
+### `billing.subscription.updated`
+
+Logged at `info` from:
+ - `api/organisations/chargebee/webhook_handlers.py:134`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `amplitude.group_properties.subscription_status`
+ - `chargebee.event_type`
+ - `organisation.id`
+ - `subscription.plan`
+ - `subscription.previous_plan`
+ - `subscription.status`
 
 ### `cli.request.made`
 
@@ -359,7 +384,7 @@ Attributes:
 ### `dynamodb.environment_document_compressed`
 
 Logged at `info` from:
- - `api/environments/dynamodb/wrappers/environment_wrapper.py:93`
+ - `api/environments/dynamodb/wrappers/environment_wrapper.py:94`
 
 Attributes:
  - `environment_api_key`
@@ -376,7 +401,7 @@ Attributes:
 ### `experimentation.experiment.completed`
 
 Logged at `info` from:
- - `api/experimentation/services.py:652`
+ - `api/experimentation/services.py:679`
 
 Attributes:
  - `environment.id`
@@ -433,7 +458,7 @@ Attributes:
 ### `experimentation.rollout.applied`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1190`
+ - `api/experimentation/services.py:1217`
 
 Attributes:
  - `audience.match`
@@ -449,7 +474,7 @@ Attributes:
 ### `experimentation.rollout.superseded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:781`
+ - `api/experimentation/services.py:808`
 
 Attributes:
  - `environment.id`
@@ -460,7 +485,7 @@ Attributes:
 ### `experimentation.sdk_events.rejected`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:226`
+ - `api/experimentation/services.py:227`
 
 Attributes:
  - `environment.id`
@@ -471,7 +496,7 @@ Attributes:
 ### `experimentation.usage.recorded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1451`
+ - `api/experimentation/services.py:1478`
 
 Attributes:
  - `month`
@@ -807,6 +832,45 @@ Attributes:
  - `organisation.id`
  - `project.id`
 
+### `invites.invite.accept_failed`
+
+Logged at `info` from:
+ - `api/organisations/invites/views.py:64`
+ - `api/organisations/invites/views.py:68`
+ - `api/organisations/invites/views.py:94`
+ - `api/organisations/invites/views.py:100`
+
+Attributes:
+ - `amplitude.user_id`
+ - `invite.id`
+ - `invite.type`
+ - `organisation.id`
+ - `reason`
+
+### `invites.invite.accepted`
+
+Logged at `info` from:
+ - `api/organisations/invites/views.py:71`
+ - `api/organisations/invites/views.py:103`
+
+Attributes:
+ - `amplitude.user_id`
+ - `invite.id`
+ - `invite.role`
+ - `invite.type`
+ - `organisation.id`
+
+### `invites.invite.created`
+
+Logged at `info` from:
+ - `api/organisations/invites/models.py:43`
+
+Attributes:
+ - `invite.id`
+ - `invite.role`
+ - `invite.type`
+ - `organisation.id`
+
 ### `launch_darkly.import_failed`
 
 Logged at `exception` from:
@@ -884,6 +948,17 @@ Attributes:
  - `billing_term.ends_at`
  - `billing_term.starts_at`
  - `organisation.id`
+
+### `organisations.organisation.created`
+
+Logged at `info` from:
+ - `api/organisations/views.py:134`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `amplitude.user_id`
+ - `organisation.id`
+ - `user.organisations.count`
 
 ### `platform_hub.no_analytics_database_configured`
 
@@ -1130,7 +1205,7 @@ Attributes:
 ### `warehouse.connection.connected`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1366`
+ - `api/experimentation/services.py:1393`
 
 Attributes:
  - `environment.id`
@@ -1139,10 +1214,10 @@ Attributes:
 ### `warehouse.connection.event_names_failed`
 
 Logged at `warning` from:
- - `api/experimentation/warehouses/clickhouse.py:298`
- - `api/experimentation/warehouses/flagsmith.py:246`
- - `api/experimentation/warehouses/postgres.py:444`
- - `api/experimentation/warehouses/snowflake.py:552`
+ - `api/experimentation/warehouses/clickhouse.py:304`
+ - `api/experimentation/warehouses/flagsmith.py:278`
+ - `api/experimentation/warehouses/postgres.py:461`
+ - `api/experimentation/warehouses/snowflake.py:556`
 
 Attributes:
  - `environment.id`
@@ -1152,9 +1227,18 @@ Attributes:
 ### `warehouse.connection.event_stats_failed`
 
 Logged at `warning` from:
- - `api/experimentation/warehouses/clickhouse.py:337`
- - `api/experimentation/warehouses/postgres.py:483`
- - `api/experimentation/warehouses/snowflake.py:590`
+ - `api/experimentation/warehouses/clickhouse.py:343`
+ - `api/experimentation/warehouses/postgres.py:500`
+ - `api/experimentation/warehouses/snowflake.py:594`
+
+Attributes:
+ - `environment.id`
+ - `exc_info`
+
+### `warehouse.connection.metric_event_stats_failed`
+
+Logged at `warning` from:
+ - `api/experimentation/warehouses/cache.py:93`
 
 Attributes:
  - `environment.id`
@@ -1163,7 +1247,7 @@ Attributes:
 ### `warehouse.connection.test_event_sent`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1309`
+ - `api/experimentation/services.py:1336`
 
 Attributes:
  - `environment.id`
@@ -1172,7 +1256,7 @@ Attributes:
 ### `warehouse.connection.verification_failed`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:1341`
+ - `api/experimentation/services.py:1368`
 
 Attributes:
  - `environment.id`
@@ -1182,7 +1266,7 @@ Attributes:
 ### `warehouse.connection.verification_succeeded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1351`
+ - `api/experimentation/services.py:1378`
 
 Attributes:
  - `environment.id`
@@ -1191,7 +1275,7 @@ Attributes:
 ### `warehouse.srm.overallocated`
 
 Logged at `error` from:
- - `api/experimentation/services.py:465`
+ - `api/experimentation/services.py:492`
 
 Attributes:
  - `environment.id`
@@ -1201,7 +1285,7 @@ Attributes:
 ### `warehouse.srm.unkeyed_variant`
 
 Logged at `error` from:
- - `api/experimentation/services.py:451`
+ - `api/experimentation/services.py:478`
 
 Attributes:
  - `environment.id`

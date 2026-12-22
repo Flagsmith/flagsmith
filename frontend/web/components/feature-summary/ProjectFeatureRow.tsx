@@ -44,6 +44,25 @@ const ProjectFeatureRow: FC<ProjectFeatureRowProps> = ({
       0,
     ) || 0
 
+  const featureTags = (
+    <TagValues projectId={`${projectFlag.project}`} value={projectFlag.tags}>
+      {hasScannedCodeReferences && (
+        <Tooltip
+          title={
+            <VCSProviderTag
+              count={codeReferencesCounts}
+              isWarning={codeReferencesCounts === 0}
+              vcsProvider={VCSProvider.GITHUB}
+            />
+          }
+          place='top'
+        >
+          {`Scanned ${codeReferencesCounts} times in ${projectFlag?.code_references_counts?.length} repositories`}
+        </Tooltip>
+      )}
+    </TagValues>
+  )
+
   return (
     <>
       {/* Desktop */}
@@ -77,24 +96,7 @@ const ProjectFeatureRow: FC<ProjectFeatureRowProps> = ({
           <div className='mx-0 flex-1 flex-column'>
             <div className='d-flex align-items-center'>
               <FeatureName name={projectFlag.name} />
-              {hasScannedCodeReferences && (
-                <Tooltip
-                  title={
-                    <VCSProviderTag
-                      count={codeReferencesCounts}
-                      isWarning={codeReferencesCounts === 0}
-                      vcsProvider={VCSProvider.GITHUB}
-                    />
-                  }
-                  place='top'
-                >
-                  {`Scanned ${codeReferencesCounts} times in ${projectFlag?.code_references_counts?.length} repositories`}
-                </Tooltip>
-              )}
-              <TagValues
-                projectId={`${projectFlag.project}`}
-                value={projectFlag.tags}
-              />
+              {featureTags}
             </div>
             <FeatureDescription description={description} />
           </div>
@@ -131,24 +133,7 @@ const ProjectFeatureRow: FC<ProjectFeatureRowProps> = ({
           )}
           <div className='flex-1 align-items-center flex-wrap'>
             <FeatureName name={projectFlag.name} />
-            {hasScannedCodeReferences && (
-              <Tooltip
-                title={
-                  <VCSProviderTag
-                    count={codeReferencesCounts}
-                    isWarning={codeReferencesCounts === 0}
-                    vcsProvider={VCSProvider.GITHUB}
-                  />
-                }
-                place='top'
-              >
-                {`Scanned ${codeReferencesCounts} times in ${projectFlag?.code_references_counts?.length} repositories`}
-              </Tooltip>
-            )}
-            <TagValues
-              projectId={`${projectFlag.project}`}
-              value={projectFlag.tags}
-            />
+            {featureTags}
           </div>
           {actions}
         </div>

@@ -138,6 +138,44 @@ def test_mv_feature_state_value_get_update_log_message__segment_override__return
     )
 
 
+@pytest.mark.parametrize(
+    "percentage_allocation, expected_message",
+    [
+        (100, "Multivariate value changed for feature '{}' and segment '{}'."),
+        (30, None),
+    ],
+)
+def test_mv_feature_state_value_get_create_log_message__segment_override__returns_message_if_weight_differs_from_default(
+    multivariate_feature: Feature,
+    environment: Environment,
+    segment: Segment,
+    percentage_allocation: float,
+    expected_message: str | None,
+) -> None:
+    # Given
+    feature_segment = FeatureSegment.objects.create(
+        segment=segment, feature=multivariate_feature, environment=environment
+    )
+    segment_override = FeatureState.objects.create(
+        feature=multivariate_feature,
+        feature_segment=feature_segment,
+        environment=environment,
+    )
+    mvfsv = segment_override.multivariate_feature_state_values.create(
+        multivariate_feature_option=multivariate_feature.multivariate_options.first(),
+        percentage_allocation=percentage_allocation,
+    )
+
+    # When
+    msg = mvfsv.get_create_log_message(MagicMock())
+
+    # Then
+    assert msg == (
+        expected_message
+        and expected_message.format(multivariate_feature.name, segment.name)
+    )
+
+
 def test_mv_feature_option_delete__last_option_deleted__converts_feature_to_standard(  # type: ignore[no-untyped-def]
     multivariate_feature,
 ):

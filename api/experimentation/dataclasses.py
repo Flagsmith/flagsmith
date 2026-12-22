@@ -49,6 +49,39 @@ class WarehouseEventNames:
 
 
 @dataclass(frozen=True)
+class MetricEventTotals:
+    events: int
+    identified_events: int
+    unique_identities: int
+    last_event_at: datetime | None
+
+
+@dataclass(frozen=True)
+class MetricEventDay:
+    day: date
+    events: int
+    identified_events: int
+    unique_identities: int
+    value_sum: float
+    value_mean: float | None
+
+
+@dataclass(frozen=True)
+class MetricEventSDK:
+    sdk_language: str | None
+    sdk_version: str | None
+    events: int
+
+
+@dataclass(frozen=True)
+class MetricEventStats:
+    as_of: datetime
+    totals: MetricEventTotals
+    daily: list[MetricEventDay]
+    sdks: list[MetricEventSDK]
+
+
+@dataclass(frozen=True)
 class ExposureBucket:
     variant: str
     bucket: datetime

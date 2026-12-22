@@ -151,7 +151,7 @@ test.describe('Change Request Tests', () => {
     page,
   }) => {
     const {
-      addSegmentOverrideConfigForSegment,
+      addSegmentOverrideConfig,
       closeModal,
       createChangeRequest,
       createEnvironment,
@@ -200,7 +200,7 @@ test.describe('Change Request Tests', () => {
     log('Create a change request that only overrides the segment')
     await gotoFeatures()
     await gotoFeature(featureName)
-    await addSegmentOverrideConfigForSegment(segmentName, 'pro_value')
+    await addSegmentOverrideConfig(0, 'pro_value', segmentName)
     await createChangeRequest('Override for pro plan', 'Segment override only', {
       openWith: '#update-feature-segments-btn',
     })
