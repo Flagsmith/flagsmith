@@ -43,7 +43,7 @@ const TopNavbar: FC<TopNavType> = ({
             className='d-flex gap-1 d-none d-md-flex text-end lh-1 align-items-center'
           >
             <span className='position-relative d-inline-flex'>
-              <RocketIcon width={20} fill='#9DA4AE' />
+              <RocketIcon width={20} />
               <SetupPendingDot environmentKey={environmentId} />
             </span>
             <span className='d-none d-md-block'>Getting Started</span>
@@ -53,7 +53,7 @@ const TopNavbar: FC<TopNavType> = ({
             href={'https://docs.flagsmith.com'}
           >
             <span>
-              <FileTextIcon width={20} fill='#9DA4AE' />
+              <FileTextIcon width={20} />
             </span>
             <span className='d-none d-md-block'>Docs</span>
           </a>
@@ -70,7 +70,7 @@ const TopNavbar: FC<TopNavType> = ({
               to={'/account'}
             >
               <span className='mr-1'>
-                <PersonIcon width={20} fill='#9DA4AE' />
+                <PersonIcon width={20} />
               </span>
               <span className='d-none d-md-block'>Account</span>
             </NavLink>

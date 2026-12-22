@@ -14,7 +14,7 @@ import {
 export type { NavItemSize }
 
 type NavItemOwnProps = {
-  // A DS icon at 20px, tinted with the item's state.
+  // A DS icon at 24px, tinted with the item's state.
   icon?: IconComponent
   // Anything else at the start, such as a brand logo, drawn as is.
   leading?: ReactNode
@@ -52,7 +52,7 @@ const NavItemContent: FC<NavItemOwnProps> = ({
   <>
     {Icon ? (
       <span className='ds-nav-item__leading ds-nav-item__icon' aria-hidden>
-        <Icon width={20} />
+        <Icon width={24} />
       </span>
     ) : (
       leading && (

@@ -44,7 +44,7 @@ const SidebarLink: FC<SidebarLinkType> = ({
         to={to}
         exact
         icon={icon}
-        size='compact'
+        size='default'
         className={className}
       >
         {children}
@@ -57,7 +57,7 @@ const SidebarLink: FC<SidebarLinkType> = ({
       onClick={onClick}
       active={active}
       icon={icon}
-      size='compact'
+      size='default'
       className={className}
     >
       {children}
