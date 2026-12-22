@@ -147,7 +147,7 @@ Attributes:
 
 ### `auth.login.failed`
 
-Logged at `warning` from:
+Logged at `info` from:
  - `api/custom_auth/oauth/views.py:48`
  - `api/custom_auth/oauth/views.py:81`
  - `api/custom_auth/serializers.py:53`

@@ -45,7 +45,7 @@ def login_with_google(request):  # type: ignore[no-untyped-def]
             ).data
         )
     except GoogleError as e:
-        logger.warning(
+        logger.info(
             "login.failed",
             auth_type=AuthType.GOOGLE.value,
             reason="oauth_provider_error",
@@ -78,7 +78,7 @@ def login_with_github(request):  # type: ignore[no-untyped-def]
             ).data
         )
     except GithubError as e:
-        logger.warning(
+        logger.info(
             "login.failed",
             auth_type=AuthType.GITHUB.value,
             reason="oauth_provider_error",
