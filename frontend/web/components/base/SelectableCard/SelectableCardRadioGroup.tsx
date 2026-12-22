@@ -16,7 +16,8 @@ export type SelectableCardRadioGroupProps<T extends string> = {
   name: string
   legend: ReactNode
   options: SelectableCardRadioOption<T>[]
-  value: T
+  // Null while nothing is picked yet.
+  value: T | null
   onChange: (value: T) => void
   layout?: SelectableCardRadioGroupLayout
   className?: string

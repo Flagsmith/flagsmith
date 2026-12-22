@@ -23,8 +23,9 @@ const OnboardingAbout: FC<OnboardingAboutProps> = ({
   firstName,
   onContinue,
 }) => {
-  const [role, setRole] = useState<OnboardingRole>('developer')
-  const [goal, setGoal] = useState<OnboardingGoal>('feature_flags')
+  // Nothing picked up front, so a quick Continue doesn't skew the answers.
+  const [role, setRole] = useState<OnboardingRole | null>(null)
+  const [goal, setGoal] = useState<OnboardingGoal | null>(null)
 
   return (
     <section className='d-flex flex-column gap-5'>
@@ -47,7 +48,12 @@ const OnboardingAbout: FC<OnboardingAboutProps> = ({
         onChange={setGoal}
       />
       <div>
-        <Button onClick={() => onContinue({ goal, role })}>Continue</Button>
+        <Button
+          disabled={!role || !goal}
+          onClick={() => role && goal && onContinue({ goal, role })}
+        >
+          Continue
+        </Button>
       </div>
     </section>
   )
