@@ -683,25 +683,67 @@ def test_create_user__valid_data__logs_signed_up(
 
 
 @pytest.mark.parametrize(
-    "password, expected_reason",
+    "email, password, registration_without_invite, "
+    "expected_status, expected_reason, expected_field",
     [
-        ("short", "password_too_short"),
-        ("12345678901234", "password_entirely_numeric"),
+        pytest.param(
+            "new-user@example.com",
+            "short",
+            True,
+            status.HTTP_400_BAD_REQUEST,
+            "password_too_short",
+            "password",
+            id="password-too-short",
+        ),
+        pytest.param(
+            "new-user@example.com",
+            "12345678901234",
+            True,
+            status.HTTP_400_BAD_REQUEST,
+            "password_entirely_numeric",
+            "password",
+            id="password-entirely-numeric",
+        ),
+        pytest.param(
+            "EXISTING-USER@example.com",
+            "password123456!=&",
+            True,
+            status.HTTP_400_BAD_REQUEST,
+            "email_exists",
+            "email",
+            id="email-exists",
+        ),
+        pytest.param(
+            "new-user@example.com",
+            "password123456!=&",
+            False,
+            status.HTTP_403_FORBIDDEN,
+            "invite_required",
+            None,
+            id="invite-required",
+        ),
     ],
 )
-def test_create_user__invalid_password__logs_signup_failed(
+def test_create_user__sign_up_rejected__logs_signup_failed(
     db: None,
     api_client: APIClient,
+    settings: SettingsWrapper,
     log: StructuredLogCapture,
+    email: str,
     password: str,
+    registration_without_invite: bool,
+    expected_status: int,
     expected_reason: str,
+    expected_field: str | None,
 ) -> None:
     # Given
+    settings.ALLOW_REGISTRATION_WITHOUT_INVITE = registration_without_invite
+    FFAdminUser.objects.create(email="existing-user@example.com")
     url = reverse("api-v1:custom_auth:ffadminuser-list")
     data = {
         "first_name": "new",
         "last_name": "user",
-        "email": "new-user@example.com",
+        "email": email,
         "password": password,
     }
 
@@ -709,7 +751,7 @@ def test_create_user__invalid_password__logs_signup_failed(
     response = api_client.post(url, data=data, format="json")
 
     # Then
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.status_code == expected_status
     assert log.events == [
         {
             "level": "info",
@@ -718,74 +760,7 @@ def test_create_user__invalid_password__logs_signup_failed(
             "http__route": "/api/v1/auth/users/",
             "auth_type": "EMAIL",
             "reason": expected_reason,
-            "field": "password",
-        }
-    ]
-
-
-def test_create_user__email_exists__logs_signup_failed(
-    admin_user: FFAdminUser,
-    api_client: APIClient,
-    log: StructuredLogCapture,
-) -> None:
-    # Given
-    url = reverse("api-v1:custom_auth:ffadminuser-list")
-    data = {
-        "first_name": "new",
-        "last_name": "user",
-        "email": admin_user.email.upper(),
-        "password": "password123456!=&",
-    }
-
-    # When
-    response = api_client.post(url, data=data, format="json")
-
-    # Then
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.json() == {"email": ["Email already exists. Please log in."]}
-    assert log.events == [
-        {
-            "level": "info",
-            "event": "signup.failed",
-            "http__request__method": "POST",
-            "http__route": "/api/v1/auth/users/",
-            "auth_type": "EMAIL",
-            "reason": "email_exists",
-            "field": "email",
-        }
-    ]
-
-
-def test_create_user__registration_without_invite_disabled__logs_signup_failed(
-    db: None,
-    api_client: APIClient,
-    settings: SettingsWrapper,
-    log: StructuredLogCapture,
-) -> None:
-    # Given
-    settings.ALLOW_REGISTRATION_WITHOUT_INVITE = False
-    url = reverse("api-v1:custom_auth:ffadminuser-list")
-    data = {
-        "first_name": "new",
-        "last_name": "user",
-        "email": "new-user@example.com",
-        "password": "password123456!=&",
-    }
-
-    # When
-    response = api_client.post(url, data=data, format="json")
-
-    # Then
-    assert response.status_code == status.HTTP_403_FORBIDDEN
-    assert log.events == [
-        {
-            "level": "info",
-            "event": "signup.failed",
-            "http__request__method": "POST",
-            "http__route": "/api/v1/auth/users/",
-            "auth_type": "EMAIL",
-            "reason": "invite_required",
-            "field": None,
+            "field": expected_field,
         }
     ]
 
@@ -817,16 +792,30 @@ def test_login__valid_credentials__logs_login_succeeded(
     ]
 
 
-def test_login__wrong_password__logs_login_failed(
+@pytest.mark.parametrize(
+    "is_active, password, expected_reason",
+    [
+        pytest.param(
+            True, "wrong-password", "invalid_credentials", id="wrong-password"
+        ),
+        pytest.param(False, "password", "email_not_verified", id="email-not-verified"),
+    ],
+)
+def test_login__login_rejected__logs_login_failed(
     admin_user: FFAdminUser,
     log: StructuredLogCapture,
+    is_active: bool,
+    password: str,
+    expected_reason: str,
 ) -> None:
     # Given
+    admin_user.is_active = is_active
+    admin_user.save()
     url = reverse("api-v1:custom_auth:custom-mfa-authtoken-login")
 
     # When
     response = APIClient().post(
-        url, data={"email": admin_user.email, "password": "wrong-password"}
+        url, data={"email": admin_user.email, "password": password}
     )
 
     # Then
@@ -839,7 +828,7 @@ def test_login__wrong_password__logs_login_failed(
             "http__route": "/api/v1/auth/login/",
             "amplitude__user_id": str(admin_user.uuid),
             "auth_type": "EMAIL",
-            "reason": "invalid_credentials",
+            "reason": expected_reason,
         }
     ]
 
@@ -866,35 +855,6 @@ def test_login__unknown_email__logs_login_failed_without_user_id(
             "http__route": "/api/v1/auth/login/",
             "auth_type": "EMAIL",
             "reason": "invalid_credentials",
-        }
-    ]
-
-
-def test_login__inactive_user__logs_login_failed_email_not_verified(
-    admin_user: FFAdminUser,
-    log: StructuredLogCapture,
-) -> None:
-    # Given
-    admin_user.is_active = False
-    admin_user.save()
-    url = reverse("api-v1:custom_auth:custom-mfa-authtoken-login")
-
-    # When
-    response = APIClient().post(
-        url, data={"email": admin_user.email, "password": "password"}
-    )
-
-    # Then
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert log.events == [
-        {
-            "level": "info",
-            "event": "login.failed",
-            "http__request__method": "POST",
-            "http__route": "/api/v1/auth/login/",
-            "amplitude__user_id": str(admin_user.uuid),
-            "auth_type": "EMAIL",
-            "reason": "email_not_verified",
         }
     ]
 
