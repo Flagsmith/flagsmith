@@ -38,6 +38,24 @@
     align-items: center;
   }
 
+  &__dismiss {
+    flex-shrink: 0;
+  }
+
+  // Title and body stack, so the icon and close button sit by the title
+  // rather than in the middle; actions stay centred.
+  &--titled {
+    align-items: flex-start;
+
+    .ds-banner__action {
+      align-self: center;
+    }
+
+    .ds-banner__dismiss {
+      margin: -4px -8px 0 0;
+    }
+  }
+
   &--info {
     border-color: var(--color-border-info);
     .ds-banner__title { color: var(--color-text-info); }

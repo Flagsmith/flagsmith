@@ -2,8 +2,6 @@ import React, { FC } from 'react'
 import { useHistory } from 'react-router-dom'
 import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
-import IconButton from 'components/base/IconButton'
-import { CrossIcon } from 'components/icons'
 import Confetti from 'components/connect/Confetti'
 import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
 import ConnectedBody from './ConnectedBody'
@@ -93,19 +91,11 @@ const ConnectBanner: FC<ConnectBannerProps> = ({
         type='success'
         title='You’re live'
         className='mb-4'
-        action={
-          <IconButton
-            variant='ghost'
-            size='small'
-            aria-label='Dismiss for this environment'
-            onClick={() => {
-              trackConnectBannerAction('dismiss')
-              dismiss()
-            }}
-          >
-            <CrossIcon width={16} />
-          </IconButton>
-        }
+        dismissLabel='Dismiss for this environment'
+        onDismiss={() => {
+          trackConnectBannerAction('dismiss')
+          dismiss()
+        }}
       >
         <ConnectedBody
           canOpen={canOpen}

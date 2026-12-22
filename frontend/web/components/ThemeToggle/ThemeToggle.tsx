@@ -13,11 +13,11 @@ const ThemeToggle = () => {
   return (
     <IconButton
       variant='ghost'
-      size='small'
+      size='medium'
       onClick={() => setDarkMode(!isDark)}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      {isDark ? <SunIcon width={16} /> : <MoonIcon width={16} />}
+      {isDark ? <SunIcon width={20} /> : <MoonIcon width={20} />}
     </IconButton>
   )
 }
