@@ -14,6 +14,8 @@ const NEXT_STEPS: NextStepOption[] = [
 type ConnectedBodyProps = {
   // Steps with nowhere to go are left out.
   canOpen: (step: NextStep) => boolean
+  // Only while the flag is still off.
+  showFlip: boolean
   onFlip: () => void
   onNextStep: (step: NextStep) => void
 }
@@ -22,15 +24,18 @@ const ConnectedBody: FC<ConnectedBodyProps> = ({
   canOpen,
   onFlip,
   onNextStep,
+  showFlip,
 }) => (
   <div className='d-flex flex-column gap-3'>
     <BodyText>
       Your app read your flags. Try what the same flag can do next:
     </BodyText>
     <div className='d-flex flex-wrap gap-2'>
-      <Chip className='font-weight-medium' onClick={onFlip}>
-        Flip it and watch your app
-      </Chip>
+      {showFlip && (
+        <Chip className='font-weight-medium' onClick={onFlip}>
+          Flip it and watch your app
+        </Chip>
+      )}
       {NEXT_STEPS.filter(({ step }) => canOpen(step)).map(({ label, step }) => (
         <Chip
           key={step}

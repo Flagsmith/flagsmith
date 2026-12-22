@@ -1,127 +1,121 @@
 import React, { FC } from 'react'
 import { useHistory } from 'react-router-dom'
-import Accordion from 'components/base/Accordion'
-import Chip from 'components/base/Chip'
+import Banner from 'components/base/Banner'
+import Button from 'components/base/forms/Button'
+import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
-import { colorIconSuccess, colorIconWarning } from 'common/theme/tokens'
-import { FALLBACK_FEATURE_NAME } from 'components/pages/features/components/connectDefaults'
-import { NextStep, getNextStepPath } from 'components/connect/nextSteps'
-import { getConnectBannerTone } from './connectBannerState'
+import Confetti from 'components/connect/Confetti'
+import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
 import ConnectedBody from './ConnectedBody'
-import WaitingBody from './WaitingBody'
 import { scrollToSection } from './scrollToSection'
 import { trackConnectBannerAction } from './tracking'
 import { useConnectBanner } from './useConnectBanner'
+import { useNextSteps } from './useNextSteps'
 import { useTrackBannerView } from './useTrackBannerView'
 
 // FeaturesPage gives the list this id.
 const FEATURES_LIST_ID = 'features-list'
+const SETUP_PATH = '/getting-started'
 
 type ConnectBannerProps = {
   environmentKey: string
   projectId: number
-  // A flag of this project, for the AI prompt and the next steps.
+  // A flag of this project, for the next steps.
   featureId?: number
-  featureName?: string
+  // Whether that flag is on, so "Flip it" only shows while it's off.
+  flagEnabled?: boolean
 }
 
-// Asks single_page users for a first evaluation after they leave onboarding,
-// then shows what the flag can do next until they dismiss it.
+// Single_page users who left setup before connecting get one line that sends
+// them back to it. Once connected: a calm "You're live" with what to try next,
+// celebrated here only if setup didn't.
 const ConnectBanner: FC<ConnectBannerProps> = ({
   environmentKey,
   featureId,
-  featureName = FALLBACK_FEATURE_NAME,
+  flagEnabled,
   projectId,
 }) => {
   const history = useHistory()
-  const { collapsed, dismiss, justEvaluated, setCollapsed, status } =
+  const { dismiss, hideThisVisit, status, view } =
     useConnectBanner(environmentKey)
-  useTrackBannerView(status)
+  const { canOpen, onNextStep } = useNextSteps({
+    environmentKey,
+    featureId,
+    projectId,
+  })
+  const party = useCelebrateOnce(environmentKey, view === 'live')
+  // Counts what was shown, not what was hidden.
+  useTrackBannerView(view === 'none' ? 'none' : status)
 
-  if (status === 'none') return null
+  if (view === 'none') return null
 
-  const connected = status === 'connected'
-  const pathFor = (step: NextStep) =>
-    getNextStepPath({ environmentKey, featureId, projectId, step })
-
-  const onNextStep = (step: NextStep) => {
-    const path = pathFor(step)
-    if (!path) return
-    trackConnectBannerAction('next_step', step)
-    history.push(path)
-  }
-
-  const onFlip = () => {
-    trackConnectBannerAction('next_step', 'flip')
-    setCollapsed(true)
-    scrollToSection(FEATURES_LIST_ID)
+  if (view === 'waiting') {
+    return (
+      <Banner
+        type='warning'
+        title='Your app isn’t connected yet'
+        className='mb-4'
+        action={
+          <div className='d-flex align-items-center gap-2'>
+            <Button
+              size='small'
+              theme='text'
+              onClick={() => {
+                trackConnectBannerAction('later')
+                hideThisVisit()
+              }}
+            >
+              I’ll connect later
+            </Button>
+            <Button
+              size='small'
+              onClick={() => {
+                trackConnectBannerAction('continue_setup')
+                history.push(SETUP_PATH)
+              }}
+            >
+              Continue setup
+            </Button>
+          </div>
+        }
+      >
+        Finish setup in about 2 minutes. It picks up where you left off.
+      </Banner>
+    )
   }
 
   return (
-    <div className='mb-4'>
-      <span role='status' className='visually-hidden'>
-        {connected ? 'Your app is connected to this environment.' : ''}
-      </span>
-      <Accordion
-        variant='card'
-        tone={getConnectBannerTone(status)}
-        headingLevel={2}
-        open={!collapsed}
-        onOpenChange={(open) => {
-          trackConnectBannerAction(open ? 'expand' : 'collapse')
-          setCollapsed(!open)
-        }}
-        onDismiss={() => {
-          trackConnectBannerAction('dismiss')
-          dismiss()
-        }}
-        dismissLabel='Dismiss for this environment'
-        title={
-          connected ? (
-            <>
-              <Icon
-                name='checkmark-circle'
-                width={20}
-                fill={colorIconSuccess}
-                aria-hidden
-              />
-              You’re live 🎉
-              {justEvaluated && (
-                <Chip variant='success' size='sm'>
-                  Evaluated just now
-                </Chip>
-              )}
-            </>
-          ) : (
-            <>
-              <Icon
-                name='code'
-                width={20}
-                fill={colorIconWarning}
-                aria-hidden
-              />
-              Connect your app
-              <Chip variant='warning' size='sm'>
-                Waiting for your first evaluation
-              </Chip>
-            </>
-          )
+    <>
+      {party.celebrating && <Confetti onDone={party.stop} />}
+      <Banner
+        type='success'
+        title='You’re live'
+        className='mb-4'
+        action={
+          <IconButton
+            variant='ghost'
+            size='small'
+            aria-label='Dismiss for this environment'
+            onClick={() => {
+              trackConnectBannerAction('dismiss')
+              dismiss()
+            }}
+          >
+            <Icon name='close' width={16} />
+          </IconButton>
         }
       >
-        {connected ? (
-          <ConnectedBody
-            canOpen={(step) => pathFor(step) !== null}
-            onFlip={onFlip}
-            onNextStep={onNextStep}
-          />
-        ) : (
-          <WaitingBody
-            environmentKey={environmentKey}
-            featureName={featureName}
-          />
-        )}
-      </Accordion>
-    </div>
+        <ConnectedBody
+          canOpen={canOpen}
+          showFlip={!flagEnabled}
+          onFlip={() => {
+            trackConnectBannerAction('next_step', 'flip')
+            scrollToSection(FEATURES_LIST_ID)
+          }}
+          onNextStep={onNextStep}
+        />
+      </Banner>
+    </>
   )
 }
 

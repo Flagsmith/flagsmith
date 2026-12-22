@@ -402,7 +402,11 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
               environmentKey={environmentId}
               projectId={projectId}
               featureId={firstFlag?.id}
-              featureName={firstFlag?.name}
+              flagEnabled={
+                firstFlag
+                  ? environmentFlags?.[firstFlag.id]?.enabled
+                  : undefined
+              }
             />
 
             <FormGroup className='mb-4'>{renderFeaturesList()}</FormGroup>

@@ -4,11 +4,8 @@ import { NextStep } from 'components/connect/nextSteps'
 import { ConnectBannerStatus } from './connectBannerState'
 
 export type ConnectBannerAction =
-  | 'add_sdk'
-  | 'ai'
-  | 'curl'
-  | 'expand'
-  | 'collapse'
+  | 'continue_setup'
+  | 'later'
   | 'dismiss'
   | 'next_step'
 

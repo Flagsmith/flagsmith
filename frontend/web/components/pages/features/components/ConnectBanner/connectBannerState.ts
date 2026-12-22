@@ -1,62 +1,54 @@
 import { OnboardingVariant } from 'common/types/responses'
-import { AccordionTone } from 'components/base/Accordion'
 import { FirstEvaluationStatus } from 'components/connect/hooks/readOnboardingStatus'
 
 export type ConnectBannerStatus = 'none' | 'waiting' | 'connected'
-
-export type ConnectBannerView = {
-  status: ConnectBannerStatus
-  collapsed: boolean
-  // The first evaluation landed while the page was open.
-  justEvaluated: boolean
-}
 
 type ConnectBannerInput = {
   variant: OnboardingVariant | null
   firstEvaluation: FirstEvaluationStatus
   isError: boolean
-  collapsed: boolean
   dismissed: boolean
-  // The first evaluation landed while the page was open.
-  connectedThisVisit: boolean
-}
-
-const NONE: ConnectBannerView = {
-  collapsed: false,
-  justEvaluated: false,
-  status: 'none',
 }
 
 // Only the single_page arm sees it, and only once we know where the environment
 // stands: loading or a failed request shows nothing. Dismissing ends it for good.
-export const getConnectBannerView = ({
-  collapsed,
-  connectedThisVisit,
+export const getConnectBannerStatus = ({
   dismissed,
   firstEvaluation,
   isError,
   variant,
-}: ConnectBannerInput): ConnectBannerView => {
+}: ConnectBannerInput): ConnectBannerStatus => {
   if (
     variant !== 'single_page' ||
     isError ||
     dismissed ||
     firstEvaluation === 'unknown'
   ) {
-    return NONE
+    return 'none'
   }
-  const connected = firstEvaluation === 'connected'
-  return {
-    collapsed,
-    justEvaluated: connected && connectedThisVisit,
-    status: connected ? 'connected' : 'waiting',
-  }
+  return firstEvaluation === 'connected' ? 'connected' : 'waiting'
 }
 
-// The collapsed strip keeps it too, so the state reads at a glance.
-export const getConnectBannerTone = (
-  status: Exclude<ConnectBannerStatus, 'none'>,
-): AccordionTone => (status === 'connected' ? 'success' : 'warning')
+export type ConnectBannerView = 'none' | 'waiting' | 'live'
 
-export const getCurlCommand = (environmentKey: string, sdkUrl: string) =>
-  `curl -H "X-Environment-Key: ${environmentKey}" ${sdkUrl}flags/`
+// The live state shows for this many visits at most, so a success message
+// never turns into furniture.
+export const LIVE_VISITS = 2
+
+type ConnectBannerViewInput = {
+  status: ConnectBannerStatus
+  // "I'll connect later" hides the reminder until the next visit.
+  hiddenThisVisit: boolean
+  // Visits that already showed the live state, this one excluded.
+  liveVisits: number
+}
+
+export const getConnectBannerView = ({
+  hiddenThisVisit,
+  liveVisits,
+  status,
+}: ConnectBannerViewInput): ConnectBannerView => {
+  if (status === 'waiting') return hiddenThisVisit ? 'none' : 'waiting'
+  if (status === 'connected' && liveVisits < LIVE_VISITS) return 'live'
+  return 'none'
+}
