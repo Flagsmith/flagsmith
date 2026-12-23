@@ -31,7 +31,7 @@ test.describe('User permissions dialogs', () => {
       await page.getByText(action, { exact: true }).click()
       const dialog = page.getByRole('dialog')
       await dialog
-        .getByRole('button', { exact: true, name: 'Environment' })
+        .getByRole('tab', { exact: true, name: 'Environment' })
         .click()
 
       const pickProject = async (name: string) => {

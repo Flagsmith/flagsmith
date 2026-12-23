@@ -1,0 +1,70 @@
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  // Above the page and its modals, so the burst is never hidden.
+  z-index: 1060;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+
+  &__piece {
+    position: absolute;
+    top: -16px;
+    width: 8px;
+    height: 14px;
+    border-radius: var(--radius-xs);
+    opacity: 0;
+    animation: confetti-fall 3.4s var(--easing-exit) forwards;
+  }
+
+  // Spread across the width with varied delays, sizes and spins.
+  @for $i from 1 through 48 {
+    &__piece:nth-child(#{$i}) {
+      left: random(100) * 1% - 1%;
+      animation-delay: #{random(1200)}ms;
+      --spin: #{random(720) - 360}deg;
+      --drift: #{random(160) - 80}px;
+      @if $i % 3 == 0 {
+        width: 6px;
+        height: 6px;
+        border-radius: var(--radius-full);
+      }
+    }
+  }
+
+  &__piece:nth-child(6n + 1) {
+    background: var(--color-chart-5);
+  }
+  &__piece:nth-child(6n + 2) {
+    background: var(--color-chart-1);
+  }
+  &__piece:nth-child(6n + 3) {
+    background: var(--color-chart-3);
+  }
+  &__piece:nth-child(6n + 4) {
+    background: var(--color-chart-4);
+  }
+  &__piece:nth-child(6n + 5) {
+    background: var(--color-chart-2);
+  }
+  &__piece:nth-child(6n) {
+    background: var(--color-surface-action);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 100vh, 0) rotate(var(--spin));
+  }
+}

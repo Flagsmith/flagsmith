@@ -39,7 +39,7 @@ test.describe('Flag Dependencies', () => {
     const openDependencies = async (feature: string) => {
       await gotoFeature(feature)
       // The tab's name goes on to count the prerequisites met.
-      await page.getByRole('button', { name: /^Dependencies/ }).click()
+      await page.getByRole('tab', { name: /^Dependencies/ }).click()
     }
 
     log('The dependent has no prerequisites yet')
@@ -72,12 +72,12 @@ test.describe('Flag Dependencies', () => {
 
     log('The tab counts the prerequisites met, and the Value tab says why')
     await expect(
-      page.getByRole('button', { name: /0 of 1 prerequisites met/ }),
+      page.getByRole('tab', { name: /0 of 1 prerequisites met/ }),
     ).toBeVisible()
     // The features list behind the drawer has a Value filter too
     await page
       .locator('#create-feature-modal')
-      .getByRole('button', { exact: true, name: 'Value' })
+      .getByRole('tab', { exact: true, name: 'Value' })
       .click()
     await expect(servingOff).toBeVisible()
     await visualSnapshot(page, 'dependencies-blocked-value', testInfo)
@@ -96,12 +96,12 @@ test.describe('Flag Dependencies', () => {
     await expect(row.getByText('Yes', { exact: true })).toBeVisible()
     await expect(servingOff).toBeHidden()
     await expect(
-      page.getByRole('button', { name: /1 of 1 prerequisites met/ }),
+      page.getByRole('tab', { name: /1 of 1 prerequisites met/ }),
     ).toBeVisible()
     await visualSnapshot(page, 'dependencies-satisfied', testInfo)
 
     log('The dependency manages its segment override')
-    await page.getByRole('button', { name: 'Segment Overrides' }).click()
+    await page.getByRole('tab', { name: 'Segment Overrides' }).click()
     await expect(page.getByText('Managed by a flag dependency')).toBeVisible()
     await expect(page.locator(byId('segment-override-scope-0'))).toContainText(
       'Applies to the whole environment',

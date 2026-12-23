@@ -1,10 +1,17 @@
 import React, { FC } from 'react'
 import NavSubLink from 'components/navigation/NavSubLink'
-import { gitBranch } from 'ionicons/icons'
-import SegmentsIcon from 'components/icons/SegmentsIcon'
 import Permission, { useHasPermission } from 'common/providers/Permission'
-import AuditLogIcon from 'components/icons/AuditLogIcon'
-import Icon from 'components/icons/Icon'
+import {
+  BarChartIcon,
+  CompareIcon,
+  FlashIcon,
+  GitBranchIcon,
+  LayersIcon,
+  ListIcon,
+  PieChartIcon,
+  RefreshIcon,
+  SettingsIcon,
+} from 'components/icons'
 import Utils from 'common/utils/utils'
 import OverflowNav from 'components/navigation/OverflowNav'
 import ProjectChangeRequestsLink from 'components/ProjectChangeRequestsLink'
@@ -34,7 +41,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
       className='py-0 d-flex'
     >
       <NavSubLink
-        icon={gitBranch}
+        icon={<GitBranchIcon />}
         id={`features-link`}
         isActive={(_, location) =>
           location.pathname.startsWith(
@@ -46,14 +53,14 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
         Environments
       </NavSubLink>
       <NavSubLink
-        icon={<SegmentsIcon fill='currentColor' />}
+        icon={<PieChartIcon />}
         id={`segments-link`}
         to={`/project/${projectId}/segments`}
       >
         Segments
       </NavSubLink>
       <NavSubLink
-        icon={<Icon name='refresh' />}
+        icon={<RefreshIcon />}
         id='lifecycle-link'
         to={`/project/${projectId}/lifecycle`}
         isActive={(_, location) =>
@@ -70,7 +77,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
         {({ permission }) =>
           permission && (
             <NavSubLink
-              icon={<AuditLogIcon fill='currentColor' />}
+              icon={<ListIcon />}
               id='audit-log-link'
               to={`/project/${projectId}/audit-log`}
               data-test='audit-log-link'
@@ -85,7 +92,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
       )}
       {!!integrations.length && (
         <NavSubLink
-          icon={<Icon name='layers' />}
+          icon={<LayersIcon />}
           id='integrations-link'
           to={`/project/${projectId}/integrations`}
         >
@@ -94,7 +101,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
       )}
       {projectMetricsTooltipEnabled && (
         <NavSubLink
-          icon={<Icon name='bar-chart' />}
+          icon={<BarChartIcon />}
           to={`/project/${projectId}/reporting`}
           id='reporting-link'
           disabled
@@ -107,7 +114,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
         </NavSubLink>
       )}
       <NavSubLink
-        icon={<Icon name='difference' />}
+        icon={<CompareIcon />}
         id='compare-link'
         to={`/project/${projectId}/compare`}
       >
@@ -115,7 +122,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
       </NavSubLink>
       {projectAdmin && Utils.getFlagsmithHasFeature('release_pipelines') && (
         <NavSubLink
-          icon={<Icon name='flash' />}
+          icon={<FlashIcon />}
           id='release-pipelines-link'
           to={`/project/${projectId}/release-pipelines`}
         >
@@ -124,7 +131,7 @@ const ProjectNavbar: FC<ProjectNavType> = ({ environmentId, projectId }) => {
       )}
       {projectAdmin && (
         <NavSubLink
-          icon={<Icon name='setting' width={24} />}
+          icon={<SettingsIcon />}
           id='project-settings-link'
           to={`/project/${projectId}/settings`}
         >

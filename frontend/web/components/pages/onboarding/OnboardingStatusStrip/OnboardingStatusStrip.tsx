@@ -1,0 +1,75 @@
+import React, { FC } from 'react'
+import Banner from 'components/base/Banner'
+import Button from 'components/base/forms/Button'
+import Switch from 'components/Switch'
+import './OnboardingStatusStrip.scss'
+
+export type OnboardingStatusStripProps = {
+  connected: boolean
+  // The first evaluation landed while this page was open.
+  justConnected?: boolean
+  featureName: string
+  enabled: boolean
+  // Flag state still loading or a toggle in flight.
+  toggleBusy?: boolean
+  onToggle: (enabled: boolean) => void
+  // Leaves setup before connecting; only offered while waiting.
+  onLater?: () => void
+}
+
+// Listens while setup is open, then turns into the moment the app connects.
+// Waiting is expected here, so it reads as info rather than a warning.
+const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
+  connected,
+  enabled,
+  featureName,
+  justConnected,
+  onLater,
+  onToggle,
+  toggleBusy,
+}) => {
+  const flagLabel = featureName || 'your flag'
+
+  if (!connected) {
+    return (
+      <Banner
+        className='onboarding-status-strip'
+        type='info'
+        title='Listening for your app…'
+        action={
+          onLater && (
+            <Button size='small' theme='text' onClick={onLater}>
+              I’ll connect later
+            </Button>
+          )
+        }
+      >
+        Run it once with the snippet above. This updates on its own.
+      </Banner>
+    )
+  }
+
+  return (
+    <Banner
+      className='onboarding-status-strip'
+      type='success'
+      title={`You’re live 🎉 Your app just read ${flagLabel}`}
+      action={
+        <span className='d-flex align-items-center gap-2'>
+          <code className='onboarding-status-strip__flag'>{flagLabel}</code>
+          <Switch
+            checked={enabled}
+            disabled={toggleBusy}
+            onChange={onToggle}
+            aria-label={`Toggle ${flagLabel}`}
+          />
+        </span>
+      }
+    >
+      {justConnected ? 'First evaluation, just now. ' : ''}Turn it on here, then
+      reload your app to see the change.
+    </Banner>
+  )
+}
+
+export default OnboardingStatusStrip

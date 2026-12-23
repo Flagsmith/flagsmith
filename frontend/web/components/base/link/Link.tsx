@@ -6,9 +6,14 @@ import {
 } from 'react-router-dom'
 import './Link.scss'
 
+// `inline` is a text link; `surface` makes a whole card the link and leaves its
+// layout and colours to the card.
+export type LinkVariant = 'inline' | 'surface'
+
 type LinkBaseProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   children: ReactNode
   ref?: Ref<HTMLAnchorElement>
+  variant?: LinkVariant
 }
 
 // `to` stays in the app and does not reload it, `href` leaves. `to` takes the
@@ -28,9 +33,10 @@ const Link: React.FC<LinkProps> = ({
   rel,
   target,
   to,
+  variant = 'inline',
   ...rest
 }) => {
-  const classes = cn('link', className)
+  const classes = cn(variant === 'surface' ? 'link-surface' : 'link', className)
   // Stops a new tab getting a handle on this one.
   const safeRel = target === '_blank' ? rel ?? 'noreferrer' : rel
 

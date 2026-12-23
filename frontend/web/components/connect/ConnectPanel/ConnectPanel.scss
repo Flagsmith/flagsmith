@@ -1,0 +1,9 @@
+@import '../../../styles/variables';
+
+.connect-panel {
+  padding: 16px;
+
+  @include media-breakpoint-up(md) {
+    padding: 24px;
+  }
+}

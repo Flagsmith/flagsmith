@@ -1,6 +1,6 @@
 import React, { createContext, FC, ReactNode, useContext, useRef } from 'react'
 import IconButton from 'components/base/IconButton'
-import Icon from 'components/icons/Icon'
+import { DotsHorizontalIcon } from 'components/icons'
 import DropdownMenu from 'components/base/DropdownMenu'
 import classNames from 'classnames'
 import { useOverflowVisibleCount } from 'common/hooks/useOverflowVisibleCount'
@@ -29,7 +29,7 @@ const OverflowNav: FC<OverflowNavProps> = ({
   containerClassName,
   force,
   gap = 2,
-  icon = <Icon name='more-vertical' width={18} />,
+  icon = <DotsHorizontalIcon width={16} />,
   label,
 }) => {
   const items = React.Children.toArray(

@@ -58,11 +58,15 @@ const TryIt = class extends Component {
 
   render() {
     return Utils.getFlagsmithHasFeature('try_it') &&
-      (E2E || (this.props.totalFeatures || 0) >= MIN_FLAGS_TO_SHOW_TRY_IT) ? (
+      (E2E ||
+        // ready: the caller knows the environment is already connected, so a
+        // test call can't stand in for the app's first evaluation.
+        (this.props.ready ??
+          (this.props.totalFeatures || 0) >= MIN_FLAGS_TO_SHOW_TRY_IT)) ? (
       <div>
         <Row space>
           <Flex className='align-items-start'>
-            <h5 className='mb-2'>Try it out</h5>
+            <h5 className='mb-2'>{this.props.heading || 'Try it out'}</h5>
             <div className='fs-small lh-sm'>{this.props.title}</div>
           </Flex>
           <div>

@@ -1,6 +1,15 @@
 // Not in the spec: the border keeps it visible on surfaces of its own colour.
 .ds-accordion--card {
   border: 1px solid var(--color-border-default);
+
+  // Status borders, the same tokens as Banner's warning and success types.
+  &.ds-accordion--warning {
+    border-color: var(--color-border-warning);
+  }
+
+  &.ds-accordion--success {
+    border-color: var(--color-border-success);
+  }
 }
 
 // 12px from the audit log row design; off the 8/16 scale, so not a utility.
@@ -34,6 +43,21 @@
 
 .ds-accordion__label {
   min-width: 0;
+  // A chip after the title drops below it on narrow screens instead of
+  // squeezing the title onto several lines.
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.ds-accordion__heading {
+  min-width: 0;
+}
+
+// Inside a heading the title takes the heading's type, not B2.
+.ds-accordion--card .ds-accordion__heading .ds-accordion__label {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
 }
 
 .ds-accordion--card .ds-accordion__label {
@@ -53,4 +77,9 @@
   .ds-accordion__chevron {
     transition: none;
   }
+}
+
+// Centres the 28px button on the 24px chevron, which sits 16px down.
+.ds-accordion--card .ds-accordion__dismiss {
+  margin-top: 14px;
 }

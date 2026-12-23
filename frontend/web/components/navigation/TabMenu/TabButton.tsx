@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { KeyboardEvent } from 'react'
+import classNames from 'classnames'
 import { themeClassNames } from 'components/base/forms/Button'
 
 import Button from 'components/base/forms/Button'
@@ -9,6 +10,10 @@ interface TabButtonProps {
   noFocus?: boolean
   isSelected: boolean
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void
+  onKeyDown?: (e: KeyboardEvent<HTMLButtonElement>) => void
+  tabIndex?: number
+  tabId: string
+  panelId: string
   buttonTheme?: string
   className?: string
   child: React.ReactElement<TabItemProps>
@@ -16,18 +21,39 @@ interface TabButtonProps {
 }
 
 const TabButton = React.forwardRef<HTMLButtonElement | null, TabButtonProps>(
-  ({ buttonTheme, child, className, isSelected, noFocus, onClick }, ref) => {
+  (
+    {
+      buttonTheme,
+      child,
+      className,
+      isSelected,
+      noFocus,
+      onClick,
+      onKeyDown,
+      panelId,
+      tabId,
+      tabIndex,
+    },
+    ref,
+  ) => {
     return (
       <Button
-        ref={ref as React.RefObject<HTMLButtonElement>}
+        ref={ref}
         type='button'
+        role='tab'
+        aria-selected={isSelected}
+        aria-controls={panelId}
+        tabIndex={tabIndex}
         theme={buttonTheme as keyof typeof themeClassNames}
         data-test={child.props['data-test']}
-        id={child.props.id}
+        id={tabId}
         onClick={(e) => onClick?.(e)}
-        className={`btn-tab px-2 ${noFocus ? 'btn-no-focus' : ''} ${
-          isSelected ? ' tab-active' : ''
-        } ${className}`}
+        onKeyDown={onKeyDown}
+        className={classNames('btn-tab px-2', className, {
+          'btn-no-focus': noFocus,
+          'ms-auto': child.props.alignEnd,
+          'tab-active': isSelected,
+        })}
       >
         <span className='btn-tab__label'>
           <TabLabel

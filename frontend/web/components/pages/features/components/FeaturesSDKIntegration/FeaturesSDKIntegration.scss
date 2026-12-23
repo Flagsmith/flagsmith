@@ -1,0 +1,5 @@
+// The connect banner scrolls here. Clears the app's sticky top navigation
+// (about 136px) with 24px to spare, so the heading lands in view.
+.features-sdk-integration {
+  scroll-margin-top: 160px;
+}

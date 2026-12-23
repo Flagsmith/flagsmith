@@ -38,9 +38,8 @@ nav a {
     color: $link-hover-color;
   }
   svg {
-    width: 14px;
-    height: 14px;
-    opacity: 0.6;
+    width: 20px;
+    height: 20px;
     // Recolour filled icons; stroke icons already draw in currentColor
     path[fill] {
       fill: currentColor;

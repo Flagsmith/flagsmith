@@ -19,3 +19,17 @@
     text-decoration: underline;
   }
 }
+
+// A card that is a link. Text keeps the card's colours and is never
+// underlined; the card styles its own hover.
+.link-surface,
+.dark .link-surface {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: inherit;
+    text-decoration: none;
+  }
+}

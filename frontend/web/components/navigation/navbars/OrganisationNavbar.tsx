@@ -1,13 +1,17 @@
 import React, { FC } from 'react'
 import NavSubLink from 'components/navigation/NavSubLink'
-import { apps } from 'ionicons/icons'
 import Utils from 'common/utils/utils'
-import UsersIcon from 'components/icons/UsersIcon'
 import AccountStore from 'common/stores/account-store'
 import Project from 'common/project'
-import Icon from 'components/icons/Icon'
+import {
+  BarChartIcon,
+  GridIcon,
+  LayersIcon,
+  ListIcon,
+  PeopleIcon,
+  SettingsIcon,
+} from 'components/icons'
 import OverflowNav from 'components/navigation/OverflowNav'
-import AuditLogIcon from 'components/icons/AuditLogIcon'
 
 type OrganisationNavType = {}
 
@@ -21,7 +25,7 @@ const OrganisationNavbar: FC<OrganisationNavType> = ({}) => {
       className='py-0 d-flex'
     >
       <NavSubLink
-        icon={apps}
+        icon={<GridIcon />}
         id='projects-link'
         to={Utils.getOrganisationHomePage()}
       >
@@ -29,7 +33,7 @@ const OrganisationNavbar: FC<OrganisationNavType> = ({}) => {
       </NavSubLink>
       <NavSubLink
         data-test='users-and-permissions'
-        icon={<UsersIcon fill='currentColor' />}
+        icon={<PeopleIcon />}
         id='permissions-link'
         to={`/organisation/${AccountStore.getOrganisation().id}/permissions`}
       >
@@ -37,7 +41,7 @@ const OrganisationNavbar: FC<OrganisationNavType> = ({}) => {
       </NavSubLink>
       {!Project.disableAnalytics && AccountStore.isAdmin() && (
         <NavSubLink
-          icon={<Icon name='bar-chart' />}
+          icon={<BarChartIcon />}
           id='permissions-link'
           to={`/organisation/${AccountStore.getOrganisation().id}/usage`}
         >
@@ -47,7 +51,7 @@ const OrganisationNavbar: FC<OrganisationNavType> = ({}) => {
       {AccountStore.isAdmin() &&
         Utils.getFlagsmithHasFeature('organisation_audit_log') && (
           <NavSubLink
-            icon={<AuditLogIcon fill='currentColor' />}
+            icon={<ListIcon />}
             id='organisation-audit-log-link'
             to={`/organisation/${AccountStore.getOrganisation().id}/audit-log`}
           >
@@ -57,7 +61,7 @@ const OrganisationNavbar: FC<OrganisationNavType> = ({}) => {
       {AccountStore.isAdmin() &&
         Utils.getFlagsmithHasFeature('organisation_integrations') && (
           <NavSubLink
-            icon={<Icon name='layers' />}
+            icon={<LayersIcon />}
             id='integrations-link'
             to={`/organisation/${
               AccountStore.getOrganisation().id
@@ -68,7 +72,7 @@ const OrganisationNavbar: FC<OrganisationNavType> = ({}) => {
         )}
       {AccountStore.isAdmin() && (
         <NavSubLink
-          icon={<Icon name='setting' width={24} />}
+          icon={<SettingsIcon />}
           id='org-settings-link'
           data-test='org-settings-link'
           to={`/organisation/${AccountStore.getOrganisation().id}/settings`}

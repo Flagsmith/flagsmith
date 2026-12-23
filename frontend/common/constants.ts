@@ -282,9 +282,26 @@ const Constants = {
       'category': 'User',
       'event': `User oauth ${type}`,
     }),
+    // role and goal: the answers to the about you questions.
+    'ONBOARDING_ABOUT_ANSWERED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding about answered',
+    },
     'ONBOARDING_AI_CONNECT': {
       'category': 'Onboarding',
       'event': 'Onboarding AI connect used',
+    },
+    // On the features page. action: 'add_sdk' | 'ai' | 'curl' | 'expand' |
+    // 'collapse' | 'dismiss' | 'next_step', with step: 'flip' | 'rollout' |
+    // 'experiment' | 'remote-config' on next_step.
+    'ONBOARDING_CONNECT_BANNER_ACTION': {
+      'category': 'Onboarding',
+      'event': 'Onboarding connect banner action',
+    },
+    // Once per state shown. state: 'waiting' | 'connected'.
+    'ONBOARDING_CONNECT_BANNER_VIEWED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding connect banner viewed',
     },
     // tab: 'manual' | 'ai'.
     'ONBOARDING_CONNECT_TAB_SELECTED': {
@@ -296,6 +313,11 @@ const Constants = {
     'ONBOARDING_ENTRY_FALLBACK': {
       'category': 'Onboarding',
       'event': 'Onboarding entry fallback',
+    },
+    // Left the flow through "Go to my project" after connecting.
+    'ONBOARDING_FINISHED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding finished',
     },
     'ONBOARDING_FLAG_TOGGLED': {
       'category': 'Onboarding',

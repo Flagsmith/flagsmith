@@ -24,6 +24,7 @@ import {
 } from './createOnboardingFlag'
 import API from 'project/api'
 import Constants from 'common/constants'
+import { OnboardingPreview } from 'common/utils/onboardingEntry'
 
 type Store = ReturnType<typeof getStore>
 
@@ -32,6 +33,7 @@ const DEFAULT_ORG_NAME = 'My organisation'
 const DEFAULT_PROJECT_NAME = 'My first project'
 const DEV_ENVIRONMENT_NAME = 'Development'
 const PROD_ENVIRONMENT_NAME = 'Production'
+const PREVIEW_ENVIRONMENT_NAME = 'Onboarding preview'
 const ONBOARDING_TAG = {
   color: '#3cb371',
   description: 'Created during onboarding',
@@ -44,6 +46,7 @@ type EnsuredOrg = ExistingOrg & { isNew: boolean }
 export type BootstrapInput = {
   defaults: SmartDefaults
   existingOrg?: ExistingOrg
+  preview?: OnboardingPreview
 }
 
 export type OnboardingBootstrap = {
@@ -165,14 +168,47 @@ async function setUpNewProject(
   return { environment, flag, project }
 }
 
+async function listEnvironments(
+  store: Store,
+  projectId: number,
+): Promise<Environment[]> {
+  const envResult = (await getEnvironments(store, {
+    projectId,
+  })) as { data?: PagedResponse<Environment> }
+  return envResult?.data?.results ?? []
+}
+
+// A preview gets an environment of its own, so it starts unconnected without
+// creating a project, which the plan may cap. Resumed on reload, recreated if
+// deleted.
+async function ensurePreviewEnvironment(
+  store: Store,
+  project: ProjectSummary,
+  preview: NonNullable<OnboardingPreview>,
+): Promise<Environment> {
+  if (preview !== 'new') {
+    const environments = await listEnvironments(store, project.id)
+    const existing = environments.find(
+      (env) => env.id === preview.environmentId,
+    )
+    if (existing) {
+      return existing
+    }
+  }
+  // Names are unique per project, and each preview run gets its own.
+  const startedAt = new Date().toISOString().slice(0, 16).replace('T', ' ')
+  return createEnvironment(
+    store,
+    project.id,
+    `${PREVIEW_ENVIRONMENT_NAME} ${startedAt}`,
+  )
+}
+
 async function ensureEnvironments(
   store: Store,
   project: ProjectSummary,
 ): Promise<Environment> {
-  const envResult = (await getEnvironments(store, {
-    projectId: project.id,
-  })) as { data?: PagedResponse<Environment> }
-  const environments = envResult?.data?.results ?? []
+  const environments = await listEnvironments(store, project.id)
   // Never hand back Production: after a partial setup it can be the only one.
   const devEnvironment =
     environments.find((env) => env.name === DEV_ENVIRONMENT_NAME) ??
@@ -269,12 +305,15 @@ async function ensureOnboardingTag(
 async function resumeExistingProject(
   store: Store,
   project: ProjectSummary,
+  preview: OnboardingPreview = null,
 ): Promise<{
   project: ProjectSummary
   environment: Environment
   flag: ProjectFlag | undefined
 }> {
-  const environment = await ensureEnvironments(store, project)
+  const environment = preview
+    ? await ensurePreviewEnvironment(store, project, preview)
+    : await ensureEnvironments(store, project)
   const flag = await ensureFlag(store, project)
   if (flag) {
     await ensureOnboardingTag(store, project, flag)
@@ -289,7 +328,7 @@ export async function bootstrapOnboarding(
   const organisation = await ensureOrganisation(store, input)
   const existingProject = await findExistingProject(store, organisation)
   const { environment, flag, project } = existingProject
-    ? await resumeExistingProject(store, existingProject)
+    ? await resumeExistingProject(store, existingProject, input.preview)
     : await setUpNewProject(store, organisation.id, input.defaults)
   AppActions.refreshOrganisation()
   return {

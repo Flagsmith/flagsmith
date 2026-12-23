@@ -20,6 +20,7 @@ import {
   FeaturesTableFilters,
   FeaturesSDKIntegration,
 } from './components'
+import ConnectBanner from './components/ConnectBanner'
 import { useDeepLinkedFeature } from './hooks/useDeepLinkedFeature'
 import { useFeatureFilters } from './hooks/useFeatureFilters'
 import { useRemoveFeatureWithToast } from './hooks/useRemoveFeatureWithToast'
@@ -166,6 +167,8 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
   )
 
   const projectFlags = useMemo(() => data?.results ?? [], [data?.results])
+  // Names a real flag in the connect snippets and next steps.
+  const firstFlag = projectFlags[0]
   const environmentFlags = useMemo(
     () => data?.environmentStates ?? {},
     [data?.environmentStates],
@@ -394,6 +397,14 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
               title={pageTitle}
             />
 
+            <ConnectBanner
+              key={environmentId}
+              environmentKey={environmentId}
+              projectId={projectId}
+              featureId={firstFlag?.id}
+              featureName={firstFlag?.name}
+            />
+
             <FormGroup className='mb-4'>{renderFeaturesList()}</FormGroup>
 
             {deepLinkedFeature && (
@@ -414,6 +425,8 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
             <FeaturesSDKIntegration
               projectId={projectId}
               environmentId={environmentId}
+              environmentName={currentEnvironment?.name}
+              featureName={firstFlag?.name}
               totalFeatures={Math.max(
                 // The list count is filter-aware but live; the project
                 // total is unfiltered but cached.

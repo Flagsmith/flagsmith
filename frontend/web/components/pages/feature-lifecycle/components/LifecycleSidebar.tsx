@@ -58,7 +58,7 @@ const LifecycleSidebar: FC<LifecycleSidebarProps> = ({
               to={`/project/${projectId}/lifecycle/${s.key}`}
               isActive={() => activeSection === s.key}
             >
-              <div className='d-flex align-items-center'>
+              <span className='d-flex align-items-center'>
                 {s.label}
                 <span
                   className={classNames('ms-1 px-2 unread rounded d-inline', {
@@ -67,7 +67,7 @@ const LifecycleSidebar: FC<LifecycleSidebarProps> = ({
                 >
                   {isLoading ? '...' : counts[s.key] ?? 0}
                 </span>
-              </div>
+              </span>
             </SidebarLink>
           ))}
         </div>

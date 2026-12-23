@@ -4,6 +4,13 @@ import {
   decideOnboardingEntry,
   getStoredOnboardingTargetingKey,
   getStoredOnboardingVariant,
+  hasLeftOnboarding,
+  getOnboardingPreview,
+  isOnboardingPreviewRequest,
+  markOnboardingLeft,
+  markOnboardingLeftOnAppPage,
+  setOnboardingPreviewEnvironment,
+  startOnboardingPreview,
   persistOnboardingEntry,
   shouldDecideOnboardingEntry,
 } from 'common/utils/onboardingEntry'
@@ -109,5 +116,63 @@ describe('clearOnboardingEntry', () => {
     // Then
     expect(getStoredOnboardingVariant()).toBeNull()
     expect(getStoredOnboardingTargetingKey()).toBeNull()
+  })
+})
+
+describe('markOnboardingLeftOnAppPage', () => {
+  beforeEach(() => storage.clear())
+
+  it.each`
+    pathname                                 | left
+    ${'/project/1/environment/abc/features'} | ${true}
+    ${'/getting-started'}                    | ${false}
+    ${'/organisation/1/projects'}            | ${true}
+    ${'/organisations'}                      | ${false}
+    ${'/create'}                             | ${false}
+  `('$pathname marks left: $left', ({ left, pathname }) => {
+    markOnboardingLeftOnAppPage(pathname)
+    expect(hasLeftOnboarding()).toBe(left)
+  })
+})
+
+describe('isOnboardingPreviewRequest', () => {
+  it.each`
+    search                   | env             | expected
+    ${'?preview=onboarding'} | ${'staging'}    | ${true}
+    ${'?preview=onboarding'} | ${'dev'}        | ${true}
+    ${'?preview=onboarding'} | ${'prod'}       | ${false}
+    ${'?preview=onboarding'} | ${'selfhosted'} | ${false}
+    ${'?preview=other'}      | ${'staging'}    | ${false}
+    ${''}                    | ${'staging'}    | ${false}
+  `('$search on $env: $expected', ({ env, expected, search }) => {
+    expect(isOnboardingPreviewRequest(search, env)).toBe(expected)
+  })
+})
+
+describe('onboarding preview', () => {
+  beforeEach(() => storage.clear())
+
+  it('starts onboarding over in the single page arm', () => {
+    markOnboardingLeft()
+    storage.set('onboarding_about_answered', 'true')
+
+    startOnboardingPreview()
+
+    expect(getStoredOnboardingVariant()).toBe('single_page')
+    expect(hasLeftOnboarding()).toBe(false)
+    expect(storage.has('onboarding_about_answered')).toBe(false)
+    expect(getOnboardingPreview()).toBe('new')
+  })
+
+  it('remembers its environment once created', () => {
+    startOnboardingPreview()
+    setOnboardingPreviewEnvironment(3)
+    expect(getOnboardingPreview()).toEqual({ environmentId: 3 })
+  })
+
+  it('ends when onboarding is left', () => {
+    startOnboardingPreview()
+    markOnboardingLeft()
+    expect(getOnboardingPreview()).toBeNull()
   })
 })

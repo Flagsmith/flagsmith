@@ -1,0 +1,406 @@
+// Getting started hub. Cards lift and their icon tile fills on hover, like the
+// docs landing page; sections rise in one after another on load.
+.gs-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 1080px;
+  margin: 0 auto;
+  text-align: start;
+  padding: 32px 16px 64px;
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  &__resources {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  &__community {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__community-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    svg {
+      transition: transform var(--duration-fast) var(--easing-standard);
+    }
+
+    &:hover svg {
+      transform: translate(2px, -2px);
+    }
+  }
+}
+
+// Load-in: each block rises a little, one after another.
+@keyframes gs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.gs-reveal {
+  animation: gs-rise var(--duration-slow) var(--easing-entrance) both;
+
+  @for $i from 1 through 8 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 60}ms;
+    }
+  }
+}
+
+// Path ---------------------------------------------------------------------
+
+.gs-path {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-default);
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    width: 200px;
+
+    .ds-progress-bar {
+      flex: 1;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    transition: background-color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+
+    &--next,
+    &--next:hover {
+      background: var(--color-surface-action-subtle);
+    }
+  }
+
+  &__marker {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-muted);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__step--done &__marker {
+    background: transparent;
+    color: var(--color-icon-success);
+  }
+
+  // A soft ring pulses on the next step, so the eye finds it first.
+  &__step--next &__marker {
+    position: relative;
+    background: var(--color-surface-action);
+    color: var(--always-white);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 2px solid var(--color-border-action);
+      border-radius: inherit;
+      animation: gs-pulse 2s var(--easing-standard) infinite;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  // Nested so it beats the body text colour.
+  .gs-path__done {
+    color: var(--color-text-success);
+  }
+
+  &__link {
+    font-size: 13px;
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+@keyframes gs-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+// Doc card -----------------------------------------------------------------
+
+.gs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-default);
+  color: var(--color-text-default);
+  text-decoration: none;
+  transition:
+    transform var(--duration-normal) var(--easing-standard),
+    box-shadow var(--duration-normal) var(--easing-standard),
+    border-color var(--duration-normal) var(--easing-standard);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-border-action);
+    box-shadow: var(--shadow-md);
+    color: var(--color-text-default);
+    text-decoration: none;
+    transform: translateY(-3px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-action);
+    outline-offset: 2px;
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  &__tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-action-subtle);
+    color: var(--color-icon-action);
+    transition:
+      transform var(--duration-normal) var(--easing-standard),
+      background-color var(--duration-normal) var(--easing-standard),
+      color var(--duration-normal) var(--easing-standard);
+  }
+
+  &:hover &__tile,
+  &:focus-visible &__tile {
+    background: var(--color-surface-action);
+    color: var(--always-white);
+    transform: rotate(-6deg) scale(1.08);
+  }
+
+  &__time,
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+  }
+
+  &__time {
+    border: 1px solid var(--color-border-default);
+    color: var(--color-text-secondary);
+  }
+
+  &__badge {
+    background: var(--color-surface-action-subtle);
+    color: var(--color-text-action);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__description {
+    flex: 1;
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    color: var(--color-text-action);
+    font-size: 13px;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__arrow {
+    transition: transform var(--duration-normal) var(--easing-standard);
+  }
+}
+
+.gs-card:hover .gs-card__arrow,
+.gs-card:focus-visible .gs-card__arrow,
+.gs-resource:hover .gs-card__arrow,
+.gs-resource:focus-visible .gs-card__arrow {
+  transform: translateX(4px);
+}
+
+// Resource card ------------------------------------------------------------
+
+.gs-resource {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-default);
+  color: var(--color-text-default);
+  text-decoration: none;
+  transition:
+    transform var(--duration-normal) var(--easing-standard),
+    box-shadow var(--duration-normal) var(--easing-standard),
+    border-color var(--duration-normal) var(--easing-standard);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-border-action);
+    box-shadow: var(--shadow-md);
+    color: var(--color-text-default);
+    text-decoration: none;
+    transform: translateY(-3px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-action);
+    outline-offset: 2px;
+  }
+
+  &__cover {
+    flex-shrink: 0;
+    width: 88px;
+    height: 112px;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-muted);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--duration-slow) var(--easing-standard);
+    }
+  }
+
+  &:hover &__cover img,
+  &:focus-visible &__cover img {
+    transform: scale(1.06);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__kind {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-reveal,
+  .gs-path__step--next .gs-path__marker::after {
+    animation: none;
+  }
+
+  .gs-card,
+  .gs-card__tile,
+  .gs-card__arrow,
+  .gs-resource,
+  .gs-resource__cover img,
+  .gs-hub__community-link svg {
+    transition: none;
+  }
+
+  .gs-card:hover,
+  .gs-card:focus-visible,
+  .gs-resource:hover,
+  .gs-resource:focus-visible,
+  .gs-card:hover .gs-card__tile {
+    transform: none;
+  }
+}

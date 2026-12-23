@@ -32,7 +32,7 @@ const meta: Meta<DirtyMarkerArgs> = {
     docs: {
       description: {
         component:
-          'In-page tabs for splitting content into sections (e.g. Settings ▸ General | Permissions | Webhooks). Compose with `TabItem` children. Use the default theme for primary navigation between content areas; use `theme="pill"` for compact secondary switching.',
+          'In-page tabs for splitting content into sections (e.g. Settings ▸ General | Permissions | Webhooks). Compose with `TabItem` children. Use the default theme for primary navigation between content areas; use `theme="pill"` for compact secondary switching.\n\nFollows the WAI-ARIA tabs pattern: the row is a `tablist` named by `aria-label`, each tab is a `tab` with `aria-selected` and `aria-controls`, and each panel is a `tabpanel` labelled by its tab. Only the selected tab is in the Tab order; Left and Right move between tabs and select as they go, Home and End jump to the first and last. Tabs that overflow into the "More tabs" menu are reached through that menu.',
       },
     },
     layout: 'padded',
@@ -45,7 +45,7 @@ type Story = StoryObj<DirtyMarkerArgs>
 
 export const Default: Story = {
   render: () => (
-    <Tabs uncontrolled>
+    <Tabs uncontrolled aria-label='Project sections'>
       <TabItem tabLabel='Features'>
         <p className='mt-3'>Features tab content</p>
       </TabItem>
@@ -54,6 +54,27 @@ export const Default: Story = {
       </TabItem>
       <TabItem tabLabel='Settings'>
         <p className='mt-3'>Settings tab content</p>
+      </TabItem>
+    </Tabs>
+  ),
+}
+
+export const WithEndAlignedTab: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Set `alignEnd` on a `TabItem` to push it to the end of the row. Tabs then keep their own width instead of growing to fill the row.',
+      },
+    },
+  },
+  render: () => (
+    <Tabs uncontrolled aria-label='Connect your app'>
+      <TabItem tabLabel='Connect your code'>
+        <p className='mt-3'>Install and wire snippets</p>
+      </TabItem>
+      <TabItem alignEnd tabLabel='Connect with AI'>
+        <p className='mt-3'>A prompt for your coding agent</p>
       </TabItem>
     </Tabs>
   ),

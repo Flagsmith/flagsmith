@@ -76,6 +76,9 @@ const Nav: FC<NavType> = ({
                 <TopNavbar
                   activeProject={activeProject}
                   projectId={projectId}
+                  environmentId={
+                    environmentId === 'create' ? undefined : environmentId
+                  }
                 />
               )}
             </Flex>

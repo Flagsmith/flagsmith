@@ -13,8 +13,7 @@ import ProjectProvider from 'common/providers/ProjectProvider'
 import AccountProvider from 'common/providers/AccountProvider'
 import OrganisationProvider from 'common/providers/OrganisationProvider'
 import Panel from 'components/base/grid/Panel'
-import { checkmarkCircle } from 'ionicons/icons'
-import { IonIcon } from '@ionic/react'
+import { CheckCircleFilledIcon, ChevronDownIcon } from 'components/icons'
 import FormGroup from 'components/base/grid/FormGroup'
 import Row from 'components/base/grid/Row'
 import AppActions from 'common/dispatcher/app-actions'
@@ -110,12 +109,19 @@ const Option = (props) => {
       >
         <div>{labelContent}</div>
         {props.isSelected && (
-          <IonIcon icon={checkmarkCircle} className='icon-action' />
+          <CheckCircleFilledIcon className='icon-action' width={16} />
         )}
       </div>
     </components.Option>
   )
 }
+
+// The DS chevron in place of react-select's own arrow.
+const DropdownIndicator = (props) => (
+  <components.DropdownIndicator {...props}>
+    <ChevronDownIcon width={16} />
+  </components.DropdownIndicator>
+)
 
 global.Select = class extends PureComponent {
   static displayName = 'Select'
@@ -143,7 +149,11 @@ global.Select = class extends PureComponent {
           className={`react-select ${props.size ? props.size : ''}`}
           classNamePrefix='react-select'
           {...props}
-          components={{ Option, ...(props.components || {}) }}
+          components={{
+            DropdownIndicator,
+            Option,
+            ...(props.components || {}),
+          }}
         />
       </div>
     )

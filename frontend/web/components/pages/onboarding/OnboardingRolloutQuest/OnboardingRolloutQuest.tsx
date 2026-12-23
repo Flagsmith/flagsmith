@@ -1,6 +1,7 @@
 import React, { FC } from 'react'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
+import { BodyText, HeadingText } from 'components/base/typography'
 import RolloutComingSoonCard from './RolloutComingSoonCard'
 import {
   ROLLOUT_GUIDE_URL,
@@ -25,23 +26,30 @@ const OnboardingRolloutQuest: FC<OnboardingRolloutQuestProps> = ({
   onNotifyMe,
 }) => (
   <div className='onboarding-rollout-quest d-flex flex-column gap-4'>
-    <p className='fs-caption lh-sm text-secondary m-0'>
+    <BodyText size='sm' muted>
       Release {featureName} to a growing percentage of your users.
-    </p>
+    </BodyText>
 
     <section className='onboarding-rollout-quest__card bg-surface-muted rounded-xl p-4 d-flex flex-column gap-3'>
-      <h6 className='m-0'>How to roll out gradually today</h6>
+      <HeadingText level={6}>How to roll out gradually today</HeadingText>
       <ol className='list-unstyled d-flex flex-column gap-3 m-0'>
         {getRolloutSteps(featureName).map((step, index) => (
           <li key={step.title} className='d-flex gap-3'>
-            <span className='onboarding-rollout-quest__step-number bg-surface-action-subtle text-action rounded-full fs-captionSmall fw-bold d-flex align-items-center justify-content-center flex-shrink-0'>
+            <BodyText
+              inline
+              size='xs'
+              weight='semibold'
+              className='onboarding-rollout-quest__step-number bg-surface-action-subtle text-action rounded-full d-flex align-items-center justify-content-center flex-shrink-0'
+            >
               {index + 1}
-            </span>
+            </BodyText>
             <span className='d-flex flex-column gap-1'>
-              <span className='fw-bold text-default'>{step.title}</span>
-              <span className='fs-caption lh-sm text-secondary'>
+              <BodyText inline weight='semibold' className='text-default'>
+                {step.title}
+              </BodyText>
+              <BodyText inline size='sm' muted>
                 {step.body}
-              </span>
+              </BodyText>
             </span>
           </li>
         ))}

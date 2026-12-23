@@ -3,7 +3,7 @@ import classNames from 'classnames'
 import { useBreakpoint } from 'common/hooks/useBreakpoint'
 import { PopoverTriggerProps } from 'components/base/Popover'
 import BareButton from 'components/base/forms/BareButton'
-import Icon from 'components/icons/Icon'
+import { ChevronsVerticalIcon } from 'components/icons'
 import { BodyText } from 'components/base/typography'
 
 import './SwitcherTrigger.scss'
@@ -32,8 +32,7 @@ const SwitcherTrigger: FC<SwitcherTriggerProps> = ({ label, ...props }) => {
         </BodyText>
       )}
       <span className='d-flex flex-column icon-secondary'>
-        <Icon name='chevron-up' width={10} />
-        <Icon name='chevron-down' width={10} />
+        <ChevronsVerticalIcon width={16} />
       </span>
     </BareButton>
   )

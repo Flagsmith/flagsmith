@@ -11,6 +11,9 @@ export type TabItemProps = {
   isDirty?: boolean
   'data-test'?: string
   id?: string
+  // Pushes the tab to the end of the row. Tabs then keep their own width
+  // instead of growing to fill it.
+  alignEnd?: boolean
 }
 
 const TabItem: FC<TabItemProps> = ({ children }) => {

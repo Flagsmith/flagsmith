@@ -1,0 +1,11 @@
+// Sits on the corner of the rocket icon; its parent is position-relative.
+.setup-pending-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-icon-warning);
+  box-shadow: 0 0 0 2px var(--color-surface-default);
+}

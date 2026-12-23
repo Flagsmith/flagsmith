@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import Icon, { IconName } from './icons/Icon'
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CrossIcon,
+  InformationIcon,
+} from './icons'
 import { FC } from 'react'
 import Button from './base/forms/Button'
 
@@ -63,12 +69,11 @@ const InfoMessage: FC<InfoMessageType> = ({
           <div className='flex-fill align-items-center d-flex gap-2'>
             <div className='flex-fill'>
               <div className='d-flex gap-2 align-items-center'>
-                <Icon
-                  width={22}
-                  height={22}
-                  fill={'#0AADDF'}
-                  name={icon || 'info'}
-                />
+                {icon ? (
+                  <Icon width={22} height={22} fill={'#0AADDF'} name={icon} />
+                ) : (
+                  <InformationIcon width={22} fill={'#0AADDF'} />
+                )}
                 <div className='title'>{title}</div>
               </div>
               {!isCollapsed && <div>{children}</div>}
@@ -86,7 +91,11 @@ const InfoMessage: FC<InfoMessageType> = ({
                 onClick={handleToggleCollapse}
                 style={{ cursor: 'pointer' }}
               >
-                <Icon name={isCollapsed ? 'chevron-right' : 'chevron-down'} />
+                {isCollapsed ? (
+                  <ChevronRightIcon width={16} />
+                ) : (
+                  <ChevronDownIcon width={16} />
+                )}
               </span>
             )}
           </div>
@@ -95,7 +104,7 @@ const InfoMessage: FC<InfoMessageType> = ({
       {isClosable && (
         <a onClick={close} className=' pl-2'>
           <span className={`icon close-btn`}>
-            <Icon name='close' fill='currentColor' />
+            <CrossIcon width={20} />
           </span>
         </a>
       )}
