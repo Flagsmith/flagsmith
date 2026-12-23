@@ -26,14 +26,17 @@ const EdgeServerTab: FC<EdgeServerTabProps> = ({ organisationId }) => {
     )
 
   const renderKeys = () => {
-    if (!edgeServerKeys) {
-      return error ? (
+    if (error) {
+      return (
         <EmptyState
           status='error'
           title='Could not load Edge Server keys'
           onRetry={refetch}
         />
-      ) : (
+      )
+    }
+    if (!edgeServerKeys) {
+      return (
         <div className='text-center'>
           <Loader />
         </div>
