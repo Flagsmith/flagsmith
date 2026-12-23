@@ -15,7 +15,7 @@ const CodeReferencesTag: FC<CodeReferencesTagProps> = ({ counts, onClick }) => {
   }
 
   const total = counts.reduce((sum, { count }) => sum + count, 0)
-  const scans = Format.pluralise(total, 'time', 'times')
+  const references = Format.pluralise(total, 'reference', 'references')
   const repositories = Format.pluralise(
     counts.length,
     'repository',
@@ -42,7 +42,7 @@ const CodeReferencesTag: FC<CodeReferencesTagProps> = ({ counts, onClick }) => {
       }
       place='top'
     >
-      {`Scanned ${scans} in ${repositories}`}
+      {`${references} found in ${repositories}`}
     </Tooltip>
   )
 }
