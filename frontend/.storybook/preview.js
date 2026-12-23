@@ -3,17 +3,12 @@ import './docs-theme.scss'
 import { allModes } from './modes'
 import { DocsContainer } from './DocsContainer'
 
-// TODO: Remove these globals once legacy .js components (Input.js, etc.) are
-// migrated to TypeScript with proper imports. These replicate what
-// web/project/libs.js and web/project/project-components.js set at boot.
-// Utils is stubbed via webpack alias in main.js to avoid circular deps.
+// Globals that web/project/libs.js and web/project/project-components.js set
+// at boot. Utils is stubbed via webpack alias in main.js to avoid circular deps.
 import React from 'react'
 import PropTypes from 'prop-types'
 import Utils from 'common/utils/utils'
 import ReactSelect, { components as selectComponents } from 'react-select'
-// Register safe globals that project-components.js would normally set.
-// Only import components that use the automatic JSX transform (TSX files).
-// Legacy .js files (Flex, Column, Input) use old JSX transform and crash here.
 import Loader from '../web/components/Loader'
 
 window.React = React
