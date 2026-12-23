@@ -1,9 +1,14 @@
 import { EdgeServerKey, User } from 'common/types/responses'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
 
+export type EdgeServerKeyCreator = Pick<
+  User,
+  'email' | 'first_name' | 'id' | 'last_name'
+>
+
 const getCreatedByName = (
   edgeServerKey: EdgeServerKey,
-  organisationUsers: User[] | undefined,
+  organisationUsers: EdgeServerKeyCreator[] | undefined,
 ): string | undefined => {
   if (edgeServerKey.created_by_master_api_key) {
     return 'API key'

@@ -24,8 +24,8 @@ const givenDeployment = ({
   jest
     .mocked(Utils.getFlagsmithHasFeature)
     .mockImplementation((feature) => enabledFeatures.includes(feature))
-  jest.mocked(Utils.isEnterpriseImage).mockReturnValue(isEnterprise as boolean)
-  jest.mocked(Utils.isSaas).mockReturnValue(isSaas as boolean)
+  jest.mocked(Utils.isEnterpriseImage).mockReturnValue(isEnterprise)
+  jest.mocked(Utils.isSaas).mockReturnValue(isSaas)
 }
 
 const selfHostedEnterprise: Deployment = {

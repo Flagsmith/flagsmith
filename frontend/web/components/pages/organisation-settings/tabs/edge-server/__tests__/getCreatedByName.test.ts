@@ -1,10 +1,12 @@
-import { EdgeServerKey, User } from 'common/types/responses'
-import getCreatedByName from 'components/pages/organisation-settings/tabs/edge-server/getCreatedByName'
+import { EdgeServerKey } from 'common/types/responses'
+import getCreatedByName, {
+  EdgeServerKeyCreator,
+} from 'components/pages/organisation-settings/tabs/edge-server/getCreatedByName'
 
-const organisationUsers = [
+const organisationUsers: EdgeServerKeyCreator[] = [
   { email: 'sam@example.com', first_name: 'Sam', id: 1, last_name: 'Taylor' },
   { email: 'alex@example.com', first_name: '', id: 2, last_name: '' },
-] as User[]
+]
 
 const edgeServerKeyCreatedBy = (
   creator: Partial<
