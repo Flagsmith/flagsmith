@@ -16,6 +16,7 @@ import {
   setInterceptClose,
   setModalTitle,
 } from 'components/modals/base/ModalDefault'
+import getExpiryDate from './getExpiryDate'
 import SaveEdgeServerKey from './SaveEdgeServerKey'
 
 const NAME_MAX_LENGTH = 50
@@ -94,7 +95,11 @@ const EdgeServerKeyModal: FC<EdgeServerKeyModalProps> = ({
       <DateSelect
         id={expiryInputId}
         isValid
-        onChange={(date) => setExpiryDate(date?.toISOString() ?? null)}
+        onChange={(date) =>
+          setExpiryDate(
+            date ? getExpiryDate(date, new Date()).toISOString() : null,
+          )
+        }
         selected={expiryDate ? new Date(expiryDate) : null}
         value={
           expiryDate ? moment(expiryDate).format('D MMM YYYY HH:mm') : 'Never'
