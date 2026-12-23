@@ -60,10 +60,10 @@ You can edit or revoke keys from the same tab. Servers using a revoked key stop 
 
 ### 2. Run the server
 
-Pull the image, replacing `<version>` with the version you want to run. There is no `latest` tag.
+Pull the image. Always include a version, as there is no `latest` tag.
 
 ```bash
-docker pull quay.io/flagsmithofficial/edge-server-enterprise:<version>
+docker pull quay.io/flagsmithofficial/edge-server-enterprise:0.4.1
 ```
 
 Then start it with Docker:
@@ -73,7 +73,7 @@ docker run \
     -e API_URL=https://flagsmith.example.com/api/v1 \
     -e PROXY_KEY=<your-edge-server-key> \
     -p 8000:8000 \
-    quay.io/flagsmithofficial/edge-server-enterprise:<version>
+    quay.io/flagsmithofficial/edge-server-enterprise:0.4.1
 ```
 
 Or with Docker Compose:
@@ -81,7 +81,7 @@ Or with Docker Compose:
 ```yaml title="compose.yaml"
 services:
  edge_server:
-  image: quay.io/flagsmithofficial/edge-server-enterprise:<version>
+  image: quay.io/flagsmithofficial/edge-server-enterprise:0.4.1
   environment:
    API_URL: https://flagsmith.example.com/api/v1
    PROXY_KEY: <your-edge-server-key>
