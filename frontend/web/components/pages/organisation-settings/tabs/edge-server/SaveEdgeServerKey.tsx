@@ -6,7 +6,9 @@ import Link from 'components/base/link/Link'
 import Icon from 'components/icons/Icon'
 import { setInterceptClose } from 'components/modals/base/ModalDefault'
 import { useCopyFeedback } from 'components/pages/onboarding/hooks/useCopyFeedback'
-import { EDGE_SERVER_DOCS_URL } from './edgeServerSettings'
+
+const EDGE_SERVER_DOCS_URL =
+  'https://docs.flagsmith.com/deployment-self-hosting/edge-server-enterprise'
 
 const confirmKeyIsSaved = () =>
   new Promise<boolean>((resolve) => {

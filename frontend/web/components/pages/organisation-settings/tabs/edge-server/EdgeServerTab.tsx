@@ -4,7 +4,6 @@ import Button from 'components/base/forms/Button'
 import EmptyState from 'components/EmptyState'
 import Loader from 'components/Loader'
 import PageTitle from 'components/PageTitle'
-import ConnectEdgeServerPanel from './ConnectEdgeServerPanel'
 import EdgeServerKeyModal from './EdgeServerKeyModal'
 import EdgeServerKeysTable from './EdgeServerKeysTable'
 
@@ -67,7 +66,6 @@ const EdgeServerTab: FC<EdgeServerTabProps> = ({ organisationId }) => {
         Each Edge Server uses a key to fetch your environments and report usage.
       </PageTitle>
       {renderKeys()}
-      <ConnectEdgeServerPanel />
     </div>
   )
 }
