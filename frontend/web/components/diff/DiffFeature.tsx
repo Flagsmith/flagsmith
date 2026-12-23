@@ -23,6 +23,7 @@ import WarningMessage from 'components/WarningMessage'
 import { Link } from 'react-router-dom'
 import Banner from 'components/base/Banner'
 import DependencyChangesTable from 'components/feature-dependencies/DependencyChangesTable'
+import Loader from 'components/Loader'
 
 type FeatureDiffType = {
   oldState: FeatureStateWithConflict[]

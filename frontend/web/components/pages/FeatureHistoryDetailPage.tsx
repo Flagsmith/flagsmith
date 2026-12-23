@@ -20,6 +20,7 @@ import { useGetProjectFlagQuery } from 'common/services/useProjectFlag'
 import { useRouteContext } from 'components/providers/RouteContext'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
 import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 interface RouteParams {
   id: string
   environmentId: string

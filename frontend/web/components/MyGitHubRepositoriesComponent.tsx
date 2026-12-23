@@ -6,6 +6,7 @@ import GitHubRepositoriesSelect from './GitHubRepositoriesSelect'
 import GithubRepositoriesTable from './GithubRepositoriesTable'
 import DeleteGithubIntegration from './DeleteGithubIntegration'
 import { Repository } from 'common/types/responses'
+import Loader from './Loader'
 
 type MyGitHubRepositoriesComponentType = {
   installationId: string

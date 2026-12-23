@@ -19,6 +19,7 @@ import {
   VISIBLE_TAB_ORDER,
 } from 'components/experiments/constants'
 import Icon from 'components/icons/Icon'
+import Loader from 'components/Loader'
 
 const PAGE_SIZE = 10
 

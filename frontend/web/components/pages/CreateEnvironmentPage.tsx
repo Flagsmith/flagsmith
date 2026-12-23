@@ -32,6 +32,7 @@ import { useRouteContext } from 'components/providers/RouteContext'
 import { ProjectPermission } from 'common/types/permissions.types'
 import Row from 'components/base/grid/Row'
 import FormGroup from 'components/base/grid/FormGroup'
+import Loader from 'components/Loader'
 
 const CreateEnvironmentPage: React.FC = () => {
   const [envContentType, setEnvContentType] = useState<Record<string, any>>({})

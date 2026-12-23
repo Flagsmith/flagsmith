@@ -9,7 +9,6 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import Utils from 'common/utils/utils'
 import ReactSelect, { components as selectComponents } from 'react-select'
-import Loader from '../web/components/Loader'
 
 window.React = React
 window.propTypes = PropTypes
@@ -45,7 +44,6 @@ global.Select = (props) =>
       components: { ...props.components },
     }),
   )
-window.Loader = Loader
 // isMobile is set at app boot; stub it so components that read it render in Storybook.
 window.isMobile = false
 window.toast = (message) => console.log('[toast]', message)

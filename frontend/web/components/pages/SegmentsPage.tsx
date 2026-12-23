@@ -37,6 +37,7 @@ import SegmentRow from 'components/segments/SegmentRow/SegmentRow'
 import { ProjectPermission } from 'common/types/permissions.types'
 import FormGroup from 'components/base/grid/FormGroup'
 import Tooltip from 'components/Tooltip'
+import Loader from 'components/Loader'
 
 const SegmentsPage: FC = () => {
   const history = useHistory()

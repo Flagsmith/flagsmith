@@ -11,6 +11,7 @@ import ChangeReleasePipelineStatusModal from './ChangeReleasePipelineStatusModal
 import CloneReleasePipelineModal from './CloneReleasePipelineModal'
 import DeleteReleasePipelineModal from './DeleteReleasePipelineModal'
 import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 
 const NoReleasePipelines = ({ projectId }: { projectId: number }) => {
   const history = useHistory()

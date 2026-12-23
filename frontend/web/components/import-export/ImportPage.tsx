@@ -20,6 +20,7 @@ import { useHasPermission } from 'common/providers/Permission'
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
 import FormGroup from 'components/base/grid/FormGroup'
+import Loader from 'components/Loader'
 
 type ImportPageType = {
   projectId: string

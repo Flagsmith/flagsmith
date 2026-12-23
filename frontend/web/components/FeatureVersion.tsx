@@ -4,6 +4,7 @@ import { useGetVersionFeatureStateQuery } from 'common/services/useVersionFeatur
 import InfoMessage from './InfoMessage'
 import moment from 'moment'
 import { useGetFeatureVersionQuery } from 'common/services/useFeatureVersion'
+import Loader from './Loader'
 
 type VersionDiffType = {
   oldUUID: string

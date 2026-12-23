@@ -27,6 +27,7 @@ import {
   getValueSeries,
 } from 'components/experiments/metric-detail/derive'
 import 'components/experiments/metric-detail/metric-detail.scss'
+import Loader from 'components/Loader'
 
 const TRACK_EVENTS_DOCS_URL =
   'https://docs.flagsmith.com/experimentation/run-an-experiment#track-conversions'

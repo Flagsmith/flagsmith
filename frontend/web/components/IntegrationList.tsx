@@ -27,6 +27,7 @@ import API from 'project/api'
 import Constants from 'common/constants'
 import Row from './base/grid/Row'
 import Flex from './base/grid/Flex'
+import Loader from './Loader'
 
 type IntegrationAction = {
   label: string

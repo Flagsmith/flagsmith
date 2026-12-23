@@ -28,6 +28,7 @@ import AccountProvider from 'common/providers/AccountProvider'
 import Nav from './navigation/Nav'
 import { isAllowedWhileBlocked, isOrganisationUsage } from 'web/routePaths'
 import 'project/darkMode'
+import Loader from './Loader'
 
 const App = class extends Component {
   static propTypes = {

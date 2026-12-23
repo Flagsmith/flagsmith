@@ -10,6 +10,7 @@ import PanelSearch from './PanelSearch'
 import ErrorMessage from './ErrorMessage'
 import Row from './base/grid/Row'
 import Flex from './base/grid/Flex'
+import Loader from './Loader'
 
 type UsersGroupsType = {
   user: GroupUser

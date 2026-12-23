@@ -13,6 +13,7 @@ import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 import ErrorMessage from 'components/ErrorMessage'
 import { colorSurfaceDefault } from 'common/theme/tokens'
+import Loader from 'components/Loader'
 
 const AdminDashboardPage: FC = () => {
   const [days, setDays] = useState<30 | 60 | 90>(30)

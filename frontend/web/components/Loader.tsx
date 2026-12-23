@@ -1,4 +1,5 @@
 import React, { FC } from 'react'
+import { colorIconAction } from 'common/theme/tokens'
 
 type LoaderProps = {
   fill?: string
@@ -7,7 +8,7 @@ type LoaderProps = {
 }
 
 const Loader: FC<LoaderProps> = ({
-  fill = 'currentColor',
+  fill = colorIconAction,
   height = '40px',
   width = '40px',
 }) => (

@@ -22,6 +22,7 @@ import { ENV_COLUMN_WIDTH, SEGMENTS_COLUMN_WIDTH } from './constants'
 import { FeatureChange } from './types'
 import { useEnvironmentComparison } from './useEnvironmentComparison'
 import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 
 type CompareEnvironmentsProps = {
   projectId: string

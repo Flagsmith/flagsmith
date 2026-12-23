@@ -29,6 +29,7 @@ import Flex from './base/grid/Flex'
 import Input from './base/forms/Input'
 import Tooltip from './Tooltip'
 import PanelSearch from './PanelSearch'
+import Loader from './Loader'
 
 export class CreateAPIKey extends PureComponent {
   state = {

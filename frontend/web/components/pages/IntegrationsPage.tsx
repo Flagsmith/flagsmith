@@ -11,6 +11,7 @@ import {
   OrganisationPermission,
   ProjectPermission,
 } from 'common/types/permissions.types'
+import Loader from 'components/Loader'
 
 export const integrationCategories = [
   'AI',

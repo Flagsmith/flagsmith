@@ -3,6 +3,7 @@ import { useGetProjectFlagQuery } from 'common/services/useProjectFlag'
 import { useGetFeatureStatesQuery } from 'common/services/useFeatureState'
 import FeatureOverrideRow from './feature-override/FeatureOverrideRow'
 import Utils from 'common/utils/utils'
+import Loader from './Loader'
 
 type ConnectedFeatureOverrideRowProps = {
   featureId: number

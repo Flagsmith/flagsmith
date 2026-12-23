@@ -17,6 +17,7 @@ import Button from 'components/base/forms/Button'
 import { useRouteContext } from 'components/providers/RouteContext'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
 import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 
 interface RouteParams {
   environmentId: string

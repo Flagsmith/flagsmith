@@ -11,6 +11,7 @@ import Paging from 'components/Paging'
 import { METRIC_DIRECTION_LABELS } from 'components/experiments/constants'
 import './MetricSelectList.scss'
 import Input from 'components/base/forms/Input'
+import Loader from 'components/Loader'
 
 const PAGE_SIZE = 5
 

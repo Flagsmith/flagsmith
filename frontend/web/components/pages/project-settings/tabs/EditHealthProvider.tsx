@@ -18,6 +18,7 @@ import FeatureHealthProviderDocumentationNote from 'components/feature-health/co
 import { FeatureHealthProviderName } from 'components/feature-health/feature-health.types'
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
+import Loader from 'components/Loader'
 
 type EditHealthProviderType = {
   projectId: number
