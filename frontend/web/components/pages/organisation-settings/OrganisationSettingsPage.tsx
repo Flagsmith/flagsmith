@@ -1,5 +1,6 @@
 import { FC, ReactNode, useEffect } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
+import { useGetBuildVersionQuery } from 'common/services/useBuildVersion'
 import { useGetOrganisationQuery } from 'common/services/useOrganisation'
 import { useRouteContext } from 'components/providers/RouteContext'
 import Utils from 'common/utils/utils'
@@ -25,6 +26,7 @@ type OrganisationSettingsTab = {
 
 const OrganisationSettingsPage: FC = () => {
   const { organisationId } = useRouteContext()
+  useGetBuildVersionQuery({})
   const paymentsEnabled = Utils.getFlagsmithHasFeature('payments_enabled')
   const isEnterprise = Utils.isEnterpriseImage()
 
