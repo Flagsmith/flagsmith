@@ -330,7 +330,7 @@ def test_sync_identity_document_features__deleted_feature_exists__removes_delete
         }
     )
     edge_identity_dynamo_wrapper_mock.get_item_from_uuid.return_value = (
-        identity_document_without_fs
+        identity_document
     )
 
     # When

@@ -165,7 +165,7 @@ class EdgeIdentity:
                 "identifier": self.identifier,
                 "user_id": (
                     user.id  # type: ignore[union-attr]
-                    if not getattr(user, "is_master_api_key_user", False)
+                    if user and not getattr(user, "is_master_api_key_user", False)
                     else None
                 ),
                 "changes": changeset,
