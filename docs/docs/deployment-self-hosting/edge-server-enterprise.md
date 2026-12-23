@@ -23,7 +23,7 @@ every request.
 | Uses and saves stored traits              | No          | Yes, with [`identity_db`](#stored-traits)                    |
 | Finds your environments automatically     | No          | Yes, with an [Edge Server key](#1-create-an-edge-server-key) |
 | Reports usage to Flagsmith                | No          | Yes, with an [Edge Server key](#usage-reporting)             |
-| Runs identity integrations                | No          | Yes, with an [Edge Server key](#identity-integrations)       |
+| Runs identity integrations                | No          | [Not yet](#identity-integrations)                            |
 | Availability                              | Open source | Self-hosted Enterprise, in beta                              |
 
 ## Before you start
@@ -173,16 +173,11 @@ this with `usage_flush_interval_seconds`.
 
 ## Identity integrations
 
-:::note
+:::warning Not supported yet
 
-Requires an Edge Server Enterprise version later than 0.4.1.
+Identity requests served by Edge Server Enterprise do not trigger your identity integrations. We are working on it.
 
 :::
-
-With an Edge Server key, Flagsmith runs your identity integrations for the identities the server handles. This happens
-in the background, and failed attempts are not retried.
-
-The webhook integration is not supported yet.
 
 ## Settings
 
