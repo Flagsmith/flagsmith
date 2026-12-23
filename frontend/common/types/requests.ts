@@ -55,6 +55,11 @@ export type UpdateProjectBody = {
   feature_name_regex?: string | null
 }
 
+export type EdgeServerKeyBody = {
+  name: string
+  expiry_date: string | null
+}
+
 export type UpdateOrganisationBody = {
   name: string
   force_2fa?: boolean
@@ -640,6 +645,14 @@ export type Req = {
     }
   }
   deleteTrustRelationship: { organisation_id: number; id: number }
+  getEdgeServerKeys: { organisation_id: number }
+  createEdgeServerKey: { organisation_id: number; body: EdgeServerKeyBody }
+  updateEdgeServerKey: {
+    organisation_id: number
+    prefix: string
+    body: EdgeServerKeyBody
+  }
+  deleteEdgeServerKey: { organisation_id: number; prefix: string }
   createLaunchDarklyProjectImport: {
     project_id: number
     body: {
