@@ -17,6 +17,9 @@ FEATURE_STATE_SCHEDULED_MESSAGE = (
 FEATURE_STATE_SCHEDULED_TO_UPDATE_MESSAGE = (
     "Flag state for feature '%s' scheduled for update by Change Request '%s' at %s."
 )
+FEATURE_STATE_CREATED_MESSAGE = (
+    "New Flag / Remote Config created: %s in environment: %s"
+)
 FEATURE_STATE_UPDATED_MESSAGE = "Flag state updated for feature: %s"
 FEATURE_STATE_UPDATED_BY_CHANGE_REQUEST_MESSAGE = (
     "Flag state / Remote config updated for feature: %s by Change Request: %s"

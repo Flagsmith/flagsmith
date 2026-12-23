@@ -126,7 +126,7 @@ def test_get_segment_override_created_audit_message__given_live_from__returns_ex
             one_hour_ago,
             "test_feature",
             "test_environment",
-            "New Flag / Remote Config created: test_feature",
+            "New Flag / Remote Config created: test_feature in environment: test_environment",
         ),
     ),
 )
