@@ -1,5 +1,6 @@
 import React, { useRef } from 'react'
 import cn from 'classnames'
+import './InlinePillToggle.scss'
 
 type InlinePillToggleSize = 'small' | 'medium' | 'large'
 
@@ -8,7 +9,12 @@ type Option<T extends string> = {
   value: T
 }
 
-type InlinePillToggleProps<T extends string> = {
+// Names the group: the id of visible text next to it, or a label that matches it
+type GroupName =
+  | { 'aria-labelledby': string; 'aria-label'?: never }
+  | { 'aria-label': string; 'aria-labelledby'?: never }
+
+type InlinePillToggleProps<T extends string> = GroupName & {
   options: Option<T>[]
   value: T
   onChange: (value: T) => void
@@ -18,6 +24,8 @@ type InlinePillToggleProps<T extends string> = {
 }
 
 function InlinePillToggle<T extends string>({
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   className,
   'data-test': dataTest,
   onChange,
@@ -50,6 +58,8 @@ function InlinePillToggle<T extends string>({
       )}
       data-test={dataTest}
       role='radiogroup'
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
     >
       {options.map((option, index) => {
         const isActive = value === option.value
@@ -67,7 +77,8 @@ function InlinePillToggle<T extends string>({
             className={cn('inline-pill-toggle__option', {
               'inline-pill-toggle__option--active': isActive,
             })}
-            onClick={() => onChange(option.value)}
+            // Choosing the current option is not a change
+            onClick={() => !isActive && onChange(option.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
           >
             {option.label}

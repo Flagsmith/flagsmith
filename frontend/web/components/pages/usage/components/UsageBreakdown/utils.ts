@@ -43,10 +43,10 @@ export const BREAKDOWN_DIMENSIONS: {
   label: string
   value: BreakdownDimension
 }[] = [
-  { label: 'By request type', value: 'request-type' },
-  { label: 'By project', value: 'project' },
-  { label: 'By environment', value: 'environment' },
-  { label: 'By SDK', value: 'sdk' },
+  { label: 'Request type', value: 'request-type' },
+  { label: 'Project', value: 'project' },
+  { label: 'Environment', value: 'environment' },
+  { label: 'SDK', value: 'sdk' },
 ]
 
 type RequestTypeKey = 'flags' | 'identities' | 'environment_document' | 'traits'

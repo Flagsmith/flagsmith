@@ -6,6 +6,7 @@ import GitLabSearchSelect from './GitLabSearchSelect'
 import { useCreateExternalResourceMutation } from 'common/services/useExternalResource'
 import { useGetGitLabProjectsQuery } from 'common/services/useGitlab'
 import type { GitLabIssue, GitLabMergeRequest } from 'common/types/responses'
+import InlinePillToggle from './base/forms/InlinePillToggle'
 
 type GitLabLinkSectionProps = {
   projectId: number
@@ -21,6 +22,11 @@ const gitlabLinkTypes = {
 } as const
 
 export type GitLabLinkType = keyof typeof gitlabLinkTypes
+
+const LINK_TYPE_OPTIONS: { label: string; value: GitLabLinkType }[] = [
+  { label: gitlabLinkTypes.GITLAB_ISSUE.label, value: 'GITLAB_ISSUE' },
+  { label: gitlabLinkTypes.GITLAB_MR.label, value: 'GITLAB_MR' },
+]
 
 const GitLabLinkSection: FC<GitLabLinkSectionProps> = ({
   environmentId,
@@ -88,25 +94,15 @@ const GitLabLinkSection: FC<GitLabLinkSectionProps> = ({
           value={gitlabProjectId}
           onChange={setGitlabProjectId}
         />
-        <div style={{ width: 200 }}>
-          <Select
-            autoSelect
-            className='w-100 react-select'
-            size='select-md'
-            placeholder='Select type'
-            value={{
-              label: gitlabLinkTypes[linkType].label,
-              value: linkType,
-            }}
-            onChange={(v: { value: GitLabLinkType }) => {
-              setLinkType(v.value)
-              setSelectedItem(null)
-            }}
-            options={Object.entries(gitlabLinkTypes).map(
-              ([key, { label }]) => ({ label, value: key }),
-            )}
-          />
-        </div>
+        <InlinePillToggle
+          aria-label='Link type'
+          options={LINK_TYPE_OPTIONS}
+          value={linkType}
+          onChange={(type) => {
+            setLinkType(type)
+            setSelectedItem(null)
+          }}
+        />
       </div>
       {isProjectsError && (
         <ErrorMessage error='Failed to load GitLab projects' />
