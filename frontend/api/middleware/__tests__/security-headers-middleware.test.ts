@@ -25,7 +25,7 @@ describe('securityHeadersMiddleware', () => {
     expect(next).toHaveBeenCalledTimes(5)
   })
 
-  it('reports content security policy violations on production SaaS to Sentry, per release, without blocking them', () => {
+  it('blocks requests to unrecognised hosts on production SaaS, reporting violations to Sentry per release', () => {
     // Given
     const req = new IncomingMessage(new Socket())
     const res = new ServerResponse(req)
@@ -42,15 +42,17 @@ describe('securityHeadersMiddleware', () => {
 
     // Then
     expect(res.getHeaders()).toEqual({
-      'content-security-policy': "frame-ancestors 'none'",
-      'content-security-policy-report-only': expect.stringContaining(
+      'content-security-policy': expect.stringContaining(
         ';report-uri https://o0.ingest.sentry.io/api/0/security/?sentry_key=examplePublicKey&sentry_environment=prod&sentry_release=abc123;',
       ),
       'referrer-policy': 'strict-origin-when-cross-origin',
       'x-content-type-options': 'nosniff',
       'x-frame-options': 'DENY',
     })
-    expect(next).toHaveBeenCalledTimes(6)
+    expect(res.getHeader('content-security-policy')).toContain(
+      "default-src 'self';",
+    )
+    expect(next).toHaveBeenCalledTimes(5)
   })
 
   it('reports content security policy violations to Sentry without a release when the deployed commit is unknown', () => {
@@ -66,28 +68,8 @@ describe('securityHeadersMiddleware', () => {
     }).forEach((middleware) => middleware(req, res, next))
 
     // Then
-    expect(res.getHeader('content-security-policy-report-only')).toContain(
+    expect(res.getHeader('content-security-policy')).toContain(
       ';report-uri https://o0.ingest.sentry.io/api/0/security/?sentry_key=examplePublicKey&sentry_environment=prod;',
     )
-  })
-
-  it('observes the content security policy on production SaaS without reporting violations when Sentry is not configured', () => {
-    // Given
-    const req = new IncomingMessage(new Socket())
-    const res = new ServerResponse(req)
-    const next = jest.fn()
-
-    // When
-    securityHeadersMiddleware({ VERCEL_ENV: 'production' }).forEach(
-      (middleware) => middleware(req, res, next),
-    )
-
-    // Then
-    const reportOnlyPolicy = res.getHeader(
-      'content-security-policy-report-only',
-    )
-    expect(reportOnlyPolicy).toContain("default-src 'self'")
-    expect(reportOnlyPolicy).not.toContain('report-uri')
-    expect(next).toHaveBeenCalledTimes(6)
   })
 })

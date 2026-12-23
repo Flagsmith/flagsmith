@@ -12,7 +12,7 @@ const sentrySecurityReportUri = (sentryDsn, release) => {
   return `${protocol}//${host}/api${pathname}/security/?${params}`
 }
 
-const productionAllowlistReportOnly = (sentryDsn, release) =>
+const productionAllowlist = (sentryDsn, release) =>
   helmet.contentSecurityPolicy({
     directives: {
       baseUri: ["'self'"],
@@ -65,9 +65,7 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
         'cdn.prod.website-files.com', // Onboarding article thumbnails
       ],
       objectSrc: ["'none'"],
-      reportUri: sentryDsn
-        ? [sentrySecurityReportUri(sentryDsn, release)]
-        : null,
+      reportUri: [sentrySecurityReportUri(sentryDsn, release)],
       scriptSrc: [
         "'self'",
         "'report-sample'", // Script excerpt in violation reports
@@ -92,21 +90,19 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
         'blob:', // Amplitude session replay worker
       ],
     },
-    reportOnly: true,
     useDefaults: false,
   })
 
 module.exports = (env, deployedCommitSha) => [
-  helmet.contentSecurityPolicy({
-    directives: {
-      defaultSrc: helmet.contentSecurityPolicy.dangerouslyDisableDefaultSrc,
-      frameAncestors: ["'none'"],
-    },
-    useDefaults: false,
-  }),
-  ...(env.VERCEL_ENV === 'production'
-    ? [productionAllowlistReportOnly(env.SENTRY_API_KEY, deployedCommitSha)]
-    : []),
+  env.VERCEL_ENV === 'production'
+    ? productionAllowlist(env.SENTRY_API_KEY, deployedCommitSha)
+    : helmet.contentSecurityPolicy({
+        directives: {
+          defaultSrc: helmet.contentSecurityPolicy.dangerouslyDisableDefaultSrc,
+          frameAncestors: ["'none'"],
+        },
+        useDefaults: false,
+      }),
   helmet.xFrameOptions({ action: 'deny' }),
   helmet.xContentTypeOptions(),
   helmet.referrerPolicy({ policy: 'strict-origin-when-cross-origin' }),
