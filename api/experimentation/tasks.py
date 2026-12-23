@@ -1,10 +1,15 @@
 from datetime import timedelta
 
 import structlog
+from django.conf import settings
 from django.utils import timezone
-from task_processor.decorators import register_task_handler
+from task_processor.decorators import (
+    register_recurring_task,
+    register_task_handler,
+)
 from task_processor.exceptions import TaskBackoffError
 
+from experimentation.constants import USAGE_LATE_EVENTS_WINDOW
 from experimentation.models import (
     Experiment,
     ExperimentExposures,
@@ -13,6 +18,7 @@ from experimentation.models import (
 from experimentation.services import (
     compute_exposures_summary,
     compute_results_summary,
+    record_usage_for_month,
 )
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 
@@ -114,6 +120,17 @@ def compute_experiment_results(experiment_id: int) -> None:
         return
 
     results.record_refresh(summary, as_of)
+
+
+@register_recurring_task(run_every=timedelta(hours=24))
+def record_experimentation_usage() -> None:
+    if not settings.EXPERIMENTATION_CLICKHOUSE_URL:
+        return
+    today = timezone.now().date()
+    month_start = today.replace(day=1)
+    if today < month_start + USAGE_LATE_EVENTS_WINDOW:
+        record_usage_for_month((month_start - timedelta(days=1)).replace(day=1))
+    record_usage_for_month(month_start)
 
 
 def _warehouse_type(experiment: Experiment) -> str | None:

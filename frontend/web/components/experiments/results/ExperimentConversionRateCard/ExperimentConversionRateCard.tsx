@@ -1,5 +1,4 @@
 import { FC, useMemo } from 'react'
-import moment from 'moment'
 import { LineChart, seriesFromMaps } from 'components/charts'
 import ContentCard from 'components/base/grid/ContentCard'
 import { BayesianResultsSummary, Experiment } from 'common/types/responses'
@@ -9,6 +8,7 @@ import {
   getVariantIdentities,
 } from 'components/experiments/results/derive'
 import { buildConversionChartData } from 'components/experiments/results/deriveConversionRate'
+import AsOfLabel from 'components/experiments/results/AsOfLabel'
 
 type ExperimentConversionRateCardProps = {
   experiment: Experiment
@@ -73,11 +73,7 @@ const ExperimentConversionRateCard: FC<ExperimentConversionRateCardProps> = ({
             )}
             showLegend
           />
-          <span className='text-muted fs-caption'>
-            {asOf
-              ? `As of ${moment.utc(asOf).format('D MMM YYYY, HH:mm')} UTC`
-              : ''}
-          </span>
+          <AsOfLabel asOf={asOf} />
         </>
       ) : (
         <div className='text-muted text-center py-5'>

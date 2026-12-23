@@ -12,7 +12,6 @@ import Dispatcher from 'common/dispatcher/dispatcher'
 import BaseStore from './base/_store'
 import data from 'common/data/base/_data'
 import Constants from 'common/constants'
-import dataRelay from 'data-relay'
 import { sortBy } from 'lodash'
 import Project from 'common/project'
 import { getStore } from 'common/store'
@@ -23,6 +22,7 @@ import { getBuildVersion } from 'common/services/useBuildVersion'
 import { createOnboardingSupportOptIn } from 'common/services/useOnboardingSupportOptIn'
 import flagsmith from '@flagsmith/flagsmith'
 import isFreeEmailDomain from 'common/utils/isFreeEmailDomain'
+import { setAmplitudeOrganisation } from 'common/utils/amplitudeOrganisation'
 
 const controller = {
   acceptInvite: (id) => {
@@ -122,14 +122,6 @@ const controller = {
           AsyncStorage.setItem('user', JSON.stringify(store.model))
           store.savedId = res.id
           store.saved()
-          const relayEventKey = Utils.getFlagsmithValue('relay_events_key')
-          const sendRelayEvent =
-            Utils.getFlagsmithHasFeature('relay_events_key') && !!relayEventKey
-          if (sendRelayEvent) {
-            dataRelay.sendEvent(AccountStore.getUser(), {
-              apiKey: relayEventKey,
-            })
-          }
         }
 
         if (Project.linkedinConversionId) {
@@ -378,6 +370,9 @@ const controller = {
     API.setCookie('organisation', `${id}`)
     store.organisation = find(store.model.organisations, { id })
     getStore().dispatch(setSelectedOrganisationId(id))
+    if (!Project.excludeAnalytics?.includes(store.model.email)) {
+      setAmplitudeOrganisation(id)
+    }
     // Keep the org-scoped traits pointing at the organisation on screen, so
     // org-scoped segments are evaluated against it. setTraits rather than
     // identify: the identity is unchanged, so bucketing is undisturbed.

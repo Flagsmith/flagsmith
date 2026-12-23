@@ -112,6 +112,14 @@ class SDKExperimentationEventSerializer(serializers.Serializer[dict[str, Any]]):
             raise serializers.ValidationError(
                 {"feature_name": f"Required for {EXPOSURE_EVENT_NAME} events."}
             )
+        # Without an identifier an exposure cannot be tied to a user.
+        if (
+            attrs["event"] == EXPOSURE_EVENT_NAME
+            and not (attrs.get("identifier") or "").strip()
+        ):
+            raise serializers.ValidationError(
+                {"identifier": f"Required for {EXPOSURE_EVENT_NAME} events."}
+            )
         return attrs
 
 

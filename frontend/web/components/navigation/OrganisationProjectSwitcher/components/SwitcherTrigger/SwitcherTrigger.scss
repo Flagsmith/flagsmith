@@ -1,0 +1,11 @@
+.switcher-trigger {
+  &:hover {
+    background: var(--color-surface-hover);
+  }
+
+  // A finger sized target on phones
+  &--name {
+    max-width: 240px;
+    min-height: 44px;
+  }
+}

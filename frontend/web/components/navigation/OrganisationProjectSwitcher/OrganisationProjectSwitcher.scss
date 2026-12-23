@@ -1,0 +1,9 @@
+.organisation-project-switcher {
+  &__link {
+    max-width: 240px;
+  }
+
+  &__link:hover {
+    background: var(--color-surface-hover);
+  }
+}

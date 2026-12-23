@@ -430,9 +430,14 @@ class FFAdminUser(LifecycleModel, AbstractUser):  # type: ignore[django-manager-
             ffadminuser=self, userpermissiongroup=group, group_admin=group_admin
         )
 
-    def is_group_admin(self, group_id) -> bool:  # type: ignore[no-untyped-def]
+    def is_group_admin(self, group_id: int) -> bool:
         return UserPermissionGroupMembership.objects.filter(
-            ffadminuser=self, userpermissiongroup__id=group_id, group_admin=True
+            ffadminuser=self,
+            userpermissiongroup__id=group_id,
+            group_admin=True,
+            userpermissiongroup__organisation__in=self.userorganisation_set.filter(
+                is_active=True
+            ).values("organisation_id"),
         ).exists()
 
     def make_group_admin(self, group_id: int):  # type: ignore[no-untyped-def]

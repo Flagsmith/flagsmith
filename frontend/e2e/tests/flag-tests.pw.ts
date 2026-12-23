@@ -15,9 +15,9 @@ test.describe('Flag Tests', () => {
       gotoProject,
       login,
       scrollBy,
+      selectEnvironment,
       tryItExpect,
       toggleFeature,
-      waitForElementClickable,
       waitForElementVisible,
       waitForFeatureSwitch,
       waitForToastsToClear,
@@ -33,15 +33,8 @@ test.describe('Flag Tests', () => {
 
     await gotoProject(E2E_TEST_PROJECT)
 
-    // Ensure we're on the Development environment
-    const isDevelopmentActive = await page.locator(byId('switch-environment-development-active')).isVisible().catch(() => false)
-
-    if (!isDevelopmentActive) {
-      log('Switching to development first')
-      await waitForElementClickable(byId('switch-environment-development'))
-      await click(byId('switch-environment-development'))
-      await waitForElementVisible(byId('switch-environment-development-active'))
-    }
+    log('Switching to development first')
+    await selectEnvironment('Development')
 
     log('Create Features')
     await click('#features-link')
@@ -99,11 +92,9 @@ test.describe('Flag Tests', () => {
 
     // Now we're definitely in development, switch to production
     log('Switching to production')
-    await waitForElementClickable(byId('switch-environment-production'))
-    await click(byId('switch-environment-production'))
+    await selectEnvironment('Production')
 
     log('Feature should be off under different environment')
-    await waitForElementVisible(byId('switch-environment-production-active'))
     await waitForFeatureSwitch('header_enabled', 'off')
 
     await visualSnapshot(page, 'features-list-production', testInfo)
@@ -221,14 +212,11 @@ test.describe('Flag Tests', () => {
     })).toHaveCount(0, { timeout: LONG_TIMEOUT })
 
     log('Enable archived filter')
-    // Click on Tags filter button
-    await click(byId('table-filter-tags'))
-
-    // Click on archived filter option
-    await clickByText(/^archived/, '.table-filter-item')
-
-    // Close the filter dropdown
-    await click(byId('table-filter-tags'))
+    // The trigger's name includes the count of selected tags
+    const tagsFilter = page.getByRole('button', { name: /^Tags/ })
+    await tagsFilter.click()
+    await page.getByRole('dialog', { name: 'Tags' }).getByRole('button', { name: 'archived' }).click()
+    await tagsFilter.click()
 
     log('Verify archived feature is now visible')
     // Wait for the features list to update and verify archived feature appears

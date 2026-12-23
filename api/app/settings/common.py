@@ -402,8 +402,8 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "api.openapi.AutoSchema",
 }
 MIDDLEWARE = [
+    "common.core.request_context.RequestContextMiddleware",  # Must come first!
     "common.core.middleware.APIResponseVersionHeaderMiddleware",
-    "common.gunicorn.middleware.RouteLoggerMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -473,7 +473,10 @@ if len(ALLOWED_ADMIN_IP_ADDRESSES) > 0:
     )
     MIDDLEWARE.append("core.middleware.admin.AdminWhitelistMiddleware")
 
-ROOT_URLCONF = "app.urls"
+# RUN_BY_PROCESSOR is set by the task processor entrypoint
+TASK_PROCESSOR_MODE = env.bool("RUN_BY_PROCESSOR", False)
+
+ROOT_URLCONF = "app.urls_task_processor" if TASK_PROCESSOR_MODE else "app.urls"
 
 TEMPLATES = [
     {
@@ -1011,6 +1014,8 @@ OAUTH2_PROVIDER = {
 GITHUB_CLIENT_ID = env.str("GITHUB_CLIENT_ID", default="")
 GITHUB_CLIENT_SECRET = env.str("GITHUB_CLIENT_SECRET", default="")
 
+GOOGLE_OAUTH_CLIENT_ID = env.str("GOOGLE_OAUTH_CLIENT_ID", default="")
+
 # Allow the configuration of registration via OAuth
 ALLOW_REGISTRATION_WITHOUT_INVITE = env.bool(
     "ALLOW_REGISTRATION_WITHOUT_INVITE", default=True
@@ -1208,9 +1213,6 @@ SAML_USE_NAME_ID_AS_EMAIL = env.bool("SAML_USE_NAME_ID_AS_EMAIL", False)
 
 # Used to control the size(number of identities) of the project that can be self migrated to edge
 MAX_SELF_MIGRATABLE_IDENTITIES = env.int("MAX_SELF_MIGRATABLE_IDENTITIES", 100000)
-
-# RUN_BY_PROCESSOR is set by the task processor entrypoint
-TASK_PROCESSOR_MODE = env.bool("RUN_BY_PROCESSOR", False)
 
 # Setting to allow asynchronous tasks to be run synchronously for testing purposes
 # or in a separate thread for self-hosted users

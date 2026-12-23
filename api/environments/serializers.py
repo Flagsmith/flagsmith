@@ -170,6 +170,12 @@ class WebhookSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
         fields = ("id", "url", "enabled", "created_at", "updated_at", "secret")
         read_only_fields = ("id", "created_at", "updated_at")
 
+    def to_representation(self, instance: Webhook) -> dict[str, Any]:
+        representation: dict[str, Any] = super().to_representation(instance)
+        if not self.context.get("can_view_secrets"):
+            representation.pop("secret", None)
+        return representation
+
 
 class EnvironmentAPIKeySerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
     class Meta:

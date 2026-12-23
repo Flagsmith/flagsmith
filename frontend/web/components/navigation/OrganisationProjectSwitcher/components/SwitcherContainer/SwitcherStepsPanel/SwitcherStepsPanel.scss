@@ -1,0 +1,5 @@
+// Shrinks to the phone sheet, so only the list scrolls and the rest stays
+// in view
+.switcher-steps-panel {
+  min-height: 0;
+}

@@ -16,7 +16,8 @@ This guide explains how to set up OAuth authentication for Flagsmith using Googl
 Follow these steps to set up OAuth with Google:
 
 1. Follow Google's official guide on [Setting up OAuth 2.0](https://support.google.com/cloud/answer/6158849?hl=en) to create your OAuth 2.0 client ID and client secret.
-- Create the Flagsmith on Flagsmith flag as detailed in the [deployment documentation](/deployment-self-hosting/core-configuration/environment-variables#oauth-google).
+2. Set the `GOOGLE_OAUTH_CLIENT_ID` environment variable on the API to the same client ID. The API rejects Google login unless this is set, and only accepts access tokens issued for this client.
+3. Create the Flagsmith on Flagsmith flag as detailed in the [deployment documentation](/deployment-self-hosting/core-configuration/environment-variables#oauth-google).
 
 ## Configure OAuth for GitHub
 

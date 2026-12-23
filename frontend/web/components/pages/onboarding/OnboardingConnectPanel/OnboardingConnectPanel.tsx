@@ -7,7 +7,7 @@ import ConnectWithAiPanel from './ConnectWithAiPanel'
 import ConnectYourCodePanel from './ConnectYourCodePanel'
 import './OnboardingConnectPanel.scss'
 
-type ConnectTab = 'manual' | 'ai'
+export type ConnectTab = 'manual' | 'ai'
 
 const CONNECT_TABS: OnboardingTab<ConnectTab>[] = [
   { id: 'manual', label: 'Connect your code' },
@@ -28,9 +28,13 @@ const CONNECT_TABS: OnboardingTab<ConnectTab>[] = [
 export type OnboardingConnectPanelProps = {
   environmentKey: string
   featureName: string
-  onCopyInstall?: () => void
-  onCopyWire?: () => void
+  onCopyInstall?: (sdk: string) => void
+  onCopyWire?: (sdk: string) => void
   onCopyPrompt?: () => void
+  onSelectSdk?: (sdk: string) => void
+  onSelectTab?: (tab: ConnectTab) => void
+  // Setup still running: no environment key or flag yet.
+  loading?: boolean
 }
 
 // Two ways to connect an app to the pre-created flag: paste an agent-agnostic
@@ -40,9 +44,12 @@ export type OnboardingConnectPanelProps = {
 const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
   environmentKey,
   featureName,
+  loading,
   onCopyInstall,
   onCopyPrompt,
   onCopyWire,
+  onSelectSdk,
+  onSelectTab,
 }) => {
   const [tab, setTab] = useState<ConnectTab>('manual')
 
@@ -52,7 +59,11 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
         aria-label='Connect your app'
         tabs={CONNECT_TABS}
         activeId={tab}
-        onChange={setTab}
+        onChange={(next) => {
+          if (next === tab) return
+          setTab(next)
+          onSelectTab?.(next)
+        }}
       />
 
       <OnboardingTabPanel
@@ -61,6 +72,7 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
         className='onboarding-connect__panel d-flex flex-column gap-3'
       >
         <ConnectWithAiPanel
+          loading={loading}
           environmentKey={environmentKey}
           featureName={featureName}
           onCopyPrompt={onCopyPrompt}
@@ -73,10 +85,12 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
         className='onboarding-connect__panel d-flex flex-column gap-4'
       >
         <ConnectYourCodePanel
+          loading={loading}
           environmentKey={environmentKey}
           featureName={featureName}
           onCopyInstall={onCopyInstall}
           onCopyWire={onCopyWire}
+          onSelectSdk={onSelectSdk}
         />
       </OnboardingTabPanel>
     </div>

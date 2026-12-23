@@ -3,6 +3,7 @@ import { Locator, Page, expect } from '@playwright/test';
 // A CSS/data-test string, or a Locator built from role and accessible name.
 type SelectorOrLocator = string | Locator;
 import { LONG_TIMEOUT, SHORT_TIMEOUT, byId, log, logUsingLastSection, getFlagsmith } from './utils.playwright';
+import { readSession } from '../sessions';
 
 // Re-export for backwards compatibility
 export { LONG_TIMEOUT, SHORT_TIMEOUT, byId, log, logUsingLastSection, getFlagsmith };
@@ -15,6 +16,27 @@ export type Rule = {
   operator: string;
   value: string | number | boolean;
   ors?: Rule[];
+};
+
+const SEGMENT_OPERATOR_LABELS: Record<string, string> = {
+  EQUAL: 'Exactly Matches (=)',
+  NOT_EQUAL: 'Does not match (!=)',
+  PERCENTAGE_SPLIT: '% Split',
+  GREATER_THAN: '>',
+  GREATER_THAN_INCLUSIVE: '>=',
+  LESS_THAN: '<',
+  LESS_THAN_INCLUSIVE: '<=',
+  'GREATER_THAN:semver': 'SemVer >',
+  'GREATER_THAN_INCLUSIVE:semver': 'SemVer >=',
+  'LESS_THAN:semver': 'SemVer <',
+  'LESS_THAN_INCLUSIVE:semver': 'SemVer <=',
+  MODULO: 'Modulo',
+  CONTAINS: 'Contains',
+  NOT_CONTAINS: 'Does not contain',
+  REGEX: 'Matches regex',
+  IS_SET: 'Is set',
+  IS_NOT_SET: 'Is not set',
+  IN: 'In',
 };
 
 // Page-based helper functions
@@ -79,7 +101,7 @@ export class E2EHelpers {
       await element.waitFor({ state: 'visible', timeout: SHORT_TIMEOUT });
       return;
     } catch {
-      const overflowButton = this.page.locator(byId('overflow-nav-button')).first();
+      const overflowButton = this.page.getByRole('button', { name: /^More (project|organisation|environment) pages$/ }).filter({ visible: true }).first();
       if (await overflowButton.isVisible()) {
         await overflowButton.click();
       }
@@ -191,10 +213,25 @@ export class E2EHelpers {
     await this.waitForPageFullyLoaded();
   }
 
+  // Reuses the session saved in global setup when there is one, so most
+  // logins skip the form. Login itself is covered by login-test.
   async login(
     email: string = process.env.E2E_USER || '',
     password: string = process.env.E2E_PASS || '',
   ) {
+    const session = readSession(email, password);
+    if (!session) {
+      await this.loginWithForm(email, password);
+      return;
+    }
+    const context = this.page.context();
+    await context.clearCookies();
+    await context.addCookies(session.cookies);
+    await this.page.goto('/login', { waitUntil: 'domcontentloaded' });
+    await this.waitForLoggedIn();
+  }
+
+  async loginWithForm(email: string, password: string) {
     for (let i = 0; i < 3; i++) {
       if (this.page.url().includes('/login')) break;
       try {
@@ -209,6 +246,10 @@ export class E2EHelpers {
     await this.setText('[name="email"]', email);
     await this.setText('[name="password"]', password);
     await this.click('#login-btn');
+    await this.waitForLoggedIn();
+  }
+
+  private async waitForLoggedIn() {
     // Wait for navigation to complete - either to an organization or create page
     await this.page.waitForURL((url) => {
       return url.pathname.includes('/organisation/') || url.pathname.includes('/create');
@@ -490,12 +531,30 @@ export class E2EHelpers {
     await this.closeModal();
   }
 
+  // Wait for the save before moving on, as a reload would cancel it
+  async saveUserFeature() {
+    const saved = this.page.waitForResponse(
+      (response) => response.request().method() !== 'GET' && /featurestates\//.test(response.url()),
+    );
+    await this.click('#update-feature-btn');
+    await saved;
+  }
+
+  // Reload until the expected value shows, as the identity's values can lag the change
+  async reloadUntilUserFeatureValue(name: string, expectedValue: string) {
+    await expect(async () => {
+      await this.page.reload();
+      await this.waitForPageFullyLoaded();
+      await this.assertUserFeatureValue(name, expectedValue, SHORT_TIMEOUT);
+    }).toPass({ timeout: LONG_TIMEOUT * 2 });
+  }
+
   // Assert user feature value
-  async assertUserFeatureValue(name: string, expectedValue: string) {
+  async assertUserFeatureValue(name: string, expectedValue: string, timeout = LONG_TIMEOUT) {
     const featureRow = this.page.locator('[data-test^="user-feature-"]', { hasText: name }).first();
-    await featureRow.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
+    await featureRow.waitFor({ state: 'visible', timeout });
     const valueElement = featureRow.locator('[data-test^="user-feature-value-"]');
-    await expect(valueElement).toHaveText(expectedValue, { timeout: LONG_TIMEOUT });
+    await expect(valueElement).toHaveText(expectedValue, { timeout });
   }
 
   // Wait for user feature switch state
@@ -548,10 +607,23 @@ export class E2EHelpers {
 
   // Set segment rule
   async setSegmentRule(ruleIndex: number, orIndex: number, name: string, operator: string, value: string | number | boolean) {
-    await this.setText(byId(`rule-${ruleIndex}-property-${orIndex}`), name);
+    const ruleRow = this.page
+      .locator('.panel-rule-wrapper')
+      .nth(ruleIndex)
+      .locator('.rule__row')
+      .nth(orIndex);
+    const propertySelect = ruleRow.getByRole('combobox', { name: 'Trait / Context value' });
+    await propertySelect.click();
+    await propertySelect.fill(name);
+    await this.page.getByRole('option', { name, exact: true }).click();
     if (operator) {
-      await this.setText(byId(`rule-${ruleIndex}-operator-${orIndex}`), operator);
-      await this.page.waitForTimeout(200);
+      await ruleRow.getByRole('combobox', { name: 'Operator' }).click();
+      await this.page
+        .getByRole('option', {
+          name: SEGMENT_OPERATOR_LABELS[operator] || operator,
+          exact: true,
+        })
+        .click();
     }
     await this.waitForElementVisible(byId(`rule-${ruleIndex}-value-${orIndex}`));
     await this.setText(byId(`rule-${ruleIndex}-value-${orIndex}`), `${value}`);
@@ -588,14 +660,14 @@ export class E2EHelpers {
         const rule = rules[x];
         if (x > 0) {
           await this.click(byId('add-rule'));
-          await this.waitForElementVisible(byId(`rule-${x}-property-0`));
+          await this.waitForSegmentRule(x, 0);
         }
         await this.setSegmentRule(x, 0, rule.name, rule.operator, rule.value);
         if (rule.ors) {
           for (let orIndex = 0; orIndex < rule.ors.length; orIndex++) {
             const or = rule.ors[orIndex];
             await this.click(byId(`rule-${x}-or`));
-            await this.waitForElementVisible(byId(`rule-${x}-property-${orIndex + 1}`));
+            await this.waitForSegmentRule(x, orIndex + 1);
             await this.setSegmentRule(x, orIndex + 1, or.name, or.operator, or.value);
           }
         }
@@ -607,20 +679,31 @@ export class E2EHelpers {
     await element.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
   }
 
-  // Open segment override dropdown and select a segment
-  private async openSegmentOverride(index: number, selectionIndex: number = 0) {
-    const dropdownSelector = byId(`select-segment-option-${selectionIndex}`);
-    const isDropdownVisible = await this.page.locator(dropdownSelector).isVisible().catch(() => false);
+  private async waitForSegmentRule(ruleIndex: number, orIndex: number) {
+    await this.page
+      .locator('.panel-rule-wrapper')
+      .nth(ruleIndex)
+      .locator('.rule__row')
+      .nth(orIndex)
+      .getByRole('combobox', { name: 'Trait / Context value' })
+      .waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
+  }
+
+  // By name: other tests share the project, so the option order varies
+  private async openSegmentOverride(index: number, segmentName: string) {
+    const dropdown = this.page.getByRole('combobox', { name: 'Segment' }).first();
+    const isDropdownVisible = await dropdown.isVisible().catch(() => false);
     if (!isDropdownVisible) {
-      await this.click(byId('segment_overrides'));
+      await this.openFeatureTab('Segment Overrides');
     }
-    await this.click(dropdownSelector);
+    await dropdown.click();
+    await this.page.getByRole('option').filter({ hasText: segmentName }).first().click();
     await this.waitForElementVisible(this.segmentOverrideValueField(index));
   }
 
   // Add segment override for boolean flags
-  async addSegmentOverride(index: number, value: boolean, selectionIndex: number = 0, mvs: MultiVariate[] = []) {
-    await this.openSegmentOverride(index, selectionIndex);
+  async addSegmentOverride(index: number, value: boolean, segmentName: string, mvs: MultiVariate[] = []) {
+    await this.openSegmentOverride(index, segmentName);
     if (mvs && mvs.length > 0) {
       for (const v of mvs) {
         const weightSelector = `.segment-overrides ${byId(`featureVariationWeight${v.value}`)}`;
@@ -635,31 +718,16 @@ export class E2EHelpers {
     }
   }
 
-  // Add a remote config override for a segment picked by name, so other
-  // segments in a shared project can't shift the selection
-  async addSegmentOverrideConfigForSegment(segmentName: string, value: string) {
-    await this.click(byId('segment_overrides'));
-    // E2E builds render the select's options as plain links
-    await this.page
-      .locator('[data-test^="select-segment-option-"]')
-      .filter({ hasText: segmentName })
-      .first()
-      .click();
-    await this.waitForElementVisible(this.segmentOverrideValueField(0));
-    await this.setText(this.segmentOverrideValueField(0), value);
-    await this.click(byId('segment-override-toggle-0'));
-  }
-
   // Add segment override for remote configs
-  async addSegmentOverrideConfig(index: number, value: string | number | boolean, selectionIndex: number = 0) {
-    await this.openSegmentOverride(index, selectionIndex);
+  async addSegmentOverrideConfig(index: number, value: string | number | boolean, segmentName: string) {
+    await this.openSegmentOverride(index, segmentName);
     await this.setText(this.segmentOverrideValueField(index), `${value}`);
     await this.click(byId(`segment-override-toggle-${index}`));
   }
 
   // Set segment override index (for reordering)
   async setSegmentOverrideIndex(index: number, newIndex: number) {
-    await this.click(byId('segment_overrides'));
+    await this.openFeatureTab('Segment Overrides');
     await this.setText(byId(`sort-${index}`), `${newIndex}`);
   }
 
@@ -736,7 +804,26 @@ export class E2EHelpers {
     await nameInput.click();
     await nameInput.fill(name);
     await this.click('#create-env-btn');
-    await this.waitForElementVisible(byId(`switch-environment-${name.toLowerCase()}-active`));
+    await this.waitForEnvironmentSelect();
+  }
+
+  private environmentSelect() {
+    return this.page.getByRole('combobox', { name: 'Environment' });
+  }
+
+  async waitForEnvironmentSelect() {
+    await this.environmentSelect().waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
+  }
+
+  async waitForSelectedEnvironment(name: string) {
+    await expect(this.environmentSelect().locator('xpath=../..')).toContainText(name, {
+      timeout: LONG_TIMEOUT,
+    });
+  }
+
+  async selectEnvironment(name: string) {
+    await this.environmentSelect().click();
+    await this.page.getByRole('option', { name, exact: true }).click();
   }
 
   // Create a project of the test's own, so environments it changes can't
@@ -809,15 +896,23 @@ export class E2EHelpers {
     throw new Error(`Try-it failed after ${maxRetries} attempts: ${key}.${field} never became ${expected}`);
   }
 
+  async openFeatureTab(name: string) {
+    const label = new RegExp(`^${name}`);
+    // A tab is a button; in the "More tabs" menu it is an option
+    const tab = this.page
+      .getByRole('button', { name: label })
+      .or(this.page.getByRole('menuitemradio', { name: label }))
+      .filter({ visible: true });
+    if (!(await tab.count())) {
+      await this.page.getByRole('button', { exact: true, name: 'More tabs' }).click();
+    }
+    await tab.first().click();
+  }
+
   // Go to feature versions
   async goToFeatureVersions(featureName: string) {
     await this.gotoFeature(featureName);
-    if (await this.isElementExists('change-history')) {
-      await this.click(byId('change-history'));
-    } else {
-      await this.click(byId('tabs-overflow-button'));
-      await this.click(byId('change-history'));
-    }
+    await this.openFeatureTab('History');
   }
 
   // Compare version
@@ -832,10 +927,9 @@ export class E2EHelpers {
   ) {
     await this.goToFeatureVersions(featureName);
     await this.click(byId(`history-item-${versionIndex}-compare`));
-    if (compareOption === 'LIVE') {
-      await this.click(byId(`history-item-${versionIndex}-compare-live`));
-    } else if (compareOption === 'PREVIOUS') {
-      await this.click(byId(`history-item-${versionIndex}-compare-previous`));
+    if (compareOption) {
+      const name = compareOption === 'LIVE' ? 'Live Version' : 'Previous Version';
+      await this.page.getByRole('button', { exact: true, name }).filter({ visible: true }).click();
     }
 
     // Wait for comparison modal to fully load data
@@ -1009,7 +1103,8 @@ export class E2EHelpers {
     const level = permissionsMap[permission] || entityLevel;
     await this.click(byId(`${level}-permissions-tab`));
     if (parentName) {
-      await this.clickByText(parentName, 'a');
+      await this.page.getByRole('dialog').getByRole('combobox', { name: 'Project' }).click();
+      await this.page.getByRole('option', { name: parentName, exact: true }).click();
     }
     if (entityName) {
       await this.click(byId(`permissions-${entityName.toLowerCase()}`));

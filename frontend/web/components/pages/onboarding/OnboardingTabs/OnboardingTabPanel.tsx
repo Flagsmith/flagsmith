@@ -8,26 +8,24 @@ export type OnboardingTabPanelProps = {
   children: ReactNode
 }
 
-// Panel half of the tab pattern. Rendered only when active and wired back to
-// its tab by id (role/aria-labelledby) so the relationship is announced. It is
-// deliberately NOT focusable (no tabIndex): the panel holds focusable controls
-// (SDK chips, Copy buttons), so per the WAI-ARIA tabs pattern Tab moves to the
-// first control rather than the panel container.
+// Hidden rather than removed, so choices made in it survive a tab switch.
+// No tabIndex: Tab moves straight to the first control inside.
 const OnboardingTabPanel: FC<OnboardingTabPanelProps> = ({
   active,
   children,
   className,
   tabId,
-}) =>
-  active ? (
-    <div
-      id={`${tabId}-panel`}
-      role='tabpanel'
-      aria-labelledby={tabId}
-      className={className}
-    >
-      {children}
-    </div>
-  ) : null
+}) => (
+  <div
+    id={`${tabId}-panel`}
+    role='tabpanel'
+    aria-labelledby={tabId}
+    // Display utilities such as d-flex would override hidden
+    className={active ? className : undefined}
+    hidden={!active}
+  >
+    {children}
+  </div>
+)
 
 export default OnboardingTabPanel

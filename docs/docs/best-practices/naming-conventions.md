@@ -123,6 +123,7 @@ The regex validation in Flagsmith:
 - Automatically anchors patterns with `^` at the start and `$` at the end
 - Uses standard JavaScript regex syntax
 - Applies only to new flags (existing flags are not affected)
+- Flag names cannot contain whitespace, and must be lower case unless **Case sensitive features** is enabled
 
 ## Tag naming conventions
 

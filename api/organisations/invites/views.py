@@ -1,5 +1,6 @@
 from typing import Any
 
+import structlog
 from django.conf import settings
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
@@ -33,20 +34,41 @@ from organisations.serializers import (
 )
 from organisations.subscriptions.exceptions import (
     SubscriptionDoesNotSupportSeatUpgrade,
+    UpgradeSeatsError,
+    UpgradeSeatsPaymentFailure,
 )
 from users.exceptions import InvalidInviteError
+
+logger = structlog.get_logger("invites")
+
+SEAT_ERROR_REASONS = {
+    SubscriptionDoesNotSupportSeatUpgrade: "seat_limit_reached",
+    UpgradeSeatsPaymentFailure: "seat_payment_failed",
+    UpgradeSeatsError: "seat_upgrade_failed",
+}
 
 
 @api_view(["POST"])
 def join_organisation_from_email(request, hash):  # type: ignore[no-untyped-def]
     invite = get_object_or_404(Invite, hash=hash)
+    log = logger.bind(
+        organisation__id=invite.organisation_id,
+        invite__id=invite.id,
+        invite__type="email",
+        amplitude__user_id=str(request.user.uuid),
+    )
     try:
         request.user.join_organisation_from_invite_email(invite)
 
     except InvalidInviteError as e:
+        log.info("invite.accept_failed", reason="email_mismatch")
         error_data = {"detail": str(e)}
         return Response(data=error_data, status=status.HTTP_400_BAD_REQUEST)
+    except tuple(SEAT_ERROR_REASONS) as e:
+        log.info("invite.accept_failed", reason=SEAT_ERROR_REASONS[type(e)])
+        raise
 
+    log.info("invite.accepted", invite__role=str(invite.role))
     return Response(
         OrganisationSerializerFull(
             invite.organisation, context={"request": request}
@@ -61,12 +83,24 @@ def join_organisation_from_link(request, hash):  # type: ignore[no-untyped-def]
         raise PermissionDenied("Invite links are disabled.")
 
     invite = get_object_or_404(InviteLink, hash=hash)
+    log = logger.bind(
+        organisation__id=invite.organisation_id,
+        invite__id=invite.id,
+        invite__type="link",
+        amplitude__user_id=str(request.user.uuid),
+    )
 
     if invite.is_expired:
+        log.info("invite.accept_failed", reason="expired")
         raise InviteExpiredError()
 
-    request.user.join_organisation_from_invite_link(invite)
+    try:
+        request.user.join_organisation_from_invite_link(invite)
+    except tuple(SEAT_ERROR_REASONS) as e:
+        log.info("invite.accept_failed", reason=SEAT_ERROR_REASONS[type(e)])
+        raise
 
+    log.info("invite.accepted", invite__role=str(invite.role))
     return Response(
         OrganisationSerializerFull(
             invite.organisation, context={"request": request}

@@ -163,11 +163,8 @@ const EnvironmentAside: FC<HomeAsideType> = ({ environmentId, projectId }) => {
                         <div className='full-width'>
                           {!!environment && (
                             <EnvironmentSelect
-                              dataTest={({ label }) =>
-                                `switch-environment-${label.toLowerCase()}`
-                              }
+                              aria-label='Environment'
                               id='environment-select'
-                              data-test={`switch-environment-${environment.name.toLowerCase()}-active`}
                               styles={{
                                 container: (base: any) => ({
                                   ...base,
@@ -242,7 +239,8 @@ const EnvironmentAside: FC<HomeAsideType> = ({ environmentId, projectId }) => {
                           {E2E && createEnvironmentButton}
                         </div>
                         <OverflowNav
-                          icon={menu}
+                          label='More environment pages'
+                          icon={<IonIcon icon={menu} />}
                           force
                           containerClassName='d-block d-md-none'
                         >

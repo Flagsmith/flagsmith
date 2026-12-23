@@ -78,6 +78,10 @@ export const getMetricAggregationLabel = (
   MEASUREMENT_OPTIONS.find((option) => option.value === aggregation)?.title ??
   aggregation
 
+export const getMetricDirectionLabel = (direction: MetricDirection): string =>
+  DIRECTION_OPTIONS.find((option) => option.value === direction)?.label ??
+  direction
+
 export const getMetricSubline = (metric: Metric): string =>
   `${getMetricAggregationLabel(metric.aggregation)} · ${
     metric.definition.event

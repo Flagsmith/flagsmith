@@ -1,12 +1,14 @@
 from dataclasses import asdict
-from datetime import datetime
+from datetime import date, datetime
 from datetime import timezone as dt_timezone
 
 import pytest
+from django.db import IntegrityError
 from django.db import connection as django_db_connection
 from django.utils import timezone
 from pytest_mock import MockerFixture
 
+from environments.models import Environment
 from experimentation.dataclasses import (
     ExposuresSummary,
     ExposuresTimeseries,
@@ -16,6 +18,7 @@ from experimentation.dataclasses import (
 )
 from experimentation.models import (
     Experiment,
+    ExperimentationUsageDaily,
     ExperimentExposures,
     ExperimentResults,
     WarehouseConnection,
@@ -312,3 +315,21 @@ def test_warehouse_connection_credentials__saved__ciphertext_in_db_and_roundtrip
     assert "hunter2" not in raw
     clickhouse_connection.refresh_from_db()
     assert clickhouse_connection.credentials == {"password": "hunter2"}
+
+
+def test_experimentation_usage_daily__day_already_recorded__raises_integrity_error(
+    environment: Environment,
+) -> None:
+    # Given a usage row for the day
+    usage_row = {
+        "day": date(2026, 6, 2),
+        "organisation_id": environment.project.organisation_id,
+        "environment": environment,
+        "mtu_day": 3,
+        "mtu_month_to_date": 3,
+    }
+    ExperimentationUsageDaily.objects.create(**usage_row)
+
+    # When / Then
+    with pytest.raises(IntegrityError):
+        ExperimentationUsageDaily.objects.create(**usage_row)

@@ -55,28 +55,6 @@ const FeatureTags: FC<FeatureTagsType> = ({ editFeature, projectFlag }) => {
         count={projectFlag.num_identity_overrides}
         showPlusIndicator={showPlusIndicator}
       />
-      <CodeReferencesTag
-        counts={projectFlag.code_references_counts}
-        onClick={(e) => {
-          e.stopPropagation()
-          editFeature(Constants.featurePanelTabs.USAGE)
-        }}
-      />
-      {projectFlag.is_server_key_only && (
-        <Tooltip
-          title={
-            <span
-              className='chip me-2 chip--xs bg-primary text-white'
-              style={{ border: 'none' }}
-            >
-              <span>{'Server-side only'}</span>
-            </span>
-          }
-          place='top'
-        >
-          {'Prevent this feature from being accessed with client-side SDKs.'}
-        </Tooltip>
-      )}
       <TagValues
         projectId={`${projectFlag.project}`}
         value={projectFlag.tags}
@@ -86,6 +64,28 @@ const FeatureTags: FC<FeatureTagsType> = ({ editFeature, projectFlag }) => {
           }
         }}
       >
+        <CodeReferencesTag
+          counts={projectFlag.code_references_counts}
+          onClick={(e) => {
+            e.stopPropagation()
+            editFeature(Constants.featurePanelTabs.USAGE)
+          }}
+        />
+        {projectFlag.is_server_key_only && (
+          <Tooltip
+            title={
+              <span
+                className='chip me-2 chip--xs bg-primary text-white'
+                style={{ border: 'none' }}
+              >
+                <span>{'Server-side only'}</span>
+              </span>
+            }
+            place='top'
+          >
+            {'Prevent this feature from being accessed with client-side SDKs.'}
+          </Tooltip>
+        )}
         {projectFlag.is_archived && (
           <Tag className='chip--xs' tag={Constants.archivedTag} />
         )}

@@ -1,5 +1,5 @@
 from dataclasses import asdict, replace
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Callable
 from unittest.mock import MagicMock
 
@@ -8,6 +8,7 @@ from django.db import IntegrityError, connection
 from django.db.models import Q
 from django.test.utils import CaptureQueriesContext
 from flag_engine.segments.constants import EQUAL, PERCENTAGE_SPLIT
+from freezegun import freeze_time
 from prometheus_client import REGISTRY
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
@@ -31,10 +32,15 @@ from experimentation.dataclasses import (
     ConversionBucket,
     ConversionsTimeseries,
     ConversionsTimeseriesPoint,
+    DailyExposedIdentifiers,
     ExposureBucket,
     ExposuresSummary,
     ExposuresTimeseries,
     ExposuresTimeseriesPoint,
+    MetricEventDay,
+    MetricEventSDK,
+    MetricEventStats,
+    MetricEventTotals,
     MetricSpec,
     ResultsAggregates,
     RolloutDecisionSpec,
@@ -45,6 +51,7 @@ from experimentation.dataclasses import (
 from experimentation.models import (
     ExpectedDirection,
     Experiment,
+    ExperimentationUsageDaily,
     ExperimentMetric,
     ExperimentStatus,
     Metric,
@@ -327,20 +334,109 @@ def test_get_warehouse_event_names__connection_details_changed__cache_keyed_by_c
     assert get_client.return_value.query.call_count == expected_query_count
 
 
-def test_get_warehouse_event_names__unsupported_type__raises(
-    environment: Environment,
+METRIC_STATS_WINDOW_START = datetime(2026, 1, 1, tzinfo=timezone.utc)
+METRIC_STATS_WINDOW_END = datetime(2026, 1, 3, tzinfo=timezone.utc)
+METRIC_STATS_ROWS = [
+    [(2, 1, 1, datetime(2026, 1, 2, 9, tzinfo=timezone.utc))],
+    [(datetime(2026, 1, 2, tzinfo=timezone.utc), 2, 1, 1, 7.5, 2)],
+    [("js", "10.1.0", 2), ("", "", 1)],
+]
+METRIC_STATS = MetricEventStats(
+    as_of=datetime(2026, 1, 2, 10, tzinfo=timezone.utc),
+    totals=MetricEventTotals(
+        events=2,
+        identified_events=1,
+        unique_identities=1,
+        last_event_at=datetime(2026, 1, 2, 9, tzinfo=timezone.utc),
+    ),
+    daily=[
+        MetricEventDay(date(2026, 1, 1), 0, 0, 0, 0.0, None),
+        MetricEventDay(date(2026, 1, 2), 2, 1, 1, 7.5, 3.75),
+    ],
+    sdks=[MetricEventSDK("js", "10.1.0", 2), MetricEventSDK(None, None, 1)],
+)
+
+
+@freeze_time("2026-01-02T10:00:00Z")
+@pytest.mark.parametrize(
+    "query_error, expected",
+    [(None, METRIC_STATS), (Exception("connection refused"), None)],
+    ids=["reachable", "unreachable"],
+)
+def test_get_metric_event_stats__clickhouse_reachable_or_not__returns_stats_or_none(
+    clickhouse_connection: WarehouseConnection,
+    metric: Metric,
+    reset_cache: None,
+    query_error: Exception | None,
+    expected: MetricEventStats | None,
+    mocker: MockerFixture,
 ) -> None:
     # Given
-    connection = WarehouseConnection(
-        environment=environment,
-        warehouse_type=WarehouseType.SNOWFLAKE,
-        name="Snowflake",
-        config={"account_identifier": "acme"},
+    get_client = mocker.patch(
+        "experimentation.warehouses.clickhouse.clickhouse_connect.get_client",
+    )
+    get_client.return_value.query.side_effect = query_error or [
+        mocker.Mock(result_rows=rows, column_names=[]) for rows in METRIC_STATS_ROWS
+    ]
+
+    # When
+    result = services.get_metric_event_stats(
+        clickhouse_connection,
+        metric,
+        environment_key="test-env-key",
+        window_start=METRIC_STATS_WINDOW_START,
+        window_end=METRIC_STATS_WINDOW_END,
     )
 
-    # When / Then
-    with pytest.raises(UnsupportedWarehouseOperation):
-        services.get_warehouse_event_names(connection, "test-env-key")
+    # Then
+    assert result == expected
+    get_client.return_value.close.assert_called_once_with()
+
+
+@freeze_time("2026-01-02T10:00:00Z")
+@pytest.mark.parametrize(
+    "clickhouse_url, execute_error, expected, expected_execute_count",
+    [
+        ("", None, None, 0),
+        ("clickhouse://ch.example.com/db", Exception("connection refused"), None, 1),
+        ("clickhouse://ch.example.com/db", None, METRIC_STATS, 3),
+    ],
+    ids=["unconfigured", "unreachable", "reachable"],
+)
+def test_get_metric_event_stats__flagsmith_connection__reads_managed_warehouse(
+    warehouse_connection: WarehouseConnection,
+    metric: Metric,
+    settings: SettingsWrapper,
+    reset_cache: None,
+    clickhouse_url: str,
+    execute_error: Exception | None,
+    expected: MetricEventStats | None,
+    expected_execute_count: int,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    settings.EXPERIMENTATION_CLICKHOUSE_URL = clickhouse_url
+    mock_client = mocker.Mock()
+    mock_client.execute.side_effect = execute_error or [
+        (rows, []) for rows in METRIC_STATS_ROWS
+    ]
+    mocker.patch(
+        "experimentation.warehouses.flagsmith._get_clickhouse_client",
+        return_value=mock_client,
+    )
+
+    # When
+    result = services.get_metric_event_stats(
+        warehouse_connection,
+        metric,
+        environment_key="env-key-123",
+        window_start=METRIC_STATS_WINDOW_START,
+        window_end=METRIC_STATS_WINDOW_END,
+    )
+
+    # Then
+    assert result == expected
+    assert mock_client.execute.call_count == expected_execute_count
 
 
 def test_get_exposure_buckets__day_granularity__queries_and_maps_rows(
@@ -2800,6 +2896,23 @@ def test_annotate_warehouse_event_stats__clickhouse_connection__queries_customer
     assert getattr(fresh_connection, "event_stats", None) == expected_stats
 
 
+def test_annotate_warehouse_event_stats__stats_unsupported__leaves_stats_unset(
+    clickhouse_connection: WarehouseConnection,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    get_warehouse = mocker.patch("experimentation.services.get_warehouse")
+    get_warehouse.return_value.get_event_stats.side_effect = (
+        UnsupportedWarehouseOperation()
+    )
+
+    # When
+    annotate_warehouse_event_stats(clickhouse_connection, "test-env-key")
+
+    # Then
+    assert clickhouse_connection.event_stats is None
+
+
 @pytest.mark.parametrize(
     "flag_value, expected",
     [
@@ -3775,6 +3888,7 @@ def test_transition_experiment_status__complete__serves_decision_and_removes_rol
     rollout_spec: RolloutSpecFactory,
     log: StructuredLogCapture,
     request: pytest.FixtureRequest,
+    mocker: MockerFixture,
     django_capture_on_commit_callbacks,
 ) -> None:
     # Given
@@ -3786,6 +3900,10 @@ def test_transition_experiment_status__complete__serves_decision_and_removes_rol
         status=ExperimentStatus.RUNNING,
     )
     rollout_segment_id = experiment.rollout_segment_id
+    compute_results = mocker.patch("experimentation.tasks.compute_experiment_results")
+    compute_exposures = mocker.patch(
+        "experimentation.tasks.compute_experiment_exposures"
+    )
     update_flag(
         environment=environment,
         feature=multivariate_feature,
@@ -3847,6 +3965,12 @@ def test_transition_experiment_status__complete__serves_decision_and_removes_rol
             "variant__id": variant_id,
         }
     ]
+    compute_results.delay.assert_called_once_with(
+        kwargs={"experiment_id": experiment.id}
+    )
+    compute_exposures.delay.assert_called_once_with(
+        kwargs={"experiment_id": experiment.id}
+    )
 
 
 def test_transition_experiment_status__complete_without_rollout_decision__raises(
@@ -4170,3 +4294,157 @@ def test_annotate_warehouse_delivery_statuses__connection_not_delivered_by_servi
     # Then
     assert warehouse_connection.status == WarehouseConnectionStatus.CONNECTED
     assert warehouse_connection.status_detail is None
+
+
+JUNE_START = datetime(2026, 6, 1, tzinfo=timezone.utc)
+JULY_START = datetime(2026, 7, 1, tzinfo=timezone.utc)
+
+
+def _usage_rows() -> set[tuple[object, ...]]:
+    return set(
+        ExperimentationUsageDaily.objects.values_list(
+            "day",
+            "organisation_id",
+            "environment_id",
+            "mtu_day",
+            "mtu_month_to_date",
+        )
+    )
+
+
+def test_record_usage_for_month__exposures_in_environments__writes_environment_rows(
+    environment: Environment,
+    organisation_two_project_one_environment_one: Environment,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+) -> None:
+    # Given the warehouse saw June exposures in environments of two organisations
+    other_environment = organisation_two_project_one_environment_one
+    read = mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 3, 3),
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 3), 2, 4),
+            DailyExposedIdentifiers(other_environment.api_key, date(2026, 6, 3), 1, 1),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then the whole UTC month is read
+    read.assert_called_once_with(window_start=JUNE_START, window_end=JULY_START)
+    # And each environment's days are written under its organisation
+    organisation_id = environment.project.organisation_id
+    other_organisation_id = other_environment.project.organisation_id
+    assert _usage_rows() == {
+        (date(2026, 6, 2), organisation_id, environment.id, 3, 3),
+        (date(2026, 6, 3), organisation_id, environment.id, 2, 4),
+        (date(2026, 6, 3), other_organisation_id, other_environment.id, 1, 1),
+    }
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "usage.recorded",
+            "month": "2026-06-01",
+            "rows__count": 3,
+        }
+    ]
+
+
+def test_record_usage_for_month__environment_deleted__keeps_its_rows(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given an environment deleted after its exposures were seen
+    environment.delete()
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    assert _usage_rows() == {
+        (
+            date(2026, 6, 2),
+            environment.project.organisation_id,
+            environment.id,
+            3,
+            3,
+        ),
+    }
+
+
+def test_record_usage_for_month__key_matches_no_environment__skips_key(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given exposures under a key no environment has, e.g. a mistyped SDK key
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers("no-such-key", date(2026, 6, 2), 5, 5),
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 2), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    assert _usage_rows() == {
+        (
+            date(2026, 6, 2),
+            environment.project.organisation_id,
+            environment.id,
+            3,
+            3,
+        ),
+    }
+
+
+def test_record_usage_for_month__month_recorded_before__replaces_only_its_rows(
+    environment: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given June rows from an earlier recording, including a day that is now
+    # empty, and rows from the months either side
+    organisation_id = environment.project.organisation_id
+    for day, identifiers in [
+        (date(2026, 5, 31), 7),
+        (date(2026, 6, 1), 9),
+        (date(2026, 6, 30), 9),
+        (date(2026, 7, 1), 8),
+    ]:
+        ExperimentationUsageDaily.objects.create(
+            day=day,
+            organisation_id=organisation_id,
+            environment=environment,
+            mtu_day=identifiers,
+            mtu_month_to_date=identifiers,
+        )
+    mocker.patch.object(
+        flagsmith,
+        "get_daily_exposed_identifiers",
+        return_value=[
+            DailyExposedIdentifiers(environment.api_key, date(2026, 6, 1), 3, 3),
+        ],
+    )
+
+    # When
+    services.record_usage_for_month(date(2026, 6, 1))
+
+    # Then
+    assert _usage_rows() == {
+        (date(2026, 5, 31), organisation_id, environment.id, 7, 7),
+        (date(2026, 6, 1), organisation_id, environment.id, 3, 3),
+        (date(2026, 7, 1), organisation_id, environment.id, 8, 8),
+    }

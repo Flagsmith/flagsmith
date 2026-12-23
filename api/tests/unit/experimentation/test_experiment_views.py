@@ -5,7 +5,7 @@ from datetime import timezone as dt_timezone
 from typing import TYPE_CHECKING, Protocol
 
 import pytest
-from django.db import IntegrityError
+from django.db import IntegrityError, connection
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
@@ -569,6 +569,23 @@ def test_patch__change_feature__returns_400(
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
 
+def test_openapi_schema__update_experiment__exposed_to_mcp_as_patch(
+    api_client: APIClient,
+) -> None:
+    # Given
+    path = "/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/"
+
+    # When
+    response = api_client.get("/api/v1/swagger.json", HTTP_ACCEPT="application/json")
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    operations = response.json()["paths"][path]
+    assert operations["patch"]["operationId"] == "update_experiment"
+    assert operations["patch"]["tags"] == ["mcp"]
+    assert "mcp" not in operations["put"]["tags"]
+
+
 @pytest.mark.parametrize(
     "from_status, action_name, expected_status_code",
     [
@@ -618,6 +635,24 @@ def test_action__start__sets_started_at(
     # Then
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["started_at"] is not None
+
+
+def test_action__start_database_without_locking_limit__returns_200(
+    admin_client_new: APIClient,
+    environment: Environment,
+    experiment: Experiment,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    mocker.patch.object(
+        connection.features, "supports_select_for_update_with_limit", False
+    )
+
+    # When
+    response = admin_client_new.post(_action_url(environment, experiment, "start"))
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
 
 
 def test_action__start__enables_disabled_rollout(

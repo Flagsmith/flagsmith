@@ -1,0 +1,60 @@
+.ds-bottom-sheet__overlay {
+  // Same layer as .ds-popover: above every modal, so it works inside one.
+  z-index: 200000000001;
+  display: flex;
+  align-items: flex-end;
+  background: oklch(from var(--slate-1000) l c h / 0.5);
+  animation: ds-bottom-sheet-fade var(--duration-normal) var(--easing-entrance);
+}
+
+.ds-bottom-sheet {
+  width: 100%;
+  max-height: 80vh;
+  max-height: 80dvh;
+  display: flex;
+  flex-direction: column;
+  // 4px less on each side than the content sits, as the body adds it
+  padding: 8px 8px calc(12px + env(safe-area-inset-bottom));
+  background: var(--color-surface-default);
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  box-shadow: var(--shadow-lg);
+  animation: ds-bottom-sheet-in var(--duration-slow) var(--easing-entrance);
+
+  &__header {
+    flex-shrink: 0;
+    padding: 0 4px 4px 16px;
+  }
+
+  // A child with min-height: 0 shrinks to fit, so it can keep parts of
+  // itself in view, as in .ds-popover
+  &__body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    // Room for focus rings, which the scrolling would clip
+    padding: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-bottom-sheet__overlay {
+    animation: none;
+  }
+}
+
+@keyframes ds-bottom-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes ds-bottom-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}

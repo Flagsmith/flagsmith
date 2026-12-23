@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 
 from typing_extensions import TypedDict
@@ -27,6 +28,8 @@ class MetricExperimentResult(TypedDict):
     id: int
     name: str
     status: str
+    feature_name: str
+    started_at: datetime | None
 
 
 class SnowflakeConfig(TypedDict):
@@ -40,12 +43,16 @@ class SnowflakeConfig(TypedDict):
 
 SNOWFLAKE_DEFAULTS: SnowflakeConfig = {
     "account_identifier": "",
-    "warehouse": "COMPUTE_WH",
+    "warehouse": "FLAGSMITH_WH",
     "database": "FLAGSMITH",
-    "schema": "ANALYTICS",
-    "role": "FLAGSMITH_LOADER",
+    "schema": "FLAGSMITH_EXP",
+    "role": "FLAGSMITH_ROLE",
     "user": "FLAGSMITH_SERVICE",
 }
+
+
+class SnowflakeCredentials(TypedDict):
+    private_key: str
 
 
 class ClickHouseConfig(TypedDict):

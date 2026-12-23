@@ -10,11 +10,18 @@ export const useCopyFeedback = (duration = 1500) => {
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  const copy = (text: string) => {
-    Utils.copyToClipboard(text)
+  // Resolves true only once the clipboard write succeeded; a failure is
+  // already toasted by copyToClipboard.
+  const copy = async (text: string): Promise<boolean> => {
+    try {
+      await Utils.copyToClipboard(text)
+    } catch {
+      return false
+    }
     setCopied(true)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setCopied(false), duration)
+    return true
   }
 
   return { copied, copy }

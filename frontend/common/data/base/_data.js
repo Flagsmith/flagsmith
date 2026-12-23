@@ -1,4 +1,5 @@
 import Project from 'common/project'
+import { getAmplitudeBaggage } from 'common/utils/amplitudeBaggage'
 const getQueryString = (params) => {
   const esc = encodeURIComponent
   return Object.keys(params)
@@ -30,12 +31,14 @@ export default {
       options.headers.AUTHORIZATION = `Token ${this.token}`
     }
 
-    let url = _url
-    const parts = _url.split(/(https?:\/\/)?(.*?:.*?)@/)
-    if (parts.length === 4) {
-      url = (parts[1] || 'http://') + parts[parts.length - 1]
-      options.headers.AUTHORIZATION = `Basic ${btoa(parts[parts.length - 2])}`
+    if (!isExternal) {
+      const baggage = getAmplitudeBaggage()
+      if (baggage) {
+        options.headers.baggage = baggage
+      }
     }
+
+    let url = _url
 
     if (data) {
       if (method === 'get') {

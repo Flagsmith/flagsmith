@@ -3,9 +3,14 @@ import {
   useGetFeatureStatesQuery,
   useUpdateFeatureStateMutation,
 } from 'common/services/useFeatureState'
+import { useCreateAndSetFeatureVersionMutation } from 'common/services/useFeatureVersion'
 import { useGetTagsQuery } from 'common/services/useTag'
 import { Environment, Tag } from 'common/types/responses'
+import Utils from 'common/utils/utils'
 import { useFeatureRowState } from 'components/pages/features/hooks/useFeatureRowState'
+
+// skipped: nothing was sent (a toggle is already saving, or the flag hasn't loaded).
+export type OnboardingToggleResult = 'toggled' | 'failed' | 'skipped'
 
 // Resolves the demo flag (by name, since bootstrap returns the name) and its
 // Dev feature state, exposing a persisted toggle and the flag's tags.
@@ -35,27 +40,53 @@ export const useOnboardingFlag = (
   const state = states?.results?.[0]
 
   const [updateFeatureState] = useUpdateFeatureStateMutation()
+  const [createAndSetFeatureVersion, versionState] =
+    useCreateAndSetFeatureVersionMutation()
 
   // Optimistic (like the product row): displayEnabled flips instantly and
   // reverts on failure, instead of waiting on the update + refetch.
   const { displayEnabled, isLoading, revertToggle, startToggle } =
     useFeatureRowState(state?.enabled)
 
-  const toggle = async (enabled: boolean): Promise<boolean> => {
-    if (!environment || !state || !startToggle(enabled)) {
-      return false
+  const toggle = async (enabled: boolean): Promise<OnboardingToggleResult> => {
+    if (
+      !environment ||
+      !flag ||
+      !projectId ||
+      !state ||
+      !startToggle(enabled)
+    ) {
+      return 'skipped'
     }
     try {
-      await updateFeatureState({
-        body: { enabled },
-        environmentFlagId: state.id,
-        environmentId: environment.api_key,
-      }).unwrap()
-      return true
+      if (environment.use_v2_feature_versioning) {
+        await createAndSetFeatureVersion({
+          environmentApiKey: environment.api_key,
+          environmentId: environment.id,
+          featureId: flag.id,
+          featureStates: [
+            {
+              ...state,
+              enabled,
+              feature_state_value: Utils.featureStateToValue(
+                state.feature_state_value,
+              ),
+            },
+          ],
+          projectId,
+        }).unwrap()
+      } else {
+        await updateFeatureState({
+          body: { enabled },
+          environmentFlagId: state.id,
+          environmentId: environment.api_key,
+        }).unwrap()
+      }
+      return 'toggled'
     } catch {
       revertToggle()
       toast('Couldn’t update your flag. Please try again.', 'danger')
-      return false
+      return 'failed'
     }
   }
 
@@ -63,7 +94,7 @@ export const useOnboardingFlag = (
     enabled: !!displayEnabled,
     // The flag's id, so the next-step cards can deep-link to its config.
     flagId: flag?.id ?? null,
-    isToggling: isLoading,
+    isToggling: isLoading || versionState.isLoading,
     ready: !!state,
     tags,
     toggle,

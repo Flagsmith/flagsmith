@@ -30,8 +30,11 @@ const fetchJavaVersions = async () =>
         artifactId: 'flagsmith-java-client',
     });
 
+const githubOptions = () =>
+    process.env.GITHUB_TOKEN ? { headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } } : undefined;
+
 const fetchGitHubReleases = async (repo) => {
-    const data = await fetchJSON(`https://api.github.com/repos/${repo}/releases`);
+    const data = await fetchJSON(`https://api.github.com/repos/${repo}/releases`, githubOptions());
     return data.map((release) => (release.tag_name.startsWith('v') ? release.tag_name.slice(1) : release.tag_name));
 };
 
@@ -45,7 +48,10 @@ const fetchSwiftPMVersions = async () => fetchGitHubReleases('Flagsmith/flagsmit
 
 const fetchCocoapodsVersions = async () => {
     // retrieved from https://cocoapods.org/pods/FlagsmithClient
-    const data = await fetchJSON('https://api.github.com/repos/CocoaPods/Specs/contents/Specs/2/8/0/FlagsmithClient');
+    const data = await fetchJSON(
+        'https://api.github.com/repos/CocoaPods/Specs/contents/Specs/2/8/0/FlagsmithClient',
+        githubOptions(),
+    );
     return data.map((entry) => entry.name);
 };
 

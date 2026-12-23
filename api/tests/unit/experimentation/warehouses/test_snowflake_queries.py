@@ -12,6 +12,9 @@ from experimentation.warehouses.queries import (
     event_names_query,
     event_stats_query,
     exposure_buckets_query,
+    metric_event_daily_query,
+    metric_event_sdks_query,
+    metric_event_totals_query,
 )
 
 WINDOW_START = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -33,6 +36,34 @@ EVENT_STATS_SQL = (
     "SELECT count(*) AS total, count(DISTINCT event) AS unique_events, "
     "max(timestamp) AS last_event_at "
     "FROM events WHERE environment_key = %(environment_key)s"
+)
+
+METRIC_EVENT_WINDOW_SQL = (
+    "FROM events WHERE environment_key = %(environment_key)s "
+    "AND event = %(event)s AND timestamp >= %(window_start)s "
+    "AND timestamp < %(window_end)s"
+)
+METRIC_EVENT_COUNTS_SQL = (
+    "count(*) AS total, coalesce(count_if(identifier != ''), 0) AS identified, "
+    "count(DISTINCT CASE WHEN identifier != '' THEN identifier END) AS unique_identities"
+)
+NUMERIC_VALUE_SQL = (
+    "iff(regexp_like(value, '^[-+]?([0-9]{1,30}([.][0-9]{0,30})?|[.][0-9]{1,30})"
+    "([eE][-+]?[0-9]{1,2})?$'), try_to_double(value), NULL)"
+)
+METRIC_EVENT_TOTALS_SQL = (
+    f"SELECT {METRIC_EVENT_COUNTS_SQL}, max(timestamp) AS last_event_at "
+    f"{METRIC_EVENT_WINDOW_SQL}"
+)
+METRIC_EVENT_DAILY_SQL = (
+    f"SELECT date_trunc('day', timestamp) AS bucket, {METRIC_EVENT_COUNTS_SQL}, "
+    f"sum({NUMERIC_VALUE_SQL}) AS value_sum, count({NUMERIC_VALUE_SQL}) AS value_count "
+    f"{METRIC_EVENT_WINDOW_SQL} GROUP BY bucket ORDER BY bucket"
+)
+METRIC_EVENT_SDKS_SQL = (
+    f"SELECT sdk_language, sdk_version, count(*) AS total {METRIC_EVENT_WINDOW_SQL} "
+    "GROUP BY sdk_language, sdk_version "
+    "ORDER BY total DESC, sdk_language, sdk_version LIMIT %(limit)s"
 )
 
 EXPOSURES_CTE_SQL = """
@@ -84,11 +115,11 @@ RESULTS_SQL = (
 unit_values AS (
     SELECT
         e.variant AS variant,
-        iff(count_if(m.event = %(metric_0_event)s AND m.timestamp >= e.first_exposure) > 0, 1, 0) AS m0,
-        count_if(m.event = %(metric_1_event)s AND m.timestamp >= e.first_exposure) AS m1,
+        iff(coalesce(count_if(m.event = %(metric_0_event)s AND m.timestamp >= e.first_exposure), 0) > 0, 1, 0) AS m0,
+        coalesce(count_if(m.event = %(metric_1_event)s AND m.timestamp >= e.first_exposure), 0) AS m1,
         coalesce(sum(iff(m.event = %(metric_2_event)s AND m.timestamp >= e.first_exposure, iff(regexp_like(m.value, '^[-+]?([0-9]{1,30}([.][0-9]{0,30})?|[.][0-9]{1,30})([eE][-+]?[0-9]{1,2})?$'), try_to_double(m.value), 0), NULL)), 0) AS m2,
         coalesce(avg(iff(m.event = %(metric_3_event)s AND m.timestamp >= e.first_exposure, iff(regexp_like(m.value, '^[-+]?([0-9]{1,30}([.][0-9]{0,30})?|[.][0-9]{1,30})([eE][-+]?[0-9]{1,2})?$'), try_to_double(m.value), 0), NULL)), 0) AS m3,
-        iff(count_if(m.event = %(metric_4_event)s AND m.timestamp >= e.first_exposure) > 0, 1, 0) AS m4
+        iff(coalesce(count_if(m.event = %(metric_4_event)s AND m.timestamp >= e.first_exposure), 0) > 0, 1, 0) AS m4
     FROM exposures AS e
     LEFT JOIN events AS m
         ON m.identifier = e.identifier
@@ -150,6 +181,15 @@ CONVERSIONS_DAY_SQL = CONVERSIONS_HOUR_SQL.replace(
         (partial(event_names_query, SNOWFLAKE_DIALECT), EVENT_NAMES_SQL),
         (partial(event_stats_query, SNOWFLAKE_DIALECT), EVENT_STATS_SQL),
         (
+            partial(metric_event_totals_query, SNOWFLAKE_DIALECT),
+            METRIC_EVENT_TOTALS_SQL,
+        ),
+        (
+            partial(metric_event_daily_query, SNOWFLAKE_DIALECT),
+            METRIC_EVENT_DAILY_SQL,
+        ),
+        (partial(metric_event_sdks_query, SNOWFLAKE_DIALECT), METRIC_EVENT_SDKS_SQL),
+        (
             partial(exposure_buckets_query, SNOWFLAKE_DIALECT, "hour"),
             EXPOSURE_BUCKETS_HOUR_SQL,
         ),
@@ -180,6 +220,9 @@ CONVERSIONS_DAY_SQL = CONVERSIONS_HOUR_SQL.replace(
     ids=[
         "event-names",
         "event-stats",
+        "metric-event-totals",
+        "metric-event-daily",
+        "metric-event-sdks",
         "exposure-buckets-hour",
         "exposure-buckets-day",
         "results-no-metrics",

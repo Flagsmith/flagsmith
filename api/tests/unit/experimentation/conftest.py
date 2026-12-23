@@ -9,6 +9,8 @@ from typing import Protocol
 import openfeature.api as openfeature_api
 import psycopg2
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from django.db import connection as django_connection
 from django.urls import reverse
 from django.utils import timezone
@@ -18,6 +20,7 @@ from psycopg2 import sql
 from psycopg2.extensions import cursor as PgCursor
 from pytest_mock import MockerFixture
 
+import experimentation.warehouses
 from core.dataclasses import AuthorData
 from environments.models import Environment
 from experimentation.constants import WAREHOUSES_FLAG
@@ -182,9 +185,44 @@ def databricks_connection(
     return connection
 
 
-POSTGRES_EVENTS_SQL_PATH = (
-    Path(__file__).resolve().parents[4] / "experimentation" / "postgres" / "events.sql"
-)
+@pytest.fixture(scope="session")
+def snowflake_private_key() -> rsa.RSAPrivateKey:
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+@pytest.fixture(scope="session")
+def snowflake_private_key_pem(snowflake_private_key: rsa.RSAPrivateKey) -> str:
+    return snowflake_private_key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    ).decode()
+
+
+@pytest.fixture()
+def snowflake_connection(
+    environment: Environment,
+    snowflake_private_key_pem: str,
+) -> WarehouseConnection:
+    connection: WarehouseConnection = WarehouseConnection.objects.create(
+        environment=environment,
+        warehouse_type=WarehouseType.SNOWFLAKE,
+        name="Production Snowflake",
+        config={
+            "account_identifier": "acme-org_prod",
+            "warehouse": "FLAGSMITH_WH",
+            "database": "FLAGSMITH",
+            "schema": "FLAGSMITH_EXP",
+            "role": "FLAGSMITH_ROLE",
+            "user": "flagsmith_service",
+        },
+        credentials={"private_key": snowflake_private_key_pem},
+    )
+    return connection
+
+
+WAREHOUSE_SQL_DIR = Path(experimentation.warehouses.__file__).parent / "sql"
+POSTGRES_EVENTS_SQL_PATH = WAREHOUSE_SQL_DIR / "postgres" / "events.sql"
 
 
 @dataclass

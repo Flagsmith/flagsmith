@@ -5,7 +5,6 @@ import { useExperimentationEnabled } from 'common/hooks/useExperimentationEnable
 import { useRouteContext } from 'components/providers/RouteContext'
 import {
   useCreateMetricMutation,
-  useDeleteMetricMutation,
   useGetMetricQuery,
   useGetMetricsQuery,
   useUpdateMetricMutation,
@@ -15,7 +14,9 @@ import { Metric, WarehouseType } from 'common/types/responses'
 import useDebouncedSearch from 'common/useDebouncedSearch'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
+import EmptyState from 'components/EmptyState'
 import PageTitle from 'components/PageTitle'
+import useDeleteMetricConfirm from 'components/hooks/useDeleteMetricConfirm'
 import Paging from 'components/Paging'
 import CreateMetricForm from 'components/experiments/CreateMetricForm'
 import CreateMetricFormSkeleton from 'components/experiments/CreateMetricForm/CreateMetricFormSkeleton'
@@ -48,7 +49,9 @@ const MetricsPage: FC = () => {
     useCreateMetricMutation()
   const [updateMetric, { isLoading: isUpdatingMetric }] =
     useUpdateMetricMutation()
-  const [deleteMetric] = useDeleteMetricMutation()
+  const handleDelete = useDeleteMetricConfirm({
+    environmentId: environmentId ?? '',
+  })
 
   const { enabled: isEnabled, isLoading: isLoadingFeature } =
     useExperimentationEnabled()
@@ -70,7 +73,11 @@ const MetricsPage: FC = () => {
     setPage(1)
   }, [search])
 
-  const { data: metricsData, isLoading } = useGetMetricsQuery(
+  const {
+    data: metricsData,
+    error: metricsError,
+    isLoading,
+  } = useGetMetricsQuery(
     {
       environmentId: environmentId ?? '',
       page,
@@ -80,18 +87,37 @@ const MetricsPage: FC = () => {
     { skip: !environmentId || !isEnabled },
   )
 
-  const { data: warehouseConnections } = useGetWarehouseConnectionsQuery(
-    { environmentId: environmentId ?? '', exclude_event_stats: true },
-    { skip: !environmentId || !isEnabled },
-  )
-
-  const { data: editedMetric, isFetching: isFetchingEditedMetric } =
-    useGetMetricQuery(
-      { environmentId: environmentId ?? '', metricId: editingId ?? 0 },
-      { skip: !environmentId || !isEnabled || editingId === null },
+  const { data: warehouseConnections, error: warehouseError } =
+    useGetWarehouseConnectionsQuery(
+      { environmentId: environmentId ?? '', exclude_event_stats: true },
+      { skip: !environmentId || !isEnabled },
     )
 
+  const {
+    data: editedMetric,
+    error: editedMetricError,
+    isFetching: isFetchingEditedMetric,
+  } = useGetMetricQuery(
+    { environmentId: environmentId ?? '', metricId: editingId ?? 0 },
+    { skip: !environmentId || !isEnabled || editingId === null },
+  )
+
   if (!environmentId || !projectId || !isEnabled) return null
+
+  const isForbidden = [metricsError, warehouseError, editedMetricError].some(
+    (error) => error && 'status' in error && error.status === 403,
+  )
+  if (isForbidden) {
+    return (
+      <div className='app-container container'>
+        <PageTitle title='Metrics' />
+        <EmptyState
+          icon='lock'
+          title='You do not have permission to view this page'
+        />
+      </div>
+    )
+  }
 
   const connection = warehouseConnections?.[0]
   const warehouseLabel = connection
@@ -129,28 +155,6 @@ const MetricsPage: FC = () => {
     } catch {
       toast('Failed to update metric', 'danger')
     }
-  }
-
-  const handleDelete = (metric: Metric) => {
-    openConfirm({
-      body: (
-        <div>
-          Are you sure you want to delete <strong>{metric.name}</strong>? This
-          cannot be undone.
-        </div>
-      ),
-      destructive: true,
-      onYes: async () => {
-        try {
-          await deleteMetric({ environmentId, metricId: metric.id }).unwrap()
-          toast('Metric deleted')
-        } catch (e: any) {
-          toast(e?.data?.detail || 'Failed to delete metric', 'danger')
-        }
-      },
-      title: 'Delete Metric',
-      yesText: 'Delete',
-    })
   }
 
   if (isCreating) {
@@ -278,6 +282,7 @@ const MetricsPage: FC = () => {
           <>
             <MetricsTable
               metrics={metrics}
+              getMetricUrl={(metric) => `${metricsPath}/${metric.id}`}
               onEdit={(metric) =>
                 history.push(`${metricsPath}?edit=${metric.id}`)
               }

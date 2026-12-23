@@ -137,26 +137,11 @@ const HomePage: React.FC = () => {
     API.setCookie('marketing_consent_given', 'true')
   }, [])
 
-  const addAlbacross = () => {
-    // @ts-ignore
-    window._nQc = Project.albacross
-    const script = document.createElement('script')
-    script.type = 'text/javascript'
-    script.async = true
-    script.src = 'https://serve.albacross.com/track.js'
-    script.id = 'albacross'
-    document.body.appendChild(script)
-  }
-
   useEffect(() => {
     if (!E2E) {
       const emailField = (document.querySelector('input[name="firstName"]') ||
         document.querySelector('input[name="email"]')) as HTMLInputElement
       emailField?.focus()
-    }
-
-    if (Project.albacross && location.pathname.indexOf('signup') !== -1) {
-      addAlbacross()
     }
   }, [location.pathname])
 
@@ -166,24 +151,17 @@ const HomePage: React.FC = () => {
     if (plan) {
       API.setCookie('plan', plan)
     }
-    if (Project.albacross && location.pathname.indexOf('signup') !== -1) {
-      addAlbacross()
-    }
     if (document.location.href.includes('oauth')) {
       const oAuthUtms = Utils.getUtmsFromUrl(document.location.href)
       const parts = document.location.href.split('oauth/')
       const oauthParams = parts[1]
-      if (oauthParams && oauthParams.includes('google')) {
-        const access_token = params.code
-        AppActions.oauthLogin('google', {
-          access_token,
-          marketing_consent_given: marketingConsentGiven,
-          ...(oAuthUtms && { utm_data: oAuthUtms }),
-        })
-      } else if (oauthParams && oauthParams.includes('github')) {
-        const access_token = params.code
-        AppActions.oauthLogin('github', {
-          access_token,
+      const oauthType = (['google', 'github'] as const).find((type) =>
+        oauthParams?.includes(type),
+      )
+      if (oauthType && params.code) {
+        history.replace('/') // submit each callback code once
+        AppActions.oauthLogin(oauthType, {
+          access_token: params.code,
           marketing_consent_given: marketingConsentGiven,
           ...(oAuthUtms && { utm_data: oAuthUtms }),
         })

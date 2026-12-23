@@ -27,7 +27,7 @@ jobs:
 
     steps:
       - name: Cloning repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - uses: ./.github/actions/install-uv
         with:
@@ -36,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: make install
 
-      - uses: liskin/gh-problem-matcher-wrap@v2
+      - uses: liskin/gh-problem-matcher-wrap@a89a18291dcde8d4e6158adf736b5432987bbf95 # v2.0.2
         with:
           action: add
           linters: mypy
@@ -44,7 +44,7 @@ jobs:
       - name: Check for new typing errors
         run: make typecheck
 
-      - uses: liskin/gh-problem-matcher-wrap@v2
+      - uses: liskin/gh-problem-matcher-wrap@a89a18291dcde8d4e6158adf736b5432987bbf95 # v2.0.2
         with:
           action: remove
           linters: mypy

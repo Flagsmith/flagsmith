@@ -46,6 +46,10 @@
     &:hover {
       background: var(--color-surface-subtle);
     }
+
+    &--clickable {
+      cursor: pointer;
+    }
   }
 
   &__name {

@@ -24,11 +24,11 @@ describe('getPostgresOnboardingSql', () => {
 })
 
 describe('getPostgresSetupSql', () => {
-  it('matches experimentation/postgres/events.sql', () => {
+  it('matches api/experimentation/warehouses/sql/postgres/events.sql', () => {
     const eventsSql = fs.readFileSync(
       path.join(
         __dirname,
-        '../../../../../../../../experimentation/postgres/events.sql',
+        '../../../../../../../../api/experimentation/warehouses/sql/postgres/events.sql',
       ),
       'utf8',
     )
