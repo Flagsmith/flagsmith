@@ -9,6 +9,8 @@ The [Edge Proxy](/performance/edge-proxy) runs as a
 connects to the Flagsmith API to download environment documents, and your Flagsmith client applications connect to it
 using [remote flag evaluation](/integrating-with-flagsmith/sdks#remote-evaluation).
 
+If you self-host Flagsmith Enterprise and need stored traits, see [Edge Server Enterprise](/deployment-self-hosting/edge-server-enterprise) (beta).
+
 The examples below assume you have a configuration file located at `./config.json`. Your Flagsmith client applications
 can then consume the Edge Proxy by setting their API URL to `http://localhost:8000/api/v1/`.
 

@@ -76,6 +76,7 @@ Ongoing administration tasks to keep your deployment running smoothly:
 For high-performance deployments:
 
 - **[Edge Proxy](/deployment-self-hosting/edge-proxy)**: Deploy edge proxies for improved performance and reduced latency
+- **[Edge Server Enterprise](/deployment-self-hosting/edge-server-enterprise)** (beta, Enterprise only): Serve flags at the edge using the traits stored in your Flagsmith database
 
 ## Getting Started
 
