@@ -3,6 +3,7 @@ import Constants from 'common/constants'
 import { HealthEvent } from 'common/types/responses'
 import { IonIcon } from '@ionic/react'
 import { warning } from 'ionicons/icons'
+import Tooltip from 'components/Tooltip'
 
 type UnhealthyFlagWarningType = {
   featureUnhealthyEvents?: HealthEvent[]

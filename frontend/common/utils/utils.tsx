@@ -68,6 +68,7 @@ export type { Plan } from './plans'
 import { Plan, planNames } from './plans'
 import BaseUtils from './base/_utils'
 import { copyToClipboard } from './copyToClipboard'
+import Tooltip from 'components/Tooltip'
 const Utils = Object.assign({}, BaseUtils, {
   calculateControl(
     multivariateOptions: MultivariateOption[],

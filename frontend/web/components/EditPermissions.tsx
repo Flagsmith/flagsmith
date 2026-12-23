@@ -77,6 +77,7 @@ import Project from 'common/project'
 import Row from './base/grid/Row'
 import Flex from './base/grid/Flex'
 import FormGroup from './base/grid/FormGroup'
+import Tooltip from './Tooltip'
 
 type EditPermissionModalType = {
   group?: UserGroupSummary

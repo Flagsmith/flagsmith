@@ -55,6 +55,7 @@ import WarehouseTab from './tabs/warehouse-tab'
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
 import FormGroup from 'components/base/grid/FormGroup'
+import Tooltip from 'components/Tooltip'
 
 const showDisabledFlagOptions: { label: string; value: boolean | null }[] = [
   { label: 'Inherit from Project', value: null },

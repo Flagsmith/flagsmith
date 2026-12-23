@@ -26,7 +26,7 @@ export const useServerSideKeys = ({
     closeModal()
   }
 
-  const handleRemove = (id: string, name: string) => {
+  const handleRemove = (id: number, name: string) => {
     openConfirm({
       body: (
         <div>
@@ -43,7 +43,7 @@ export const useServerSideKeys = ({
     })
   }
 
-  const isDeletingKey = (id: string) => isDeleting && deleteArgs?.id === id
+  const isDeletingKey = (id: number) => isDeleting && deleteArgs?.id === id
 
   return {
     handleCreateKey,

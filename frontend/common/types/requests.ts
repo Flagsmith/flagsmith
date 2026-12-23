@@ -822,7 +822,7 @@ export type Req = {
   }>
   getGithubRepos: { installation_id: string; organisation_id: number }
   getServersideEnvironmentKeys: { environmentId: string }
-  deleteServersideEnvironmentKeys: { environmentId: string; id: string }
+  deleteServersideEnvironmentKeys: { environmentId: string; id: number }
   createServersideEnvironmentKeys: {
     environmentId: string
     data: { name: string }

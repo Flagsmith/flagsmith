@@ -7,6 +7,7 @@ import SettingTitle from 'components/SettingTitle'
 import Utils from 'common/utils/utils'
 import Row from 'components/base/grid/Row'
 import FormGroup from 'components/base/grid/FormGroup'
+import Button from 'components/base/forms/Button'
 
 type DeleteProjectProps = {
   project: Project

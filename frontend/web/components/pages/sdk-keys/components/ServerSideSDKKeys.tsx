@@ -8,12 +8,8 @@ import CreateServerSideKeyModal from './CreateServerSideKeyModal'
 import ServerSideKeyRow from './ServerSideKeyRow'
 import { useServerSideKeys } from 'components/pages/sdk-keys/hooks/useServerSideKeys'
 import FormGroup from 'components/base/grid/FormGroup'
-
-type ServerSideKey = {
-  id: string
-  key: string
-  name: string
-}
+import PanelSearch from 'components/PanelSearch'
+import { APIKey } from 'common/types/responses'
 
 type ServerSideSDKKeysProps = {
   environmentId: string
@@ -44,10 +40,10 @@ const ServerSideSDKKeys: FC<ServerSideSDKKeysProps> = ({
     )
   }
 
-  const filterByName = (item: ServerSideKey, search: string) =>
+  const filterByName = (item: APIKey, search: string) =>
     item.name.toLowerCase().includes(search.toLowerCase())
 
-  const renderKeyRow = ({ id, key, name }: ServerSideKey) => (
+  const renderKeyRow = ({ id, key, name }: APIKey) => (
     <ServerSideKeyRow
       id={id}
       keyValue={key}

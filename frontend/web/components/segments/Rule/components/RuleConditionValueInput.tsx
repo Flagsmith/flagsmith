@@ -13,6 +13,7 @@ import { safeParseArray } from 'components/segments/Rule/utils/arrayUtils'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
 import { useConditionInputType } from 'components/segments/Rule/hooks/useConditionInputType'
 import { OperatorValue } from 'common/types/rules.types'
+import Tooltip from 'components/Tooltip'
 
 type RuleConditionValueInputProps = {
   'data-test'?: string

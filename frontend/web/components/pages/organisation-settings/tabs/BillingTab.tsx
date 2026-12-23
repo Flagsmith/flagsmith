@@ -6,6 +6,7 @@ import Payment from 'components/modals/payment'
 import { useGetSubscriptionMetadataQuery } from 'common/services/useSubscriptionMetadata'
 import StatItem, { StatItemProps } from 'components/StatItem'
 import Row from 'components/base/grid/Row'
+import Button from 'components/base/forms/Button'
 
 type BillingTabProps = {
   organisation: Organisation

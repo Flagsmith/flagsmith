@@ -28,6 +28,7 @@ import {
   MetricFormState,
 } from 'components/experiments/CreateMetricForm/utils'
 import './MetricsPage.scss'
+import Input from 'components/base/forms/Input'
 
 const WAREHOUSE_TYPE_LABEL: Record<WarehouseType, string> = {
   clickhouse: 'ClickHouse',

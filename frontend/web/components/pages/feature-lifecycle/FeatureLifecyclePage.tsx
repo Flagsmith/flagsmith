@@ -29,6 +29,7 @@ import {
 } from './constants'
 import type { Section } from './types'
 import type { FilterState } from 'common/types/featureFilters'
+import Tooltip from 'components/Tooltip'
 
 function useSectionParam(): Section {
   const { section } = useParams<{ section?: string }>()

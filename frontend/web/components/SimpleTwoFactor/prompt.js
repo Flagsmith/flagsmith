@@ -2,6 +2,8 @@ import propTypes from 'prop-types'
 import React, { PureComponent } from 'react'
 import ErrorMessage from 'components/ErrorMessage'
 import Panel from 'components/base/grid/Panel'
+import Button from 'components/base/forms/Button'
+import InputGroup from 'components/base/forms/InputGroup'
 
 export default class TheComponent extends PureComponent {
   static displayName = 'TheComponent'

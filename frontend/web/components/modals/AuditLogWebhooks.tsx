@@ -19,6 +19,7 @@ import Panel from 'components/base/grid/Panel'
 import PanelSearch from 'components/PanelSearch'
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
+import Tooltip from 'components/Tooltip'
 
 type AuditLogWebhooksType = {
   organisationId: string

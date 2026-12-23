@@ -2,6 +2,8 @@ import React, { Component } from 'react'
 import Constants from 'common/constants'
 import ErrorMessage from 'components/ErrorMessage'
 import { withRouter } from 'react-router-dom'
+import Button from 'components/base/forms/Button'
+import InputGroup from 'components/base/forms/InputGroup'
 const PasswordResetPage = class extends Component {
   static displayName = 'PasswordResetPage'
 

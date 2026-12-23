@@ -14,11 +14,7 @@ import ReactSelect, { components as selectComponents } from 'react-select'
 // Register safe globals that project-components.js would normally set.
 // Only import components that use the automatic JSX transform (TSX files).
 // Legacy .js files (Flex, Column, Input) use old JSX transform and crash here.
-import Tooltip from '../web/components/Tooltip'
-import Button from '../web/components/base/forms/Button'
 import Loader from '../web/components/Loader'
-import Row from '../web/components/base/grid/Row'
-import FormGroup from '../web/components/base/grid/FormGroup'
 
 window.React = React
 window.propTypes = PropTypes
@@ -54,11 +50,7 @@ global.Select = (props) =>
       components: { ...props.components },
     }),
   )
-window.Tooltip = Tooltip
-window.Button = Button
 window.Loader = Loader
-window.Row = Row
-window.FormGroup = FormGroup
 // isMobile is set at app boot; stub it so components that read it render in Storybook.
 window.isMobile = false
 window.toast = (message) => console.log('[toast]', message)

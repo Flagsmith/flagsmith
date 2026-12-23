@@ -1,6 +1,7 @@
 import Icon from 'components/icons/Icon'
 import { Moment } from 'moment'
 import React from 'react'
+import Tooltip from 'components/Tooltip'
 
 interface CodeReferenceScanIndicatorProps {
   scanStatus: 'success' | 'warning'
