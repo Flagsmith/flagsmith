@@ -50,6 +50,7 @@ describe('isEdgeServerTabVisible', () => {
     ['the feature is off', { enabledFeatures: [] }],
     ['the build is open source', { isEnterprise: false }],
     ['the deployment is SaaS', { isSaas: true }],
+    ['it is not known whether the deployment is SaaS', { isSaas: undefined }],
     [
       'the version is not known yet',
       { isEnterprise: undefined, isSaas: undefined },
