@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { storageGet, storageSet } from 'common/safeLocalStorage'
-
-const ABOUT_ANSWERED_KEY = 'onboarding_about_answered'
+import { ABOUT_ANSWERED_STORAGE_KEY as ABOUT_ANSWERED_KEY } from 'common/utils/onboardingEntry'
 
 // Remembered per browser so a reload doesn't ask the questions again.
 export const useAboutAnswered = (): [boolean, () => void] => {

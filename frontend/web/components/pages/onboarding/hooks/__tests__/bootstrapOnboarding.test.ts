@@ -210,3 +210,69 @@ describe('bootstrapOnboarding for an existing organisation without a project', (
     expect(result.createdProject).toBe(true)
   })
 })
+
+describe('bootstrapOnboarding for a preview', () => {
+  const existingOrg = { id: 1, name: 'Acme' }
+  const previewEnvironment = { id: 8, name: 'Onboarding preview' }
+
+  beforeEach(() => {
+    mockResponses.getProjects = () => Promise.resolve([project])
+    mockResponses.getProjectFlags = () =>
+      Promise.resolve({
+        results: [{ id: 7, name: 'show_demo_button', tags: [9] }],
+      })
+    mockResponses.getTags = () =>
+      Promise.resolve([{ id: 9, label: 'Onboarding' }])
+    mockResponses['create Onboarding preview 2026-12-23 11:51'] = () =>
+      Promise.resolve(previewEnvironment)
+    jest.useFakeTimers({ now: new Date('2026-12-23T11:51:30Z') })
+  })
+
+  afterEach(() => jest.useRealTimers())
+
+  it('creates its own environment in the existing project', async () => {
+    jest
+      .mocked(getEnvironments)
+      .mockResolvedValue({ data: { results: [development] } })
+
+    const result = await bootstrapOnboarding(getStore(), {
+      defaults,
+      existingOrg,
+      preview: 'new',
+    })
+
+    expect(mockLog).not.toContain('createProject')
+    expect(mockLog).toContain('create Onboarding preview 2026-12-23 11:51')
+    expect(result.environment).toEqual(previewEnvironment)
+  })
+
+  it('resumes its environment on reload', async () => {
+    jest.mocked(getEnvironments).mockResolvedValue({
+      data: { results: [development, previewEnvironment] },
+    })
+
+    const result = await bootstrapOnboarding(getStore(), {
+      defaults,
+      existingOrg,
+      preview: { environmentId: 8 },
+    })
+
+    expect(mockLog).not.toContain('create Onboarding preview 2026-12-23 11:51')
+    expect(result.environment).toEqual(previewEnvironment)
+  })
+
+  it('starts again when its environment was deleted', async () => {
+    jest
+      .mocked(getEnvironments)
+      .mockResolvedValue({ data: { results: [development] } })
+
+    const result = await bootstrapOnboarding(getStore(), {
+      defaults,
+      existingOrg,
+      preview: { environmentId: 8 },
+    })
+
+    expect(mockLog).toContain('create Onboarding preview 2026-12-23 11:51')
+    expect(result.environment).toEqual(previewEnvironment)
+  })
+})

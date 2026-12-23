@@ -74,11 +74,16 @@ export const clearOnboardingEntry = (): void => {
 }
 
 const LEFT_STORAGE_KEY = 'onboarding_left'
+export const ABOUT_ANSWERED_STORAGE_KEY = 'onboarding_about_answered'
+const PREVIEW_STORAGE_KEY = 'onboarding_preview'
+const PREVIEW_PENDING = 'pending'
 
 // Set when someone leaves the onboarding flow, by finishing or skipping. From
 // then on Getting started is the hub page, not the flow again.
-export const markOnboardingLeft = (): void =>
+export const markOnboardingLeft = (): void => {
   storageSet(LEFT_STORAGE_KEY, 'true')
+  storageRemove(PREVIEW_STORAGE_KEY)
+}
 
 export const hasLeftOnboarding = (): boolean =>
   storageGet(LEFT_STORAGE_KEY) === 'true'
@@ -92,3 +97,33 @@ export const markOnboardingLeftOnAppPage = (pathname: string): void => {
     markOnboardingLeft()
   }
 }
+
+// A preview runs onboarding again for an existing user, in an environment of
+// its own so the connection starts from scratch. 'new' until it exists.
+export type OnboardingPreview = 'new' | { environmentId: number } | null
+
+// Staging and local only, so production users and the experiment never see it.
+export const isOnboardingPreviewRequest = (
+  search: string,
+  env: string,
+): boolean =>
+  (env === 'staging' || env === 'dev') &&
+  new URLSearchParams(search).get('preview') === 'onboarding'
+
+export const startOnboardingPreview = (): void => {
+  storageSet(VARIANT_STORAGE_KEY, 'single_page')
+  storageRemove(LEFT_STORAGE_KEY)
+  storageRemove(ABOUT_ANSWERED_STORAGE_KEY)
+  storageSet(PREVIEW_STORAGE_KEY, PREVIEW_PENDING)
+}
+
+export const getOnboardingPreview = (): OnboardingPreview => {
+  const value = storageGet(PREVIEW_STORAGE_KEY)
+  if (value === PREVIEW_PENDING) return 'new'
+  const environmentId = Number(value)
+  return value && Number.isInteger(environmentId) ? { environmentId } : null
+}
+
+// A reload then resumes the preview environment instead of creating another.
+export const setOnboardingPreviewEnvironment = (environmentId: number): void =>
+  storageSet(PREVIEW_STORAGE_KEY, `${environmentId}`)

@@ -9,6 +9,10 @@ import { bootstrapOnboarding } from './bootstrapOnboarding'
 import API from 'project/api'
 import Constants from 'common/constants'
 import {
+  getOnboardingPreview,
+  setOnboardingPreviewEnvironment,
+} from 'common/utils/onboardingEntry'
+import {
   elapsedMs,
   setupFailedExtra,
   setupFinishedExtra,
@@ -81,8 +85,12 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
 
     const durationMs = () => elapsedMs(openedAt.current, performance.now())
     const newOrganisation = !existingOrg
-    bootstrapOnboarding(getStore(), { defaults, existingOrg })
+    const preview = getOnboardingPreview()
+    bootstrapOnboarding(getStore(), { defaults, existingOrg, preview })
       .then((res) => {
+        if (preview) {
+          setOnboardingPreviewEnvironment(res.environment.id)
+        }
         // A return visit to a project set up earlier isn't a new setup
         if (res.createdProject) {
           API.trackEvent({

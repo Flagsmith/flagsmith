@@ -96,11 +96,6 @@ const OnboardingFlow: FC = () => {
   // status until Edge reports its first SDK evaluation.
   const connection = useFirstEvaluation({ environmentKey })
   const serverSideKey = useServerSideKey(environmentKey, { create: true })
-  // First time setup sees it connected, even if it landed while they were away.
-  const party = useCelebrateOnce(
-    environmentKey,
-    connection.status === 'connected',
-  )
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)
   const [snippetCopied, setSnippetCopied] = useState(false)
@@ -115,6 +110,9 @@ const OnboardingFlow: FC = () => {
   const [aboutAnswered, markAboutAnswered] = useAboutAnswered()
   const connected = connection.status === 'connected'
   const step = getOnboardingStep({ aboutAnswered, connected })
+  // First time setup sees it connected, even if it landed while they were away.
+  // Not over the role questions, before they have tried to connect.
+  const party = useCelebrateOnce(environmentKey, connected && step !== 'about')
   // Once connected the code is tucked away behind "View code".
   const [showCode, setShowCode] = useState(false)
 
