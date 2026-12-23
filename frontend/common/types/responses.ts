@@ -1634,6 +1634,19 @@ export type TrustRelationship = {
   created_by: number | null
 }
 
+export type EdgeServerKey = {
+  prefix: string
+  name: string
+  created: string
+  expiry_date: string | null
+  has_expired: boolean
+  revoked: boolean
+  created_by_user: number | null
+  created_by_master_api_key: string | null
+}
+
+export type EdgeServerKeyCreated = EdgeServerKey & { key: string }
+
 export type Res = {
   segments: PagedResponse<Segment>
   segment: Segment
@@ -1733,6 +1746,9 @@ export type Res = {
   roleMasterApiKey: { id: number; master_api_key: string; role: number }
   trustRelationship: TrustRelationship
   trustRelationships: PagedResponse<TrustRelationship>
+  edgeServerKey: EdgeServerKey
+  edgeServerKeyCreated: EdgeServerKeyCreated
+  edgeServerKeys: EdgeServerKey[]
   masterAPIKeyWithMasterAPIKeyRoles: {
     id: string
     prefix: string
