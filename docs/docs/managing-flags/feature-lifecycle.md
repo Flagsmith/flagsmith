@@ -4,20 +4,11 @@ sidebar_label: Feature Lifecycle
 sidebar_position: 7
 ---
 
-The busy age of today makes it easy to forget feature flags in the code, and keep them either enabled — or disabled —
-forever. They even overlap and nest sometimes, and create a grey area in feature flag management in which _nobody will
-ever touch those features because things just work as they are_. For most of us, software management is already too busy
-to fit in feature flag hygiene.
-
-:::tip
-
 As a good practice, feature flags should not live forever.
 
 Most of the time, the ultimate goal of a feature flag is to help serve new software to audiences in a controlled way,
 for example with [percentage rollouts](/managing-flags/rollout/rollout-by-percentage). Once the feature is fully rolled
 out, the feature flag can be safely removed.
-
-:::
 
 Feature Lifecycle highlights features at each stage of the development and release process, making it easier to spot
 feature flags that should be removed: first from the code, then from Flagsmith. Find it under **Lifecycle** in your
