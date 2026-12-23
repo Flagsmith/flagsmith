@@ -2,6 +2,9 @@ import React, { FormEvent, useState } from 'react'
 import { Organisation } from 'common/types/responses'
 import { useUpdateOrganisationWithToast } from 'components/pages/organisation-settings/hooks'
 import Utils from 'common/utils/utils'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type OrganisationInformationProps = {
   organisation: Organisation

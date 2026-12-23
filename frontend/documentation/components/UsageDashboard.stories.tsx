@@ -36,6 +36,7 @@ import { BillingPeriod, PeriodOption } from 'common/types/requests'
 import { PlanLimit } from 'components/shared/UsageBar/utils'
 import { Organisation, Subscription } from 'common/types/responses'
 import { toUsageResponse, USAGE_SCENARIOS } from './fixtures/usage'
+import Row from 'components/base/grid/Row'
 
 // UsageFilters sets this in its stylesheet, which the harness never loads:
 // it fakes the project select rather than rendering the real component.

@@ -7,6 +7,7 @@ import { BodyText } from 'components/base/typography'
 import OrganisationProjectSwitcher from './OrganisationProjectSwitcher'
 import LegacyOrgAndProjectLinks from './LegacyOrgAndProjectLinks'
 import { appLevelPaths } from './constants'
+import Row from 'components/base/grid/Row'
 
 type SelectOrgAndProjectType = {
   activeProject: Project | undefined

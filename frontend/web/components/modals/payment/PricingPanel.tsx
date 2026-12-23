@@ -6,6 +6,8 @@ import { PricingFeaturesList } from './PricingFeaturesList'
 import { PaymentButton } from './PaymentButton'
 import ContactSalesForm from './ContactSalesForm'
 import { PricingFeature } from './types'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 export type PricingPanelProps = {
   title: string

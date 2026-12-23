@@ -7,6 +7,7 @@ import PageTitle from 'components/PageTitle'
 import { featureDescriptions } from 'components/PlanBasedAccess'
 import { useRouteContext } from 'components/providers/RouteContext'
 import EnvironmentTagSelect from 'components/EnvironmentTagSelect'
+import FormGroup from 'components/base/grid/FormGroup'
 
 const AuditLogPage: FC = () => {
   const history = useHistory()

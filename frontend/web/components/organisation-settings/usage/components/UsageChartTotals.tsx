@@ -2,6 +2,7 @@ import React, { FC } from 'react'
 import { Res } from 'common/types/responses'
 import { IconName } from 'components/icons/Icon'
 import StatItem from 'components/StatItem'
+import Row from 'components/base/grid/Row'
 
 type TotalItem = {
   colour: string | undefined

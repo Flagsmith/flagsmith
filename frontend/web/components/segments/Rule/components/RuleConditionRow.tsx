@@ -14,6 +14,8 @@ import RuleConditionPropertySelect from './RuleConditionPropertySelect'
 import RuleConditionValueInput from './RuleConditionValueInput'
 import { useRuleOperator, useRuleContext } from 'components/segments/Rule/hooks'
 import classNames from 'classnames'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 interface RuleConditionRowProps {
   rule: SegmentCondition

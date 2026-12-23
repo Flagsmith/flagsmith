@@ -5,6 +5,7 @@ import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
 import CalloutBar from 'components/CalloutBar'
 import { openIntegrationModal } from 'components/integrations/openIntegrationModal'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type FeaturesSDKIntegrationProps = {
   projectId: number

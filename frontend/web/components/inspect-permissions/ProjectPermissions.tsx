@@ -7,6 +7,8 @@ import Utils from 'common/utils/utils'
 import OrganisationStore from 'common/stores/organisation-store'
 import Input from 'components/base/forms/Input'
 import ExpandablePermissionsList from './ExpandablePermissionsList'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 const ProjectPermissions = ({ userId }: { userId?: number }) => {
   const projectData: Project[] = OrganisationStore.getProjects()

@@ -2,6 +2,8 @@ import { FC } from 'react'
 import SegmentsIcon from 'components/icons/SegmentsIcon'
 import FeatureValue from 'components/feature-summary/FeatureValue'
 import { FlagsmithValue } from 'common/types/responses'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type SegmentOverrideDescriptionType = {
   showEnabledOverride: boolean

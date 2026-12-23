@@ -40,6 +40,7 @@ import PermissionsTabs from 'components/PermissionsTabs'
 import AccountStore from 'common/stores/account-store'
 import { RouteComponentProps } from 'react-router-dom'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
+import Row from 'components/base/grid/Row'
 type TabRef = {
   onClosing: () => Promise<void>
   tabChanged: () => boolean

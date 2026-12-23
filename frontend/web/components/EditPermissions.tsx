@@ -74,6 +74,9 @@ import { isOrgAdmin } from './users-permissions/isOrgAdmin'
 import InactiveMembershipChip from './users-permissions/InactiveMembershipChip'
 
 import Project from 'common/project'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
+import FormGroup from './base/grid/FormGroup'
 
 type EditPermissionModalType = {
   group?: UserGroupSummary

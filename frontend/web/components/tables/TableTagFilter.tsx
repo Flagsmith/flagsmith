@@ -13,6 +13,7 @@ import {
   isSpecialFilterItemVisible,
   isTagMatchingFilter,
 } from './tagFilterHelpers'
+import Row from 'components/base/grid/Row'
 
 type TableFilterType = {
   projectId: number

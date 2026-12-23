@@ -4,6 +4,8 @@ import { useGetProjectQuery } from 'common/services/useProject'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
 import UsageBar from 'components/shared/UsageBar'
 import EnvironmentOverrideUsage from './EnvironmentOverrideUsage'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type ProjectUsageTabProps = {
   projectId: string

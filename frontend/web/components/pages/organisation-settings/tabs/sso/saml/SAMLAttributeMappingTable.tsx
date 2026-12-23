@@ -9,6 +9,8 @@ import {
   useDeleteSamlAttributeMappingMutation,
   useGetSamlAttributeMappingQuery,
 } from 'common/services/useSamlAttributeMapping'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type SAMLAttributeMappingTableType = {
   samlConfigurationId: number

@@ -11,6 +11,8 @@ import {
 import DerivedPermissionsList from './users-permissions/derived-permissions/DerivedPermissionsList'
 import PermissionControl from './PermissionControl'
 import { PermissionRoleType } from 'common/types/requests'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 type EntityPermissions = Omit<
   RolePermission,

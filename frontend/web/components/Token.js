@@ -1,4 +1,5 @@
 import React, { Component } from 'react'
+import Row from './base/grid/Row'
 
 class Token extends Component {
   constructor(props) {

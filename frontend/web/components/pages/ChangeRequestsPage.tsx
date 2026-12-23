@@ -22,6 +22,7 @@ import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import ChangeRequestList from 'components/ChangeRequestsList'
+import Flex from 'components/base/grid/Flex'
 
 type ChangeRequestsPageType = {
   router: RouterChildContext['router']

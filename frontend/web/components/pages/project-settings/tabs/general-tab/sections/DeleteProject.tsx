@@ -5,6 +5,8 @@ import { Project } from 'common/types/responses'
 import { useDeleteProjectMutation } from 'common/services/useProject'
 import SettingTitle from 'components/SettingTitle'
 import Utils from 'common/utils/utils'
+import Row from 'components/base/grid/Row'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type DeleteProjectProps = {
   project: Project

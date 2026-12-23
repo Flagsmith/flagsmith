@@ -4,6 +4,7 @@ import { rocket } from 'ionicons/icons'
 import Button from 'components/base/forms/Button'
 import Panel from 'components/base/grid/Panel'
 import { Link } from 'react-router-dom'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type FeaturesEmptyStateProps = {
   environmentId: string

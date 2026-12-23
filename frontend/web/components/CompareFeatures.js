@@ -10,6 +10,8 @@ import { withRouter } from 'react-router-dom'
 import { getStore } from 'common/store'
 import { removeProjectFlag } from 'common/services/useProjectFlag'
 import { hasMultivariateChange } from 'common/utils/compareMultivariate'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 const featureNameWidth = 300
 

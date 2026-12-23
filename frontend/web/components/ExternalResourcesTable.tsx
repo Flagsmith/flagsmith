@@ -10,6 +10,9 @@ import {
 import { ExternalResource } from 'common/types/responses'
 import Constants from 'common/constants'
 import Tooltip from './Tooltip'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
+import FormGroup from './base/grid/FormGroup'
 
 export type ExternalResourcesTableBase = {
   featureId: string

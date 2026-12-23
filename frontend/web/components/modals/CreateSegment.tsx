@@ -50,6 +50,8 @@ import CreateSegmentRulesTabForm from './CreateSegmentRulesTabForm'
 import CreateSegmentUsersTabContent from './CreateSegmentUsersTabContent'
 import useDebouncedSearch from 'common/useDebouncedSearch'
 import API from 'project/api'
+import Row from 'components/base/grid/Row'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type PageType = {
   number: number

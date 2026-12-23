@@ -6,6 +6,7 @@ import Input from './base/forms/Input'
 import Utils from 'common/utils/utils'
 import { User } from 'common/types/responses'
 import InactiveMembershipChip from './users-permissions/InactiveMembershipChip'
+import Row from './base/grid/Row'
 interface UserSelectProps {
   users: User[]
   value: any[]

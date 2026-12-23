@@ -10,6 +10,7 @@ import {
 import Icon from 'components/icons/Icon'
 
 import { renderActionDetail } from './FlagActionDetail'
+import Row from 'components/base/grid/Row'
 
 interface StageSummaryDataProps {
   stageActions?: StageAction[]

@@ -1,6 +1,7 @@
 import propTypes from 'prop-types'
 import React, { PureComponent } from 'react'
 import ErrorMessage from 'components/ErrorMessage'
+import Panel from 'components/base/grid/Panel'
 
 export default class TheComponent extends PureComponent {
   static displayName = 'TheComponent'

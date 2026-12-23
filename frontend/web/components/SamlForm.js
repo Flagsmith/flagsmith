@@ -4,6 +4,7 @@ import ErrorMessage from './ErrorMessage'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Checkbox from './base/forms/Checkbox'
 import ModalHR from './modals/ModalHR'
+import Row from './base/grid/Row'
 
 const SamlForm = class extends React.Component {
   static displayName = 'SamlForm'

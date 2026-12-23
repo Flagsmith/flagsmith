@@ -20,6 +20,7 @@ import {
 import { useScript } from 'common/hooks/useScript'
 import { usePaymentState } from './hooks'
 import { bindChargebeeButtons } from './chargebee'
+import Row from 'components/base/grid/Row'
 
 export type PaymentProps = {
   isDisableAccountText?: string

@@ -35,6 +35,7 @@ import InfoMessage from 'components/InfoMessage'
 import CodeHelp from 'components/CodeHelp'
 import SegmentRow from 'components/segments/SegmentRow/SegmentRow'
 import { ProjectPermission } from 'common/types/permissions.types'
+import FormGroup from 'components/base/grid/FormGroup'
 
 const SegmentsPage: FC = () => {
   const history = useHistory()

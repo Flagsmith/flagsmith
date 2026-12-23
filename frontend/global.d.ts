@@ -38,18 +38,14 @@ declare global {
     onClose?: () => void,
   ) => void
   const openConfirm: (data: OpenConfirm) => void
-  const Row: typeof Component
   const toast: (
     value: ReactNode,
     theme?: string,
     expiry?: number,
     action?: { buttonText: string; onClick: () => void },
   ) => void
-  const Flex: typeof Component
   const isMobile: boolean
-  const FormGroup: typeof Component
   const Select: typeof _Select
-  const Column: typeof Component
   const Loader: typeof Component
   const Input: typeof Component
   const Button: typeof Component

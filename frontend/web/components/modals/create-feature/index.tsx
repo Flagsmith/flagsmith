@@ -63,6 +63,7 @@ import type {
   MultivariateFeatureStateValue,
   ProjectFlag,
 } from 'common/types/responses'
+import Row from 'components/base/grid/Row'
 
 type CreateFeatureModalProps = {
   projectFlag?: ProjectFlag

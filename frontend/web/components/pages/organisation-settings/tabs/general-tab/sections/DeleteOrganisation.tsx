@@ -5,6 +5,7 @@ import { Organisation } from 'common/types/responses'
 import { useDeleteOrganisationWithToast } from 'components/pages/organisation-settings/hooks'
 import ConfirmRemoveOrganisation from 'components/modals/ConfirmRemoveOrganisation'
 import SettingTitle from 'components/SettingTitle'
+import Row from 'components/base/grid/Row'
 
 type DeleteOrganisationProps = {
   organisation: Organisation

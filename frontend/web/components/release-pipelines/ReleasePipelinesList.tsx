@@ -10,6 +10,7 @@ import { useEffect } from 'react'
 import ChangeReleasePipelineStatusModal from './ChangeReleasePipelineStatusModal'
 import CloneReleasePipelineModal from './CloneReleasePipelineModal'
 import DeleteReleasePipelineModal from './DeleteReleasePipelineModal'
+import Row from 'components/base/grid/Row'
 
 const NoReleasePipelines = ({ projectId }: { projectId: number }) => {
   const history = useHistory()

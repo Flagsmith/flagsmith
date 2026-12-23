@@ -14,6 +14,7 @@ import classNames from 'classnames'
 import PlanBasedBanner from './PlanBasedAccess'
 import { useGetSubscriptionMetadataQuery } from 'common/services/useSubscriptionMetadata'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
+import Row from './base/grid/Row'
 
 const widths = [250, 150]
 type FeatureHistoryPageType = {

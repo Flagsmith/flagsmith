@@ -8,6 +8,7 @@ import { useGetFeatureAnalyticsQuery } from 'common/services/useFeatureAnalytics
 import Utils from 'common/utils/utils'
 import { aggregateByLabels, hasLabelledData } from './utils'
 import { useEnvChartProps } from './useEnvChartProps'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type FlagAnalyticsType = {
   projectId: number

@@ -7,6 +7,7 @@ import { EnvironmentPermission } from 'common/types/permissions.types'
 import CreateServerSideKeyModal from './CreateServerSideKeyModal'
 import ServerSideKeyRow from './ServerSideKeyRow'
 import { useServerSideKeys } from 'components/pages/sdk-keys/hooks/useServerSideKeys'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type ServerSideKey = {
   id: string
