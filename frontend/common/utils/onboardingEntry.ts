@@ -83,8 +83,12 @@ export const markOnboardingLeft = (): void =>
 export const hasLeftOnboarding = (): boolean =>
   storageGet(LEFT_STORAGE_KEY) === 'true'
 
-// Onboarding never sends anyone to a project page, so being on one means they
-// have left it. Covers people who left before the marker existed.
-export const markOnboardingLeftOnProjectPage = (pathname: string): void => {
-  if (pathname.startsWith('/project/')) markOnboardingLeft()
+// Onboarding never sends anyone to a project or organisation page, so being on
+// one means they have left it. Covers people who left before the marker existed.
+const APP_PAGE_PREFIXES = ['/project/', '/organisation/']
+
+export const markOnboardingLeftOnAppPage = (pathname: string): void => {
+  if (APP_PAGE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    markOnboardingLeft()
+  }
 }

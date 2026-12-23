@@ -14,7 +14,7 @@ import ProjectStore from 'common/stores/project-store'
 import {
   getStoredOnboardingVariant,
   hasLeftOnboarding,
-  markOnboardingLeftOnProjectPage,
+  markOnboardingLeftOnAppPage,
 } from 'common/utils/onboardingEntry'
 import { resolveOnboardingEntry } from './pages/onboarding/hooks/resolveOnboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
@@ -96,7 +96,7 @@ const App = class extends Component {
       amplitude.add(sessionReplayTracking)
     }
     getBuildVersion(getStore(), {})
-    markOnboardingLeftOnProjectPage(this.props.location.pathname)
+    markOnboardingLeftOnAppPage(this.props.location.pathname)
     this.state.projectId = this.getProjectId(this.props)
     if (this.state.projectId) {
       AppActions.getProject(this.state.projectId)
@@ -111,7 +111,7 @@ const App = class extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.location.pathname !== this.props.location.pathname) {
-      markOnboardingLeftOnProjectPage(this.props.location.pathname)
+      markOnboardingLeftOnAppPage(this.props.location.pathname)
       const newProjectId = this.getProjectId(this.props)
       if (this.state.projectId !== newProjectId && !!newProjectId) {
         this.state.projectId = newProjectId
