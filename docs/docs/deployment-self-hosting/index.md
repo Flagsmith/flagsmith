@@ -71,7 +71,7 @@ Ongoing administration tasks to keep your deployment running smoothly:
 - **[Upgrades and Rollbacks](/deployment-self-hosting/administration-and-maintenance/upgrades-and-rollbacks)**: Safely upgrade your deployment and roll back if needed
 - **[Troubleshooting](/deployment-self-hosting/administration-and-maintenance/troubleshooting)**: Common issues and their solutions
 
-## Edge Proxy
+## Edge Services
 
 For high-performance deployments:
 

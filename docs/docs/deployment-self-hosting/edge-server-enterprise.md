@@ -31,7 +31,7 @@ every request.
 You need:
 
 - Flagsmith Enterprise 2.301.0 or later.
-- Access to the Edge Server Enterprise image. Contact Flagsmith support if you can't pull it.
+- Login details for the Edge Server Enterprise image on [Quay](https://quay.io). Contact Flagsmith support to get them.
 - To use stored traits, a PostgreSQL Flagsmith database that Edge Server Enterprise can reach.
 
 ## Quick start
@@ -60,9 +60,11 @@ You can edit or revoke keys from the same tab. Servers using a revoked key stop 
 
 ### 2. Run the server
 
-Pull the image. Always include a version, as there is no `latest` tag.
+Log in with the details from Flagsmith support, then pull the image. Always include a version, as there is no `latest`
+tag.
 
 ```bash
+docker login quay.io
 docker pull quay.io/flagsmithofficial/edge-server-enterprise:0.4.1
 ```
 
@@ -71,7 +73,7 @@ Then start it with Docker:
 ```bash
 docker run \
     -e API_URL=https://flagsmith.example.com/api/v1 \
-    -e PROXY_KEY=<your-edge-server-key> \
+    -e 'PROXY_KEY=<your-edge-server-key>' \
     -p 8000:8000 \
     quay.io/flagsmithofficial/edge-server-enterprise:0.4.1
 ```
