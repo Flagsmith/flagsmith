@@ -1,4 +1,4 @@
-import { FC, FormEvent, useId, useState } from 'react'
+import { FC, FormEvent, useEffect, useId, useState } from 'react'
 import moment from 'moment'
 import {
   useCreateEdgeServerKeyMutation,
@@ -12,10 +12,15 @@ import Button from 'components/base/forms/Button'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import InputGroup from 'components/base/forms/InputGroup'
 import DateSelect from 'components/DateSelect'
-import { setModalTitle } from 'components/modals/base/ModalDefault'
+import {
+  setInterceptClose,
+  setModalTitle,
+} from 'components/modals/base/ModalDefault'
 import SaveEdgeServerKey from './SaveEdgeServerKey'
 
 const NAME_MAX_LENGTH = 50
+
+const refuseToClose = () => Promise.resolve(false)
 
 type EdgeServerKeyModalProps = {
   edgeServerKey?: EdgeServerKey
@@ -38,6 +43,14 @@ const EdgeServerKeyModal: FC<EdgeServerKeyModalProps> = ({
   const [updateEdgeServerKey, { error: updateError, isLoading: isUpdating }] =
     useUpdateEdgeServerKeyMutation()
   const error = createError || updateError
+
+  useEffect(() => {
+    if (!isCreating) {
+      return
+    }
+    setInterceptClose(refuseToClose)
+    return () => setInterceptClose(null)
+  }, [isCreating])
 
   const save = (event: FormEvent) => {
     event.preventDefault()
