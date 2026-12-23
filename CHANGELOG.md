@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.301.0](https://github.com/Flagsmith/flagsmith/compare/v2.300.1...v2.301.0) (2026-12-23)
+
+
+### Features
+
+* **Analytics:** Attribute sign-up and login API events to the browser's Amplitude session ([#9327](https://github.com/Flagsmith/flagsmith/issues/9327)) ([b01cffe](https://github.com/Flagsmith/flagsmith/commit/b01cffe70b08cff25e34fbe119b31e51df8b122f))
+* **Analytics:** Count Amplitude events towards the selected organisation ([#9352](https://github.com/Flagsmith/flagsmith/issues/9352)) ([28639ab](https://github.com/Flagsmith/flagsmith/commit/28639aba4c1670ac27a3f7b80fc6979ff78bda01))
+* **Analytics:** Log checkout and subscription lifecycle events ([#9354](https://github.com/Flagsmith/flagsmith/issues/9354)) ([6460c25](https://github.com/Flagsmith/flagsmith/commit/6460c2550fad48346e0e94f0064850ceced6f5d4))
+* **Dashboard:** Add an Edge Server tab for managing keys ([#9368](https://github.com/Flagsmith/flagsmith/issues/9368)) ([ae773e0](https://github.com/Flagsmith/flagsmith/commit/ae773e013c1e6068bf24577344649361383d26cc))
+* **Experiments:** Metric detail page ([#9349](https://github.com/Flagsmith/flagsmith/issues/9349)) ([654e7e0](https://github.com/Flagsmith/flagsmith/commit/654e7e03e7c0a6ec733f8a1bcefd14057953a7ed))
+
+
+### Bug Fixes
+
+* **E2E:** flaky segment tests ([#9316](https://github.com/Flagsmith/flagsmith/issues/9316)) ([d65994e](https://github.com/Flagsmith/flagsmith/commit/d65994e5c17d644f3adfdc191838d947d05c05c4))
+
 ## [2.300.1](https://github.com/Flagsmith/flagsmith/compare/v2.300.0...v2.300.1) (2026-12-21)
 
 
