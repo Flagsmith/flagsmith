@@ -8,6 +8,7 @@ import Headway from 'components/Headway'
 import { Project } from 'common/types/responses'
 import AccountDropdown from 'components/navigation/AccountDropdown'
 import ThemeToggle from 'components/ThemeToggle'
+import Row from 'components/base/grid/Row'
 
 type TopNavType = {
   activeProject: Project | undefined

@@ -3,6 +3,7 @@ import VCSProviderTag from 'components/tags/VCSProviderTag'
 import { getDarkMode } from 'project/darkMode'
 import React from 'react'
 import { VCSProvider } from 'common/types/responses'
+import Row from 'components/base/grid/Row'
 interface RepoSectionHeaderProps {
   repositoryName: string
   provider: VCSProvider

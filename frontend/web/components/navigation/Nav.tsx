@@ -8,6 +8,7 @@ import ProjectNavbar from './navbars/ProjectNavbar'
 import OrganisationNavbar from './navbars/OrganisationNavbar'
 import TopNavbar from './navbars/TopNavbar'
 import { appLevelPaths } from './constants'
+import Flex from 'components/base/grid/Flex'
 
 type NavType = {
   environmentId: string | undefined

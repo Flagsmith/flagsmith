@@ -18,6 +18,8 @@ import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import TagUsage from 'components/TagUsage'
 import { ProjectPermission } from 'common/types/permissions.types'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type AddEditTagsType = {
   value?: number[]

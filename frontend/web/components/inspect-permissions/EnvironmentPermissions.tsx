@@ -2,6 +2,8 @@ import ExpandablePermissionsList from './ExpandablePermissionsList'
 import { useSortedProjectEnvironments } from 'common/hooks/useSortedProjectEnvironments'
 import EmptyState from 'components/EmptyState'
 import PanelSearch from 'components/PanelSearch'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type EnvironmentPermissionsProps = {
   projectId?: string

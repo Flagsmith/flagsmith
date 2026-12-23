@@ -25,6 +25,7 @@ type Story = StoryObj<typeof Highlight>
 
 const js = `// Initialise the client
 import flagsmith from 'flagsmith'
+import Row from 'components/base/grid/Row'
 
 flagsmith.init({
   environmentID: 'YOUR_ENVIRONMENT_KEY',

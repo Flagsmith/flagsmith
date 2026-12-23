@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { StageActionBody, StageActionType } from 'common/types/responses'
 import TimeIntervalInput from './TimeInput'
 import Switch from 'components/Switch'
+import Row from 'components/base/grid/Row'
+import FormGroup from 'components/base/grid/FormGroup'
 
 interface PhasedRolloutActionProps {
   action: StageActionRequest

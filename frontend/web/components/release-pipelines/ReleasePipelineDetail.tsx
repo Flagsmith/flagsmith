@@ -13,6 +13,7 @@ import { Environment } from 'common/types/responses'
 import { useRouteContext } from 'components/providers/RouteContext'
 import StageFeatureDetail from './StageFeatureDetail'
 import Tag from 'components/tags/Tag'
+import Row from 'components/base/grid/Row'
 
 const LaunchedCard = ({
   completedFeatures,

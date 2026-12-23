@@ -34,6 +34,7 @@ import type {
   ProjectFlag,
 } from 'common/types/responses'
 import { ProjectPermission } from 'common/types/permissions.types'
+import FormGroup from 'components/base/grid/FormGroup'
 
 const DEFAULT_PAGINATION: Pagination = {
   count: 0,

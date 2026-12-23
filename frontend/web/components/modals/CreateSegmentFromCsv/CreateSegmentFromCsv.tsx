@@ -32,6 +32,7 @@ import TabItem from 'components/navigation/TabMenu/TabItem'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import { CreatedCohort, submitCohortCsv } from './submitCohortCsv'
 import './CreateSegmentFromCsv.scss'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type CreateSegmentFromCsvType = {
   projectId: number | string

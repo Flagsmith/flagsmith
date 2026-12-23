@@ -12,6 +12,7 @@ import PlanBasedAccess from './PlanBasedAccess'
 import WarningMessage from './WarningMessage'
 import EmptyState from './EmptyState'
 import { useSortedProjectEnvironments } from 'common/hooks/useSortedProjectEnvironments'
+import Row from './base/grid/Row'
 
 type PermissionsTabsType = {
   orgId?: number

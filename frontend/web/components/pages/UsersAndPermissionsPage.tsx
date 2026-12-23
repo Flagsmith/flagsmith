@@ -44,6 +44,9 @@ import {
 import OrganisationUsersTable from 'components/users-permissions/OrganisationUsersTable/OrganisationUsersTable'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
 import { OrganisationPermission } from 'common/types/permissions.types'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type UsersAndPermissionsPageType = {
   router: RouterChildContext['router']

@@ -12,17 +12,12 @@ import Tooltip from 'components/Tooltip'
 import ProjectProvider from 'common/providers/ProjectProvider'
 import AccountProvider from 'common/providers/AccountProvider'
 import OrganisationProvider from 'common/providers/OrganisationProvider'
-import Panel from 'components/base/grid/Panel'
 import { checkmarkCircle } from 'ionicons/icons'
 import { IonIcon } from '@ionic/react'
-import FormGroup from 'components/base/grid/FormGroup'
-import Row from 'components/base/grid/Row'
 import AppActions from 'common/dispatcher/app-actions'
 import Actions from 'common/dispatcher/action-constants'
 import ES6Component from 'common/ES6Component'
 import FeatureListProvider from 'common/providers/FeatureListProvider'
-import Flex from 'components/base/grid/Flex'
-import Column from 'components/base/grid/Column'
 
 window.AppActions = AppActions
 window.Actions = Actions
@@ -37,14 +32,9 @@ window.ProjectProvider = ProjectProvider
 window.Paging = Paging
 
 // Useful components
-window.Row = Row
-window.Flex = Flex
-window.Column = Column
 window.InputGroup = InputGroup
 window.Input = Input
 window.Button = Button
-window.FormGroup = FormGroup
-window.Panel = Panel
 
 window.PanelSearch = PanelSearch
 window.CodeHelp = CodeHelp

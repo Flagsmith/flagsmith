@@ -3,6 +3,7 @@ import CodeCard from 'components/pages/onboarding/OnboardingConnectPanel/CodeCar
 import Icon from 'components/icons/Icon'
 import Project from 'common/project'
 import { isDefaultGithubAudience } from 'components/pages/organisation-settings/tabs/trust-relationships/github'
+import Row from 'components/base/grid/Row'
 
 const SAAS_API_HOST = 'api.flagsmith.com'
 

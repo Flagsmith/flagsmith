@@ -25,6 +25,8 @@ import Tooltip from './Tooltip'
 import PageTitle from './PageTitle'
 import { getDarkMode } from 'project/darkMode'
 import { EnvironmentPermission } from 'common/types/permissions.types'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 type CompareIdentitiesType = {
   projectId: string

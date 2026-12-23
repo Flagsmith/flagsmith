@@ -5,6 +5,9 @@ import RegexTester from 'components/RegexTester'
 import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import { useUpdateProjectWithToast } from 'components/pages/project-settings/hooks'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type FeatureNameValidationProps = {
   project: Project

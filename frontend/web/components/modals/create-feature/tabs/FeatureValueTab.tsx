@@ -38,6 +38,8 @@ import ExperimentFreezeNotice from 'components/modals/create-feature/components/
 import { BlockedBanner, PrerequisiteRow } from './FeatureDependenciesTab'
 import { useHasPermission } from 'common/providers/Permission'
 import { ProjectPermission } from 'common/types/permissions.types'
+import Row from 'components/base/grid/Row'
+import FormGroup from 'components/base/grid/FormGroup'
 
 function isNegativeNumberString(str: any) {
   if (typeof Utils.getTypedValue(str) !== 'number') {

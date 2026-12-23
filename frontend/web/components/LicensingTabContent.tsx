@@ -2,6 +2,7 @@ import { useUploadOrganisationLicenceMutation } from 'common/services/useOrganis
 import React, { useEffect, useRef, useState } from 'react'
 import Button from './base/forms/Button'
 import Utils from 'common/utils/utils'
+import FormGroup from './base/grid/FormGroup'
 
 type LicensingTabContentProps = {
   organisationId: number

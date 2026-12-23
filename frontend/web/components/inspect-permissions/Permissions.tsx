@@ -10,6 +10,8 @@ import { useGetAvailablePermissionsQuery } from 'common/services/useAvailablePer
 
 import DerivedPermissionsList from 'components/users-permissions/derived-permissions/DerivedPermissionsList'
 import BooleanDotIndicator from 'components/BooleanDotIndicator'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 const Permissions = ({
   level,

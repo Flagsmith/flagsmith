@@ -33,6 +33,7 @@ import {
 } from 'common/utils/segmentOverridePriorities'
 import SystemSegmentOverrideLabel from './segments/SystemSegmentOverrideLabel'
 import SystemSegmentOverrideLink from './segments/SystemSegmentOverrideLink'
+import Row from './base/grid/Row'
 
 const getSegmentId = (segment) =>
   typeof segment === 'object' && segment !== null ? segment.id : segment

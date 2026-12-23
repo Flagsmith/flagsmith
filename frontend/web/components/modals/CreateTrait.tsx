@@ -20,6 +20,7 @@ import {
   useUpdateIdentityTraitMutation,
 } from 'common/services/useIdentityTrait'
 import { FlagsmithValue } from 'common/types/responses'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type CreateTraitProps = {
   id?: number

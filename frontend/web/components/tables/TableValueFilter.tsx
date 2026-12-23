@@ -3,6 +3,7 @@ import TableFilter from './TableFilter'
 import Utils from 'common/utils/utils'
 import InputGroup from 'components/base/forms/InputGroup'
 import useDebouncedSearch from 'common/useDebouncedSearch'
+import Row from 'components/base/grid/Row'
 
 type TableFilterType = {
   value: {

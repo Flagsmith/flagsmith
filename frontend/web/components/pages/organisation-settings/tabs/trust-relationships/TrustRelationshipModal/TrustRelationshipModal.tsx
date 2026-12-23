@@ -20,6 +20,8 @@ import useTrustRelationshipRoles from 'components/pages/organisation-settings/ta
 import TrustRelationshipPermissionsFields from 'components/pages/organisation-settings/tabs/trust-relationships/TrustRelationshipPermissionsFields'
 import WorkflowSetupSnippet from 'components/pages/organisation-settings/tabs/trust-relationships/WorkflowSetupSnippet'
 import { GITHUB_ISSUER } from 'components/pages/organisation-settings/tabs/trust-relationships/github'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type ClaimRuleRow = { claim: string; values: string }
 

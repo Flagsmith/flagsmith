@@ -4,6 +4,8 @@ import cn from 'classnames'
 import Icon from 'components/icons/Icon'
 import Token from 'components/Token'
 import Utils from 'common/utils/utils'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type ServerSideKeyRowProps = {
   id: string

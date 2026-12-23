@@ -3,6 +3,7 @@ import Utils, { PaidFeature } from 'common/utils/utils'
 import Switch from './Switch'
 import classNames from 'classnames'
 import PlanBasedBanner, { featureDescriptions } from './PlanBasedAccess'
+import Row from './base/grid/Row'
 
 type PlanBasedAccessSettingType = {
   feature?: PaidFeature

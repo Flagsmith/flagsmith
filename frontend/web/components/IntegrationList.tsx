@@ -25,6 +25,8 @@ import each from 'lodash/each'
 import { useGetProjectQuery } from 'common/services/useProject'
 import API from 'project/api'
 import Constants from 'common/constants'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 type IntegrationAction = {
   label: string
