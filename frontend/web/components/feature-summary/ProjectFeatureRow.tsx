@@ -1,10 +1,10 @@
 import React, { FC } from 'react'
 import classNames from 'classnames'
-import { ProjectFlag, VCSProvider } from 'common/types/responses'
+import { ProjectFlag } from 'common/types/responses'
 import FeatureName from './FeatureName'
 import FeatureDescription from './FeatureDescription'
 import TagValues from 'components/tags/TagValues'
-import VCSProviderTag from 'components/tags/VCSProviderTag'
+import CodeReferencesTag from 'components/tags/CodeReferencesTag'
 
 interface ProjectFeatureRowProps {
   projectFlag: ProjectFlag
@@ -36,30 +36,9 @@ const ProjectFeatureRow: FC<ProjectFeatureRowProps> = ({
       }
     : undefined
 
-  const hasScannedCodeReferences =
-    projectFlag?.code_references_counts?.length > 0
-  const codeReferencesCounts =
-    projectFlag?.code_references_counts?.reduce(
-      (acc, curr) => acc + curr.count,
-      0,
-    ) || 0
-
   const featureTags = (
     <TagValues projectId={`${projectFlag.project}`} value={projectFlag.tags}>
-      {hasScannedCodeReferences && (
-        <Tooltip
-          title={
-            <VCSProviderTag
-              count={codeReferencesCounts}
-              isWarning={codeReferencesCounts === 0}
-              vcsProvider={VCSProvider.GITHUB}
-            />
-          }
-          place='top'
-        >
-          {`Scanned ${codeReferencesCounts} times in ${projectFlag?.code_references_counts?.length} repositories`}
-        </Tooltip>
-      )}
+      <CodeReferencesTag counts={projectFlag.code_references_counts} />
     </TagValues>
   )
 
