@@ -751,6 +751,10 @@
         {
             "source": "/integrating-with-flagsmith/flagsmith-api-overview/admin-api/code-examples",
             "destination": "/integrating-with-flagsmith/flagsmith-api-overview/management-api/code-examples"
+        },
+        {
+            "source": "/managing-flags/stale-flags",
+            "destination": "https://docs.flagsmith.com/managing-flags/feature-lifecycle#how-flagsmith-detects-stale-flags"
         }
     ],
     "trailingSlash": false

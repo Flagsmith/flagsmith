@@ -26,7 +26,7 @@ Short-lived flags are designed to be removed from your code and from Flagsmith a
 
 :::info 
 
-Flagsmith can automatically flag features that have not been changed for a configurable period of time — see [Stale Flag Detection](/managing-flags/stale-flags).
+Flagsmith can automatically flag features that have not been changed for a configurable period of time — see [Stale Flag Detection](/managing-flags/feature-lifecycle#how-flagsmith-detects-stale-flags).
 
 :::
 

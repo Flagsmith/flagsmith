@@ -8,7 +8,7 @@ Integrate with Code References to track feature flag usage in your codebase, and
 
 - Identify the impact of each feature across multiple repositories
 - Navigate through the business logic in the code from a feature's perspective
-- Coordinate cleanup work around [stale feature flags](/managing-flags/stale-flags) easier
+- Coordinate cleanup work around [stale feature flags](/managing-flags/feature-lifecycle#how-flagsmith-detects-stale-flags) easier
 
 Code References fuels [Feature Lifecycle](/managing-flags/feature-lifecycle), which uses it to highlight the feature flags ready to be removed: first from the code, then from Flagsmith.
 

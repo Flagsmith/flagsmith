@@ -23,7 +23,7 @@ Within its life, and in the Lifecycle tab, a feature flag goes through these sta
 - `New`: Created in Flagsmith, but not in the code yet. Becomes `Live` once a code scan finds it.
 - `Live`: In the code and still being rolled out. Nothing to do.
 - `Permanent`: Meant to stay, e.g. a kill switch. Never flagged for clean-up.
-- `Stale`: Still in the code, but [untouched for a while](/managing-flags/stale-flags). Time to remove it from the code.
+- `Stale`: Still in the code, but [untouched for a while](#how-flagsmith-detects-stale-flags).
 - `To Monitor`: Gone from the code, but still being evaluated, e.g. by an older release of the application. Wait before
   deleting.
 - `To Remove`: Gone from the code and no longer evaluated. Safe to delete from Flagsmith.
@@ -45,9 +45,10 @@ codebase, and only keeps track of where feature flags are referenced (file names
 SDKs evaluating feature flags must also enable [Flag Analytics](/managing-flags/flag-analytics), so that Flagsmith knows
 about per-feature usage.
 
-The `Stale`, `To Monitor` and `To Remove` stages rely on
-[Stale Flag Detection](/managing-flags/stale-flags#requirements), available on the **Scale-up** and **Enterprise**
-plans.
+The `Stale`, `To Monitor` and `To Remove` stages rely on [stale flag detection](#how-flagsmith-detects-stale-flags),
+available on the **Scale-up** and **Enterprise** plans. It only sees changes made in environments with
+[Feature Versioning](/managing-flags/feature-versioning) enabled, so enable it in every environment where a change
+should count.
 
 :::note Self-hosted
 
@@ -55,3 +56,32 @@ Self-hosted installations of Flagsmith also need to ensure Flag Analytics is ava
 [Environment Variables](/deployment-self-hosting/core-configuration/environment-variables).
 
 :::
+
+## How Flagsmith detects stale flags
+
+A feature is considered stale when **no change has been made to it**, in any environment with
+[Feature Versioning](/managing-flags/feature-versioning) enabled, for more than the threshold configured on the project
+(30 days by default). Changes made in other environments are not taken into account.
+
+Stale features are automatically given the `Stale` tag, shown in orange with an alarm icon. The tag belongs to the
+feature, so it shows in every environment. Changing the feature in an environment with
+[Feature Versioning](/managing-flags/feature-versioning) enabled removes it.
+
+![The Stale tag displayed against features in the Features list](/img/managing-flags/feature-lifecycle/flag-list-stale.png)
+
+### Changing the threshold
+
+The threshold is set per project. Pick a value that matches your release cadence: long enough to leave flags in active
+use alone, short enough to catch abandoned ones.
+
+1. Go to **Project Settings** and open the **General** tab.
+2. Under **Stale Flag Detection**, set **Mark as stale after** to the number of days you want.
+3. Click **Update** to save.
+
+![The Stale Flag Detection setting in Project Settings](/img/managing-flags/feature-lifecycle/stale-flag-threshold.png)
+
+### Excluding flags from stale detection
+
+Some flags are meant to stay for as long as the application does, e.g. kill switches. To keep one from being marked as
+stale, give it a [permanent tag](/managing-flags/tagging): any tag created with **Is permanent?** enabled, whatever its
+label. Features with a permanent tag are also protected from accidental deletion.
