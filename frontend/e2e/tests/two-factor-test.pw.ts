@@ -76,8 +76,20 @@ test.describe('Two-factor authentication', () => {
 
   test('Two-factor can be enabled, used to log in, and disabled @oss', async ({
     page,
+    request,
   }) => {
     test.setTimeout(180_000)
+    // The production deploy runs against the released API, which only seeds
+    // this user once an API release includes it
+    const api = process.env.FLAGSMITH_API_URL || Project.api
+    const seeded = await request.post(`${api}auth/login/`, {
+      data: { email: E2E_TWO_FACTOR_USER, password: PASSWORD },
+    })
+    if (seeded.status() === 400) {
+      log('Skipping two-factor test, user not seeded on this API.')
+      test.skip()
+      return
+    }
     const { login } = createHelpers(page)
     const used = usedCodes
     const verify = page.getByRole('button', { name: 'Verify Code' })
