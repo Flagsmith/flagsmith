@@ -25,18 +25,38 @@ describe('securityHeadersMiddleware', () => {
     expect(next).toHaveBeenCalledTimes(5)
   })
 
-  it('blocks requests to unrecognised hosts on production SaaS, reporting violations to Sentry per release', () => {
+  it('does not restrict which hosts a deployment outside production SaaS can reach', () => {
     // Given
     const req = new IncomingMessage(new Socket())
+    req.headers.host = 'flagsmith.example.com'
     const res = new ServerResponse(req)
     const next = jest.fn()
 
     // When
     securityHeadersMiddleware(
-      {
-        SENTRY_API_KEY: 'https://examplePublicKey@o0.ingest.sentry.io/0',
-        VERCEL_ENV: 'production',
-      },
+      { SENTRY_API_KEY: 'https://examplePublicKey@o0.ingest.sentry.io/0' },
+      'abc123',
+    ).forEach((middleware) => middleware(req, res, next))
+
+    // Then
+    expect(res.getHeaders()).toEqual({
+      'content-security-policy': "frame-ancestors 'none'",
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'DENY',
+    })
+  })
+
+  it('blocks requests to unrecognised hosts on production SaaS, reporting violations to Sentry per release', () => {
+    // Given
+    const req = new IncomingMessage(new Socket())
+    req.headers.host = 'app.flagsmith.com'
+    const res = new ServerResponse(req)
+    const next = jest.fn()
+
+    // When
+    securityHeadersMiddleware(
+      { SENTRY_API_KEY: 'https://examplePublicKey@o0.ingest.sentry.io/0' },
       'abc123',
     ).forEach((middleware) => middleware(req, res, next))
 
@@ -58,13 +78,13 @@ describe('securityHeadersMiddleware', () => {
   it('reports content security policy violations to Sentry without a release when the deployed commit is unknown', () => {
     // Given
     const req = new IncomingMessage(new Socket())
+    req.headers.host = 'app.flagsmith.com'
     const res = new ServerResponse(req)
     const next = jest.fn()
 
     // When
     securityHeadersMiddleware({
       SENTRY_API_KEY: 'https://examplePublicKey@o0.ingest.sentry.io/0',
-      VERCEL_ENV: 'production',
     }).forEach((middleware) => middleware(req, res, next))
 
     // Then
@@ -73,15 +93,16 @@ describe('securityHeadersMiddleware', () => {
     )
   })
 
-  it('leaves out the Sentry report URI on production when no Sentry key is set', () => {
+  it('leaves out the Sentry report URI on production SaaS when no Sentry key is set', () => {
     // Given
     const req = new IncomingMessage(new Socket())
+    req.headers.host = 'app.flagsmith.com'
     const res = new ServerResponse(req)
     const next = jest.fn()
 
     // When
-    securityHeadersMiddleware({ VERCEL_ENV: 'production' }).forEach(
-      (middleware) => middleware(req, res, next),
+    securityHeadersMiddleware({}).forEach((middleware) =>
+      middleware(req, res, next),
     )
 
     // Then
