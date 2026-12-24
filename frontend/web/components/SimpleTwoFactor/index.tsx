@@ -102,7 +102,7 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
                 time each to regain access to your account. Please save them in
                 a safe place, or you will lose access to your account.
               </BodyText>
-              <ul>
+              <ul aria-label='Backup codes'>
                 {backupCodes.map((code) => (
                   <li key={code}>
                     <BodyText inline weight='semibold'>
