@@ -1,24 +1,25 @@
 import React, { FC } from 'react'
+import Radio from 'components/base/forms/Radio'
 import Flex from 'components/base/grid/Flex'
 import Row from 'components/base/grid/Row'
+import { BodyText } from 'components/base/typography'
 import FeatureRow from 'components/feature-summary/FeatureRow'
 import FeatureRowSkeleton from 'components/feature-summary/FeatureRowSkeleton'
+import { useToggleFeatureWithToast } from 'components/pages/features/hooks/useToggleFeatureWithToast'
 import { useHasPermission } from 'common/providers/Permission'
 import { getStore } from 'common/store'
 import { useGetEnvironmentFeatureStateQuery } from 'common/services/useFeatureState'
 import { removeProjectFlag } from 'common/services/useProjectFlag'
 import { Environment, ProjectFlag } from 'common/types/responses'
-import { hasMultivariateChange } from 'common/utils/compareMultivariate'
 import Utils from 'common/utils/utils'
-import { useToggleFeatureWithToast } from 'components/pages/features/hooks/useToggleFeatureWithToast'
+import { compareFeatureStates } from './compareFeatureStates'
 
 type CompareFeatureEnvironmentRowProps = {
   compareTo: Environment
   environment: Environment
   index: number
-  isSelected: boolean
   onCloseEditModal: () => void
-  onSelect: () => void
+  onCompare: () => void
   projectFlag: ProjectFlag
   projectId: number
 }
@@ -27,9 +28,8 @@ const CompareFeatureEnvironmentRow: FC<CompareFeatureEnvironmentRowProps> = ({
   compareTo,
   environment,
   index,
-  isSelected,
   onCloseEditModal,
-  onSelect,
+  onCompare,
   projectFlag,
   projectId,
 }) => {
@@ -37,6 +37,7 @@ const CompareFeatureEnvironmentRow: FC<CompareFeatureEnvironmentRowProps> = ({
     environmentId: environment.api_key,
     feature: projectFlag.id,
   })
+  // Same request as the compared environment's own row, served from the cache
   const compareState = useGetEnvironmentFeatureStateQuery({
     environmentId: compareTo.api_key,
     feature: projectFlag.id,
@@ -50,37 +51,43 @@ const CompareFeatureEnvironmentRow: FC<CompareFeatureEnvironmentRowProps> = ({
     tags: projectFlag.tags,
   })
   const [toggleFeature] = useToggleFeatureWithToast()
-
-  const flagA = featureState.data
-  const flagB = compareState.data
-  const fadeEnabled = !!flagA && !!flagB && flagA.enabled === flagB.enabled
-  const fadeValue =
-    !!flagA &&
-    !!flagB &&
-    flagA.feature_state_value === flagB.feature_state_value &&
-    !hasMultivariateChange(flagA, flagB)
+  const { sameEnabled, sameValue } = compareFeatureStates(
+    featureState.data,
+    compareState.data,
+  )
 
   const renderValue = () => {
     if (featureState.isError) {
       return (
-        <Flex className='table-column text-danger'>
-          Couldn't load this environment's value.
+        <Flex className='table-column'>
+          <BodyText size='sm' className='text-danger'>
+            Couldn't load this environment's value.
+          </BodyText>
         </Flex>
       )
     }
-    if (!flagA) {
+    if (featureState.data === undefined) {
       return (
         <Flex>
           <FeatureRowSkeleton />
         </Flex>
       )
     }
+    if (featureState.data === null) {
+      return (
+        <Flex className='table-column'>
+          <BodyText size='sm' muted>
+            No value in this environment.
+          </BodyText>
+        </Flex>
+      )
+    }
     return (
       <FeatureRow
-        fadeEnabled={fadeEnabled}
-        fadeValue={fadeValue}
+        fadeEnabled={sameEnabled}
+        fadeValue={sameValue}
         condensed
-        environmentFlags={{ [projectFlag.id]: flagA }}
+        environmentFlags={{ [projectFlag.id]: featureState.data }}
         permission={permission}
         environmentId={environment.api_key}
         projectId={projectId}
@@ -103,14 +110,16 @@ const CompareFeatureEnvironmentRow: FC<CompareFeatureEnvironmentRowProps> = ({
   return (
     <Row className='list-item clickable'>
       <Flex className='flex-row table-column px-3'>
-        <div
-          onMouseDown={(e) => {
-            e.stopPropagation()
-            onSelect()
-          }}
-          className={`btn-radio mr-2 ${isSelected ? 'btn-radio-on' : ''}`}
-        />
-        <div className='font-weight-medium'>{environment.name}</div>
+        <Radio
+          name='compare-environment'
+          value={environment.api_key}
+          checked={environment.api_key === compareTo.api_key}
+          onChange={onCompare}
+        >
+          <BodyText inline weight='semibold'>
+            {environment.name}
+          </BodyText>
+        </Radio>
       </Flex>
       {renderValue()}
     </Row>
