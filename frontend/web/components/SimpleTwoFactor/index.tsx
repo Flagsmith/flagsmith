@@ -71,7 +71,7 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
             noMargin
             inputProps={{
               className: 'full-width',
-              error: error && 'Invalid code',
+              error: error ? 'Invalid code' : undefined,
             }}
             onChange={onChange}
             value={pin}

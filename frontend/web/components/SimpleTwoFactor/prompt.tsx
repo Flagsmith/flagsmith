@@ -35,7 +35,7 @@ const TwoFactorPrompt: FC<TwoFactorPromptProps> = ({
           inputProps={{
             autocomplete: 'one-time-code',
             className: 'full-width',
-            error: error && 'Invalid pin code',
+            error: error ? 'Invalid pin code' : undefined,
             style: { paddingLeft: 10, textIndent: 0 },
           }}
           isValid={!error}
