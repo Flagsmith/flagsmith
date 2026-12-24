@@ -27,7 +27,7 @@ const FlagSelect: FC<FlagSelectProps> = ({
   projectId,
   value,
 }) => {
-  const { data, isError, isFetching, refetch } = useGetProjectFlagsQuery({
+  const { currentData, isError, refetch } = useGetProjectFlagsQuery({
     project: `${projectId}`,
   })
 
@@ -45,7 +45,8 @@ const FlagSelect: FC<FlagSelectProps> = ({
       </Banner>
     )
   }
-  if (!data || isFetching) {
+  // Empty while another project's flags load, kept during a refetch
+  if (!currentData) {
     return (
       <div className='text-center'>
         <Loader />
@@ -53,7 +54,7 @@ const FlagSelect: FC<FlagSelectProps> = ({
     )
   }
   const options = sortBy(
-    data.results
+    currentData.results
       .map((v): FlagOption => ({ flag: v, label: v.name, value: v.id }))
       .filter((v) => !ignore.includes(v.value))
       .filter((v) => !onlyInclude || v.value === onlyInclude),
