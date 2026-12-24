@@ -115,7 +115,8 @@ Then, once any out-of-cluster DNS or CDN changes have been applied, access `http
 
 ### Minikube ingress
 
-(See [https://kubernetes.io/docs/tasks/access-application-cluster/ingress-minikube/] for more details.)
+(See the [Kubernetes Ingress documentation](https://kubernetes.io/docs/concepts/services-networking/ingress/) for more
+details.)
 
 If using minikube, enable ingress with `minikube addons enable ingress`.
 

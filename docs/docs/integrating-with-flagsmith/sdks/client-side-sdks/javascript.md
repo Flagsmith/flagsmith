@@ -117,8 +117,8 @@ The main steps to achieving this are as follows:
 3. In your application, initialise Flagsmith with the resulting JSON. This will set default flags before attempting to
    use local storage or call the API. `flagsmith.init({environmentID: json.environmentID, state:json})`
 
-A working example of this can be found [here](https://github.com/Flagsmith/flagsmith-cli/tree/main/example). A list of
-cli commands can be found [here](https://github.com/Flagsmith/flagsmith-cli).
+A working example of this can be found [here](https://github.com/Flagsmith/flagsmith-cli/tree/v1.1.0/example). A list of
+cli commands can be found [here](/integrating-with-flagsmith/legacy-cli).
 
 ## Identifying users
 
@@ -444,7 +444,7 @@ flagsmith.init({
 
 When setting `enableDynatrace` to true `flagsmith.init`, Flagsmith will send session properties corresponding to flag
 enabled state, flag values and user traits via
-[dtrum.sendSessionProperties()](https://www.dynatrace.com/support/doc/javascriptapi/interfaces/dtrum_types.DtrumApi.html#sendSessionProperties)
+[dtrum.sendSessionProperties()](https://docs.dynatrace.com/javascriptapi/doc/types/dtrum.html#sendsessionproperties)
 
 - flag enabled state sends as a **shortString** as `true` or `false` with the prefix `flagsmith_enabled_`
   - example: `flagsmith_enabled_hero: "true"`
