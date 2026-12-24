@@ -191,9 +191,13 @@ def fs(fs: FakeFilesystem) -> FakeFilesystem:
     site_packages = site.getsitepackages()  # Allow files within dependencies
     paths_to_add = [app_path]
     for site_package_path in site_packages:
-        if not site_package_path.startswith(app_path):
-            # In CI the venv lives inside api/, so this branch is unreachable;
-            # it only fires for system Python or non-nested venvs.
+        if not site_package_path.startswith(app_path) and os.path.exists(
+            site_package_path
+        ):
+            # Unreachable in this repository, where the venv lives inside api/.
+            # Downstream consumers of this plugin keep theirs elsewhere, and a
+            # Debian-patched interpreter reports dist-packages paths that the
+            # venv never creates, which add_real_paths rejects.
             paths_to_add.append(site_package_path)  # pragma: no cover
     fs.add_real_paths(paths_to_add)
     return fs
