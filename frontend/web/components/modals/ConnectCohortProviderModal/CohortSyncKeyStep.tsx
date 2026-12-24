@@ -19,6 +19,7 @@ import ErrorMessage from 'components/ErrorMessage'
 import Tooltip from 'components/Tooltip'
 import WarningMessage from 'components/WarningMessage'
 import ConnectCohortProviderStep from './ConnectCohortProviderStep'
+import Loader from 'components/Loader'
 
 const NAME_MAX_LENGTH = 50
 

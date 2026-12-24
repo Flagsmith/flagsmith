@@ -25,6 +25,7 @@ import Utils from 'common/utils/utils'
 import { colorIconAction, colorIconSecondary } from 'common/theme/tokens'
 import { SortOrder } from 'common/types/requests'
 import Row from './base/grid/Row'
+import Loader from './Loader'
 
 export type SortOption = {
   value: string

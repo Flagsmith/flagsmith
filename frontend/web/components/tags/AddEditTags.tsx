@@ -20,6 +20,7 @@ import TagUsage from 'components/TagUsage'
 import { ProjectPermission } from 'common/types/permissions.types'
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
+import Loader from 'components/Loader'
 
 type AddEditTagsType = {
   value?: number[]

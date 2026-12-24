@@ -16,6 +16,7 @@ import { ProjectPermissionsTab } from './tabs/ProjectPermissionsTab'
 import { CustomFieldsTab } from './tabs/CustomFieldsTab'
 import { ImportTab } from './tabs/ImportTab'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
+import Loader from 'components/Loader'
 
 type ProjectSettingsTab = {
   component: ReactNode

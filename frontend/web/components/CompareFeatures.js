@@ -13,6 +13,7 @@ import { hasMultivariateChange } from 'common/utils/compareMultivariate'
 import Row from './base/grid/Row'
 import Flex from './base/grid/Flex'
 import PanelSearch from './PanelSearch'
+import Loader from './Loader'
 
 const featureNameWidth = 300
 

@@ -38,7 +38,7 @@ const EdgeServerTab: FC<EdgeServerTabProps> = ({ organisationId }) => {
     if (!edgeServerKeys) {
       return (
         <div className='text-center'>
-          <Loader />
+          <Loader fill='currentColor' />
         </div>
       )
     }

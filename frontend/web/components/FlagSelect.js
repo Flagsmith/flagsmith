@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
 import sortBy from 'lodash/sortBy'
 import _data from 'common/data/base/_data'
+import Loader from './Loader'
 
 class FlagSelect extends Component {
   state = {

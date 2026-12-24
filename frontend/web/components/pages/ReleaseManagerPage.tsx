@@ -15,6 +15,7 @@ import { useGetProjectFlagsQuery } from 'common/services/useProjectFlag'
 import { useGetTagsQuery } from 'common/services/useTag'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
 import { useGetFeatureStatesQuery } from 'common/services/useFeatureState'
+import Loader from 'components/Loader'
 
 type FlagWithProject = ProjectFlag & {
   projectId: number

@@ -9,6 +9,7 @@ import Utils from 'common/utils/utils'
 import { aggregateByLabels, hasLabelledData } from './utils'
 import { useEnvChartProps } from './useEnvChartProps'
 import FormGroup from 'components/base/grid/FormGroup'
+import Loader from 'components/Loader'
 
 type FlagAnalyticsType = {
   projectId: number

@@ -14,6 +14,7 @@ import { useRouteContext } from 'components/providers/RouteContext'
 import StageFeatureDetail from './StageFeatureDetail'
 import Tag from 'components/tags/Tag'
 import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 
 const LaunchedCard = ({
   completedFeatures,

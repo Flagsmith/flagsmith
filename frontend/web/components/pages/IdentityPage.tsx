@@ -41,6 +41,7 @@ import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
 import FormGroup from 'components/base/grid/FormGroup'
 import Tooltip from 'components/Tooltip'
+import Loader from 'components/Loader'
 
 interface RouteParams {
   environmentId: string

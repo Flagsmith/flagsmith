@@ -16,6 +16,7 @@ import { APIKeysTab } from './tabs/APIKeysTab'
 import { WebhooksTab } from './tabs/WebhooksTab'
 import { SSOTab } from './tabs/sso'
 import EdgeServerTab, { isEdgeServerTabVisible } from './tabs/edge-server'
+import Loader from 'components/Loader'
 
 type OrganisationSettingsTab = {
   component: ReactNode

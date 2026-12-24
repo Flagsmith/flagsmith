@@ -30,6 +30,7 @@ import {
 import type { Section } from './types'
 import type { FilterState } from 'common/types/featureFilters'
 import Tooltip from 'components/Tooltip'
+import Loader from 'components/Loader'
 
 function useSectionParam(): Section {
   const { section } = useParams<{ section?: string }>()

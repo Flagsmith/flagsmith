@@ -30,6 +30,7 @@ import InactiveMembershipChip from 'components/users-permissions/InactiveMembers
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
 import FormGroup from 'components/base/grid/FormGroup'
+import Loader from 'components/Loader'
 
 const widths = [80, 80]
 

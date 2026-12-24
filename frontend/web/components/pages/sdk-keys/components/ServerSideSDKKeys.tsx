@@ -10,6 +10,7 @@ import { useServerSideKeys } from 'components/pages/sdk-keys/hooks/useServerSide
 import FormGroup from 'components/base/grid/FormGroup'
 import PanelSearch from 'components/PanelSearch'
 import { APIKey } from 'common/types/responses'
+import Loader from 'components/Loader'
 
 type ServerSideSDKKeysProps = {
   environmentId: string

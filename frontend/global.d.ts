@@ -1,4 +1,4 @@
-import { Component, ReactNode } from 'react'
+import { ReactNode } from 'react'
 import _Select from './web/components/Select'
 export type OpenConfirm = {
   title: ReactNode
@@ -45,7 +45,6 @@ declare global {
   ) => void
   const isMobile: boolean
   const Select: typeof _Select
-  const Loader: typeof Component
   const E2E: boolean
   const closeModal: () => void
   const closeModal2: () => void
