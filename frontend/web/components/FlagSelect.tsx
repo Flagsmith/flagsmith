@@ -10,19 +10,13 @@ type FlagSelectProps = {
   projectId: number | string
   value?: number
   onChange: (id: number, flag: ProjectFlag) => void
-  ignore?: number[]
-  onlyInclude?: number
-  disabled?: boolean
   placeholder?: string
 }
 
 type FlagOption = { flag: ProjectFlag; label: string; value: number }
 
 const FlagSelect: FC<FlagSelectProps> = ({
-  disabled,
-  ignore = [],
   onChange,
-  onlyInclude,
   placeholder,
   projectId,
   value,
@@ -31,7 +25,8 @@ const FlagSelect: FC<FlagSelectProps> = ({
     project: `${projectId}`,
   })
 
-  if (isError) {
+  // A failed refetch keeps the list it already has
+  if (isError && !currentData) {
     return (
       <Banner
         type='error'
@@ -54,17 +49,15 @@ const FlagSelect: FC<FlagSelectProps> = ({
     )
   }
   const options = sortBy(
-    currentData.results
-      .map((v): FlagOption => ({ flag: v, label: v.name, value: v.id }))
-      .filter((v) => !ignore.includes(v.value))
-      .filter((v) => !onlyInclude || v.value === onlyInclude),
+    currentData.results.map(
+      (v): FlagOption => ({ flag: v, label: v.name, value: v.id }),
+    ),
     (v) => v.label,
   )
   return (
     <Select
       aria-label='Feature'
       value={value ? options.find((v) => v.value === value) : null}
-      isDisabled={disabled}
       placeholder={placeholder}
       onChange={(v: FlagOption) => onChange(v.value, v.flag)}
       options={options}
