@@ -45,6 +45,8 @@ def test_create_project__organisation_admin__shows_in_audit_logs(
     assert log["author"]["id"] == admin_user.id
     assert log["organisation"]["id"] == organisation
     assert log["project"]["id"] == project_id
+    assert log["related_object_type"] == "PROJECT"
+    assert log["related_object_id"] == project_id
 
 
 def test_delete_project__organisation_admin__shows_in_organisation_audit_logs(
@@ -66,6 +68,8 @@ def test_delete_project__organisation_admin__shows_in_organisation_audit_logs(
     assert log["author"]["id"] == admin_user.id
     assert log["organisation"]["id"] == organisation
     assert log["project"]["id"] == project
+    assert log["related_object_type"] == "PROJECT"
+    assert log["related_object_id"] == project
 
 
 def test_create_project__master_api_key__attributes_audit_log_to_key(
