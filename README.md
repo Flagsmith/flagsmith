@@ -73,6 +73,14 @@ Follow the [quick start guide](https://docs.flagsmith.com/getting-started/quick-
 
 We love contributions from the community and are always looking to improve our [open-source feature management platform](https://www.flagsmith.com/)! Here are our [contribution guidelines](https://docs.flagsmith.com/project-and-community/contributing).
 
+### Local development
+
+The development tooling is intended for use with Linux or macOS, and [GNU Make](https://www.gnu.org/software/make/). Consider using Windows Subsystem for Linux (WSL) to develop on Windows.
+
+To install Git hooks, run `make install-hooks`.
+
+Each component provides its own Makefile, and documents its setup in its own README: [API](api/README.md), [frontend](frontend/README.md), [docs](docs/README.md) and [MCP](mcp/README.md).
+
 ## Flagsmith hosted SaaS
 
 You can try our hosted version for free at [app.flagsmith.com/signup](https://app.flagsmith.com/signup).
