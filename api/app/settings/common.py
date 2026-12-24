@@ -669,6 +669,9 @@ E2E_ONBOARDING_RELOAD_USER = f"e2e_onboarding_reload_user@{E2E_TEST_EMAIL_DOMAIN
 # User on a Free-plan organisation, used by the Billing tab E2E tests
 # that need to exercise the "no active subscription" payment flow.
 E2E_BILLING_USER = f"e2e_billing_user@{E2E_TEST_EMAIL_DOMAIN}"
+# User on a paid organisation, used by the two-factor E2E test, which
+# enables and disables two-factor on it.
+E2E_TWO_FACTOR_USER = f"e2e_two_factor_user@{E2E_TEST_EMAIL_DOMAIN}"
 #  Identity for E2E segment tests
 E2E_IDENTITY = "test-identity"
 
