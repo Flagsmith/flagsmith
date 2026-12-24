@@ -95,7 +95,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
         <SdkList selected={sdkLang} onSelect={selectSdk} />
       </div>
       <div className='connect-your-code__main d-flex flex-column gap-4'>
-        <div className='connect-your-code__picker d-flex align-items-start gap-2'>
+        <div className='connect-your-code__picker'>
           {chips && (
             <BodyText
               inline

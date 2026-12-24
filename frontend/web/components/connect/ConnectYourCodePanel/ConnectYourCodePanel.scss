@@ -23,6 +23,13 @@
     }
   }
 
+  // Not d-flex: its !important would beat the hide below.
+  &__picker {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
   &--list &__picker {
     @include media-breakpoint-up(xl) {
       display: none;
