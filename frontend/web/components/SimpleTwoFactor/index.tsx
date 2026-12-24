@@ -49,7 +49,13 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
             className='flex-nowrap gap-4 panel--grey p-2'
             style={{ width: 'fit-content' }}
           >
-            {activationQR && <QRCodeSVG size={171} value={activationQR} />}
+            {activationQR && (
+              <QRCodeSVG
+                className='flex-shrink-0'
+                size={171}
+                value={activationQR}
+              />
+            )}
             <div className='d-grid gap-1'>
               <BodyText weight='semibold'>Can't scan the code?</BodyText>
               <BodyText size='sm'>
