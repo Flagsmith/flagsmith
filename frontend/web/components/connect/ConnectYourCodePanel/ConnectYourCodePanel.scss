@@ -1,0 +1,20 @@
+.connect-your-code {
+  &__pm {
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--color-border-default);
+  }
+
+  &__pm-opt {
+    background: transparent;
+    border: 0;
+    padding: 3px 12px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+
+    &--active {
+      background-color: var(--color-icon-action);
+      color: #ffffff;
+    }
+  }
+}

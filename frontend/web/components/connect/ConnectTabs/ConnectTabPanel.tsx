@@ -1,6 +1,6 @@
 import React, { FC, ReactNode } from 'react'
 
-export type OnboardingTabPanelProps = {
+export type ConnectTabPanelProps = {
   // Must match the id of the tab that controls this panel.
   tabId: string
   active: boolean
@@ -10,7 +10,7 @@ export type OnboardingTabPanelProps = {
 
 // Hidden rather than removed, so choices made in it survive a tab switch.
 // No tabIndex: Tab moves straight to the first control inside.
-const OnboardingTabPanel: FC<OnboardingTabPanelProps> = ({
+const ConnectTabPanel: FC<ConnectTabPanelProps> = ({
   active,
   children,
   className,
@@ -28,4 +28,4 @@ const OnboardingTabPanel: FC<OnboardingTabPanelProps> = ({
   </div>
 )
 
-export default OnboardingTabPanel
+export default ConnectTabPanel

@@ -1,8 +1,8 @@
 // Snippets for every SDK we support, sourced from the maintained
 // `Constants.codeHelp` (the same install/init the rest of the app uses, so
-// they don't drift). We pass the flag this onboarding created, which builds the
+// they don't drift). We pass the caller's flag, which builds the
 // snippets around that one flag rather than codeHelp's two placeholders.
-// The SDK list itself (labels, logos, codeHelp keys) lives in ./sdkLangs.
+// The SDK list itself (labels, logos, codeHelp keys) lives in sdkLangs.
 import Constants from 'common/constants'
 import { SdkLang } from './sdkLangs'
 
@@ -34,11 +34,11 @@ export const getSdkSnippet = (
   environmentKey: string,
   featureName: string,
 ): SdkSnippet => {
-  const installs = Constants.codeHelp.INSTALL as Record<string, string>
-  const inits = Constants.codeHelp.INIT(environmentKey, featureName) as Record<
-    string,
-    string
-  >
+  const installs: Record<string, string> = Constants.codeHelp.INSTALL
+  const inits: Record<string, string> = Constants.codeHelp.INIT(
+    environmentKey,
+    featureName,
+  )
   return {
     language: lang.language,
     ...parseInstall(installs[lang.codeHelpKey] ?? ''),

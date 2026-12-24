@@ -2,14 +2,15 @@ import React, { FC, ReactNode } from 'react'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import Highlight from 'components/Highlight'
-import { useCopyFeedback } from 'components/pages/onboarding/hooks/useCopyFeedback'
-import CodePlaceholder from './CodePlaceholder'
+import CodePlaceholder from 'components/connect/CodePlaceholder'
+import { useCopyFeedback } from 'components/connect/hooks/useCopyFeedback'
+import './CodeCard.scss'
 
 export type CodeCardProps = {
   code: string
   // highlight.js language for the body.
   language: string
-  headerLeft: ReactNode
+  headerLeft?: ReactNode
   // Drives the verify checklist.
   onCopy?: () => void
   // Accessible name; the visible "Copy Code" label is identical on every card.
@@ -31,8 +32,8 @@ const CodeCard: FC<CodeCardProps> = ({
   const { copied, copy } = useCopyFeedback()
 
   return (
-    <div className='onboarding-connect__codecard bg-surface-muted'>
-      <div className='onboarding-connect__codecard-head d-flex align-items-center'>
+    <div className='code-card bg-surface-muted'>
+      <div className='code-card__head d-flex align-items-center'>
         <div className='d-flex align-items-center gap-2'>{headerLeft}</div>
         <Button
           theme='primary'

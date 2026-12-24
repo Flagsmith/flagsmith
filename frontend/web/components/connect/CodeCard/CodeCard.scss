@@ -1,0 +1,11 @@
+// The card owns the surface and rounding; the code block opts into the shared
+// embedded modifier (Highlight's `embedded` prop) for its transparent variant.
+.code-card {
+  border-radius: 10px;
+  overflow: hidden;
+
+  &__head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-border-default);
+  }
+}

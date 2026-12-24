@@ -1,36 +1,36 @@
 import React, { KeyboardEvent, ReactNode, useRef } from 'react'
-import OnboardingTabButton from './OnboardingTabButton'
-import './OnboardingTabs.scss'
+import ConnectTabButton from './ConnectTabButton'
+import './ConnectTabs.scss'
 
-export type OnboardingTab<Id extends string = string> = {
+export type ConnectTabItem<Id extends string = string> = {
   id: Id
   label: ReactNode
   // Pushes this tab to the trailing edge of the row (via ms-auto).
   alignEnd?: boolean
 }
 
-type OnboardingTabsProps<Id extends string> = {
-  tabs: OnboardingTab<Id>[]
+type ConnectTabsProps<Id extends string> = {
+  tabs: ConnectTabItem<Id>[]
   activeId: Id
   onChange: (id: Id) => void
   'aria-label': string
 }
 
-// One-off tablist for the onboarding connect panel. We deliberately don't reuse
-// the shared navigation Tabs because this design right-aligns one tab ("Connect
-// with AI"), which the shared component can't express - it packs tabs left and
-// reserves the right slot for a CTA. It's local to onboarding by design.
+// One-off tablist for the connect panel. We deliberately don't reuse the shared
+// navigation Tabs because this design right-aligns one tab ("Connect with AI"),
+// which the shared component can't express: it packs tabs left and reserves
+// the right slot for a CTA.
 //
 // Behaviour follows the WAI-ARIA tabs pattern: role tablist/tab, aria-selected,
 // roving tabindex, and Arrow/Home/End keys with selection following focus. The
-// list owns the refs + key handling; pair it with OnboardingTabPanel for the
+// list owns the refs + key handling; pair it with ConnectTabPanel for the
 // content side.
-function OnboardingTabs<Id extends string>({
+function ConnectTabs<Id extends string>({
   activeId,
   'aria-label': ariaLabel,
   onChange,
   tabs,
-}: OnboardingTabsProps<Id>) {
+}: ConnectTabsProps<Id>) {
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -61,10 +61,10 @@ function OnboardingTabs<Id extends string>({
     <div
       role='tablist'
       aria-label={ariaLabel}
-      className='onboarding-tabs d-flex align-items-center gap-2'
+      className='connect-tabs d-flex align-items-center gap-2'
     >
       {tabs.map((tab, index) => (
-        <OnboardingTabButton
+        <ConnectTabButton
           key={tab.id}
           ref={(el) => {
             buttonRefs.current[index] = el
@@ -81,4 +81,4 @@ function OnboardingTabs<Id extends string>({
   )
 }
 
-export default OnboardingTabs
+export default ConnectTabs

@@ -1,17 +1,13 @@
 import React from 'react'
 import type { Meta, StoryObj } from 'storybook'
 
-import CodeCard from 'components/pages/onboarding/OnboardingConnectPanel/CodeCard'
-// CodeCard's structural styles (radius, header, lang label) live in the connect
-// panel's stylesheet; import it so the card renders fully styled in isolation.
-import 'components/pages/onboarding/OnboardingConnectPanel/OnboardingConnectPanel.scss'
+import Chip from 'components/base/Chip'
+import CodeCard from 'components/connect/CodeCard'
 
 const meta: Meta<typeof CodeCard> = {
   args: {
     code: 'npm install flagsmith',
-    headerLeft: (
-      <span className='onboarding-connect__codecard-lang'>Shell</span>
-    ),
+    headerLeft: <Chip size='sm'>Shell</Chip>,
     language: 'bash',
   },
   component: CodeCard,
@@ -24,7 +20,7 @@ const meta: Meta<typeof CodeCard> = {
     },
     layout: 'padded',
   },
-  title: 'Pages/Onboarding/CodeCard',
+  title: 'Components/Connect/CodeCard',
 }
 export default meta
 
@@ -35,9 +31,7 @@ export const Install: Story = {}
 export const Wire: Story = {
   args: {
     code: "import flagsmith from 'flagsmith'\nflagsmith.init({ environmentID: 'ser.abc123EXAMPLEkey' })\nconst showDemo = flagsmith.hasFeature('show_demo_button')",
-    headerLeft: (
-      <span className='onboarding-connect__codecard-lang'>JavaScript</span>
-    ),
+    headerLeft: <Chip size='sm'>JavaScript</Chip>,
     language: 'javascript',
   },
 }

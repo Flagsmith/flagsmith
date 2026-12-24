@@ -1,5 +1,5 @@
 import React, { FC, useMemo } from 'react'
-import CodeCard from 'components/pages/onboarding/OnboardingConnectPanel/CodeCard'
+import CodeCard from 'components/connect/CodeCard'
 import Icon from 'components/icons/Icon'
 import Project from 'common/project'
 import { isDefaultGithubAudience } from 'components/pages/organisation-settings/tabs/trust-relationships/github'

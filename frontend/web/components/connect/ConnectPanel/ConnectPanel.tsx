@@ -1,15 +1,15 @@
 import React, { FC, useState } from 'react'
-import OnboardingTabs, {
-  OnboardingTab,
-  OnboardingTabPanel,
-} from 'components/pages/onboarding/OnboardingTabs'
-import ConnectWithAiPanel from './ConnectWithAiPanel'
-import ConnectYourCodePanel from './ConnectYourCodePanel'
-import './OnboardingConnectPanel.scss'
+import ConnectTabs, {
+  ConnectTabItem,
+  ConnectTabPanel,
+} from 'components/connect/ConnectTabs'
+import ConnectWithAiPanel from 'components/connect/ConnectWithAiPanel'
+import ConnectYourCodePanel from 'components/connect/ConnectYourCodePanel'
+import './ConnectPanel.scss'
 
 export type ConnectTab = 'manual' | 'ai'
 
-const CONNECT_TABS: OnboardingTab<ConnectTab>[] = [
+const CONNECT_TABS: ConnectTabItem<ConnectTab>[] = [
   { id: 'manual', label: 'Connect your code' },
   {
     alignEnd: true,
@@ -25,7 +25,7 @@ const CONNECT_TABS: OnboardingTab<ConnectTab>[] = [
   },
 ]
 
-export type OnboardingConnectPanelProps = {
+export type ConnectPanelProps = {
   environmentKey: string
   featureName: string
   onCopyInstall?: (sdk: string) => void
@@ -37,11 +37,12 @@ export type OnboardingConnectPanelProps = {
   loading?: boolean
 }
 
-// Two ways to connect an app to the pre-created flag: paste an agent-agnostic
+// Two ways to connect an app to a real flag, shared by onboarding and the
+// features page: paste an agent-agnostic
 // prompt ("Connect with AI"), or copy the install + wire snippets for a chosen
 // SDK ("Connect your code"). Both carry the real env key + flag; nothing faked.
-// This is the shell - the tabs and each panel's content live in their own files.
-const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
+// This is the shell; the tabs and each panel's content live in their own files.
+const ConnectPanel: FC<ConnectPanelProps> = ({
   environmentKey,
   featureName,
   loading,
@@ -54,8 +55,8 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
   const [tab, setTab] = useState<ConnectTab>('manual')
 
   return (
-    <div className='onboarding-connect rounded-lg shadow-md bg-surface-subtle'>
-      <OnboardingTabs
+    <div className='connect-panel rounded-lg shadow-md bg-surface-subtle'>
+      <ConnectTabs
         aria-label='Connect your app'
         tabs={CONNECT_TABS}
         activeId={tab}
@@ -66,10 +67,10 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
         }}
       />
 
-      <OnboardingTabPanel
+      <ConnectTabPanel
         tabId='ai'
         active={tab === 'ai'}
-        className='onboarding-connect__panel d-flex flex-column gap-3'
+        className='d-flex flex-column gap-3'
       >
         <ConnectWithAiPanel
           loading={loading}
@@ -77,12 +78,12 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
           featureName={featureName}
           onCopyPrompt={onCopyPrompt}
         />
-      </OnboardingTabPanel>
+      </ConnectTabPanel>
 
-      <OnboardingTabPanel
+      <ConnectTabPanel
         tabId='manual'
         active={tab === 'manual'}
-        className='onboarding-connect__panel d-flex flex-column gap-4'
+        className='d-flex flex-column gap-4'
       >
         <ConnectYourCodePanel
           loading={loading}
@@ -92,9 +93,9 @@ const OnboardingConnectPanel: FC<OnboardingConnectPanelProps> = ({
           onCopyWire={onCopyWire}
           onSelectSdk={onSelectSdk}
         />
-      </OnboardingTabPanel>
+      </ConnectTabPanel>
     </div>
   )
 }
 
-export default OnboardingConnectPanel
+export default ConnectPanel

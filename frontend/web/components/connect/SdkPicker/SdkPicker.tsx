@@ -3,7 +3,8 @@ import classNames from 'classnames'
 import Icon from 'components/icons/Icon'
 import Chip from 'components/base/Chip'
 import { colorIconSecondary } from 'common/theme/tokens'
-import { SDK_LANGS, SdkLang } from './sdkLangs'
+import { getRovingIndex } from 'components/connect/rovingIndex'
+import { SDK_LANGS, SdkLang, splitSdkLangs } from 'components/connect/sdkLangs'
 import './SdkPicker.scss'
 
 export type SdkPickerProps = {
@@ -22,8 +23,7 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
   const [moreOpen, setMoreOpen] = useState(false)
   const refs = useRef<Record<string, HTMLSpanElement | null>>({})
 
-  const popularLangs = SDK_LANGS.filter((l) => l.popular)
-  const moreLangs = SDK_LANGS.filter((l) => !l.popular)
+  const { popular: popularLangs, rest: moreLangs } = splitSdkLangs(SDK_LANGS)
   const visibleLangs = moreOpen ? SDK_LANGS : popularLangs
 
   // Exactly one chip is the tab stop: the selected one, or the first visible if
@@ -34,26 +34,8 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
 
   const onKeyDown = (e: KeyboardEvent, lang: SdkLang) => {
     const index = visibleLangs.findIndex((l) => l.label === lang.label)
-    const last = visibleLangs.length - 1
-    let next: number
-    switch (e.key) {
-      case 'ArrowRight':
-      case 'ArrowDown':
-        next = index === last ? 0 : index + 1
-        break
-      case 'ArrowLeft':
-      case 'ArrowUp':
-        next = index === 0 ? last : index - 1
-        break
-      case 'Home':
-        next = 0
-        break
-      case 'End':
-        next = last
-        break
-      default:
-        return
-    }
+    const next = getRovingIndex(e.key, index, visibleLangs.length)
+    if (next === null) return
     e.preventDefault()
     const target = visibleLangs[next]
     onSelect(target)
