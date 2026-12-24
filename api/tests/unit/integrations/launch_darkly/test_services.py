@@ -939,6 +939,7 @@ def test_process_import_request__segment_deleted_in_one_environment__skips_and_l
             segment__name__startswith="User List",
         ).values_list("environment__name", "segment__name")
     ) == {("Production", "User List (Override for production)")}
+    assert import_request.status["result"] == "incomplete"
     assert (
         "Segment user-list not found, skipping for TEST_SEGMENT_TARGET in Test"
         in import_request.status["error_messages"]
