@@ -4,6 +4,7 @@ import Tooltip from './Tooltip'
 import Row from './base/grid/Row'
 import Project from 'common/project'
 import { useScript } from 'common/hooks/useScript'
+import { colorIconSecondary } from 'common/theme/tokens'
 
 // Set by the Headway widget script once it loads
 declare const Headway: {
@@ -42,7 +43,7 @@ const HeadwayWidget: FC<HeadwayProps> = ({ className }) => {
       place='bottom'
       title={
         <Row onClick={() => Headway.show()} className={className}>
-          <Icon name='bell' width={20} fill='#9DA4AE' />
+          <Icon name='bell' width={20} fill={colorIconSecondary} />
           {/* The widget puts its unread badge here */}
           <span id='headway' />
         </Row>
