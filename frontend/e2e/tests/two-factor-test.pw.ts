@@ -1,16 +1,17 @@
-import { authenticator } from 'otplib'
-import { Page } from '@playwright/test'
+import { generateSync } from 'otplib'
+import { APIRequestContext, Page } from '@playwright/test'
 import { test, expect } from '../test-setup'
 import { log, createHelpers } from '../helpers'
 import { E2E_TWO_FACTOR_USER, PASSWORD } from '../config'
+import Project from '../../common/project'
 
 // A code is valid for a 30 second window, and one already used can be refused,
 // so wait for the next window when the current code was used.
 const freshCode = async (secret: string, used: string[]) => {
-  let code = authenticator.generate(secret)
+  let code = generateSync({ secret })
   while (used.includes(code)) {
     await new Promise((resolve) => setTimeout(resolve, 1000))
-    code = authenticator.generate(secret)
+    code = generateSync({ secret })
   }
   used.push(code)
   return code
@@ -35,13 +36,50 @@ const submitLoginCode = async (page: Page, code: string) => {
   await page.getByRole('button', { name: 'Verify Code' }).click()
 }
 
+// Retries reuse the seeded user, so a failed attempt must not leave
+// two-factor on. Deactivating only needs a logged in user.
+const disableTwoFactor = async (
+  request: APIRequestContext,
+  secret: string,
+  used: string[],
+) => {
+  const api = process.env.FLAGSMITH_API_URL || Project.api
+  const login = await (
+    await request.post(`${api}auth/login/`, {
+      data: { email: E2E_TWO_FACTOR_USER, password: PASSWORD },
+    })
+  ).json()
+  const { key } = login.ephemeral_token
+    ? await (
+        await request.post(`${api}auth/login/code/`, {
+          data: {
+            code: await freshCode(secret, used),
+            ephemeral_token: login.ephemeral_token,
+          },
+        })
+      ).json()
+    : login
+  await request.post(`${api}auth/app/deactivate/`, {
+    headers: { Authorization: `Token ${key}` },
+  })
+}
+
+let enabledSecret: string | undefined
+const usedCodes: string[] = []
+
 test.describe('Two-factor authentication', () => {
+  test.afterEach(async ({ request }) => {
+    if (!enabledSecret) return
+    await disableTwoFactor(request, enabledSecret, usedCodes)
+    enabledSecret = undefined
+  })
+
   test('Two-factor can be enabled, used to log in, and disabled @oss', async ({
     page,
   }) => {
     test.setTimeout(180_000)
     const { login } = createHelpers(page)
-    const used: string[] = []
+    const used = usedCodes
     const verify = page.getByRole('button', { name: 'Verify Code' })
 
     log('Login')
@@ -70,6 +108,7 @@ test.describe('Two-factor authentication', () => {
       .getByRole('button', { name: 'Register with two-factor app' })
       .click()
     await expect(page.getByText('Two Factor has been enabled')).toBeVisible()
+    enabledSecret = secret
     const backupCodes = page
       .locator('div:has(> ul)')
       .filter({ hasText: 'recovery codes' })
@@ -101,6 +140,7 @@ test.describe('Two-factor authentication', () => {
     await expect(
       page.getByRole('button', { name: 'Enable Two-Factor Authentication' }),
     ).toBeVisible()
+    enabledSecret = undefined
 
     log('Logging in no longer asks for a code')
     await logOutAndSubmitPassword(page)
