@@ -33,7 +33,12 @@ def test_list_audit_logs__with_project_filter__makes_expected_queries(  # type: 
 
     # Then
     assert res.status_code == status.HTTP_200_OK
-    assert res.json()["count"] == 4
+    assert [result["log"] for result in res.json()["results"]] == [
+        "Feature `feature_1` state updated in `Test Environment`.",
+        "Feature `feature_1` created.",
+        "New Environment created: Test Environment",
+        "Project `Test Project` created.",
+    ]
 
 
 def test_retrieve_audit_log__environment_change__includes_change_details(
@@ -355,7 +360,7 @@ def test_retrieve_audit_log__segment_override_created_and_deleted__includes_chan
         "Flag state / Remote config value updated for feature 'feature_1' and segment 'Test Segment'",
         "New Segment created: Test Segment",
         "New Environment created: Test Environment",
-        "New Flag / Remote Config created: feature_1",
+        "Feature `feature_1` created.",
         "Project `Test Project` created.",
     ]
 
@@ -419,7 +424,7 @@ def test_retrieve_audit_log__segment_override_created_for_feature_value__include
         "Remote config updated for segment override on feature 'feature_1' and segment 'Test Segment'.",
         "New Segment created: Test Segment",
         "New Environment created: Test Environment",
-        "New Flag / Remote Config created: feature_1",
+        "Feature `feature_1` created.",
         "Project `Test Project` created.",
     ]
 
