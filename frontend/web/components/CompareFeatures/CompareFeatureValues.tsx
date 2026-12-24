@@ -45,7 +45,7 @@ const CompareFeatureValues: FC<CompareFeatureValuesProps> = ({
   return (
     <PanelSearch
       className='mt-4 no-pad'
-      title=' Feature Values'
+      title='Feature Values'
       header={
         <Row className='table-header'>
           <Flex className='table-column px-3'>Environment</Flex>

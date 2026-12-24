@@ -1,10 +1,13 @@
 import { useHasPermission } from 'common/providers/Permission'
 import { useGetEnvironmentFeatureStateQuery } from 'common/services/useFeatureState'
 import { Environment, FeatureState, ProjectFlag } from 'common/types/responses'
-import Utils from 'common/utils/utils'
+import {
+  changeRequestsEnabled,
+  getManageFeaturePermission,
+} from 'common/utils/featurePermission'
 import { useToggleFeatureWithToast } from 'components/pages/features/hooks/useToggleFeatureWithToast'
 import { compareFeatureStates } from 'components/CompareFeatures/compareFeatureStates'
-import { getFeatureStateStatus } from 'components/CompareFeatures/featureStateStatus'
+import { getFeatureStateResult } from 'components/CompareFeatures/featureStateResult'
 
 type UseEnvironmentFeatureComparisonParams = {
   compareTo: Environment
@@ -29,8 +32,8 @@ export const useEnvironmentFeatureComparison = ({
   const { permission: canManage } = useHasPermission({
     id: environment.api_key,
     level: 'environment',
-    permission: Utils.getManageFeaturePermission(
-      Utils.changeRequestsEnabled(environment.minimum_change_request_approvals),
+    permission: getManageFeaturePermission(
+      changeRequestsEnabled(environment.minimum_change_request_approvals),
     ),
     tags: projectFlag.tags,
   })
@@ -42,14 +45,19 @@ export const useEnvironmentFeatureComparison = ({
     onError?: () => void,
   ) => toggleFeature(flag, environmentFlag, environment, { onError })
 
+  const { sameEnabled, sameValue } = compareFeatureStates(
+    featureState.data,
+    compareState.data,
+  )
+
   return {
     canManage,
-    featureState: featureState.data,
-    status: getFeatureStateStatus({
+    featureState: getFeatureStateResult({
       data: featureState.data,
       isError: featureState.isError,
     }),
+    sameEnabled,
+    sameValue,
     toggle,
-    ...compareFeatureStates(featureState.data, compareState.data),
   }
 }

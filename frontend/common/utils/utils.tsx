@@ -30,6 +30,10 @@ import { getContrastColour, getProjectColour } from './paletteColour'
 import { selectBuildVersion } from 'common/services/useBuildVersion'
 import { getStore } from 'common/store'
 import { TRACKED_UTMS, UtmsType } from 'common/types/utms'
+import {
+  changeRequestsEnabled,
+  getManageFeaturePermission,
+} from './featurePermission'
 import { TimeUnit } from 'components/release-pipelines/constants'
 import {
   EnvironmentPermission,
@@ -124,9 +128,7 @@ const Utils = Object.assign({}, BaseUtils, {
     return str.charAt(0).toUpperCase() + str.slice(1)
   },
 
-  changeRequestsEnabled(value: number | null | undefined) {
-    return typeof value === 'number'
-  },
+  changeRequestsEnabled,
 
   colour(
     c?: string | null,
@@ -359,12 +361,7 @@ const Utils = Object.assign({}, BaseUtils, {
     }
     return false
   },
-  getManageFeaturePermission(isChangeRequest: boolean) {
-    if (isChangeRequest) {
-      return EnvironmentPermission.CREATE_CHANGE_REQUEST
-    }
-    return EnvironmentPermission.UPDATE_FEATURE_STATE
-  },
+  getManageFeaturePermission,
   getManageFeaturePermissionDescription(isChangeRequest: boolean) {
     if (isChangeRequest) {
       return EnvironmentPermissionDescriptions.CREATE_CHANGE_REQUEST
