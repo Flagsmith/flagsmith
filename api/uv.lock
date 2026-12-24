@@ -1400,7 +1400,7 @@ requires-dist = [
     { name = "drf-writable-nested", specifier = ">=0.6.2,<0.7.0" },
     { name = "environs", specifier = ">=14.1.1,<15.0.0" },
     { name = "flagsmith", specifier = ">=6.2.0,<7.0.0" },
-    { name = "flagsmith-common", extras = ["common-core", "flagsmith-schemas", "task-processor"], specifier = ">=3.17.1,<4" },
+    { name = "flagsmith-common", extras = ["common-core", "flagsmith-schemas", "task-processor"], specifier = ">=3.17.2,<4" },
     { name = "flagsmith-common", extras = ["test-tools"], marker = "extra == 'dev'" },
     { name = "flagsmith-flag-engine", specifier = ">=11.1.0,<12.0.0" },
     { name = "flagsmith-private", marker = "extra == 'private'", specifier = ">=0.20.1,<1", index = "https://flagsmith-production-084060095745.d.codeartifact.eu-west-2.amazonaws.com/pypi/flagsmith-pypi-production/simple/" },
@@ -1474,11 +1474,11 @@ provides-extras = ["private", "private-tests", "dev"]
 
 [[package]]
 name = "flagsmith-common"
-version = "3.17.1"
+version = "3.17.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c3/96/589f246c1ab701cbac52f93fed1de4c126e6bbf545dce30a4f389fd86433/flagsmith_common-3.17.1.tar.gz", hash = "sha256:a2e225ff98d6f2fade3002f0dd125070703519082a4ffa54ac8f696ae11be965", size = 70960, upload-time = "2026-11-30T17:21:38.287Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fb/7b/5ce3e73563eb11ecc3267d61ac4e7db07e96335bc215f5b64298d7a29375/flagsmith_common-3.17.2.tar.gz", hash = "sha256:4fc4c17468fedde221d43d3ff8084cd518ab14868634d47d6a90e64b845fefd8", size = 64336, upload-time = "2026-12-24T11:05:30.139Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/48/7a/e839c1029e5c15116f6514e06e60619e752f687177d7ee0327a9412fa9fc/flagsmith_common-3.17.1-py3-none-any.whl", hash = "sha256:1849e10a884b1ac3cff792b1d37ca22f85c517b61e8f4de882bd387feb11e099", size = 103439, upload-time = "2026-11-30T17:21:36.667Z" },
+    { url = "https://files.pythonhosted.org/packages/28/52/d57a795e19a119bf6f48e2e509cb564b6bb8092fa5f098ba44c1019c7688/flagsmith_common-3.17.2-py3-none-any.whl", hash = "sha256:5f17118c9bd0423749f019be12f79af68c64acf17222dc5a4e185b82be139492", size = 103454, upload-time = "2026-12-24T11:05:28.471Z" },
 ]
 
 [package.optional-dependencies]
