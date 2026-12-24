@@ -1,4 +1,4 @@
-import { FC, useMemo, useState } from 'react'
+import React, { FC, useMemo, useState } from 'react'
 import {
   ReleasePipelineOverview,
   ReleasePipelineStageStats,

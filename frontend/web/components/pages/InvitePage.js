@@ -3,6 +3,7 @@ import Constants from 'common/constants'
 import { withRouter } from 'react-router-dom'
 import AccountProvider from 'common/providers/AccountProvider'
 import Loader from 'components/Loader'
+import propTypes from 'prop-types'
 const InvitePage = class extends Component {
   static displayName = 'InvitePage'
 
@@ -58,9 +59,9 @@ const InvitePage = class extends Component {
 }
 
 InvitePage.propTypes = {
-  history: RequiredObject,
-  location: RequiredObject,
-  match: RequiredObject,
+  history: propTypes.object.isRequired,
+  location: propTypes.object.isRequired,
+  match: propTypes.object.isRequired,
 }
 
 export default withRouter(InvitePage)

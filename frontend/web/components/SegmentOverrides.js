@@ -34,6 +34,7 @@ import {
 import SystemSegmentOverrideLabel from './segments/SystemSegmentOverrideLabel'
 import SystemSegmentOverrideLink from './segments/SystemSegmentOverrideLink'
 import Row from './base/grid/Row'
+import moment from 'moment'
 
 const getSegmentId = (segment) =>
   typeof segment === 'object' && segment !== null ? segment.id : segment

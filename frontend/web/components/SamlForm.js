@@ -7,6 +7,7 @@ import ModalHR from './modals/ModalHR'
 import Row from './base/grid/Row'
 import Button from './base/forms/Button'
 import InputGroup from './base/forms/InputGroup'
+import propTypes from 'prop-types'
 
 const SamlForm = class extends React.Component {
   static displayName = 'SamlForm'
@@ -94,10 +95,10 @@ const SamlForm = class extends React.Component {
 }
 
 SamlForm.propTypes = {
-  children: RequiredElement,
-  defaultValue: OptionalBool,
-  title: RequiredString,
-  toggleComponent: OptionalFunc,
+  children: propTypes.node.isRequired,
+  defaultValue: propTypes.bool,
+  title: propTypes.string.isRequired,
+  toggleComponent: propTypes.func,
 }
 
 export default ConfigProvider(SamlForm)

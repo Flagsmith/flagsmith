@@ -1,4 +1,4 @@
-import { FC } from 'react'
+import React, { FC } from 'react'
 import Constants from 'common/constants'
 import { HealthEvent } from 'common/types/responses'
 import { IonIcon } from '@ionic/react'

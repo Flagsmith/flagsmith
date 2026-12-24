@@ -1,4 +1,10 @@
-import { FC, useCallback, useLayoutEffect, useRef, useState } from 'react'
+import React, {
+  FC,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 
 import useOutsideClick from 'common/useOutsideClick'

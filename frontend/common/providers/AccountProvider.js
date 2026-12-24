@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
 import AccountStore from 'common/stores/account-store'
 import AppLoader from 'components/AppLoader'
+import propTypes from 'prop-types'
 
 const AccountProvider = class extends Component {
   static displayName = 'AccountProvider'
@@ -115,13 +116,13 @@ const AccountProvider = class extends Component {
 }
 
 AccountProvider.propTypes = {
-  children: OptionalFunc,
-  onChange: OptionalFunc,
-  onLogin: OptionalFunc,
-  onLogout: OptionalFunc,
-  onNoUser: OptionalFunc,
-  onRemove: OptionalFunc,
-  onSave: OptionalFunc,
+  children: propTypes.func,
+  onChange: propTypes.func,
+  onLogin: propTypes.func,
+  onLogout: propTypes.func,
+  onNoUser: propTypes.func,
+  onRemove: propTypes.func,
+  onSave: propTypes.func,
 }
 
 export default AccountProvider

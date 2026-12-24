@@ -1,4 +1,4 @@
-import { FC, useCallback, useMemo, useState } from 'react'
+import React, { FC, useCallback, useMemo, useState } from 'react'
 import moment from 'moment'
 import StatusBadge from 'components/experiments/StatusBadge'
 import Button from 'components/base/forms/Button'

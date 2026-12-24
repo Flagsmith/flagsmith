@@ -5,6 +5,7 @@ import data from 'common/data/base/_data'
 import ProjectStore from 'common/stores/project-store'
 import FeatureListStore from 'common/stores/feature-list-store'
 import { mergeChangeSets } from 'common/services/useChangeRequest'
+import React from 'react'
 
 export default (WrappedComponent) => {
   class HOC extends React.Component {

@@ -7,6 +7,7 @@ import IdentityOverridesIcon from './icons/IdentityOverridesIcon'
 import Constants from 'common/constants'
 import Row from './base/grid/Row'
 import Flex from './base/grid/Flex'
+import React from 'react'
 
 interface CondensedFeatureRowProps {
   disableControls?: boolean

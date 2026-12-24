@@ -3,6 +3,7 @@ import FeatureListStore from 'common/stores/feature-list-store'
 import ProjectStore from 'common/stores/project-store'
 import { getStore } from 'common/store'
 import { projectFlagService } from 'common/services/useProjectFlag'
+import propTypes from 'prop-types'
 
 const FeatureListProvider = class extends React.Component {
   static displayName = 'FeatureListProvider'
@@ -279,9 +280,9 @@ const FeatureListProvider = class extends React.Component {
 }
 
 FeatureListProvider.propTypes = {
-  children: OptionalFunc,
-  onError: OptionalFunc,
-  onSave: OptionalFunc,
+  children: propTypes.func,
+  onError: propTypes.func,
+  onSave: propTypes.func,
 }
 
 export default FeatureListProvider

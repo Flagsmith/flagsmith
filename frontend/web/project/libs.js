@@ -1,46 +1,8 @@
-import flagsmith from '@flagsmith/flagsmith';
 import * as Sentry from '@sentry/browser';
 import { isMobile } from 'react-device-detect';
-import propTypes from 'prop-types';
 import Project from 'common/project';
-import moment from 'moment/min/moment.min';
-import React from 'react';
-import ReactDOM from 'react-dom';
-import { Link, NavLink } from 'react-router-dom';
 
 window.isMobile = isMobile || $(window).width() <= 576;
-
-window.flagsmith = flagsmith;
-window.moment = moment;
-
-
-window.React = React;
-window.ReactDOM = ReactDOM;
-
-window.propTypes = propTypes;
-
-window.Any = propTypes.any;
-window.OptionalArray = propTypes.array;
-window.OptionalBool = propTypes.bool;
-window.OptionalFunc = propTypes.func;
-window.OptionalNumber = propTypes.number;
-window.OptionalObject = propTypes.object;
-window.OptionalString = propTypes.string;
-window.OptionalNode = propTypes.node;
-window.OptionalElement = propTypes.element;
-window.oneOf = propTypes.oneOf;
-window.oneOfType = propTypes.oneOfType;
-window.RequiredArray = propTypes.array.isRequired;
-window.RequiredBool = propTypes.bool.isRequired;
-window.RequiredFunc = propTypes.func.isRequired;
-window.RequiredNumber = propTypes.number.isRequired;
-window.RequiredObject = propTypes.object.isRequired;
-window.RequiredString = propTypes.string.isRequired;
-window.RequiredNode = propTypes.node.isRequired;
-window.RequiredElement = propTypes.node.isRequired;
-
-window.Link = Link;
-window.NavLink = NavLink;
 
 // Analytics — not loaded in E2E runs, where widgets can overlay the UI
 const disableThirdPartyScripts = !!window.E2E

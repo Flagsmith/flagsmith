@@ -1,6 +1,7 @@
 import Project from 'common/project'
 import Dispatcher from 'common/dispatcher/dispatcher'
 import BaseStore from './base/_store'
+import flagsmith from '@flagsmith/flagsmith'
 
 window.Project = Project
 

@@ -5,6 +5,7 @@ import { withRouter } from 'react-router-dom'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
 import Loader from 'components/Loader'
+import propTypes from 'prop-types'
 const PasswordResetPage = class extends Component {
   static displayName = 'PasswordResetPage'
 
@@ -113,8 +114,8 @@ const PasswordResetPage = class extends Component {
 }
 
 PasswordResetPage.propTypes = {
-  history: RequiredObject,
-  match: RequiredObject,
+  history: propTypes.object.isRequired,
+  match: propTypes.object.isRequired,
 }
 
 export default withRouter(PasswordResetPage)

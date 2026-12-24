@@ -1,6 +1,6 @@
 import DatePicker, { DatePickerProps } from 'react-datepicker'
 import Icon from './icons/Icon'
-import { useState, FC } from 'react'
+import React, { useState, FC } from 'react'
 import Row from './base/grid/Row'
 import Flex from './base/grid/Flex'
 
