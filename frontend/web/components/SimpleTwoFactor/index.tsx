@@ -3,6 +3,7 @@ import QRCode from 'qrcode.react'
 import Row from 'components/base/grid/Row'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
+import { BodyText } from 'components/base/typography'
 
 type TwoFactorSetupProps = {
   activationCode?: string
@@ -56,14 +57,16 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
               )}
             </div>
             <div className='ml-2 '>
-              <div className='mb-1'>
-                <strong>Can't scan the code?</strong>
-              </div>
-              <div className='fs-small lh-sm'>
+              <BodyText weight='semibold' className='mb-1'>
+                Can't scan the code?
+              </BodyText>
+              <BodyText size='sm'>
                 To add the entry manually, provide the following details to the
                 application on your phone. Key:{' '}
-                <strong>{activationCode}</strong>
-              </div>
+                <BodyText inline size='sm' weight='semibold'>
+                  {activationCode}
+                </BodyText>
+              </BodyText>
             </div>
           </Row>
           <div>
@@ -94,7 +97,7 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
 
       {hasConfirmed && (
         <div>
-          <strong>Two Factor has been enabled</strong>
+          <BodyText weight='semibold'>Two Factor has been enabled</BodyText>
           <div className='text-right'>
             <Button disabled={isLoading} onClick={onDisable} theme='secondary'>
               Disable two-factor
@@ -109,7 +112,9 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
               <ul>
                 {backupCodes.map((code) => (
                   <li key={code}>
-                    <strong>{code}</strong>
+                    <BodyText inline weight='semibold'>
+                      {code}
+                    </BodyText>
                   </li>
                 ))}
               </ul>

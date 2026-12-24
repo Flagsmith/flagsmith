@@ -4,6 +4,7 @@ import Panel from 'components/base/grid/Panel'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
 import Utils from 'common/utils/utils'
+import { BodyText } from 'components/base/typography'
 
 type TwoFactorPromptProps = {
   error?: string
@@ -22,7 +23,7 @@ const TwoFactorPrompt: FC<TwoFactorPromptProps> = ({
 }) => {
   return (
     <Panel title='Two-Factor Authentication'>
-      <strong>Two-factor authentication code</strong>
+      <BodyText weight='semibold'>Two-factor authentication code</BodyText>
       <form
         onSubmit={(e) => {
           Utils.preventDefault(e)
@@ -47,10 +48,10 @@ const TwoFactorPrompt: FC<TwoFactorPromptProps> = ({
         </div>
       </form>
 
-      <p className='faint text-center mt-4'>
+      <BodyText size='xs' muted className='text-center mt-4'>
         Enter the code from the two-factor app on your mobile device. If you've
         lost your device, you may enter one of your recovery codes.
-      </p>
+      </BodyText>
     </Panel>
   )
 }
