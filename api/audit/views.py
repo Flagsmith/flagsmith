@@ -29,7 +29,7 @@ from audit.serializers import (
     AuditLogsQueryParamSerializer,
 )
 from core.exceptions import StatementTimeoutError
-from organisations.models import Organisation, OrganisationRole
+from organisations.models import Organisation
 from util.db import with_statement_timeout
 
 logger = structlog.get_logger("audit")
@@ -78,7 +78,8 @@ class _BaseAuditLogViewSet(
         serializer.is_valid(raise_exception=True)
 
         if (is_org_level := serializer.data.get("is_organisation_level")) is not None:
-            q = q & Q(organisation__isnull=not is_org_level)
+            org_level = Q(project__isnull=True, environment__isnull=True)
+            q = q & (org_level if is_org_level else ~org_level)
         if organisation_id := serializer.data.get("organisation"):
             directly_related = Q(organisation__id=organisation_id)
             indirectly_related = Q(project__organisation__id=organisation_id)
@@ -133,16 +134,9 @@ class _BaseAuditLogViewSet(
 
 class AllAuditLogViewSet(_BaseAuditLogViewSet):
     def _get_base_filters(self) -> Q:
-        directly_related = Q(
-            organisation__userorganisation__user=self.request.user,
-            organisation__userorganisation__role=OrganisationRole.ADMIN,
-            organisation__userorganisation__is_active=True,
-        )
-        indirectly_related = Q(
-            project__organisation__userorganisation__user=self.request.user,
-            project__organisation__userorganisation__role=OrganisationRole.ADMIN,
-            project__organisation__userorganisation__is_active=True,
-        )
+        admin_organisations = self.request.user.get_admin_organisations()  # type: ignore[union-attr]
+        directly_related = Q(organisation__in=admin_organisations)
+        indirectly_related = Q(project__organisation__in=admin_organisations)
         return directly_related | indirectly_related
 
     def _get_organisation(self) -> Organisation | None:

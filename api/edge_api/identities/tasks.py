@@ -142,6 +142,7 @@ def generate_audit_log_records(
         log = f"Feature override {action} for feature '{feature_name}' and identity '{identifier}'"
         audit_records.append(
             AuditLog(
+                organisation_id=environment.project.organisation_id,
                 project=environment.project,
                 environment=environment,
                 log=log,

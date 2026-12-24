@@ -408,6 +408,7 @@ def test_generate_audit_log_records__feature_override_changes__creates_expected_
         related_object_type=RelatedObjectType.EDGE_IDENTITY.name,
         related_object_uuid=identity_uuid,
         environment=environment,
+        organisation=environment.project.organisation,
     ).exists()
 
 

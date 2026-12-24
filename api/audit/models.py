@@ -137,6 +137,12 @@ class AuditLog(LifecycleModel):  # type: ignore[misc]
         if self.environment and self.project is None:
             self.project = self.environment.project
 
+    # Runs after `add_project`, which may set the project
+    @hook(BEFORE_CREATE, priority=priority.LOW_PRIORITY)  # type: ignore[misc]
+    def add_organisation(self) -> None:
+        if self.organisation_id is None and self.project:
+            self.organisation = self.project.organisation
+
     @hook(BEFORE_CREATE)  # type: ignore[misc]
     def add_created_date(self) -> None:
         if not self.created_date:
