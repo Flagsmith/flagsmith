@@ -37,11 +37,9 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
   return (
     <>
       {!hasEnabled && (
-        <div className='text-center'>
-          <Button disabled={isLoading} onClick={onEnable} theme='secondary'>
-            Enable Two-Factor Authentication
-          </Button>
-        </div>
+        <Button disabled={isLoading} onClick={onEnable} theme='secondary'>
+          Enable Two-Factor Authentication
+        </Button>
       )}
       {hasEnabled && !hasConfirmed && (
         <div className='d-grid gap-4'>
@@ -52,6 +50,7 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
             {activationQR && (
               <QRCodeSVG
                 className='flex-shrink-0'
+                marginSize={2}
                 size={171}
                 value={activationQR}
               />
@@ -79,7 +78,7 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
             title='Pin code'
             isValid={!error}
           />
-          <div className='text-end'>
+          <div>
             <Button disabled={isLoading} onClick={onRegister} theme='secondary'>
               Register with two-factor app
             </Button>
@@ -89,20 +88,18 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
       {hasConfirmed && (
         <div className='d-grid gap-3'>
           <BodyText weight='semibold'>Two Factor has been enabled</BodyText>
-          <div className='text-end'>
-            <Button disabled={isLoading} onClick={onDisable} theme='secondary'>
-              Disable two-factor
-            </Button>
-          </div>
           {backupCodes && (
-            <div>
+            <div className='d-grid gap-2'>
               <BodyText>
                 Should you ever lose your phone or access to your one time
                 password secret, each of these recovery codes can be used one
                 time each to regain access to your account. Please save them in
                 a safe place, or you will lose access to your account.
               </BodyText>
-              <ul aria-label='Backup codes'>
+              <ul
+                aria-label='Backup codes'
+                className='list-unstyled d-grid gap-1 mb-0'
+              >
                 {backupCodes.map((code) => (
                   <li key={code}>
                     <BodyText inline weight='semibold'>
@@ -113,6 +110,11 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
               </ul>
             </div>
           )}
+          <div>
+            <Button disabled={isLoading} onClick={onDisable} theme='secondary'>
+              Disable two-factor
+            </Button>
+          </div>
         </div>
       )}
     </>

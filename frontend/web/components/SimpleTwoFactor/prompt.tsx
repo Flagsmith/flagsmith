@@ -1,9 +1,8 @@
 import React, { FC } from 'react'
-import Panel from 'components/base/grid/Panel'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
 import Utils from 'common/utils/utils'
-import { BodyText } from 'components/base/typography'
+import { BodyText, HeadingText } from 'components/base/typography'
 
 type TwoFactorPromptProps = {
   error?: boolean
@@ -21,7 +20,15 @@ const TwoFactorPrompt: FC<TwoFactorPromptProps> = ({
   pin,
 }) => {
   return (
-    <Panel title='Two-Factor Authentication'>
+    <div className='d-grid gap-4'>
+      <div className='d-grid gap-1'>
+        <HeadingText level={1} size='md'>
+          Two-factor authentication
+        </HeadingText>
+        <BodyText size='sm' muted>
+          Enter the 6-digit code from the authenticator app on your phone.
+        </BodyText>
+      </div>
       <form
         className='d-grid gap-3'
         onSubmit={(e) => {
@@ -31,7 +38,7 @@ const TwoFactorPrompt: FC<TwoFactorPromptProps> = ({
       >
         <InputGroup
           noMargin
-          title='Two-factor authentication code'
+          title='Authentication code'
           inputProps={{
             autocomplete: 'one-time-code',
             className: 'full-width',
@@ -43,17 +50,14 @@ const TwoFactorPrompt: FC<TwoFactorPromptProps> = ({
           value={pin}
           type='text'
         />
-        <div className='text-end'>
-          <Button type='submit' disabled={isLoading}>
-            Verify Code
-          </Button>
-        </div>
+        <Button type='submit' disabled={isLoading} className='w-100'>
+          Verify Code
+        </Button>
       </form>
-      <BodyText size='xs' muted className='text-center mt-4'>
-        Enter the code from the two-factor app on your mobile device. If you've
-        lost your device, you may enter one of your recovery codes.
+      <BodyText size='sm' muted>
+        Lost your phone? Enter one of your backup codes instead.
       </BodyText>
-    </Panel>
+    </div>
   )
 }
 
