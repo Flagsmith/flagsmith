@@ -1,4 +1,5 @@
 const helmet = require('helmet')
+const once = require('lodash/once')
 const googleSources = require('./google-domains')
 const hubspotSources = require('./hubspot-domains')
 
@@ -65,7 +66,6 @@ const productionAllowlist = (sentryDsn, release) =>
         'cdn.prod.website-files.com', // Onboarding article thumbnails
       ],
       objectSrc: ["'none'"],
-      // Staging is a production deploy on Vercel with no Sentry key
       reportUri: sentryDsn
         ? [sentrySecurityReportUri(sentryDsn, release)]
         : null,
@@ -96,18 +96,25 @@ const productionAllowlist = (sentryDsn, release) =>
     useDefaults: false,
   })
 
-module.exports = (env, deployedCommitSha) => [
-  env.VERCEL_ENV === 'production'
-    ? productionAllowlist(env.SENTRY_API_KEY, deployedCommitSha)
-    : helmet.contentSecurityPolicy({
-        directives: {
-          defaultSrc: helmet.contentSecurityPolicy.dangerouslyDisableDefaultSrc,
-          frameAncestors: ["'none'"],
-        },
-        useDefaults: false,
-      }),
-  helmet.xFrameOptions({ action: 'deny' }),
-  helmet.xContentTypeOptions(),
-  helmet.referrerPolicy({ policy: 'strict-origin-when-cross-origin' }),
-  helmet.xPoweredBy(),
-]
+module.exports = (env, deployedCommitSha) => {
+  const productionSaasPolicy = once(() =>
+    productionAllowlist(env.SENTRY_API_KEY, deployedCommitSha),
+  )
+  const framingOnlyPolicy = helmet.contentSecurityPolicy({
+    directives: {
+      defaultSrc: helmet.contentSecurityPolicy.dangerouslyDisableDefaultSrc,
+      frameAncestors: ["'none'"],
+    },
+    useDefaults: false,
+  })
+  return [
+    (req, res, next) =>
+      /^app\.flagsmith\.com\.?(:|$)/i.test(req.headers.host)
+        ? productionSaasPolicy()(req, res, next)
+        : framingOnlyPolicy(req, res, next),
+    helmet.xFrameOptions({ action: 'deny' }),
+    helmet.xContentTypeOptions(),
+    helmet.referrerPolicy({ policy: 'strict-origin-when-cross-origin' }),
+    helmet.xPoweredBy(),
+  ]
+}
