@@ -1,5 +1,4 @@
 import React, { FC } from 'react'
-import ErrorMessage from 'components/ErrorMessage'
 import Panel from 'components/base/grid/Panel'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
@@ -30,19 +29,20 @@ const TwoFactorPrompt: FC<TwoFactorPromptProps> = ({
           onSubmit()
         }}
       >
-        <BodyText weight='semibold'>Two-factor authentication code</BodyText>
         <InputGroup
           noMargin
+          title='Two-factor authentication code'
           inputProps={{
             autocomplete: 'one-time-code',
             className: 'full-width',
+            error: error && 'Invalid pin code',
             style: { paddingLeft: 10, textIndent: 0 },
           }}
+          isValid={!error}
           onChange={onChange}
           value={pin}
           type='text'
         />
-        {error && <ErrorMessage error='Invalid pin code' />}
         <div className='text-end'>
           <Button type='submit' disabled={isLoading}>
             Verify Code
