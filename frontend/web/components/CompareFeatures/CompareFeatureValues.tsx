@@ -1,15 +1,12 @@
-import React, { FC, useState } from 'react'
-import { useHistory } from 'react-router-dom'
+import React, { FC } from 'react'
 import Flex from 'components/base/grid/Flex'
 import Row from 'components/base/grid/Row'
 import Loader from 'components/Loader'
 import PanelSearch from 'components/PanelSearch'
-import { getStore } from 'common/store'
-import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
-import { featureStateService } from 'common/services/useFeatureState'
 import { ProjectFlag } from 'common/types/responses'
 import CompareFeatureEnvironmentRow from './CompareFeatureEnvironmentRow'
 import CompareLoadError from './CompareLoadError'
+import { useComparedEnvironment } from './hooks/useComparedEnvironment'
 
 type CompareFeatureValuesProps = {
   projectFlag: ProjectFlag
@@ -20,41 +17,30 @@ const CompareFeatureValues: FC<CompareFeatureValuesProps> = ({
   projectFlag,
   projectId,
 }) => {
-  const history = useHistory()
-  const environments = useGetEnvironmentsQuery({ projectId })
-  const [compareKey, setCompareKey] = useState<string>()
+  const {
+    compareTo,
+    environments,
+    isError,
+    onCloseEditModal,
+    refetch,
+    setCompareKey,
+  } = useComparedEnvironment(projectId)
 
-  const onCloseEditModal = () => {
-    history.replace({
-      pathname: history.location.pathname,
-      search: '?tab=feature-values',
-    })
-    // Edits in the modal save through the Flux feature store, which doesn't
-    // invalidate feature states
-    getStore().dispatch(
-      featureStateService.util.invalidateTags([
-        { id: 'LIST', type: 'FeatureState' },
-      ]),
-    )
-  }
-
-  if (environments.isError) {
+  if (isError) {
     return (
       <CompareLoadError
         message="Couldn't load the environments."
-        onRetry={environments.refetch}
+        onRetry={refetch}
       />
     )
   }
-  const list = environments.data?.results
-  if (!list) {
+  if (!environments) {
     return (
       <div className='text-center'>
         <Loader />
       </div>
     )
   }
-  const compareTo = list.find((v) => v.api_key === compareKey) ?? list[0]
 
   return (
     <PanelSearch
@@ -69,7 +55,7 @@ const CompareFeatureValues: FC<CompareFeatureValuesProps> = ({
           </Flex>
         </Row>
       }
-      items={list}
+      items={environments}
       renderRow={(environment, i) => (
         <CompareFeatureEnvironmentRow
           key={environment.id}
