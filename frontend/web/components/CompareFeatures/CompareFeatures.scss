@@ -1,0 +1,10 @@
+.compare-features {
+  &__select {
+    width: 300px;
+  }
+
+  // Lines the header up with the toggle column of the condensed FeatureRow
+  &__toggle-column {
+    width: 120px;
+  }
+}
