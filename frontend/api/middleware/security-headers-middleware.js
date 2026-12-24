@@ -109,7 +109,7 @@ module.exports = (env, deployedCommitSha) => {
   })
   return [
     (req, res, next) =>
-      req.headers.host === 'app.flagsmith.com'
+      /^app\.flagsmith\.com\.?(:|$)/i.test(req.headers.host)
         ? productionSaasPolicy()(req, res, next)
         : framingOnlyPolicy(req, res, next),
     helmet.xFrameOptions({ action: 'deny' }),
