@@ -13,7 +13,7 @@ type TokenProps = {
 const Token: FC<TokenProps> = ({ show, style, token }) => {
   if (!token) return null
   return (
-    <Row className='flex-nowrap'>
+    <Row className='flex-nowrap gap-2'>
       <Input
         readOnly
         value={token}
@@ -24,7 +24,6 @@ const Token: FC<TokenProps> = ({ show, style, token }) => {
       {show && (
         <Button
           theme='outline'
-          className='ml-2'
           onClick={() => {
             Utils.copyToClipboard(token)
           }}

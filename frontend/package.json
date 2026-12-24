@@ -149,6 +149,7 @@
     "@types/dompurify": "^3.2.0",
     "@types/jest": "^30.0.0",
     "@types/lodash": "^4.17.24",
+    "@types/qrcode.react": "^1.0.5",
     "@types/rc-switch": "^1.9.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
