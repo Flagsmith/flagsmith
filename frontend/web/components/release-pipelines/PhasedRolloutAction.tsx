@@ -1,7 +1,7 @@
 import Utils from 'common/utils/utils'
 import InputGroup from 'components/base/forms/InputGroup'
 import { StageActionRequest } from 'common/types/requests'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { StageActionBody, StageActionType } from 'common/types/responses'
 import TimeIntervalInput from './TimeInput'
 import Switch from 'components/Switch'

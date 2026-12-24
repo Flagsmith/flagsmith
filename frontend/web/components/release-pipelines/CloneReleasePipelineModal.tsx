@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useCloneReleasePipelineMutation } from 'common/services/useReleasePipelines'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'

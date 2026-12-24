@@ -4,7 +4,7 @@ import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
 import API from 'project/api'
-import React, { FC, useState } from 'react'
+import { FC, useState } from 'react'
 import { organisationService } from 'common/services/useOrganisation'
 import { getStore } from 'common/store'
 

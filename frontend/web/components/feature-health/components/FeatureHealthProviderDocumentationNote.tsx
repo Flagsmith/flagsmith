@@ -1,5 +1,4 @@
 import InfoMessage from 'components/InfoMessage'
-import React from 'react'
 
 interface FeatureHealthProviderDocumentationNoteProps {
   defaultClosed?: boolean

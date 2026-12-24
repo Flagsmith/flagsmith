@@ -1,4 +1,3 @@
-import React from 'react'
 type StageCardProps = {
   children: React.ReactNode
 }

@@ -11,7 +11,6 @@ import {
   PrerequisitesTable,
   toPrerequisiteRow,
 } from 'components/modals/create-feature/tabs/FeatureDependenciesTab'
-import React from 'react'
 
 const FEATURE = 'checkout_v2'
 const ENVIRONMENT = 'Development'
