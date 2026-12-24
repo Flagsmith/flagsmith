@@ -1,9 +1,9 @@
-import React, { FC, useEffect, useState } from 'react'
+import React, { FC, useEffect } from 'react'
 import Icon from './icons/Icon'
 import Tooltip from './Tooltip'
 import Row from './base/grid/Row'
 import Project from 'common/project'
-import Utils from 'common/utils/utils'
+import { useScript } from 'common/hooks/useScript'
 
 // Set by the Headway widget script once it loads
 declare const Headway: {
@@ -15,25 +15,14 @@ declare const Headway: {
   show: () => void
 }
 
+const HEADWAY_SCRIPT_URL = 'https://cdn.headwayapp.co/widget.js'
+
 type HeadwayProps = {
   className?: string
 }
 
-// Shared, so the widget script loads once however many times this mounts
-let prom: Promise<unknown> | undefined
-
 const HeadwayWidget: FC<HeadwayProps> = ({ className }) => {
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    if (!Project.headway) return
-    try {
-      if (!prom) {
-        prom = Utils.loadScriptPromise('https://cdn.headwayapp.co/widget.js')
-      }
-      prom.then(() => setReady(true))
-    } catch (e) {}
-  }, [])
+  const { ready } = useScript(HEADWAY_SCRIPT_URL)
 
   // The widget needs its #headway target mounted first
   useEffect(() => {
@@ -45,7 +34,7 @@ const HeadwayWidget: FC<HeadwayProps> = ({ className }) => {
     })
   }, [ready])
 
-  if (!Project.headway || !ready) {
+  if (!ready) {
     return null
   }
   return (
@@ -72,4 +61,8 @@ const HeadwayWidget: FC<HeadwayProps> = ({ className }) => {
   )
 }
 
-export default HeadwayWidget
+// No account configured: don't load the script at all
+const HeadwayLauncher: FC<HeadwayProps> = (props) =>
+  Project.headway ? <HeadwayWidget {...props} /> : null
+
+export default HeadwayLauncher
