@@ -2,9 +2,29 @@ import React, { Component } from 'react'
 import sortBy from 'lodash/sortBy'
 import _data from 'common/data/base/_data'
 import Loader from './Loader'
+import Project from 'common/project'
+import { ProjectFlag } from 'common/types/responses'
 
-class FlagSelect extends Component {
-  state = {
+type FlagSelectProps = {
+  projectId: number | string
+  value?: number
+  onChange: (id: number, flag: ProjectFlag) => void
+  ignore?: number[]
+  onlyInclude?: number
+  disabled?: boolean
+  placeholder?: string
+}
+
+type FlagSelectState = {
+  search: string
+  isLoading?: boolean
+  data?: ProjectFlag[]
+}
+
+type FlagOption = { flag: ProjectFlag; label: string; value: number }
+
+class FlagSelect extends Component<FlagSelectProps, FlagSelectState> {
+  state: FlagSelectState = {
     search: '',
   }
 
@@ -12,7 +32,7 @@ class FlagSelect extends Component {
     this.fetch()
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: FlagSelectProps) {
     if (prevProps.projectId !== this.props.projectId) {
       this.fetch()
     }
@@ -26,7 +46,9 @@ class FlagSelect extends Component {
           this.props.projectId
         }/features/?page=${1}&page_size=${999}&search=${this.state.search}`,
       )
-      .then((res) => this.setState({ data: res.results, isLoading: false }))
+      .then((res: { results: ProjectFlag[] }) =>
+        this.setState({ data: res.results, isLoading: false }),
+      )
   }
 
   render() {
@@ -39,7 +61,7 @@ class FlagSelect extends Component {
     }
     const options = sortBy(
       this.state.data
-        .map((v) => ({ flag: v, label: v.name, value: v.id }))
+        .map((v): FlagOption => ({ flag: v, label: v.name, value: v.id }))
         .filter((v) => !(this.props.ignore || []).includes(v.value))
         .filter((v) => {
           if (this.props.onlyInclude) {
@@ -60,9 +82,8 @@ class FlagSelect extends Component {
             : null
         }
         isDisabled={this.props.disabled}
-        onInputChange={this.search}
         placeholder={this.props.placeholder}
-        onChange={(v) => this.props.onChange(v.value, v.flag)}
+        onChange={(v: FlagOption) => this.props.onChange(v.value, v.flag)}
         options={options}
       />
     )

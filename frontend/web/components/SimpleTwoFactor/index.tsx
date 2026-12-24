@@ -1,28 +1,26 @@
-import propTypes from 'prop-types'
 import React, { Component } from 'react'
 import QRCode from 'qrcode.react'
-import ErrorMessage from 'components/ErrorMessage'
 import Row from 'components/base/grid/Row'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
 
-export default class TheComponent extends Component {
-  static displayName = 'TheComponent'
+type TwoFactorSetupProps = {
+  activationCode?: string
+  activationQR?: string
+  backupCodes?: string[]
+  error?: string
+  hasConfirmed: boolean
+  hasEnabled: boolean
+  isLoading: boolean
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
+  onDisable: () => void
+  onEnable: () => void
+  onRegister: () => void
+  pin?: string
+}
 
-  static propTypes = {
-    activationCode: propTypes.string,
-    activationQR: propTypes.string,
-    backupCodes: propTypes.array,
-    error: propTypes.string,
-    hasConfirmed: propTypes.bool.isRequired,
-    hasEnabled: propTypes.bool.isRequired,
-    isLoading: propTypes.bool.isRequired,
-    onChange: propTypes.func.isRequired,
-    onDisable: propTypes.func.isRequired,
-    onEnable: propTypes.func.isRequired,
-    onRegister: propTypes.func.isRequired,
-    pin: propTypes.string,
-  }
+export default class TheComponent extends Component<TwoFactorSetupProps> {
+  static displayName = 'TheComponent'
 
   render() {
     const {
@@ -55,11 +53,13 @@ export default class TheComponent extends Component {
         {hasEnabled && !hasConfirmed && (
           <div>
             <Row
-              style={{ flexWrap: 'noWrap', width: 'fit-content' }}
+              style={{ flexWrap: 'nowrap', width: 'fit-content' }}
               className='panel--grey p-2'
             >
               <div className='mr-3'>
-                <QRCode renderAs='svg' size={171} value={activationQR} />
+                {activationQR && (
+                  <QRCode renderAs='svg' size={171} value={activationQR} />
+                )}
               </div>
               <div className='ml-2 '>
                 <div className='mb-1'>

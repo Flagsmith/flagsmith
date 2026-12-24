@@ -2,10 +2,30 @@ import React from 'react'
 import Icon from './icons/Icon'
 import Tooltip from './Tooltip'
 import Row from './base/grid/Row'
+import Project from 'common/project'
+import Utils from 'common/utils/utils'
 
-let prom
-class _Headway extends React.Component {
-  state = {
+// Set by the Headway widget script once it loads
+declare const Headway: {
+  init: (config: {
+    account: string
+    enabled: boolean
+    selector: string
+  }) => void
+  show: () => void
+}
+
+type HeadwayProps = {
+  className?: string
+}
+
+type HeadwayState = {
+  ready: boolean
+}
+
+let prom: Promise<unknown> | undefined
+class _Headway extends React.Component<HeadwayProps, HeadwayState> {
+  state: HeadwayState = {
     ready: false,
   }
   componentDidMount() {

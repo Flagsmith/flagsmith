@@ -1,27 +1,27 @@
-import propTypes from 'prop-types'
 import React, { PureComponent } from 'react'
 import ErrorMessage from 'components/ErrorMessage'
 import Panel from 'components/base/grid/Panel'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
+import Utils from 'common/utils/utils'
 
-export default class TheComponent extends PureComponent {
+type TwoFactorPromptProps = {
+  error?: string
+  isLoading?: boolean
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
+  onSubmit: () => void
+  pin: string
+}
+
+export default class TheComponent extends PureComponent<TwoFactorPromptProps> {
   static displayName = 'TheComponent'
-
-  static propTypes = {
-    error: propTypes.string,
-    isLoading: propTypes.bool,
-    onChange: propTypes.func.isRequired,
-    onSubmit: propTypes.func.isRequired,
-    pin: propTypes.string.isRequired,
-  }
 
   render() {
     const {
       props: { error, isLoading, onChange, onSubmit, pin },
     } = this
     return (
-      <Panel icon='ion-ios-lock' title='Two-Factor Authentication'>
+      <Panel title='Two-Factor Authentication'>
         <strong>Two-factor authentication code</strong>
         <form
           onSubmit={(e) => {

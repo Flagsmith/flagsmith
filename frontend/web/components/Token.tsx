@@ -1,25 +1,35 @@
-import React, { Component } from 'react'
+import React, { Component, CSSProperties } from 'react'
 import Row from './base/grid/Row'
 import Button from './base/forms/Button'
 import Input from './base/forms/Input'
+import Utils from 'common/utils/utils'
 
-class Token extends Component {
-  constructor(props) {
-    super()
+type TokenProps = {
+  token?: string
+  show?: boolean
+  style?: CSSProperties
+}
+
+type TokenState = {
+  showToken: boolean
+}
+
+class Token extends Component<TokenProps, TokenState> {
+  constructor(props: TokenProps) {
+    super(props)
     this.state = {
       showToken: !!props.show,
     }
   }
 
   render() {
-    if (!this.props.token) return null
+    const { token } = this.props
+    if (!token) return null
     return (
       <Row className='flex-nowrap'>
         <Input
-          inputProps={{
-            readOnly: true,
-          }}
-          value={this.props.token}
+          readOnly
+          value={token}
           style={this.props.style}
           className={`${
             this.state.showToken ? 'font-weight-bold' : ''
@@ -31,7 +41,7 @@ class Token extends Component {
             theme='outline'
             className='ml-2'
             onClick={() => {
-              Utils.copyToClipboard(this.props.token)
+              Utils.copyToClipboard(token)
             }}
           >
             Copy
