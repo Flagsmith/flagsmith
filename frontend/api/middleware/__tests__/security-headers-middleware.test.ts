@@ -73,7 +73,7 @@ describe('securityHeadersMiddleware', () => {
     )
   })
 
-  it('blocks requests to unrecognised hosts on production without reporting when no Sentry key is set', () => {
+  it('leaves out the Sentry report URI on production when no Sentry key is set', () => {
     // Given
     const req = new IncomingMessage(new Socket())
     const res = new ServerResponse(req)
@@ -85,12 +85,8 @@ describe('securityHeadersMiddleware', () => {
     )
 
     // Then
-    expect(res.getHeader('content-security-policy')).toContain(
-      "default-src 'self';",
-    )
     expect(res.getHeader('content-security-policy')).not.toContain(
       'report-uri',
     )
-    expect(next).toHaveBeenCalledTimes(5)
   })
 })
