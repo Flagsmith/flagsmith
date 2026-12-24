@@ -471,6 +471,8 @@ const controller = {
         API.trackEvent(Constants.events.LOGIN)
         data.setToken(Project.cookieAuthEnabled ? 'true' : res.key)
         store.ephemeral_token = null
+        // Logging out doesn't reload, so the next prompt would start disabled
+        store.isSaving = false
         controller.onLogin()
       })
       .catch((e) => {
