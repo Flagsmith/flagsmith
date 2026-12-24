@@ -9,7 +9,7 @@ type TwoFactorSetupProps = {
   activationCode?: string
   activationQR?: string
   backupCodes?: string[]
-  error?: string
+  error?: boolean
   hasConfirmed: boolean
   hasEnabled: boolean
   isLoading: boolean

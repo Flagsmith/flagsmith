@@ -6,7 +6,7 @@ import Utils from 'common/utils/utils'
 import { BodyText } from 'components/base/typography'
 
 type TwoFactorPromptProps = {
-  error?: string
+  error?: boolean
   isLoading?: boolean
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
   onSubmit: () => void
