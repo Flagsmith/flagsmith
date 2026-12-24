@@ -6,6 +6,7 @@ from common.projects.permissions import (
     VIEW_PROJECT,
 )
 from django.conf import settings
+from django.db import transaction
 from django.utils.decorators import method_decorator
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
@@ -106,6 +107,7 @@ class ProjectViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
 
         return queryset
 
+    @transaction.atomic
     def perform_create(self, serializer):  # type: ignore[no-untyped-def]
         project = serializer.save()
         if getattr(self.request.user, "is_master_api_key_user", False) is False:
@@ -118,6 +120,7 @@ class ProjectViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
             author=AuthorData.from_request(self.request),
         )
 
+    @transaction.atomic
     def perform_destroy(self, instance: Project) -> None:
         instance.delete()
         project_deleted.send(
