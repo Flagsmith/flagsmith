@@ -1,6 +1,7 @@
 import React from 'react'
 import cn from 'classnames'
 import { ButtonHTMLAttributes, HTMLAttributeAnchorTarget } from 'react'
+import { Link as RouterLink } from 'react-router-dom'
 import Loader from 'components/Loader'
 
 export const themeClassNames = {
@@ -24,6 +25,8 @@ export const sizeClassNames = {
 
 export type ButtonType = ButtonHTMLAttributes<HTMLButtonElement> & {
   href?: string
+  // In-app destination: navigates without reloading, unlike href.
+  to?: string
   target?: HTMLAttributeAnchorTarget
   theme?: keyof typeof themeClassNames
   size?: keyof typeof sizeClassNames
@@ -45,6 +48,7 @@ export const Button = React.forwardRef<
       size = 'default',
       target,
       theme = 'primary',
+      to,
       type = 'button',
       ...rest
     },
@@ -57,6 +61,13 @@ export const Button = React.forwardRef<
       sizeClassNames[size],
       isLoading && 'd-inline-flex align-items-center gap-2',
     )
+    if (to) {
+      return (
+        <RouterLink to={to} className={classes}>
+          {children}
+        </RouterLink>
+      )
+    }
     return href ? (
       <a
         onClick={rest.onClick as React.MouseEventHandler}

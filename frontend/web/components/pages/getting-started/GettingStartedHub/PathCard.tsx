@@ -1,6 +1,5 @@
 import React, { FC } from 'react'
 import cn from 'classnames'
-import { useHistory } from 'react-router-dom'
 import Button from 'components/base/forms/Button'
 import Link from 'components/base/link'
 import ProgressBar from 'components/base/ProgressBar'
@@ -14,11 +13,10 @@ type PathCardProps = {
 
 type StepActionProps = {
   step: PathStep
-  onGo: (to: string) => void
 }
 
-// The next step gets the button; later ones stay quiet links.
-const StepAction: FC<StepActionProps> = ({ onGo, step }) => {
+// The next step's link looks like a button; later ones stay quiet links.
+const StepAction: FC<StepActionProps> = ({ step }) => {
   const { action, state, to } = step
   if (state === 'done') {
     return (
@@ -30,7 +28,7 @@ const StepAction: FC<StepActionProps> = ({ onGo, step }) => {
   if (to === null) return null
   if (state === 'next') {
     return (
-      <Button size='small' onClick={() => onGo(to)}>
+      <Button size='small' to={to}>
         {action}
       </Button>
     )
@@ -43,7 +41,6 @@ const StepAction: FC<StepActionProps> = ({ onGo, step }) => {
 }
 
 const PathCard: FC<PathCardProps> = ({ steps }) => {
-  const history = useHistory()
   const done = steps.filter((s) => s.state === 'done').length
   return (
     <section className='gs-path gs-reveal' aria-labelledby='gs-path-title'>
@@ -87,7 +84,7 @@ const PathCard: FC<PathCardProps> = ({ steps }) => {
                 {step.description}
               </BodyText>
             </div>
-            <StepAction step={step} onGo={(to) => history.push(to)} />
+            <StepAction step={step} />
           </li>
         ))}
       </ol>
