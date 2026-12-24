@@ -29,11 +29,11 @@ const CompareFeatureEnvironmentRow: FC<CompareFeatureEnvironmentRowProps> = ({
   projectFlag,
   projectId,
 }) => {
-  const { canManage, featureState, sameEnabled, sameValue, status, toggle } =
+  const { canManage, featureState, sameEnabled, sameValue, toggle } =
     useEnvironmentFeatureComparison({ compareTo, environment, projectFlag })
 
   const renderValue = () => {
-    switch (status) {
+    switch (featureState.status) {
       case 'error':
         return (
           <Flex className='table-column'>
@@ -58,27 +58,25 @@ const CompareFeatureEnvironmentRow: FC<CompareFeatureEnvironmentRowProps> = ({
         )
       default:
         return (
-          featureState && (
-            <FeatureRow
-              fadeEnabled={sameEnabled}
-              fadeValue={sameValue}
-              condensed
-              environmentFlags={{ [projectFlag.id]: featureState }}
-              permission={canManage}
-              environmentId={environment.api_key}
-              projectId={projectId}
-              index={index}
-              toggleFlag={toggle}
-              removeFlag={(flag) =>
-                removeProjectFlag(getStore(), {
-                  flag_id: flag.id,
-                  project_id: projectId,
-                })
-              }
-              projectFlag={projectFlag}
-              onCloseEditModal={onCloseEditModal}
-            />
-          )
+          <FeatureRow
+            fadeEnabled={sameEnabled}
+            fadeValue={sameValue}
+            condensed
+            environmentFlags={{ [projectFlag.id]: featureState.data }}
+            permission={canManage}
+            environmentId={environment.api_key}
+            projectId={projectId}
+            index={index}
+            toggleFlag={toggle}
+            removeFlag={(flag) =>
+              removeProjectFlag(getStore(), {
+                flag_id: flag.id,
+                project_id: projectId,
+              })
+            }
+            projectFlag={projectFlag}
+            onCloseEditModal={onCloseEditModal}
+          />
         )
     }
   }
