@@ -1527,16 +1527,16 @@ test-tools = [
 
 [[package]]
 name = "flagsmith-flag-engine"
-version = "11.1.2"
+version = "11.1.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jsonpath-rfc9535" },
     { name = "semver" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/62/90/e4be1c84745ff45fa48d91ae936d602bff89111d02218606d60fd029a954/flagsmith_flag_engine-11.1.2.tar.gz", hash = "sha256:7130fdf8f3e5ce8facbe25043ad58ecdf11c7bb4c59e5db624cf84620ec8aeac", size = 13207, upload-time = "2026-11-04T09:13:00.801Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/41/11/4b8e061ba13f5265ac0d715e2886df65bf1e6abff04cda2e1e4ea632773a/flagsmith_flag_engine-11.1.4.tar.gz", hash = "sha256:304de40a4f6481c09da147558a4a48c01f1406dae0adaff862dbdb002417c4f0", size = 13235, upload-time = "2026-12-24T09:28:01.965Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3c/5b/1ac946fb2d6a05a7c74fee11b73340f3651a1065bc0ca19a08cca5966f35/flagsmith_flag_engine-11.1.2-py3-none-any.whl", hash = "sha256:65c7abb707f7d4fade284ba8723a7f365ee2ca870381eb79e1e16d9820c5f3a8", size = 16310, upload-time = "2026-11-04T09:12:59.689Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/3b/dede42fbefef69c453481a1c0b33cdefe5b511727f53ae970b8d7c6b6d3e/flagsmith_flag_engine-11.1.4-py3-none-any.whl", hash = "sha256:2950484b3b59c49990e5dc3ec40144c938d8362e17e183bb44d81bd1e4bdf191", size = 16361, upload-time = "2026-12-24T09:28:00.817Z" },
 ]
 
 [[package]]
