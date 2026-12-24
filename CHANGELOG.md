@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.301.2](https://github.com/Flagsmith/flagsmith/compare/v2.301.1...v2.301.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **Dashboard:** Only block requests to unrecognised hosts on app.flagsmith.com ([#9388](https://github.com/Flagsmith/flagsmith/issues/9388)) ([9d1b97d](https://github.com/Flagsmith/flagsmith/commit/9d1b97d3bac25affd0791cab7f3b08c277d9c398))
+* **Dashboard:** Skip the CSP report URI when no Sentry key is set ([#9384](https://github.com/Flagsmith/flagsmith/issues/9384)) ([a4c7af5](https://github.com/Flagsmith/flagsmith/commit/a4c7af593647ae488b620a66799a6d3b01d01aeb))
+
+
+### Docs
+
+* **api:** Prefer literal URLs over reverse() in tests ([#9278](https://github.com/Flagsmith/flagsmith/issues/9278)) ([6607ead](https://github.com/Flagsmith/flagsmith/commit/6607ead64c16f0ebae7aaa8664a66b96f4a75013))
+
 ## [2.301.1](https://github.com/Flagsmith/flagsmith/compare/v2.301.0...v2.301.1) (2026-12-24)
 
 
