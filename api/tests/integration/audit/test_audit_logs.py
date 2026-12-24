@@ -33,7 +33,11 @@ def test_list_audit_logs__with_project_filter__makes_expected_queries(  # type: 
 
     # Then
     assert res.status_code == status.HTTP_200_OK
-    assert res.json()["count"] == 3
+    assert [result["log"] for result in res.json()["results"]] == [
+        "Feature `feature_1` state updated in `Test Environment`.",
+        "Feature `feature_1` created.",
+        "New Environment created: Test Environment",
+    ]
 
 
 def test_retrieve_audit_log__environment_change__includes_change_details(
