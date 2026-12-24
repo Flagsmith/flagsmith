@@ -1,5 +1,5 @@
 import React, { FC } from 'react'
-import QRCode from 'qrcode.react'
+import { QRCodeSVG } from 'qrcode.react'
 import Row from 'components/base/grid/Row'
 import Button from 'components/base/forms/Button'
 import InputGroup from 'components/base/forms/InputGroup'
@@ -49,9 +49,7 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
             className='flex-nowrap gap-4 panel--grey p-2'
             style={{ width: 'fit-content' }}
           >
-            {activationQR && (
-              <QRCode renderAs='svg' size={171} value={activationQR} />
-            )}
+            {activationQR && <QRCodeSVG size={171} value={activationQR} />}
             <div className='d-grid gap-1'>
               <BodyText weight='semibold'>Can't scan the code?</BodyText>
               <BodyText size='sm'>
