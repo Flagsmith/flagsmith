@@ -182,13 +182,10 @@ class Project(LifecycleModelMixin, SoftDeleteExportableModel):  # type: ignore[d
     def write_to_dynamo(self):  # type: ignore[no-untyped-def]
         write_environments_to_dynamodb.delay(kwargs={"project_id": self.id})
 
-    @hook(AFTER_DELETE)
-    def clean_up_dynamo(self):  # type: ignore[no-untyped-def]
-        DynamoProjectMetadata(self.id).delete()  # type: ignore[no-untyped-call]
-
-    @hook(AFTER_DELETE)  # type: ignore[misc]
+    @hook(AFTER_DELETE, on_commit=True)  # type: ignore[misc]  # Removable once django-lifecycle is typed
     def handle_cascade_delete(self) -> None:
         handle_cascade_delete.delay(kwargs={"project_id": self.id})
+        DynamoProjectMetadata(self.id).delete()
 
     @property
     def is_edge_project_by_default(self) -> bool:
