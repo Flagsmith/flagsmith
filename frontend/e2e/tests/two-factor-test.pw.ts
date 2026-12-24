@@ -23,12 +23,11 @@ const openSecurityTab = async (page: Page) => {
 }
 
 const logOutAndSubmitPassword = async (page: Page) => {
-  const { click, logout, setText, waitForElementVisible } = createHelpers(page)
+  const { logout } = createHelpers(page)
   await logout()
-  await waitForElementVisible('[name="email"]')
-  await setText('[name="email"]', E2E_TWO_FACTOR_USER)
-  await setText('[name="password"]', PASSWORD)
-  await click('#login-btn')
+  await page.getByLabel('Email Address / Username').fill(E2E_TWO_FACTOR_USER)
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
+  await page.getByRole('button', { name: 'Log in' }).click()
 }
 
 const submitLoginCode = async (page: Page, code: string) => {
