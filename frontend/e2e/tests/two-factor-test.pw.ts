@@ -22,14 +22,28 @@ const openSecurityTab = async (page: Page) => {
   await page.getByRole('button', { name: 'Security' }).click()
 }
 
+const logOutAndSubmitPassword = async (page: Page) => {
+  const { click, logout, setText, waitForElementVisible } = createHelpers(page)
+  await logout()
+  await waitForElementVisible('[name="email"]')
+  await setText('[name="email"]', E2E_TWO_FACTOR_USER)
+  await setText('[name="password"]', PASSWORD)
+  await click('#login-btn')
+}
+
+const submitLoginCode = async (page: Page, code: string) => {
+  await page.getByRole('textbox').fill(code)
+  await page.getByRole('button', { name: 'Verify Code' }).click()
+}
+
 test.describe('Two-factor authentication', () => {
   test('Two-factor can be enabled, used to log in, and disabled @oss', async ({
     page,
   }) => {
-    test.setTimeout(120_000)
-    const { click, login, logout, setText, waitForElementVisible } =
-      createHelpers(page)
+    test.setTimeout(180_000)
+    const { login } = createHelpers(page)
     const used: string[] = []
+    const verify = page.getByRole('button', { name: 'Verify Code' })
 
     log('Login')
     await login(E2E_TWO_FACTOR_USER, PASSWORD)
@@ -51,30 +65,35 @@ test.describe('Two-factor authentication', () => {
       .click()
     await expect(page.getByText('Invalid code')).toBeVisible()
 
-    log('The right code enables two-factor')
+    log('The right code enables two-factor and shows backup codes')
     await page.getByLabel('Pin code').fill(await freshCode(secret, used))
     await page
       .getByRole('button', { name: 'Register with two-factor app' })
       .click()
     await expect(page.getByText('Two Factor has been enabled')).toBeVisible()
+    const backupCodes = page
+      .locator('div:has(> ul)')
+      .filter({ hasText: 'recovery codes' })
+      .getByRole('listitem')
+    await expect(backupCodes.first()).toBeVisible()
+    const backupCode = (await backupCodes.first().textContent())?.trim()
+    expect(backupCode).toBeTruthy()
+    if (!backupCode) return
 
-    log('Logging in asks for a code')
-    await logout()
-    await waitForElementVisible('[name="email"]')
-    await setText('[name="email"]', E2E_TWO_FACTOR_USER)
-    await setText('[name="password"]', PASSWORD)
-    await click('#login-btn')
-    const verify = page.getByRole('button', { name: 'Verify Code' })
+    log('Logging in asks for a code, and a wrong one is refused')
+    await logOutAndSubmitPassword(page)
     await expect(verify).toBeVisible()
-
-    log('A wrong code is refused at login')
-    await page.getByRole('textbox').fill('000000')
-    await verify.click()
+    await submitLoginCode(page, '000000')
     await expect(page.getByText('Invalid pin code')).toBeVisible()
 
-    log('The right code logs in')
-    await page.getByRole('textbox').fill(await freshCode(secret, used))
-    await verify.click()
+    log('A backup code logs in')
+    await submitLoginCode(page, backupCode)
+    await page.waitForURL(/\/organisation\//)
+
+    log('A code from the app logs in')
+    await logOutAndSubmitPassword(page)
+    await expect(verify).toBeVisible()
+    await submitLoginCode(page, await freshCode(secret, used))
     await page.waitForURL(/\/organisation\//)
 
     log('Disable two-factor')
@@ -83,5 +102,10 @@ test.describe('Two-factor authentication', () => {
     await expect(
       page.getByRole('button', { name: 'Enable Two-Factor Authentication' }),
     ).toBeVisible()
+
+    log('Logging in no longer asks for a code')
+    await logOutAndSubmitPassword(page)
+    await page.waitForURL(/\/organisation\//)
+    await expect(verify).toHaveCount(0)
   })
 })
