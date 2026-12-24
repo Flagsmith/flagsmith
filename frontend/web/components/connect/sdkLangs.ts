@@ -16,6 +16,10 @@ import {
   RustLogo,
 } from './logos'
 
+// Which environment key the SDK takes: client-side SDKs run where users can
+// read the key, server-side ones keep a secret one.
+export type SdkKeyType = 'client' | 'server'
+
 export type SdkLang = {
   label: string
   // Key into codeHelp's INSTALL and INIT maps. Differs from the display label,
@@ -32,6 +36,7 @@ export type SdkLang = {
   logo: ComponentType
   // Popular SDKs show as quick-pick chips; the rest live behind "More".
   popular: boolean
+  keyType: SdkKeyType
   docsUrl: string
   // Calls the API directly: nothing to install and no SDK defaults.
   directApi?: boolean
@@ -44,6 +49,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'React',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/react',
+    keyType: 'client',
     label: 'React',
     language: 'javascript',
     logo: ReactLogo,
@@ -53,6 +59,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'JavaScript',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/javascript',
+    keyType: 'client',
     label: 'JavaScript',
     language: 'javascript',
     logo: JavascriptLogo,
@@ -62,6 +69,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'Node JS',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=nodejs',
+    keyType: 'server',
     label: 'Node.js',
     language: 'javascript',
     logo: NodejsLogo,
@@ -71,6 +79,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'Python',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=python',
+    keyType: 'server',
     label: 'Python',
     language: 'python',
     logo: PythonLogo,
@@ -80,6 +89,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'Go',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=go',
+    keyType: 'server',
     label: 'Go',
     language: 'go',
     logo: GoLogo,
@@ -89,6 +99,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'Ruby',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=ruby',
+    keyType: 'server',
     label: 'Ruby',
     language: 'ruby',
     logo: RubyLogo,
@@ -98,6 +109,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: '.NET',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=dotnet',
+    keyType: 'server',
     label: '.NET',
     language: 'csharp',
     logo: DotnetLogo,
@@ -107,6 +119,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'Flutter',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/flutter',
+    keyType: 'client',
     label: 'Flutter',
     language: 'dart',
     logo: FlutterLogo,
@@ -117,6 +130,7 @@ export const SDK_LANGS: SdkLang[] = [
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/nextjs-and-ssr',
     initKey: 'Next.js (app router)',
+    keyType: 'client',
     label: 'Next.js (app router)',
     language: 'javascript',
     logo: NextjsLogo,
@@ -127,6 +141,7 @@ export const SDK_LANGS: SdkLang[] = [
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/nextjs-and-ssr',
     initKey: 'Next.js (pages router)',
+    keyType: 'client',
     label: 'Next.js (pages router)',
     language: 'javascript',
     logo: NextjsLogo,
@@ -136,6 +151,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'Java',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=java',
+    keyType: 'server',
     label: 'Java',
     language: 'java',
     logo: JavaLogo,
@@ -145,6 +161,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'PHP',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=php',
+    keyType: 'server',
     label: 'PHP',
     language: 'php',
     logo: PhpLogo,
@@ -154,6 +171,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'React Native',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/react',
+    keyType: 'client',
     label: 'React Native',
     language: 'javascript',
     logo: ReactLogo,
@@ -163,6 +181,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'Rust',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=rust',
+    keyType: 'server',
     label: 'Rust',
     language: 'rust',
     logo: RustLogo,
@@ -172,6 +191,7 @@ export const SDK_LANGS: SdkLang[] = [
     codeHelpKey: 'iOS',
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/ios',
+    keyType: 'client',
     label: 'iOS',
     language: 'swift',
     logo: IosLogo,
@@ -182,6 +202,7 @@ export const SDK_LANGS: SdkLang[] = [
     directApi: true,
     docsUrl:
       'https://docs.flagsmith.com/integrating-with-flagsmith/flagsmith-api-overview',
+    keyType: 'client',
     label: 'curl',
     language: 'bash',
     logo: CodeIcon,

@@ -9,6 +9,10 @@ import SdkPicker from 'components/connect/SdkPicker'
 import StepHeading from 'components/connect/StepHeading'
 import { getSdkSnippet } from 'components/connect/sdkSnippets'
 import { SDK_LANGS, SdkLang } from 'components/connect/sdkLangs'
+import { getSnippetKey } from 'components/connect/snippetKey'
+import { ServerSideKey } from 'components/connect/hooks/useServerSideKey'
+import KeyNote from './KeyNote'
+import ServerKeyBanner from './ServerKeyBanner'
 import './ConnectYourCodePanel.scss'
 
 type PackageManager = 'npm' | 'yarn'
@@ -46,6 +50,8 @@ export type ConnectYourCodePanelProps = {
   onCopyInstall?: (sdk: string) => void
   onCopyWire?: (sdk: string) => void
   onSelectSdk?: (sdk: string) => void
+  // Server SDKs are wired with its key. Without it they show a placeholder.
+  serverSideKey?: ServerSideKey
 }
 
 // "Connect your code" tab: pick an SDK, then copy the install and wire
@@ -58,12 +64,21 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   onCopyInstall,
   onCopyWire,
   onSelectSdk,
+  serverSideKey,
 }) => {
   const [sdkLang, setSdkLang] = useState<SdkLang>(SDK_LANGS[0])
   const [installPm, setInstallPm] = useState<PackageManager>('npm')
 
   const directApi = !!sdkLang.directApi
-  const sdkSnippet = getSdkSnippet(sdkLang, environmentKey, featureName)
+  const serverSide = sdkLang.keyType === 'server'
+  const serverKey = serverSide ? serverSideKey?.key : null
+  const serverKeyMissing = serverSide && (serverSideKey?.missing ?? true)
+  const sdkSnippet = getSdkSnippet(
+    sdkLang,
+    getSnippetKey({ environmentKey, keyType: sdkLang.keyType, serverKey }),
+    featureName,
+  )
+  const wireLoading = loading || (serverSide && !!serverSideKey?.loading)
   const installCode =
     sdkSnippet.installYarn && installPm === 'yarn'
       ? sdkSnippet.installYarn
@@ -72,6 +87,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   const selectSdk = (lang: SdkLang) => {
     if (lang.label === sdkLang.label) return
     setSdkLang(lang)
+    if (lang.keyType === 'server') serverSideKey?.request()
     onSelectSdk?.(lang.label)
   }
 
@@ -124,16 +140,17 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
           </StepHeading>
           {directApi && <SdkDocsLink lang={sdkLang} />}
         </div>
+        {serverKeyMissing && serverSideKey && (
+          <ServerKeyBanner serverSideKey={serverSideKey} />
+        )}
         <CodeCard
           code={sdkSnippet.wire}
           language={sdkSnippet.language}
           onCopy={() => onCopyWire?.(sdkLang.label)}
-          loading={loading}
+          loading={wireLoading}
           copyLabel='Copy code snippet'
         />
-        <BodyText size='sm' muted className='mt-2'>
-          All your keys are in Environment settings → SDK keys.
-        </BodyText>
+        <KeyNote serverKey={serverKey} missing={serverKeyMissing} />
       </div>
     </>
   )
