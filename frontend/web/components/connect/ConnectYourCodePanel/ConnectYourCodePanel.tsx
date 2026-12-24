@@ -1,6 +1,8 @@
 import React, { FC, ReactNode, useState } from 'react'
 import classNames from 'classnames'
 import Chip from 'components/base/Chip'
+import Link from 'components/base/link'
+import { ExternalLinkIcon } from 'components/icons'
 import { BodyText } from 'components/base/typography'
 import CodeCard from 'components/connect/CodeCard'
 import SdkList from 'components/connect/SdkList'
@@ -9,11 +11,30 @@ import StepHeading from 'components/connect/StepHeading'
 import { getSdkSnippet } from 'components/connect/sdkSnippets'
 import { SDK_LANGS, SdkLang } from 'components/connect/sdkLangs'
 import { ServerSideKey } from 'components/connect/hooks/useServerSideKey'
+import KeyNote from './KeyNote'
+import ServerKeyBanner from './ServerKeyBanner'
 import './ConnectYourCodePanel.scss'
 
 type PackageManager = 'npm' | 'yarn'
 
 const PACKAGE_MANAGERS: PackageManager[] = ['npm', 'yarn']
+
+// Never the client key: a server SDK rejects it, which looks like a broken setup.
+const SERVER_KEY_PLACEHOLDER = '<YOUR_SERVER_SIDE_KEY>'
+
+const getWireHeading = (directApi: boolean, chips: boolean) => {
+  if (directApi) return 'Request your flags'
+  if (chips) return 'Initialise it and read your flag'
+  return 'Wire it in & take instant control of what users see'
+}
+
+// Sits on the first step's row, so it follows the chosen SDK.
+const SdkDocsLink: FC<{ lang: SdkLang }> = ({ lang }) => (
+  <Link href={lang.docsUrl} target='_blank'>
+    {lang.directApi ? 'API docs' : `${lang.label} docs`}
+    <ExternalLinkIcon width={14} aria-hidden />
+  </Link>
+)
 
 // The chosen SDK as an accent badge (logo and label), matching the picker's
 // selected chip. Labels the install card when it has no package manager pills.
@@ -70,10 +91,12 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   const [installPm, setInstallPm] = useState<PackageManager>('npm')
 
   const serverSide = sdkLang.keyType === 'server'
+  const directApi = !!sdkLang.directApi
   const serverKey = serverSide ? serverSideKey?.key : null
+  const serverKeyMissing = serverSide && !!serverSideKey?.missing
   const sdkSnippet = getSdkSnippet(
     sdkLang,
-    serverKey ?? environmentKey,
+    serverKey ?? (serverKeyMissing ? SERVER_KEY_PLACEHOLDER : environmentKey),
     featureName,
   )
   const wireLoading = loading || (serverSide && !!serverSideKey?.loading)
@@ -96,60 +119,55 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
       </div>
       <div className='connect-your-code__main d-flex flex-column gap-4'>
         <div className='connect-your-code__picker'>
-          {chips && (
-            <BodyText
-              inline
-              size='sm'
-              muted
-              className='connect-your-code__sdk-label'
-            >
-              SDK
-            </BodyText>
-          )}
           <SdkPicker selected={sdkLang} onSelect={selectSdk} />
         </div>
-        <div>
-          <div className='mb-2'>
-            <StepHeading step={1}>Install the SDK</StepHeading>
+        {!directApi && (
+          <div>
+            <div className='mb-2 d-flex align-items-center justify-content-between gap-2'>
+              <StepHeading step={1}>Install the SDK</StepHeading>
+              <SdkDocsLink lang={sdkLang} />
+            </div>
+            <CodeCard
+              code={installCode}
+              language='bash'
+              onCopy={() => onCopyInstall?.(sdkLang.label)}
+              copyLabel='Copy install command'
+              compact={chips}
+              headerLeft={
+                sdkSnippet.installYarn ? (
+                  <div className='connect-your-code__pm d-inline-flex'>
+                    {PACKAGE_MANAGERS.map((pm) => (
+                      <button
+                        key={pm}
+                        type='button'
+                        className={classNames('connect-your-code__pm-opt', {
+                          'connect-your-code__pm-opt--active': installPm === pm,
+                        })}
+                        onClick={() => setInstallPm(pm)}
+                      >
+                        <BodyText inline size='xs' weight='semibold'>
+                          {pm}
+                        </BodyText>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <SdkBadge lang={sdkLang} />
+                )
+              }
+            />
           </div>
-          <CodeCard
-            code={installCode}
-            language='bash'
-            onCopy={() => onCopyInstall?.(sdkLang.label)}
-            copyLabel='Copy install command'
-            compact={chips}
-            headerLeft={
-              sdkSnippet.installYarn ? (
-                <div className='connect-your-code__pm d-inline-flex'>
-                  {PACKAGE_MANAGERS.map((pm) => (
-                    <button
-                      key={pm}
-                      type='button'
-                      className={classNames('connect-your-code__pm-opt', {
-                        'connect-your-code__pm-opt--active': installPm === pm,
-                      })}
-                      onClick={() => setInstallPm(pm)}
-                    >
-                      <BodyText inline size='xs' weight='semibold'>
-                        {pm}
-                      </BodyText>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <SdkBadge lang={sdkLang} />
-              )
-            }
-          />
-        </div>
+        )}
         <div>
-          <div className='mb-2'>
-            <StepHeading step={2}>
-              {chips
-                ? 'Initialise it and read your flag'
-                : 'Wire it in & take instant control of what users see'}
+          <div className='mb-2 d-flex align-items-center justify-content-between gap-2'>
+            <StepHeading step={directApi ? 1 : 2}>
+              {getWireHeading(directApi, chips)}
             </StepHeading>
+            {directApi && <SdkDocsLink lang={sdkLang} />}
           </div>
+          {serverKeyMissing && serverSideKey && (
+            <ServerKeyBanner serverSideKey={serverSideKey} />
+          )}
           <CodeCard
             code={sdkSnippet.wire}
             language={sdkSnippet.language}
@@ -158,15 +176,13 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
             compact={chips}
             copyLabel='Copy code snippet'
           />
-          {(!chips || serverKey) && (
-            <BodyText size='sm' muted className='mt-2'>
-              {serverKey
-                ? 'This uses a server-side key for this environment. Keep it on your server, never in client code.'
-                : 'All your keys are in Environment settings → SDK keys. Server SDKs use a server-side key.'}
-            </BodyText>
-          )}
+          <KeyNote
+            chips={chips}
+            serverKey={serverKey}
+            missing={serverKeyMissing}
+          />
         </div>
-        {extraStep?.(sdkLang)}
+        {!directApi && extraStep?.(sdkLang)}
       </div>
     </div>
   )

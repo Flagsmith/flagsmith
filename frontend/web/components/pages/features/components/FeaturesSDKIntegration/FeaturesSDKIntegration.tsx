@@ -1,7 +1,6 @@
 import React, { FC, useEffect, useRef } from 'react'
 import TryIt from 'components/TryIt'
 import ContentCard from 'components/base/grid/ContentCard'
-import Link from 'components/base/link'
 import ConnectPanel from 'components/connect/ConnectPanel'
 import { useServerSideKey } from 'components/connect/hooks/useServerSideKey'
 import { useFirstEvaluation } from 'components/connect/hooks/useFirstEvaluation'
@@ -54,11 +53,6 @@ export const FeaturesSDKIntegration: FC<FeaturesSDKIntegrationProps> = ({
         description={`Snippets carry this environment’s key. Everything here works for ${
           environmentName || 'this environment'
         } only.`}
-        action={
-          <Link href='https://docs.flagsmith.com' target='_blank'>
-            Docs ↗
-          </Link>
-        }
       >
         <ConnectPanel
           environmentKey={environmentId}
