@@ -29,12 +29,12 @@ import Nav from './navigation/Nav'
 import { isAllowedWhileBlocked, isOrganisationUsage } from 'web/routePaths'
 import 'project/darkMode'
 import Loader from './Loader'
-import propTypes from 'prop-types'
+import { element, object } from 'prop-types'
 import flagsmith from '@flagsmith/flagsmith'
 
 const App = class extends Component {
   static propTypes = {
-    children: propTypes.element.isRequired,
+    children: element.isRequired,
   }
 
   state = {
@@ -394,9 +394,9 @@ const App = class extends Component {
 }
 
 App.propTypes = {
-  history: propTypes.object.isRequired,
-  location: propTypes.object.isRequired,
-  match: propTypes.object.isRequired,
+  history: object.isRequired,
+  location: object.isRequired,
+  match: object.isRequired,
 }
 
 export default withRouter(ConfigProvider(App))

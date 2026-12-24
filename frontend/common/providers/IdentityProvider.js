@@ -1,7 +1,7 @@
 import React from 'react'
 import FeatureListStore from 'common/stores/feature-list-store'
 import IdentityStore from 'common/stores/identity-store'
-import propTypes from 'prop-types'
+import { func } from 'prop-types'
 
 const IdentityProvider = class extends React.Component {
   static displayName = 'IdentityProvider'
@@ -100,8 +100,8 @@ const IdentityProvider = class extends React.Component {
 }
 
 IdentityProvider.propTypes = {
-  children: propTypes.func,
-  onSave: propTypes.func,
+  children: func,
+  onSave: func,
 }
 
 export default IdentityProvider
