@@ -1,11 +1,18 @@
 // Not .flex-column: its side margins narrow the column below List's minimum
 .switcher-list,
+.switcher-list__scope,
 .switcher-list__rows {
   flex-direction: column;
 }
 
 // Shrinks to the phone sheet, so its rows scroll there too
 .switcher-list--sheet {
+  min-height: 0;
+}
+
+// Takes the space above the footer, so the rows can shrink and scroll
+.switcher-list__scope {
+  flex: 1;
   min-height: 0;
 }
 
