@@ -1,6 +1,8 @@
 import React, { FC } from 'react'
 import sortBy from 'lodash/sortBy'
 import Loader from './Loader'
+import Banner from './base/Banner'
+import Button from './base/forms/Button'
 import { ProjectFlag } from 'common/types/responses'
 import { useGetProjectFlagsQuery } from 'common/services/useProjectFlag'
 
@@ -25,10 +27,24 @@ const FlagSelect: FC<FlagSelectProps> = ({
   projectId,
   value,
 }) => {
-  const { data, isFetching } = useGetProjectFlagsQuery({
+  const { data, isError, isFetching, refetch } = useGetProjectFlagsQuery({
     project: `${projectId}`,
   })
 
+  if (isError) {
+    return (
+      <Banner
+        type='error'
+        action={
+          <Button theme='text' onClick={refetch}>
+            Retry
+          </Button>
+        }
+      >
+        Couldn't load the features.
+      </Banner>
+    )
+  }
   if (!data || isFetching) {
     return (
       <div className='text-center'>

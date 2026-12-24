@@ -42,17 +42,9 @@ const HeadwayWidget: FC<HeadwayProps> = ({ className }) => {
       place='bottom'
       title={
         <Row onClick={() => Headway.show()} className={className}>
-          <span
-            onClick={(e) => {
-              e.stopPropagation()
-              Headway.show()
-            }}
-          >
-            <Icon name='bell' width={20} fill='#9DA4AE' />
-          </span>
-          <span id='headway'>
-            <span />
-          </span>
+          <Icon name='bell' width={20} fill='#9DA4AE' />
+          {/* The widget puts its unread badge here */}
+          <span id='headway' />
         </Row>
       }
     >

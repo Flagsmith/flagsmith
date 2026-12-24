@@ -23,14 +23,16 @@ const TwoFactorPrompt: FC<TwoFactorPromptProps> = ({
 }) => {
   return (
     <Panel title='Two-Factor Authentication'>
-      <BodyText weight='semibold'>Two-factor authentication code</BodyText>
       <form
+        className='d-grid gap-3'
         onSubmit={(e) => {
           Utils.preventDefault(e)
           onSubmit()
         }}
       >
+        <BodyText weight='semibold'>Two-factor authentication code</BodyText>
         <InputGroup
+          noMargin
           inputProps={{
             autocomplete: 'one-time-code',
             className: 'full-width',
@@ -41,13 +43,12 @@ const TwoFactorPrompt: FC<TwoFactorPromptProps> = ({
           type='text'
         />
         {error && <ErrorMessage error='Invalid pin code' />}
-        <div className='text-right'>
+        <div className='text-end'>
           <Button type='submit' disabled={isLoading}>
             Verify Code
           </Button>
         </div>
       </form>
-
       <BodyText size='xs' muted className='text-center mt-4'>
         Enter the code from the two-factor app on your mobile device. If you've
         lost your device, you may enter one of your recovery codes.

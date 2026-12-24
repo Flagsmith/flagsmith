@@ -35,31 +35,25 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
   pin,
 }) => {
   return (
-    <div>
+    <>
       {!hasEnabled && (
-        <div>
-          <div className='text-center'>
-            <Button disabled={isLoading} onClick={onEnable} theme='secondary'>
-              Enable Two-Factor Authentication
-            </Button>
-          </div>
+        <div className='text-center'>
+          <Button disabled={isLoading} onClick={onEnable} theme='secondary'>
+            Enable Two-Factor Authentication
+          </Button>
         </div>
       )}
       {hasEnabled && !hasConfirmed && (
-        <div>
+        <div className='d-grid gap-4'>
           <Row
-            style={{ flexWrap: 'nowrap', width: 'fit-content' }}
-            className='panel--grey p-2'
+            className='flex-nowrap gap-4 panel--grey p-2'
+            style={{ width: 'fit-content' }}
           >
-            <div className='mr-3'>
-              {activationQR && (
-                <QRCode renderAs='svg' size={171} value={activationQR} />
-              )}
-            </div>
-            <div className='ml-2 '>
-              <BodyText weight='semibold' className='mb-1'>
-                Can't scan the code?
-              </BodyText>
+            {activationQR && (
+              <QRCode renderAs='svg' size={171} value={activationQR} />
+            )}
+            <div className='d-grid gap-1'>
+              <BodyText weight='semibold'>Can't scan the code?</BodyText>
               <BodyText size='sm'>
                 To add the entry manually, provide the following details to the
                 application on your phone. Key:{' '}
@@ -69,46 +63,41 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
               </BodyText>
             </div>
           </Row>
-          <div>
-            <InputGroup
-              className='mb-2 mt-3'
-              inputProps={{
-                className: 'full-width',
-                error: error && 'Invalid code',
-              }}
-              onChange={onChange}
-              value={pin}
-              type='text'
-              title='Pin code'
-              isValid={!error}
-            />
-            <div className='text-right mt-4'>
-              <Button
-                disabled={isLoading}
-                onClick={onRegister}
-                theme='secondary'
-              >
-                Register with two-factor app
-              </Button>
-            </div>
+          <InputGroup
+            noMargin
+            inputProps={{
+              className: 'full-width',
+              error: error && 'Invalid code',
+            }}
+            onChange={onChange}
+            value={pin}
+            type='text'
+            title='Pin code'
+            isValid={!error}
+          />
+          <div className='text-end'>
+            <Button disabled={isLoading} onClick={onRegister} theme='secondary'>
+              Register with two-factor app
+            </Button>
           </div>
         </div>
       )}
-
       {hasConfirmed && (
-        <div>
+        <div className='d-grid gap-3'>
           <BodyText weight='semibold'>Two Factor has been enabled</BodyText>
-          <div className='text-right'>
+          <div className='text-end'>
             <Button disabled={isLoading} onClick={onDisable} theme='secondary'>
               Disable two-factor
             </Button>
           </div>
           {backupCodes && (
             <div>
-              Should you ever lose your phone or access to your one time
-              password secret, each of these recovery codes can be used one time
-              each to regain access to your account. Please save them in a safe
-              place, or you will lose access to your account.
+              <BodyText>
+                Should you ever lose your phone or access to your one time
+                password secret, each of these recovery codes can be used one
+                time each to regain access to your account. Please save them in
+                a safe place, or you will lose access to your account.
+              </BodyText>
               <ul>
                 {backupCodes.map((code) => (
                   <li key={code}>
@@ -122,7 +111,7 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
           )}
         </div>
       )}
-    </div>
+    </>
   )
 }
 
