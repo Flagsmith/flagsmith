@@ -10,6 +10,7 @@ import Tag from 'components/tags/Tag'
 import Utils from 'common/utils/utils'
 import { useGetHealthEventsQuery } from 'common/services/useHealthEvents'
 import CodeReferencesTag from 'components/tags/CodeReferencesTag'
+import Tooltip from 'components/Tooltip'
 
 type FeatureTagsType = {
   editFeature: (tab?: string) => void

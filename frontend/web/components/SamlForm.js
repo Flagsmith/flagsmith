@@ -5,6 +5,8 @@ import ConfigProvider from 'common/providers/ConfigProvider'
 import Checkbox from './base/forms/Checkbox'
 import ModalHR from './modals/ModalHR'
 import Row from './base/grid/Row'
+import Button from './base/forms/Button'
+import InputGroup from './base/forms/InputGroup'
 
 const SamlForm = class extends React.Component {
   static displayName = 'SamlForm'

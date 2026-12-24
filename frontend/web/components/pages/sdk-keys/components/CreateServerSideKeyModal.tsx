@@ -1,6 +1,7 @@
 import React, { FC, useActionState, useEffect, useRef } from 'react'
 import Button from 'components/base/forms/Button'
 import ModalHR from 'components/modals/ModalHR'
+import InputGroup from 'components/base/forms/InputGroup'
 
 type CreateServerSideKeyModalProps = {
   environmentName: string

@@ -1,14 +1,6 @@
 import { PureComponent } from 'react'
 import Select, { components } from 'react-select'
-import Button from 'components/base/forms/Button'
-import Paging from 'components/Paging'
-import ToggleChip from 'components/ToggleChip'
-import Input from 'components/base/forms/Input'
-import InputGroup from 'components/base/forms/InputGroup'
-import PanelSearch from 'components/PanelSearch'
-import CodeHelp from 'components/CodeHelp'
 import AccountStore from 'common/stores/account-store'
-import Tooltip from 'components/Tooltip'
 import ProjectProvider from 'common/providers/ProjectProvider'
 import AccountProvider from 'common/providers/AccountProvider'
 import OrganisationProvider from 'common/providers/OrganisationProvider'
@@ -28,16 +20,6 @@ window.AccountStore = AccountStore
 window.FeatureListProvider = FeatureListProvider
 window.OrganisationProvider = OrganisationProvider
 window.ProjectProvider = ProjectProvider
-
-window.Paging = Paging
-
-// Useful components
-window.InputGroup = InputGroup
-window.Input = Input
-window.Button = Button
-
-window.PanelSearch = PanelSearch
-window.CodeHelp = CodeHelp
 
 // Useful for components used all the time within a project
 window.Loader = class extends PureComponent {
@@ -75,10 +57,6 @@ window.Loader = class extends PureComponent {
     )
   }
 }
-
-window.Tooltip = Tooltip
-
-global.ToggleChip = ToggleChip
 
 // Custom Option component to show the tick mark next to selected option in the dropdown
 const Option = (props) => {

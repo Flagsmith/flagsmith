@@ -5,6 +5,8 @@ import Utils from 'common/utils/utils'
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
 import FormGroup from 'components/base/grid/FormGroup'
+import Button from 'components/base/forms/Button'
+import InputGroup from 'components/base/forms/InputGroup'
 
 type OrganisationInformationProps = {
   organisation: Organisation
@@ -35,8 +37,6 @@ export const OrganisationInformation = ({
             <InputGroup
               title='Organisation Name'
               value={name}
-              inputClassName='input--wide'
-              name='organisation-name'
               data-test='organisation-name'
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setName(Utils.safeParseEventValue(e))

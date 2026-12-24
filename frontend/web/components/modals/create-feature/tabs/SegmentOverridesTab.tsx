@@ -17,6 +17,7 @@ import ExperimentFreezeNotice from 'components/modals/create-feature/components/
 import { EnvironmentPermission } from 'common/types/permissions.types'
 import Row from 'components/base/grid/Row'
 import FormGroup from 'components/base/grid/FormGroup'
+import Tooltip from 'components/Tooltip'
 
 export type SegmentOverrideValue = {
   enabled?: boolean

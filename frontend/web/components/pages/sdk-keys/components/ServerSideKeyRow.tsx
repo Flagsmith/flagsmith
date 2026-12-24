@@ -8,11 +8,11 @@ import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
 
 type ServerSideKeyRowProps = {
-  id: string
+  id: number
   keyValue: string
   name: string
   isDeleting: boolean
-  onRemove: (id: string, name: string) => void
+  onRemove: (id: number, name: string) => void
 }
 
 const ServerSideKeyRow: FC<ServerSideKeyRowProps> = ({

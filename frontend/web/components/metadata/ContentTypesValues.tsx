@@ -3,6 +3,7 @@ import { useGetSupportedContentTypeQuery } from 'common/services/useSupportedCon
 import { MetadataFieldModelField } from 'common/types/responses'
 import classNames from 'classnames'
 import Row from 'components/base/grid/Row'
+import Tooltip from 'components/Tooltip'
 
 type ContentTypesValuesType = {
   contentTypes: MetadataFieldModelField[]

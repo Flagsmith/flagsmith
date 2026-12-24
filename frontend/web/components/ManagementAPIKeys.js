@@ -26,6 +26,9 @@ import { setInterceptClose, setModalTitle } from './modals/base/ModalDefault'
 import SuccessMessage from './messages/SuccessMessage'
 import Row from './base/grid/Row'
 import Flex from './base/grid/Flex'
+import Input from './base/forms/Input'
+import Tooltip from './Tooltip'
+import PanelSearch from './PanelSearch'
 
 export class CreateAPIKey extends PureComponent {
   state = {

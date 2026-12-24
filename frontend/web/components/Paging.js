@@ -8,6 +8,7 @@ import { chevronBackOutline, chevronForwardOutline } from 'ionicons/icons'
 import { IonIcon } from '@ionic/react'
 import BareButton from './base/forms/BareButton'
 import Row from './base/grid/Row'
+import Button from './base/forms/Button'
 
 export default class Paging extends PureComponent {
   static displayName = 'Paging'

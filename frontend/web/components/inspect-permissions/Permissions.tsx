@@ -12,6 +12,7 @@ import DerivedPermissionsList from 'components/users-permissions/derived-permiss
 import BooleanDotIndicator from 'components/BooleanDotIndicator'
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
+import Tooltip from 'components/Tooltip'
 
 const Permissions = ({
   level,

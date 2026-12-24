@@ -1,5 +1,6 @@
 import { FC, ReactNode } from 'react'
 import EmptyState from 'components/EmptyState'
+import Button from 'components/base/forms/Button'
 
 export type UsagePageLayoutProps = {
   isError?: boolean

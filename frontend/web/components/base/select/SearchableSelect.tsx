@@ -1,5 +1,6 @@
 import Icon from 'components/icons/Icon'
 import React from 'react'
+import Tooltip from 'components/Tooltip'
 export interface OptionType {
   disabled?: boolean
   label: string

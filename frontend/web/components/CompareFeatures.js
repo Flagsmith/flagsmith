@@ -12,6 +12,7 @@ import { removeProjectFlag } from 'common/services/useProjectFlag'
 import { hasMultivariateChange } from 'common/utils/compareMultivariate'
 import Row from './base/grid/Row'
 import Flex from './base/grid/Flex'
+import PanelSearch from './PanelSearch'
 
 const featureNameWidth = 300
 

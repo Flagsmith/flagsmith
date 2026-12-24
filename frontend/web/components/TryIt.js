@@ -5,6 +5,7 @@ import Constants from 'common/constants'
 import Row from './base/grid/Row'
 import Flex from './base/grid/Flex'
 import FormGroup from './base/grid/FormGroup'
+import Button from './base/forms/Button'
 
 // Running a test is a real SDK evaluation, which marks the environment as
 // integrated (environment.first_evaluated) — hide it until the project looks
