@@ -1,4 +1,5 @@
 const helmet = require('helmet')
+const once = require('lodash/once')
 const googleSources = require('./google-domains')
 const hubspotSources = require('./hubspot-domains')
 
@@ -65,7 +66,6 @@ const productionAllowlist = (sentryDsn, release) =>
         'cdn.prod.website-files.com', // Onboarding article thumbnails
       ],
       objectSrc: ["'none'"],
-      // Every deployment builds this policy, with or without a Sentry key
       reportUri: sentryDsn
         ? [sentrySecurityReportUri(sentryDsn, release)]
         : null,
@@ -97,9 +97,8 @@ const productionAllowlist = (sentryDsn, release) =>
   })
 
 module.exports = (env, deployedCommitSha) => {
-  const productionSaasPolicy = productionAllowlist(
-    env.SENTRY_API_KEY,
-    deployedCommitSha,
+  const productionSaasPolicy = once(() =>
+    productionAllowlist(env.SENTRY_API_KEY, deployedCommitSha),
   )
   const framingOnlyPolicy = helmet.contentSecurityPolicy({
     directives: {
@@ -111,7 +110,7 @@ module.exports = (env, deployedCommitSha) => {
   return [
     (req, res, next) =>
       req.headers.host === 'app.flagsmith.com'
-        ? productionSaasPolicy(req, res, next)
+        ? productionSaasPolicy()(req, res, next)
         : framingOnlyPolicy(req, res, next),
     helmet.xFrameOptions({ action: 'deny' }),
     helmet.xContentTypeOptions(),
