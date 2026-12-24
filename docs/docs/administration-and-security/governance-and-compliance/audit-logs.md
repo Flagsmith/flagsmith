@@ -110,6 +110,11 @@ The following sections describe the types of events that are recorded in the Aud
 
 - Identity feature state overridden
 
+### Projects
+
+- Project created
+- Project deleted
+
 ### Authentication
 
 These events are recorded in every organisation the user belongs to.

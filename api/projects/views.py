@@ -16,6 +16,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from core.dataclasses import AuthorData
 from environments.dynamodb.migrator import IdentityMigrator
 from environments.identities.models import Identity
 from environments.serializers import EnvironmentSerializerLight
@@ -48,6 +49,7 @@ from projects.serializers import (
     ProjectRetrieveSerializer,
     ProjectUpdateSerializer,
 )
+from projects.signals import project_created, project_deleted
 from users.models import FFAdminUser
 
 
@@ -110,6 +112,19 @@ class ProjectViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
             UserProjectPermission.objects.create(  # type: ignore[misc]
                 user=self.request.user, project=project, admin=True
             )
+        project_created.send(
+            sender=Project,
+            project=project,
+            author=AuthorData.from_request(self.request),
+        )
+
+    def perform_destroy(self, instance: Project) -> None:
+        instance.delete()
+        project_deleted.send(
+            sender=Project,
+            project=instance,
+            author=AuthorData.from_request(self.request),
+        )
 
     @action(
         detail=False,

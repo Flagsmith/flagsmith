@@ -112,3 +112,6 @@ USER_LOGGED_OUT_MESSAGE = "User `%s` logged out."
 USER_2FA_ENABLED_MESSAGE = "User `%s` enabled 2FA."
 USER_2FA_DISABLED_MESSAGE = "User `%s` disabled 2FA."
 USER_PASSWORD_CHANGED_MESSAGE = "User `%s` changed their password."
+
+PROJECT_CREATED_MESSAGE = "Project `%s` created."
+PROJECT_DELETED_MESSAGE = "Project `%s` deleted."
