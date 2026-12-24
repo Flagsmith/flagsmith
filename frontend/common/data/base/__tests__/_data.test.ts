@@ -45,3 +45,42 @@ describe('_request', () => {
     expect(fetchMock.mock.calls[0][1].headers.baggage).toBeUndefined()
   })
 })
+
+describe('status', () => {
+  const setUser = jest.fn()
+
+  beforeEach(() => {
+    setUser.mockClear()
+    Object.assign(globalThis, { AppActions: { setUser } })
+  })
+
+  afterEach(() => {
+    data.setToken('')
+  })
+
+  it('logs the user out on a 401 when they have a session', async () => {
+    // Given
+    data.setToken('token')
+
+    const response = new Response(null, { status: 401 })
+
+    // When
+    await expect(data.status(response)).rejects.toBe(response)
+
+    // Then
+    expect(setUser).toHaveBeenCalledWith(null)
+  })
+
+  it('keeps the two-factor login going on a 401 for a wrong code', async () => {
+    // Given
+    data.setToken('')
+
+    const response = new Response(null, { status: 401 })
+
+    // When
+    await expect(data.status(response)).rejects.toBe(response)
+
+    // Then
+    expect(setUser).not.toHaveBeenCalled()
+  })
+})
