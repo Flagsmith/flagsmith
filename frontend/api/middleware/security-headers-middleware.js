@@ -65,7 +65,10 @@ const productionAllowlist = (sentryDsn, release) =>
         'cdn.prod.website-files.com', // Onboarding article thumbnails
       ],
       objectSrc: ["'none'"],
-      reportUri: [sentrySecurityReportUri(sentryDsn, release)],
+      // Staging is a production deploy on Vercel with no Sentry key
+      reportUri: sentryDsn
+        ? [sentrySecurityReportUri(sentryDsn, release)]
+        : null,
       scriptSrc: [
         "'self'",
         "'report-sample'", // Script excerpt in violation reports
