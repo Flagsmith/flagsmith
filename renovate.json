@@ -1,10 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "security:only-security-updates",
-    ":semanticCommitTypeAll(deps)"
-  ],
-  "gitIgnoredAuthors": ["flagsmith-engineering[bot]@users.noreply.github.com"],
+  "extends": ["github>Flagsmith/renovate-config:security-only"],
   "constraints": {
     "npm": "^11.10.0"
   },
@@ -80,6 +76,11 @@
         "fileFilters": ["docs/docs/**"],
         "executionMode": "branch"
       }
+    },
+    {
+      "description": "A merge here starts a deployment, so a person merges every pull request.",
+      "matchPackageNames": ["*"],
+      "automerge": false
     },
     {
       "description": "Re-enable lock file maintenance for npm, which security:only-security-updates disables. Keep last with an empty scope to ensure commit scope is applied correctly.",

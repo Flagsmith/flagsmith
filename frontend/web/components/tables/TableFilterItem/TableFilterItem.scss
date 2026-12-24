@@ -1,0 +1,21 @@
+@import '../../../styles/variables';
+
+.table-filter-item {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font-size: var(--font-size-body-md);
+  border-bottom: 1px solid var(--color-border-default);
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  // Filters open as a bottom sheet on phones, so rows are touch sized there,
+  // like native action sheets
+  @include media-breakpoint-down(md) {
+    min-height: 48px;
+    font-size: var(--font-size-body-lg);
+  }
+}

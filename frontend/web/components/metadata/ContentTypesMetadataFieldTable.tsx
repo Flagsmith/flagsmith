@@ -6,6 +6,8 @@ import Switch from 'components/Switch'
 import Icon from 'components/icons/Icon'
 
 import { MetadataFieldModelField } from 'common/types/responses'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 type selectedContentType = {
   label: string
   value: string

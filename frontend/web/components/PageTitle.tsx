@@ -1,5 +1,6 @@
 import { FC, PropsWithChildren, ReactNode } from 'react'
 import { HeadingLevel, HeadingText } from './base/typography'
+import Row from './base/grid/Row'
 
 type PageTitleType = PropsWithChildren<{
   title: ReactNode

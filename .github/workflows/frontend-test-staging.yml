@@ -2,6 +2,9 @@ name: Staging E2E Tests
 
 on: workflow_dispatch
 
+permissions:
+  contents: read
+
 jobs:
   run-staging-e2e-tests:
     runs-on: depot-ubuntu-latest
@@ -13,7 +16,7 @@ jobs:
 
     steps:
       - name: Cloning repo
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Run E2E tests against staging
         uses: ./.github/actions/e2e-tests

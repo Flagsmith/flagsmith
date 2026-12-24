@@ -109,7 +109,7 @@ describe('useOnboardingFlag toggle', () => {
   it('saves the feature state on a v1 environment', async () => {
     const { toggle } = useOnboardingFlag(v1Environment, flag.project, flag.name)
 
-    expect(await toggle(true)).toBe(true)
+    expect(await toggle(true)).toBe('toggled')
 
     expect(updateFeatureState).toHaveBeenCalledWith({
       body: { enabled: true },
@@ -122,7 +122,7 @@ describe('useOnboardingFlag toggle', () => {
   it('creates a version with the flat value on a v2 environment', async () => {
     const { toggle } = useOnboardingFlag(v2Environment, flag.project, flag.name)
 
-    expect(await toggle(true)).toBe(true)
+    expect(await toggle(true)).toBe('toggled')
 
     expect(createAndSetFeatureVersion).toHaveBeenCalledWith({
       environmentApiKey: v2Environment.api_key,
@@ -143,12 +143,21 @@ describe('useOnboardingFlag toggle', () => {
     }))
     const { toggle } = useOnboardingFlag(v2Environment, flag.project, flag.name)
 
-    expect(await toggle(true)).toBe(false)
+    expect(await toggle(true)).toBe('failed')
 
     expect(revertToggle).toHaveBeenCalledTimes(1)
     expect(toast).toHaveBeenCalledWith(
       'Couldn’t update your flag. Please try again.',
       'danger',
     )
+  })
+
+  it('sends nothing before the environment has loaded', async () => {
+    const { toggle } = useOnboardingFlag(null, flag.project, flag.name)
+
+    expect(await toggle(true)).toBe('skipped')
+
+    expect(updateFeatureState).not.toHaveBeenCalled()
+    expect(createAndSetFeatureVersion).not.toHaveBeenCalled()
   })
 })

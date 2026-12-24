@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 import typing
 from contextlib import contextmanager
 from typing import Any
@@ -11,23 +12,34 @@ from django.conf import settings
 from django.core.cache import cache
 from rest_framework import serializers
 
+from experimentation.constants import EXPOSURE_EVENT_NAME
 from experimentation.dataclasses import (
+    DailyExposedIdentifiers,
+    MetricEventStats,
     WarehouseEventNames,
     WarehouseEventStats,
 )
-from experimentation.warehouses.cache import cache_warehouse_read_unless_empty
-from experimentation.warehouses.constants import EVENT_NAMES_CACHE_SECONDS
+from experimentation.warehouses.cache import (
+    cache_warehouse_read_unless_empty,
+    read_metric_event_stats_with_cache,
+)
+from experimentation.warehouses.constants import (
+    EVENT_NAMES_CACHE_SECONDS,
+    METRIC_EVENT_STATS_TIMEOUT_SECONDS,
+)
 from experimentation.warehouses.dialect import CLICKHOUSE_DIALECT
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from experimentation.warehouses.queries import (
     QueryResult,
     QueryRunner,
+    budgeted_query_runner,
     build_event_names,
     build_event_stats,
     event_names_query,
     event_names_query_params,
     event_stats_query,
     read_exposure_buckets,
+    read_metric_event_stats,
     read_results_aggregates,
 )
 
@@ -95,6 +107,28 @@ def _background_query_runner() -> Iterator[QueryRunner]:
         client.disconnect()
 
 
+@contextmanager
+def _budgeted_query_runner(budget_seconds: int) -> Iterator[QueryRunner]:
+    deadline = time.monotonic() + budget_seconds
+    client = _get_clickhouse_client(send_receive_timeout=budget_seconds)
+
+    def run_query(
+        query: str, params: dict[str, object], timeout_seconds: int
+    ) -> QueryResult:
+        rows, columns = client.execute(
+            query,
+            params,
+            with_column_types=True,
+            settings={"max_execution_time": timeout_seconds},
+        )
+        return QueryResult(rows, [name for name, _type in columns])
+
+    try:
+        yield budgeted_query_runner(run_query, deadline)
+    finally:
+        client.disconnect()
+
+
 def get_exposure_buckets(
     *,
     environment_key: str,
@@ -135,6 +169,68 @@ def get_results_aggregates(
             specs=specs,
             granularity=granularity,
         )
+
+
+# Per environment and UTC day: that day's unique identifiers, and the running
+# count of new ones, each identifier counted on its first day.
+_DAILY_EXPOSED_IDENTIFIERS_QUERY = """
+SELECT
+    environment_key,
+    day,
+    identifiers,
+    sum(new_identifiers) OVER (PARTITION BY environment_key ORDER BY day) AS identifiers_to_date
+FROM (
+    SELECT
+        environment_key,
+        day,
+        count() AS identifiers,
+        countIf(day = first_day) AS new_identifiers
+    FROM (
+        SELECT
+            environment_key,
+            identifier,
+            groupUniqArray(toDate(timestamp, 'UTC')) AS days,
+            arrayMin(days) AS first_day
+        FROM events
+        WHERE event = %(exposure_event)s
+            -- Exposures sent without an identifier are stored with a blank
+            -- one, and would all count as a single user.
+            AND trim(identifier) != ''
+            AND timestamp >= %(window_start)s
+            AND timestamp < %(window_end)s
+        GROUP BY environment_key, identifier
+    )
+    ARRAY JOIN days AS day
+    GROUP BY environment_key, day
+)
+ORDER BY environment_key, day
+"""
+
+
+def get_daily_exposed_identifiers(
+    *,
+    window_start: datetime,
+    window_end: datetime,
+) -> list[DailyExposedIdentifiers]:
+    """Read exposed identifiers per environment and UTC day in the window."""
+    with _background_query_runner() as run_query:
+        rows, _columns = run_query(
+            _DAILY_EXPOSED_IDENTIFIERS_QUERY,
+            {
+                "exposure_event": EXPOSURE_EVENT_NAME,
+                "window_start": window_start,
+                "window_end": window_end,
+            },
+        )
+    return [
+        DailyExposedIdentifiers(
+            environment_key=environment_key,
+            day=day,
+            identifiers=int(identifiers),
+            identifiers_to_date=int(identifiers_to_date),
+        )
+        for environment_key, day, identifiers, identifiers_to_date in rows
+    ]
 
 
 class FlagsmithWarehouse:
@@ -204,6 +300,42 @@ class FlagsmithWarehouse:
             return get_warehouse_event_stats(environment_key)
         except Exception:
             return None
+
+    def get_metric_event_stats(
+        self,
+        connection: WarehouseConnection,
+        *,
+        environment_key: str,
+        event: str,
+        window_start: datetime,
+        window_end: datetime,
+        refresh: bool = False,
+    ) -> MetricEventStats | None:
+        if not settings.EXPERIMENTATION_CLICKHOUSE_URL:
+            return None
+
+        def read() -> MetricEventStats:
+            with _budgeted_query_runner(
+                METRIC_EVENT_STATS_TIMEOUT_SECONDS
+            ) as run_query:
+                return read_metric_event_stats(
+                    run_query,
+                    CLICKHOUSE_DIALECT,
+                    environment_key=environment_key,
+                    event=event,
+                    window_start=window_start,
+                    window_end=window_end,
+                )
+
+        return read_metric_event_stats_with_cache(
+            connection,
+            environment_key=environment_key,
+            event=event,
+            window_start=window_start,
+            window_end=window_end,
+            refresh=refresh,
+            read=read,
+        )
 
     def get_exposure_buckets(
         self,

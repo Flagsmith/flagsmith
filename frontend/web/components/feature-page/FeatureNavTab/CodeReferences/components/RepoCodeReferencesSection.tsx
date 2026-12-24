@@ -6,6 +6,7 @@ import CodeReferenceItem from './CodeReferenceItem'
 import RepoSectionHeader from './RepoSectionHeader'
 import Icon from 'components/icons/Icon'
 import CodeReferenceScanIndicator from './CodeReferenceScanIndicator'
+import Row from 'components/base/grid/Row'
 
 interface RepoCodeReferencesSectionProps {
   repositoryScan: FeatureCodeReferences

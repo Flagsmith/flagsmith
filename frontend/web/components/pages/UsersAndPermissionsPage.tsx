@@ -44,6 +44,10 @@ import {
 import OrganisationUsersTable from 'components/users-permissions/OrganisationUsersTable/OrganisationUsersTable'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
 import { OrganisationPermission } from 'common/types/permissions.types'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import FormGroup from 'components/base/grid/FormGroup'
+import Loader from 'components/Loader'
 
 type UsersAndPermissionsPageType = {
   router: RouterChildContext['router']
@@ -303,6 +307,7 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
                                 <Row>
                                   <div className='mr-3' style={{ width: 257 }}>
                                     <Select
+                                      aria-label='Invite role'
                                       data-test='invite-role-select'
                                       value={{
                                         label:

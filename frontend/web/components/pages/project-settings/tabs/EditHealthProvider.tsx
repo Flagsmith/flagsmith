@@ -16,6 +16,9 @@ import { components } from 'react-select'
 import InteractiveDemo from 'components/InteractiveDemo'
 import FeatureHealthProviderDocumentationNote from 'components/feature-health/components/FeatureHealthProviderDocumentationNote'
 import { FeatureHealthProviderName } from 'components/feature-health/feature-health.types'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import Loader from 'components/Loader'
 
 type EditHealthProviderType = {
   projectId: number

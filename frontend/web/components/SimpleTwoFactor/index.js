@@ -2,6 +2,9 @@ import propTypes from 'prop-types'
 import React, { Component } from 'react'
 import QRCode from 'qrcode.react'
 import ErrorMessage from 'components/ErrorMessage'
+import Row from 'components/base/grid/Row'
+import Button from 'components/base/forms/Button'
+import InputGroup from 'components/base/forms/InputGroup'
 
 export default class TheComponent extends Component {
   static displayName = 'TheComponent'

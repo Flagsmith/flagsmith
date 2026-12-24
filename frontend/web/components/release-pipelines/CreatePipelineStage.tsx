@@ -15,6 +15,7 @@ import { NEW_PIPELINE_STAGE_ACTION, TRIGGER_OPTIONS } from './constants'
 import { PipelineStageRequest, StageActionRequest } from 'common/types/requests'
 import PipelineStageActions from './PipelineStageActions'
 import TimeIntervalInput from './TimeInput'
+import FormGroup from 'components/base/grid/FormGroup'
 
 const CreatePipelineStage = ({
   onChange,

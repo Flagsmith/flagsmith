@@ -8,6 +8,7 @@ import Icon from './icons/Icon'
 import { Button } from './base/forms/Button'
 import Constants from 'common/constants'
 import Tooltip from './Tooltip'
+import Row from './base/grid/Row'
 
 type OrganisationLimitType = {
   id: string

@@ -4,6 +4,7 @@ import { AggregateUsageDataItem } from 'common/types/responses'
 import EmptyState from 'components/EmptyState'
 import BarChart, { ChartDataPoint } from 'components/charts/BarChart'
 import UsageAPIDefinitions from './components/UsageAPIDefinitions'
+import Loader from 'components/Loader'
 
 type OrganisationUsageProps = {
   chartData: AggregateUsageDataItem[]

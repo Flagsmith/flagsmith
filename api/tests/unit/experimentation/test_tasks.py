@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 from django.utils import timezone
 from freezegun import freeze_time
+from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
 from task_processor.exceptions import TaskBackoffError
@@ -28,7 +29,9 @@ from experimentation.stats import VariantStats
 from experimentation.tasks import (
     compute_experiment_exposures,
     compute_experiment_results,
+    record_experimentation_usage,
 )
+from experimentation.warehouses import flagsmith
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from experimentation.warehouses.flagsmith import (
     CLICKHOUSE_BACKGROUND_QUERY_TIMEOUT_SECONDS,
@@ -508,3 +511,50 @@ def test_compute_experiment_results__experiment_deleted_after_enqueue__skips(
 
     # Then the task exits without raising into the task processor
     mock_compute.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "now, expected_months",
+    [
+        ("2026-06-01T00:00:00Z", ["2026-05-01", "2026-06-01"]),
+        ("2026-06-12T23:59:59Z", ["2026-05-01", "2026-06-01"]),
+        ("2026-06-13T00:00:00Z", ["2026-06-01"]),
+        ("2027-01-05T12:00:00Z", ["2026-12-01", "2027-01-01"]),
+    ],
+    ids=["month_start", "late_events_still_landing", "late_events_over", "new_year"],
+)
+def test_record_experimentation_usage__day_of_month__records_months_still_gaining_events(
+    db: None,
+    settings: SettingsWrapper,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+    now: str,
+    expected_months: list[str],
+) -> None:
+    # Given
+    settings.EXPERIMENTATION_CLICKHOUSE_URL = "clickhouse://ch.example.com/db"
+    mocker.patch.object(flagsmith, "get_daily_exposed_identifiers", return_value=[])
+
+    # When
+    with freeze_time(now):
+        record_experimentation_usage()
+
+    # Then
+    assert [event["month"] for event in log.events] == expected_months
+
+
+def test_record_experimentation_usage__clickhouse_not_configured__records_nothing(
+    settings: SettingsWrapper,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    settings.EXPERIMENTATION_CLICKHOUSE_URL = ""
+    read = mocker.patch.object(flagsmith, "get_daily_exposed_identifiers")
+
+    # When
+    record_experimentation_usage()
+
+    # Then
+    read.assert_not_called()
+    assert log.events == []

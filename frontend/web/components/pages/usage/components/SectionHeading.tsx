@@ -1,4 +1,5 @@
 import { FC, ReactNode } from 'react'
+import Row from 'components/base/grid/Row'
 
 export type SectionHeadingProps = {
   title: string

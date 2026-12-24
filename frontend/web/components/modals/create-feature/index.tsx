@@ -63,6 +63,7 @@ import type {
   MultivariateFeatureStateValue,
   ProjectFlag,
 } from 'common/types/responses'
+import Row from 'components/base/grid/Row'
 
 type CreateFeatureModalProps = {
   projectFlag?: ProjectFlag
@@ -1140,6 +1141,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
 import ConfigProvider from 'common/providers/ConfigProvider'
 import withSegmentOverrides from 'common/providers/withSegmentOverrides'
 import withFeatureProvider from './hoc/FeatureProvider'
+import Loader from 'components/Loader'
 
 export default withFeatureProvider(
   ConfigProvider(withSegmentOverrides(CreateFeatureModal)),

@@ -10,6 +10,8 @@ import { HealthEvent } from 'common/types/responses'
 import AppActions from 'common/dispatcher/app-actions'
 import EventTextBlocks from './EventTextBlocks'
 import EventURLBlocks from './EventUrlsBlock'
+import Row from 'components/base/grid/Row'
+import Tooltip from 'components/Tooltip'
 
 interface FeatureHealthEventsListProps {
   featureHealthEvents: HealthEvent[]

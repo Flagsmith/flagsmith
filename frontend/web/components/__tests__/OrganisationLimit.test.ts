@@ -67,22 +67,14 @@ const mockHasFeature = Utils.getFlagsmithHasFeature as jest.Mock
 const mockGetPlanName = Utils.getPlanName as jest.Mock
 const mockGetUpgradeUrl = Constants.getUpgradeUrl as jest.Mock
 
-const globalWithRow = global as unknown as {
-  Row?: React.FC<{ children?: React.ReactNode }>
+const globalWithDocument = global as unknown as {
   document?: { location: { replace: jest.Mock } }
 }
 
-const originalRow = globalWithRow.Row
-const originalDocument = globalWithRow.document
-
-beforeAll(() => {
-  globalWithRow.Row = ({ children }) =>
-    React.createElement('div', null, children)
-})
+const originalDocument = globalWithDocument.document
 
 afterAll(() => {
-  globalWithRow.Row = originalRow
-  globalWithRow.document = originalDocument
+  globalWithDocument.document = originalDocument
 })
 
 beforeEach(() => {
@@ -153,7 +145,7 @@ describe('OrganisationLimit', () => {
 
   it('navigates to Constants.getUpgradeUrl("usage") when an admin clicks Upgrade plan', () => {
     const replace = jest.fn()
-    globalWithRow.document = { location: { replace } }
+    globalWithDocument.document = { location: { replace } }
 
     renderToStaticMarkup(
       React.createElement(OrganisationLimit, {

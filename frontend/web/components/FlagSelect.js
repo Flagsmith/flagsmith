@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
 import sortBy from 'lodash/sortBy'
 import _data from 'common/data/base/_data'
+import Loader from './Loader'
 
 class FlagSelect extends Component {
   state = {
@@ -52,6 +53,7 @@ class FlagSelect extends Component {
     )
     return (
       <Select
+        aria-label='Feature'
         value={
           this.props.value
             ? options.find((v) => v.value === this.props.value)

@@ -1,6 +1,7 @@
 import logging
 import typing
 
+import structlog
 from django.conf import settings
 from django.db.models import QuerySet
 from drf_spectacular.utils import extend_schema_field
@@ -27,6 +28,7 @@ from .models import (
 from .subscriptions.constants import CHARGEBEE
 
 logger = logging.getLogger(__name__)
+billing_logger = structlog.get_logger("billing")
 
 
 class CurrentBillingPeriodSerializer(serializers.Serializer):  # type: ignore[type-arg]
@@ -267,6 +269,13 @@ class UpdateSubscriptionSerializer(serializers.Serializer):  # type: ignore[type
             if subscription_data:
                 Subscription.objects.update_or_create(
                     organisation=organisation, defaults=subscription_data
+                )
+                billing_logger.info(
+                    "checkout.completed",
+                    organisation__id=organisation.id,
+                    amplitude__user_id=str(self.context["request"].user.uuid),
+                    subscription__plan=subscription_data["plan"],
+                    amplitude__group_properties__plan=subscription_data["plan"],
                 )
             else:
                 raise serializers.ValidationError(

@@ -1,3 +1,4 @@
+import time
 import typing
 from contextlib import contextmanager
 from functools import lru_cache
@@ -16,6 +17,7 @@ from urllib3 import PoolManager
 
 from experimentation.dataclasses import (
     ExposureBucket,
+    MetricEventStats,
     ResultsAggregates,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -30,6 +32,7 @@ from experimentation.warehouses.cache import (
     CUSTOMER_EVENT_UNAVAILABLE,
     cache_warehouse_read_unless_empty,
     customer_cache_key,
+    read_metric_event_stats_with_cache,
 )
 from experimentation.warehouses.constants import (
     BACKGROUND_QUERY_TIMEOUT_SECONDS,
@@ -37,6 +40,7 @@ from experimentation.warehouses.constants import (
     CUSTOMER_EVENT_STATS_CACHE_SECONDS,
     EVENT_NAMES_CACHE_SECONDS,
     EVENT_NAMES_TIMEOUT_SECONDS,
+    METRIC_EVENT_STATS_TIMEOUT_SECONDS,
     MISSING_EVENTS_TABLE_DETAIL,
     VERIFY_TIMEOUT_SECONDS,
 )
@@ -48,12 +52,14 @@ from experimentation.warehouses.exceptions import (
 from experimentation.warehouses.queries import (
     QueryResult,
     QueryRunner,
+    budgeted_query_runner,
     build_event_names,
     build_event_stats,
     event_names_query,
     event_names_query_params,
     event_stats_query,
     read_exposure_buckets,
+    read_metric_event_stats,
     read_results_aggregates,
 )
 
@@ -184,13 +190,13 @@ RESULTS_QUERY_SETTINGS = {
 }
 
 
-def _customer_query_runner(client: "Client") -> QueryRunner:
+def _customer_query_runner(client: "Client", **settings: int) -> QueryRunner:
     def run_query(query: str, params: dict[str, object]) -> QueryResult:
         # "aware" keeps UTC on bucket datetimes so charts serialise with an offset.
         result = client.query(
             query,
             parameters=params,
-            settings=RESULTS_QUERY_SETTINGS,
+            settings={**RESULTS_QUERY_SETTINGS, **settings},
             tz_mode="aware",
         )
         return QueryResult(result.result_rows, list(result.column_names))
@@ -344,6 +350,46 @@ class ClickHouseWarehouse:
             cache_key, stats, CUSTOMER_EVENT_STATS_CACHE_SECONDS
         )
         return stats
+
+    def get_metric_event_stats(
+        self,
+        connection: "WarehouseConnection",
+        *,
+        environment_key: str,
+        event: str,
+        window_start: "datetime",
+        window_end: "datetime",
+        refresh: bool = False,
+    ) -> MetricEventStats | None:
+        def read() -> MetricEventStats:
+            deadline = time.monotonic() + METRIC_EVENT_STATS_TIMEOUT_SECONDS
+            with delivery_client(
+                connection,
+                send_receive_timeout=METRIC_EVENT_STATS_TIMEOUT_SECONDS,
+            ) as client:
+                return read_metric_event_stats(
+                    budgeted_query_runner(
+                        lambda query, params, timeout_seconds: _customer_query_runner(
+                            client, max_execution_time=timeout_seconds
+                        )(query, params),
+                        deadline,
+                    ),
+                    CLICKHOUSE_DIALECT,
+                    environment_key=environment_key,
+                    event=event,
+                    window_start=window_start,
+                    window_end=window_end,
+                )
+
+        return read_metric_event_stats_with_cache(
+            connection,
+            environment_key=environment_key,
+            event=event,
+            window_start=window_start,
+            window_end=window_end,
+            refresh=refresh,
+            read=read,
+        )
 
     def get_exposure_buckets(
         self,

@@ -1,0 +1,42 @@
+name: Community Assign Issue
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  assign-issue:
+    if: github.event.issue.user.type != 'Bot'
+    runs-on: depot-ubuntu-latest
+    name: Assign Issue
+
+    steps:
+      - name: Check author permissions
+        id: check
+        uses: actions-cool/check-user-permission@c21884f3dda18dafc2f8b402fe807ccc9ec1aa5e # v2.4.0
+        with:
+          require: write
+
+      - name: Generate GitHub App token
+        id: app-token
+        if: steps.check.outputs.require-result != 'true'
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.FLAGSMITH_ENGINEERING_GH_APP_ID }}
+          private-key: ${{ secrets.FLAGSMITH_ENGINEERING_GH_APP_PRIVATE_KEY }}
+          permission-issues: write
+          permission-members: read
+
+      - name: Assign the next team member
+        if: steps.check.outputs.require-result != 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          logins="$(gh api "orgs/$GITHUB_REPOSITORY_OWNER/teams/flagsmith-community/members" --jq '[.[].login] | sort | .[]')"
+          mapfile -t members <<< "$logins"
+          gh api --silent --method POST "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/assignees" \
+            -f "assignees[]=${members[GITHUB_RUN_NUMBER % ${#members[@]}]}"

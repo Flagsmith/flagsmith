@@ -3,6 +3,7 @@ import { BillingPeriod, PeriodOption } from 'common/types/requests'
 import ProjectFilter from 'components/ProjectFilter'
 import { PeriodSelection } from 'components/pages/usage/utils'
 import './UsageFilters.scss'
+import Row from 'components/base/grid/Row'
 
 export type UsageFiltersProps = {
   organisationId: number

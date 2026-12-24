@@ -1,6 +1,5 @@
 name: Feature request 🏗️
 description: Suggest a new feature or change for Flagsmith
-projects: ["engineering"]
 type: enhancement
 
 body:

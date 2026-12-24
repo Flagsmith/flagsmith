@@ -130,4 +130,4 @@ def test_api_usage_middleware__request_not_tracked__not_calls_expected(
     middleware(request)
 
     # Then
-    mocked_track_request.delay.assert_not_called()
+    mocked_track_request.run_in_thread.assert_not_called()

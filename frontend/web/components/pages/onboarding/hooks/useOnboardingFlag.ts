@@ -9,6 +9,9 @@ import { Environment, Tag } from 'common/types/responses'
 import Utils from 'common/utils/utils'
 import { useFeatureRowState } from 'components/pages/features/hooks/useFeatureRowState'
 
+// skipped: nothing was sent (a toggle is already saving, or the flag hasn't loaded).
+export type OnboardingToggleResult = 'toggled' | 'failed' | 'skipped'
+
 // Resolves the demo flag (by name, since bootstrap returns the name) and its
 // Dev feature state, exposing a persisted toggle and the flag's tags.
 export const useOnboardingFlag = (
@@ -45,7 +48,7 @@ export const useOnboardingFlag = (
   const { displayEnabled, isLoading, revertToggle, startToggle } =
     useFeatureRowState(state?.enabled)
 
-  const toggle = async (enabled: boolean): Promise<boolean> => {
+  const toggle = async (enabled: boolean): Promise<OnboardingToggleResult> => {
     if (
       !environment ||
       !flag ||
@@ -53,7 +56,7 @@ export const useOnboardingFlag = (
       !state ||
       !startToggle(enabled)
     ) {
-      return false
+      return 'skipped'
     }
     try {
       if (environment.use_v2_feature_versioning) {
@@ -79,11 +82,11 @@ export const useOnboardingFlag = (
           environmentId: environment.api_key,
         }).unwrap()
       }
-      return true
+      return 'toggled'
     } catch {
       revertToggle()
       toast('Couldn’t update your flag. Please try again.', 'danger')
-      return false
+      return 'failed'
     }
   }
 

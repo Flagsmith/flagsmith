@@ -15,6 +15,10 @@ relevant section below for more details.
 - `DJANGO_ALLOWED_HOSTS`: Comma-separated list of domains that can access the API. Alternatively `*` to allow any.
 - `SSRF_ALLOWED_HOSTS`: Comma-separated list of trusted hosts that webhook and integration URLs can target, even if they
   resolve to a private network address, e.g. `.internal.example.com`.
+- `FLAGSMITH_API_URL`: The public URL of this API, e.g. `https://api.flagsmith.example.com`, without an `/api/v1/`
+  suffix. Used as the OAuth issuer and for its token and registration endpoints. Defaults to `http://localhost:8000`.
+- `FLAGSMITH_FRONTEND_URL`: The URL users open the dashboard at, e.g. `https://flagsmith.example.com`. OAuth clients,
+  such as MCP clients and the Flagsmith CLI, are sent there to sign in. Defaults to `http://localhost:8080`.
 - `DATABASE_URL`: The URL of your PostgreSQL database. Both `postgres://` and `postgresql://` schemas are supported.
 - `DJANGO_DB_CONN_MAX_AGE`: Lifetime of a database connection, in seconds. Defaults to `60`. Set to `-1` to close the
   connection at the end of each request (Django's default behaviour). See
@@ -109,10 +113,10 @@ relevant section below for more details.
 
 ### Google OAuth {#oauth-google}
 
-To configure Google OAuth, ensure you have set the relevant OAuth client credentials in your deployment platform, and
-created the **Flagsmith on Flagsmith** flag as described in the
-[OAuth guide](/administration-and-security/access-control/oauth). This flag controls whether Google SSO is available in
-your instance.
+To configure Google OAuth, set `GOOGLE_OAUTH_CLIENT_ID` to your Google OAuth client ID, and create the **Flagsmith on
+Flagsmith** flag as described in the [OAuth guide](/administration-and-security/access-control/oauth). The flag controls
+whether the Google SSO button appears in the dashboard, while `GOOGLE_OAUTH_CLIENT_ID` lets the API verify that access
+tokens were issued for your instance. Google login is disabled until `GOOGLE_OAUTH_CLIENT_ID` is set.
 
 ### GitHub OAuth {#oauth-github}
 

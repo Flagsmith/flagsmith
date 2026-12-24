@@ -11,6 +11,7 @@ x-flagsmith-env: &flagsmith-env
   ENVIRONMENT: production # set to 'production' in production.
   DJANGO_ALLOWED_HOSTS: '*' # Change this in production
   FLAGSMITH_DOMAIN: localhost:8000 # Change this in production
+  FLAGSMITH_FRONTEND_URL: http://localhost:8000 # Change this in production
   DJANGO_SECRET_KEY: secret # Change this in production
   WAREHOUSE_CREDENTIALS_SECRET: secret # Change this in production
   # PREVENT_SIGNUP: 'true' # Uncomment to prevent any additional signups

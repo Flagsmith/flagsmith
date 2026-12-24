@@ -9,6 +9,7 @@ import PlanBasedAccess from 'components/PlanBasedAccess'
 import Permissions from './Permissions'
 import ProjectPermissions from './ProjectPermissions'
 import EnvironmentPermissions from './EnvironmentPermissions'
+import Row from 'components/base/grid/Row'
 
 type InspectPermissionsType = {
   orgId?: number

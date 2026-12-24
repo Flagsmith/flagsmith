@@ -5,6 +5,9 @@ on:
   schedule:
     # At 12:00 on Tuesday https://crontab.guru/#0_12_*_*_2
     - cron: '0 12 * * 2'
+permissions:
+  contents: read
+
 jobs:
   vercel-deploy:
     runs-on: depot-ubuntu-latest

@@ -33,6 +33,7 @@ import {
   usageBasisOf,
   resolvePeriod,
 } from './utils'
+import Loader from 'components/Loader'
 
 type UsageDashboardPageProps = {
   organisationId: number | undefined

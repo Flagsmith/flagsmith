@@ -13,11 +13,14 @@ export type OnboardingHeaderProps = {
   onRenameOrganisation?: (name: string) => void
   onRenameProject?: (name: string) => void
   onRenameFeature?: (name: string) => void
+  // Setup still running: the names don't exist yet.
+  loading?: boolean
 }
 
 const OnboardingHeader: FC<OnboardingHeaderProps> = ({
   caseSensitive,
   featureName,
+  loading,
   onRenameFeature,
   onRenameOrganisation,
   onRenameProject,
@@ -32,20 +35,25 @@ const OnboardingHeader: FC<OnboardingHeaderProps> = ({
       Welcome, let’s get you live 👋
     </h1>
     <p className='onboarding-header__subtitle text-muted mb-0'>
-      We created your organisation{' '}
+      {loading
+        ? 'We’re setting up your organisation'
+        : 'We created your organisation'}{' '}
       <InlineInput
+        loading={loading}
         label='Organisation'
         value={organisationName}
         onCommit={(name) => onRenameOrganisation?.(name)}
       />
       , your project{' '}
       <InlineInput
+        loading={loading}
         label='Project'
         value={projectName}
         onCommit={(name) => onRenameProject?.(name)}
       />{' '}
       and your flag{' '}
       <InlineInput
+        loading={loading}
         label='Flag'
         value={featureName}
         variant='accent'

@@ -3305,6 +3305,64 @@ paths:
         - Master API Key: []
       tags:
         - Environments
+  '/api/v1/environments/{environment_api_key}/experiment-metrics/{id}/stats/':
+    get:
+      operationId: api_v1_environments_experiment_metrics_stats_retrieve
+      description: Daily counts of the metric's event in the environment's warehouse.
+      parameters:
+        - name: days
+          in: query
+          description: |-
+            * `7` - 7
+            * `30` - 30
+            * `90` - 90
+          schema:
+            type: integer
+            default: 30
+            enum:
+              - 7
+              - 30
+              - 90
+        - name: environment_api_key
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: A unique integer value identifying this metric.
+          required: true
+          schema:
+            type: integer
+        - name: refresh
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricStats'
+        '409':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricStatsWarehouseConflict'
+        '503':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricStatsWarehouseUnavailable'
+      security:
+        - tokenAuth: []
+        - Master API Key: []
+      tags:
+        - Environments
   '/api/v1/environments/{environment_api_key}/experiments/':
     get:
       operationId: list_experiments
@@ -9766,7 +9824,8 @@ paths:
         - Organisations
   '/api/v1/organisations/{organisation_pk}/audit/':
     get:
-      operationId: api_v1_organisations_audit_list
+      operationId: list_organization_audit_logs
+      description: 'Retrieves audit log entries for the organisation and its projects, newest first. Requires organisation admin.'
       parameters:
         - name: environments
           in: query
@@ -9830,10 +9889,12 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
+        - mcp
         - Audit
   '/api/v1/organisations/{organisation_pk}/audit/{id}/':
     get:
-      operationId: api_v1_organisations_audit_retrieve
+      operationId: get_organization_audit_log
+      description: 'Retrieves an organisation audit log entry, including the fields that changed and their old and new values.'
       parameters:
         - name: id
           in: path
@@ -9857,6 +9918,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
+        - mcp
         - Audit
   '/api/v1/organisations/{organisation_pk}/edge-proxy/keys/':
     get:
@@ -10119,7 +10181,7 @@ paths:
   '/api/v1/organisations/{organisation_pk}/groups/':
     get:
       operationId: list_organization_groups
-      description: Retrieves all permission groups within the organisation.
+      description: 'Retrieves permission groups and their members. Without the Manage user groups permission, only groups the user administers are returned; use list_organization_group_summaries to look up group IDs.'
       parameters:
         - name: organisation_pk
           in: path
@@ -10515,8 +10577,8 @@ paths:
         - Organisations
   '/api/v1/organisations/{organisation_pk}/groups/summaries/':
     get:
-      operationId: api_v1_organisations_groups_summaries_retrieve
-      description: Returns a list of summary group objects for all groups in the organisation.
+      operationId: list_organization_group_summaries
+      description: Retrieves the ID and name of every permission group in the organisation. Available to all organisation members. Use the returned IDs to assign groups as feature owners.
       parameters:
         - name: organisation_pk
           in: path
@@ -10529,12 +10591,14 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserPermissionGroupSummary'
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserPermissionGroupSummary'
       security:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Organisations
+        - mcp
   '/api/v1/organisations/{organisation_pk}/integrations/github/':
     get:
       operationId: api_v1_organisations_integrations_github_list
@@ -13908,7 +13972,8 @@ paths:
         - Permissions
   '/api/v1/organisations/{organisation_pk}/users/':
     get:
-      operationId: api_v1_organisations_users_list
+      operationId: list_organization_users
+      description: Retrieves all users in the organisation. Use the returned IDs to assign users as feature owners.
       parameters:
         - name: organisation_pk
           in: path
@@ -13928,7 +13993,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Authentication
+        - mcp
   '/api/v1/organisations/{organisation_pk}/users/{id}/update-role/':
     post:
       operationId: api_v1_organisations_users_update_role_create
@@ -14928,7 +14993,8 @@ paths:
         - Projects
   '/api/v1/projects/{project_pk}/audit/':
     get:
-      operationId: api_v1_projects_audit_list
+      operationId: list_project_audit_logs
+      description: 'Retrieves audit log entries for the project, newest first. Requires the View audit log project permission.'
       parameters:
         - name: environments
           in: query
@@ -14974,9 +15040,7 @@ paths:
           in: path
           required: true
           schema:
-            type:
-              - integer
-              - 'null'
+            type: integer
         - name: search
           in: query
           schema:
@@ -14994,10 +15058,12 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
+        - mcp
         - Audit
   '/api/v1/projects/{project_pk}/audit/{id}/':
     get:
-      operationId: api_v1_projects_audit_retrieve
+      operationId: get_project_audit_log
+      description: 'Retrieves a project audit log entry, including the fields that changed and their old and new values.'
       parameters:
         - name: id
           in: path
@@ -15009,9 +15075,7 @@ paths:
           in: path
           required: true
           schema:
-            type:
-              - integer
-              - 'null'
+            type: integer
       responses:
         '200':
           description: ''
@@ -15023,6 +15087,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
+        - mcp
         - Audit
   '/api/v1/projects/{project_pk}/change-requests/':
     get:
@@ -16477,16 +16542,17 @@ paths:
       parameters:
         - name: aggregate_every
           in: query
+          description: 'Aggregation window, e.g. 30m, 1h or 24h.'
           schema:
             type: string
             default: 24h
             minLength: 1
+            pattern: '^[1-9]\d*[mhdw]$'
         - name: environment_id
           in: query
           required: true
           schema:
-            type: string
-            minLength: 1
+            type: integer
         - name: id
           in: path
           description: A unique integer value identifying this feature.
@@ -18281,7 +18347,8 @@ paths:
         - Segments
   '/api/v1/projects/{project_pk}/tags/':
     get:
-      operationId: api_v1_projects_tags_list
+      operationId: list_project_tags
+      description: 'Lists a project''s tags (paginated), including system tags, with their IDs and labels. Feature flags reference tags by ID, so use this to find the ID for a tag label before filtering `list_project_features` with `tags=<id>`.'
       parameters:
         - name: page
           in: query
@@ -18305,7 +18372,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Projects
+        - mcp
     post:
       operationId: api_v1_projects_tags_create
       parameters:
@@ -18898,6 +18965,29 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/EdgeProxyEnvironment'
+      tags:
+        - Other
+  /api/v1/proxy/environment-document/:
+    get:
+      operationId: sdk_v1_environment_document_2
+      description: |-
+        Retrieve the environment document.
+        Used by SDKs in local evaluation mode, and Edge Proxy.
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V1EnvironmentDocumentResponse'
+      tags:
+        - sdk
+  /api/v1/proxy/identity-integrations/:
+    post:
+      operationId: api_v1_proxy_identity_integrations_create
+      responses:
+        '200':
+          description: No response body
       tags:
         - Other
   /api/v1/proxy/usage/:
@@ -21258,6 +21348,10 @@ components:
           readOnly: true
         organisation_id:
           type: integer
+          readOnly: true
+        has_identity_integrations:
+          description: Whether the environment has at least one identity integration that is not deleted.
+          type: boolean
           readOnly: true
       required:
         - client_side_key
@@ -23851,9 +23945,17 @@ components:
                 type: string
               status:
                 type: string
+              feature_name:
+                type: string
+              started_at:
+                type: string
+                format: date-time
+                nullable: true
             required:
+              - feature_name
               - id
               - name
+              - started_at
               - status
           readOnly: true
         created_at:
@@ -23867,6 +23969,69 @@ components:
       required:
         - definition
         - name
+    MetricEventDay:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        events:
+          type: integer
+        identified_events:
+          type: integer
+        unique_identities:
+          type: integer
+        value_sum:
+          type: number
+          format: double
+        value_mean:
+          type:
+            - number
+            - 'null'
+          format: double
+      required:
+        - day
+        - events
+        - identified_events
+        - unique_identities
+        - value_mean
+        - value_sum
+    MetricEventSDK:
+      type: object
+      properties:
+        sdk_language:
+          type:
+            - string
+            - 'null'
+        sdk_version:
+          type:
+            - string
+            - 'null'
+        events:
+          type: integer
+      required:
+        - events
+        - sdk_language
+        - sdk_version
+    MetricEventTotals:
+      type: object
+      properties:
+        events:
+          type: integer
+        identified_events:
+          type: integer
+        unique_identities:
+          type: integer
+        last_event_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+      required:
+        - events
+        - identified_events
+        - last_event_at
+        - unique_identities
     MetricItem:
       type: object
       properties:
@@ -23885,6 +24050,55 @@ components:
         - entity
         - name
         - value
+    MetricStats:
+      type: object
+      properties:
+        window_start:
+          type: string
+          format: date
+        window_end:
+          type: string
+          format: date
+        as_of:
+          type: string
+          format: date-time
+        totals:
+          $ref: '#/components/schemas/MetricEventTotals'
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricEventDay'
+        sdks:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricEventSDK'
+      required:
+        - as_of
+        - daily
+        - sdks
+        - totals
+        - window_end
+        - window_start
+    MetricStatsWarehouseConflict:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          type: string
+      required:
+        - code
+        - detail
+    MetricStatsWarehouseUnavailable:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          type: string
+      required:
+        - code
+        - detail
     MixpanelConfiguration:
       type: object
       properties:
@@ -26113,9 +26327,17 @@ components:
                 type: string
               status:
                 type: string
+              feature_name:
+                type: string
+              started_at:
+                type: string
+                format: date-time
+                nullable: true
             required:
+              - feature_name
               - id
               - name
+              - started_at
               - status
           readOnly: true
         created_at:

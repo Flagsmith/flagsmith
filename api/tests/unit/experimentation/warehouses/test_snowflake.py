@@ -3,7 +3,7 @@ import hashlib
 import re
 import uuid
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -19,6 +19,10 @@ from requests_mock import Mocker as RequestsMockerFixture
 from rest_framework import serializers
 
 from experimentation.dataclasses import (
+    MetricEventDay,
+    MetricEventSDK,
+    MetricEventStats,
+    MetricEventTotals,
     MetricSpec,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -1430,6 +1434,97 @@ def test_event_lookup__read_fails__caches_unavailable_and_logs(
     assert statements.call_count == 1
     assert [event["event"] for event in log.events] == [expected_event]
     assert log.events[0]["environment__id"] == snowflake_connection.environment_id
+
+
+METRIC_EVENT_STATS_RESPONSES = [
+    {
+        "json": _succeeded(
+            [
+                ("TOTAL", "fixed", 0),
+                ("IDENTIFIED", "fixed", 0),
+                ("UNIQUE_IDENTITIES", "fixed", 0),
+                ("LAST_EVENT_AT", "timestamp_ntz", 9),
+            ],
+            [["2", "1", "1", "1767344400.000000000"]],
+        )
+    },
+    {
+        "json": _succeeded(
+            [
+                ("BUCKET", "timestamp_ntz", 9),
+                ("TOTAL", "fixed", 0),
+                ("IDENTIFIED", "fixed", 0),
+                ("UNIQUE_IDENTITIES", "fixed", 0),
+                ("VALUE_SUM", "real", None),
+                ("VALUE_COUNT", "fixed", 0),
+            ],
+            [["1767312000.000000000", "2", "1", "1", "7.5", "2"]],
+        )
+    },
+    {
+        "json": _succeeded(
+            [
+                ("SDK_LANGUAGE", "text", None),
+                ("SDK_VERSION", "text", None),
+                ("TOTAL", "fixed", 0),
+            ],
+            [["js", "10.1.0", "2"]],
+        )
+    },
+]
+
+
+@pytest.mark.parametrize(
+    "responses, expected, expected_statements",
+    [
+        (
+            METRIC_EVENT_STATS_RESPONSES,
+            MetricEventStats(
+                as_of=datetime(2026, 1, 2, 10, tzinfo=timezone.utc),
+                totals=MetricEventTotals(
+                    events=2,
+                    identified_events=1,
+                    unique_identities=1,
+                    last_event_at=datetime(2026, 1, 2, 9, tzinfo=timezone.utc),
+                ),
+                daily=[
+                    MetricEventDay(date(2026, 1, 1), 0, 0, 0, 0.0, None),
+                    MetricEventDay(date(2026, 1, 2), 2, 1, 1, 7.5, 3.75),
+                ],
+                sdks=[MetricEventSDK("js", "10.1.0", 2)],
+            ),
+            3,
+        ),
+        ([{"exc": requests.ConnectionError}], None, 1),
+    ],
+    ids=["reachable", "unreachable"],
+)
+def test_get_metric_event_stats__snowflake_reachable_or_not__returns_stats_or_none(
+    snowflake_connection: WarehouseConnection,
+    requests_mock: RequestsMockerFixture,
+    reset_cache: None,
+    freezer: FrozenDateTimeFactory,
+    responses: list[dict[str, Any]],
+    expected: MetricEventStats | None,
+    expected_statements: int,
+) -> None:
+    # Given
+    freezer.move_to("2026-01-02T10:00:00Z")
+    statements = requests_mock.post(STATEMENTS_URL, responses)
+    warehouse = SnowflakeWarehouse()
+
+    # When
+    result = warehouse.get_metric_event_stats(
+        snowflake_connection,
+        environment_key="env-key",
+        event="purchase",
+        window_start=WINDOW_START,
+        window_end=datetime(2026, 1, 3, tzinfo=timezone.utc),
+    )
+
+    # Then
+    assert result == expected
+    assert statements.call_count == expected_statements
 
 
 @pytest.mark.parametrize(

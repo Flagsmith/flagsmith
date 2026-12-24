@@ -14,6 +14,7 @@ import classNames from 'classnames'
 import PlanBasedBanner from './PlanBasedAccess'
 import { useGetSubscriptionMetadataQuery } from 'common/services/useSubscriptionMetadata'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
+import Row from './base/grid/Row'
 
 const widths = [250, 150]
 type FeatureHistoryPageType = {
@@ -174,7 +175,6 @@ const FeatureHistory: FC<FeatureHistoryPageType> = ({
                         className='inline-modal table-filter inline-modal--sm right'
                       >
                         <TableFilterItem
-                          data-test={`history-item-${i}-compare-live`}
                           title={'Live Version'}
                           onClick={() => {
                             setCompareToLive(true)
@@ -187,7 +187,6 @@ const FeatureHistory: FC<FeatureHistoryPageType> = ({
                           }}
                         />
                         <TableFilterItem
-                          data-test={`history-item-${i}-compare-previous`}
                           title={'Previous Version'}
                           onClick={() => {
                             setCompareToLive(false)

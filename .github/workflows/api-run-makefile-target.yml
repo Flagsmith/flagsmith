@@ -31,7 +31,7 @@ jobs:
     runs-on: depot-ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - uses: ./.github/actions/install-uv
         with:
@@ -46,7 +46,7 @@ jobs:
         run: make ${{ inputs.target }}
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v5
+        uses: peter-evans/create-pull-request@4e1beaa7521e8b457b572c090b25bd3db56bf1c5 # v5.0.3
         with:
           branch: chore/make-${{ inputs.target }}-${{ github.run_id }}
           title: ${{ inputs.pr-title }}

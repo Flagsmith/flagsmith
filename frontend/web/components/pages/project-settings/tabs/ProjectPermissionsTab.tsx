@@ -3,6 +3,7 @@ import InfoMessage from 'components/InfoMessage'
 import React from 'react'
 import { useGetRolesQuery } from 'common/services/useRole'
 import { useGetProjectPermissionsQuery } from 'common/services/useProject'
+import Loader from 'components/Loader'
 
 type ProjectPermissionsTabProps = {
   projectId: number

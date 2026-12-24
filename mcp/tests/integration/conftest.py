@@ -1,4 +1,6 @@
+import asyncio
 from collections.abc import AsyncIterator
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from importlib import resources
 from typing import Callable
 
@@ -18,10 +20,12 @@ from starlette.middleware import Middleware
 
 from flagsmith_mcp import config, constants
 from flagsmith_mcp import server as server_module
-from flagsmith_mcp.middleware import RootRouterMiddleware
+from flagsmith_mcp.middleware import ClientInfoSessionMiddleware, RootRouterMiddleware
 from flagsmith_mcp.telemetry import ClientInfoSpanProcessor
 
-HTTPClientFactoryFixture = Callable[[FastMCP], AsyncIterator[httpx.AsyncClient]]
+HTTPClientFactoryFixture = Callable[
+    [FastMCP], AbstractAsyncContextManager[httpx.AsyncClient]
+]
 
 
 @pytest.fixture(scope="session")
@@ -94,17 +98,33 @@ async def client(server: FastMCP) -> AsyncIterator[Client[FastMCPTransport]]:
 
 @pytest.fixture
 def http_client_factory() -> HTTPClientFactoryFixture:
+    @asynccontextmanager
     async def factory(server: FastMCP) -> AsyncIterator[httpx.AsyncClient]:
-        transport = httpx.ASGITransport(
-            app=server.http_app(
-                path=constants.STREAMABLE_HTTP_PATH,
-                middleware=[Middleware(RootRouterMiddleware)],
-            )
+        app = server.http_app(
+            path=constants.STREAMABLE_HTTP_PATH,
+            middleware=[
+                Middleware(RootRouterMiddleware),
+                Middleware(ClientInfoSessionMiddleware),
+            ],
+            stateless_http=True,
         )
-        async with httpx.AsyncClient(
-            transport=transport, base_url="http://testserver"
-        ) as connected:
-            yield connected
+        started, stopping = asyncio.Event(), asyncio.Event()
+
+        async def serve() -> None:
+            async with app.lifespan(app):
+                started.set()
+                await stopping.wait()
+
+        server_task = asyncio.create_task(serve())
+        await started.wait()
+        try:
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+            ) as connected:
+                yield connected
+        finally:
+            stopping.set()
+            await server_task
 
     return factory
 
@@ -114,5 +134,5 @@ async def http_client(
     server: FastMCP,
     http_client_factory: HTTPClientFactoryFixture,
 ) -> AsyncIterator[httpx.AsyncClient]:
-    async for client in http_client_factory(server):
+    async with http_client_factory(server) as client:
         yield client

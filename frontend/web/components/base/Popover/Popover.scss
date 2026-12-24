@@ -9,6 +9,10 @@
   max-width: calc(100vw - 16px);
   max-height: var(--ds-popover-max-height, none);
   overflow-y: auto;
+  // Content scrolls as a whole; a child with min-height: 0 shrinks to fit
+  // instead, so it can keep parts of itself in view
+  display: flex;
+  flex-direction: column;
   background: var(--color-surface-default);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);

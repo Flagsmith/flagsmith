@@ -12,6 +12,8 @@ import ConfirmCloneSegment from 'components/modals/ConfirmCloneSegment'
 import { useCloneSegmentMutation } from 'common/services/useSegment'
 import { handleRemoveSegment } from 'components/modals/ConfirmRemoveSegment'
 import { ProjectPermission } from 'common/types/permissions.types'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 interface SegmentRowProps {
   segment: Segment

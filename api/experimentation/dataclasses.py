@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import TYPE_CHECKING
 
 from core.dataclasses import AuthorData
@@ -49,6 +49,39 @@ class WarehouseEventNames:
 
 
 @dataclass(frozen=True)
+class MetricEventTotals:
+    events: int
+    identified_events: int
+    unique_identities: int
+    last_event_at: datetime | None
+
+
+@dataclass(frozen=True)
+class MetricEventDay:
+    day: date
+    events: int
+    identified_events: int
+    unique_identities: int
+    value_sum: float
+    value_mean: float | None
+
+
+@dataclass(frozen=True)
+class MetricEventSDK:
+    sdk_language: str | None
+    sdk_version: str | None
+    events: int
+
+
+@dataclass(frozen=True)
+class MetricEventStats:
+    as_of: datetime
+    totals: MetricEventTotals
+    daily: list[MetricEventDay]
+    sdks: list[MetricEventSDK]
+
+
+@dataclass(frozen=True)
 class ExposureBucket:
     variant: str
     bucket: datetime
@@ -72,6 +105,18 @@ class ExposuresTimeseries:
 class ExposuresSummary:
     excluded_identities: int
     timeseries: ExposuresTimeseries
+
+
+@dataclass(frozen=True)
+class DailyExposedIdentifiers:
+    """Unique identifiers exposed in one environment on one UTC day of a
+    window."""
+
+    environment_key: str
+    day: date
+    identifiers: int
+    # Unique from the window's start to the end of ``day``.
+    identifiers_to_date: int
 
 
 @dataclass(frozen=True)

@@ -34,6 +34,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "build-storybook:dev": "STORYBOOK_DISABLE_TELEMETRY=1 NODE_ENV=development storybook build",
+    "generate:icons": "node scripts/generate-icons.mjs",
     "generate:tokens": "node scripts/generate-tokens.mjs"
   },
   "engines": {
@@ -81,7 +82,6 @@
     "colors": "1.4.0",
     "cross-env": "7.0.3",
     "css-loader": "6.8.1",
-    "data-relay": "^0.0.13",
     "dompurify": "^3.4.1",
     "dotenv": "6.2.0",
     "express": "^4.22.2",
@@ -90,6 +90,7 @@
     "flux-react-dispatcher": "1.2.5",
     "free-email-domains": "^1.2.14",
     "fs-extra": "2.0.0",
+    "helmet": "^8.3.0",
     "highlight.js": "11.0.1",
     "history": "4.10.1",
     "html-webpack-plugin": "5.5.0",

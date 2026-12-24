@@ -23,6 +23,7 @@ import {
   useActivateAccountMutation,
   useResendActivationEmailMutation,
 } from 'common/services/useEmailActivation'
+import Loader from 'components/Loader'
 
 type ActivationParams = { uid: string; token: string }
 

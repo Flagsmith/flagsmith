@@ -14,6 +14,8 @@ import RuleConditionPropertySelect from './RuleConditionPropertySelect'
 import RuleConditionValueInput from './RuleConditionValueInput'
 import { useRuleOperator, useRuleContext } from 'components/segments/Rule/hooks'
 import classNames from 'classnames'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 interface RuleConditionRowProps {
   rule: SegmentCondition
@@ -88,7 +90,6 @@ const RuleConditionRow: React.FC<RuleConditionRowProps> = ({
         <div className='d-flex flex-grow-1 flex-column flex-sm-row rule align-items-stretch align-items-sm-center justify-content-between gap-1 col-12 col-sm-8 col-md-10 mx-0'>
           <div className='col-12 col-sm-4 col-md-4'>
             <RuleConditionPropertySelect
-              dataTest={`${dataTest}-property-${ruleIndex}`}
               ruleIndex={ruleIndex}
               setRuleProperty={setRuleProperty}
               propertyValue={rule.property}
@@ -101,7 +102,7 @@ const RuleConditionRow: React.FC<RuleConditionRowProps> = ({
             !!find(operators, { value: operator })?.label
           ) : (
             <Select
-              data-test={`${dataTest}-operator-${ruleIndex}`}
+              aria-label='Operator'
               value={operator && find(operators, { value: operator })}
               onChange={(value: { value: string }) => {
                 setRuleProperty(ruleIndex, 'operator', value)

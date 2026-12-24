@@ -487,6 +487,37 @@ def test_list_webhooks__webhook_exists__returns_webhook(
     assert response.json()[0]["id"] == webhook.id
 
 
+@pytest.mark.parametrize(
+    "admin, expected_secret",
+    [(False, None), (True, "webhook-secret")],
+)
+def test_list_webhooks__user_permissions__returns_secret_to_admins_only(
+    environment: Environment,
+    staff_client: APIClient,
+    with_environment_permissions: WithEnvironmentPermissionsCallable,
+    admin: bool,
+    expected_secret: str | None,
+) -> None:
+    # Given
+    with_environment_permissions([VIEW_ENVIRONMENT], admin=admin)  # type: ignore[call-arg]
+    Webhook.objects.create(
+        url="http://my.webhook.com/webhooks",
+        environment=environment,
+        secret="webhook-secret",
+    )
+    url = reverse(
+        "api-v1:environments:environment-webhooks-list",
+        args=[environment.api_key],
+    )
+
+    # When
+    response = staff_client.get(url)
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()[0].get("secret") == expected_secret
+
+
 def test_delete_webhook__different_environment__returns_404(
     environment: Environment,
     admin_client_new: APIClient,

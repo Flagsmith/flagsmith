@@ -18,6 +18,7 @@ import {
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
 import CreateFlagModal from 'components/modals/create-feature'
+import Loader from 'components/Loader'
 
 type RouteParams = {
   projectId: string

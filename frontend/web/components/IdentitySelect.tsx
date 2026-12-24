@@ -7,6 +7,7 @@ import { Req } from 'common/types/requests'
 import { components } from 'react-select'
 import Utils from 'common/utils/utils'
 import Button from './base/forms/Button'
+import Flex from './base/grid/Flex'
 
 export type IdentitySelectType = {
   value: { value: string; label: string } | null | undefined

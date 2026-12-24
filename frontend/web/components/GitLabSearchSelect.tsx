@@ -11,6 +11,7 @@ import {
   useGetGitLabMergeRequestsQuery,
 } from 'common/services/useGitlab'
 import type { GitLabLinkType } from './GitLabLinkSection'
+import Loader from './Loader'
 
 type GitLabSearchSelectProps = {
   projectId: number

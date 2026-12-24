@@ -3,6 +3,7 @@ import Icon from './icons/Icon'
 import Utils, { PaidFeature } from 'common/utils/utils'
 import classNames from 'classnames'
 import PlanBasedBanner from './PlanBasedAccess'
+import Row from './base/grid/Row'
 
 type SettingsButtonType = {
   onClick: () => void

@@ -5,7 +5,7 @@ from datetime import timezone as dt_timezone
 from typing import TYPE_CHECKING, Protocol
 
 import pytest
-from django.db import IntegrityError
+from django.db import IntegrityError, connection
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
@@ -635,6 +635,24 @@ def test_action__start__sets_started_at(
     # Then
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["started_at"] is not None
+
+
+def test_action__start_database_without_locking_limit__returns_200(
+    admin_client_new: APIClient,
+    environment: Environment,
+    experiment: Experiment,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    mocker.patch.object(
+        connection.features, "supports_select_for_update_with_limit", False
+    )
+
+    # When
+    response = admin_client_new.post(_action_url(environment, experiment, "start"))
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
 
 
 def test_action__start__enables_disabled_rollout(
