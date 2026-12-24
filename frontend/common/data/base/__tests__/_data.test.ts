@@ -62,8 +62,10 @@ describe('status', () => {
     // Given
     data.setToken('token')
 
+    const response = new Response(null, { status: 401 })
+
     // When
-    await data.status(new Response(null, { status: 401 })).catch(() => {})
+    await expect(data.status(response)).rejects.toBe(response)
 
     // Then
     expect(setUser).toHaveBeenCalledWith(null)
@@ -73,8 +75,10 @@ describe('status', () => {
     // Given
     data.setToken('')
 
+    const response = new Response(null, { status: 401 })
+
     // When
-    await data.status(new Response(null, { status: 401 })).catch(() => {})
+    await expect(data.status(response)).rejects.toBe(response)
 
     // Then
     expect(setUser).not.toHaveBeenCalled()
