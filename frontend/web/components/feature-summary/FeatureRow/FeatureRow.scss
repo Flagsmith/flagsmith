@@ -1,0 +1,10 @@
+// The edit button covers the row. The controls come after it in the markup,
+// so position-relative paints them above it
+.feature-row {
+  position: relative;
+
+  &__edit {
+    position: absolute;
+    inset: 0;
+  }
+}

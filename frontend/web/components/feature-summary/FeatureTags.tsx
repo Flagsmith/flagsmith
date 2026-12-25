@@ -42,17 +42,15 @@ const FeatureTags: FC<FeatureTagsType> = ({ editFeature, projectFlag }) => {
   return (
     <>
       <SegmentOverridesIcon
-        onClick={(e) => {
-          e.stopPropagation()
+        onClick={() =>
           editFeature(Constants.featurePanelTabs.SEGMENT_OVERRIDES)
-        }}
+        }
         count={projectFlag.num_segment_overrides}
       />
       <IdentityOverridesIcon
-        onClick={(e) => {
-          e.stopPropagation()
+        onClick={() =>
           editFeature(Constants.featurePanelTabs.IDENTITY_OVERRIDES)
-        }}
+        }
         count={projectFlag.num_identity_overrides}
         showPlusIndicator={showPlusIndicator}
       />
@@ -67,10 +65,7 @@ const FeatureTags: FC<FeatureTagsType> = ({ editFeature, projectFlag }) => {
       >
         <CodeReferencesTag
           counts={projectFlag.code_references_counts}
-          onClick={(e) => {
-            e.stopPropagation()
-            editFeature(Constants.featurePanelTabs.USAGE)
-          }}
+          onClick={() => editFeature(Constants.featurePanelTabs.USAGE)}
         />
         {projectFlag.is_server_key_only && (
           <Tooltip
@@ -95,10 +90,7 @@ const FeatureTags: FC<FeatureTagsType> = ({ editFeature, projectFlag }) => {
       {isFeatureHealthEnabled && (
         <UnhealthyFlagWarning
           featureUnhealthyEvents={featureUnhealthyEvents}
-          onClick={(e) => {
-            e?.stopPropagation()
-            openFeatureHealthTab()
-          }}
+          onClick={() => openFeatureHealthTab()}
         />
       )}
     </>
