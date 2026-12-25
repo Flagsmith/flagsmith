@@ -38,9 +38,10 @@ const selectFeature = async (page: Page, featureName: string) => {
   await page.getByRole('button', { name: 'Feature Values' }).click()
   await page.getByRole('combobox', { name: 'Feature' }).click()
   await page.getByRole('option', { exact: true, name: featureName }).click()
-  await expect(page.locator('[data-test^="feature-value-"]')).toHaveCount(2, {
-    timeout: LONG_TIMEOUT,
-  })
+  // Other tests may add environments to this project, so wait for ours by name
+  for (const name of ['Development', 'Production']) {
+    await expect(valueCell(page, name)).toBeVisible({ timeout: LONG_TIMEOUT })
+  }
 }
 
 test.describe('Compare feature values', () => {
