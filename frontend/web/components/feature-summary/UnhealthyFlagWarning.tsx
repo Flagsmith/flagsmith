@@ -4,10 +4,11 @@ import { HealthEvent } from 'common/types/responses'
 import BareButton from 'components/base/forms/BareButton'
 import Tooltip from 'components/Tooltip'
 import Icon from 'components/icons/Icon'
+import { BodyText } from 'components/base/typography'
 
 type UnhealthyFlagWarningType = {
   featureUnhealthyEvents?: HealthEvent[]
-  onClick?: (e?: React.MouseEvent) => void
+  onClick?: () => void
 }
 
 const UnhealthyFlagWarning: FC<UnhealthyFlagWarningType> = ({
@@ -18,8 +19,9 @@ const UnhealthyFlagWarning: FC<UnhealthyFlagWarningType> = ({
 
   const count = featureUnhealthyEvents.length
   const message = (
-    <div
-      className='fs-caption'
+    <BodyText
+      inline
+      size='xs'
       style={{ color: Constants.featureHealth.unhealthyColor }}
     >
       This feature has {count} active alert{count > 1 ? 's' : ''}. Check them in
@@ -30,7 +32,7 @@ const UnhealthyFlagWarning: FC<UnhealthyFlagWarningType> = ({
         name='warning'
         width={14}
       />
-    </div>
+    </BodyText>
   )
 
   return (

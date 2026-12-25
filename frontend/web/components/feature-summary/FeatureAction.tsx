@@ -87,8 +87,16 @@ const FeatureAction: FC<FeatureActionProps> = ({
       listRef.current,
       true,
     )
-    listRef.current.style.top = `${top}px`
-    listRef.current.style.left = `${left}px`
+    // The positions are page coordinates, so take off the page position of
+    // the container the list is placed in, when it isn't the page
+    const container = listRef.current.offsetParent
+    const origin =
+      container && container !== document.body
+        ? container.getBoundingClientRect()
+        : undefined
+    const pageTop = window.visualViewport?.pageTop ?? 0
+    listRef.current.style.top = `${top - (origin ? origin.top + pageTop : 0)}px`
+    listRef.current.style.left = `${left - (origin?.left ?? 0)}px`
   }, [isOpen])
 
   const isProtected = !!protectedTags?.length

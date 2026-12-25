@@ -27,7 +27,7 @@ const FeatureName: FC<FeatureNameType> = ({ name }) => {
         size='small'
         aria-label='Copy feature name'
         onClick={copyFeature}
-        className='ms-2 me-2'
+        className='ms-2 me-2 position-relative'
       >
         <Icon width={16} name='copy' />
       </IconButton>

@@ -370,7 +370,7 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
     <BareButton
       aria-label={`Edit ${projectFlag.name}`}
       className='feature-row__edit'
-      disabled={isReadOnly}
+      disabled={disableControls || isReadOnly}
       onClick={() => editFeature()}
     />
   )
@@ -385,7 +385,7 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
   const nameAndTags = (
     <>
       <FeatureName name={projectFlag.name} />
-      <span className='feature-row__tags d-flex align-items-center'>
+      <span className='d-flex flex-wrap align-items-center position-relative'>
         <FeatureTags editFeature={editFeature} projectFlag={projectFlag} />
       </span>
     </>
@@ -418,11 +418,14 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
                 data-test={`feature-value-${index}`}
               />
             </div>
-            <div className='table-column' style={{ width: width[1] }}>
+            <div
+              className='table-column position-relative'
+              style={{ width: width[1] }}
+            >
               {toggle}
             </div>
             <div
-              className='table-column px-1 px-lg-2'
+              className='table-column px-1 px-lg-2 position-relative'
               style={{ width: isCompact ? width[2] : width[3] }}
             >
               <FeatureAction {...featureActionProps} />
@@ -441,8 +444,10 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
           <div className='flex-1 align-items-center flex-wrap'>
             {nameAndTags}
           </div>
-          {toggle}
-          <FeatureAction {...featureActionProps} disableE2E={true} />
+          <span className='position-relative'>{toggle}</span>
+          <span className='position-relative'>
+            <FeatureAction {...featureActionProps} disableE2E={true} />
+          </span>
         </div>
       </div>
     </>

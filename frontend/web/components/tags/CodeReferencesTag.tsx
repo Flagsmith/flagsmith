@@ -1,4 +1,4 @@
-import React, { FC, MouseEvent } from 'react'
+import React, { FC } from 'react'
 import { ProjectFlag, VCSProvider } from 'common/types/responses'
 import Format from 'common/utils/format'
 import BareButton from 'components/base/forms/BareButton'
@@ -7,7 +7,7 @@ import VCSProviderTag from './VCSProviderTag'
 
 type CodeReferencesTagProps = {
   counts: ProjectFlag['code_references_counts'] | undefined
-  onClick?: (e: MouseEvent<HTMLButtonElement>) => void
+  onClick?: () => void
 }
 
 const CodeReferencesTag: FC<CodeReferencesTagProps> = ({ counts, onClick }) => {
