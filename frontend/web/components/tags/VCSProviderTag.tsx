@@ -40,7 +40,7 @@ const VCSProviderTag: React.FC<VCSProviderTagProps> = ({
   }
 
   return (
-    <div className='d-flex align-items-center'>
+    <span className='d-flex align-items-center'>
       <span
         className={`chip chip--xs text-white`}
         style={{
@@ -51,7 +51,7 @@ const VCSProviderTag: React.FC<VCSProviderTagProps> = ({
         {providerIcon}
         <span>{count}</span>
       </span>
-    </div>
+    </span>
   )
 }
 

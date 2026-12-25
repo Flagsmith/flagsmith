@@ -1,4 +1,5 @@
 import React, { FC, FormEvent } from 'react'
+import BareButton from 'components/base/forms/BareButton'
 import SegmentsIcon from './SegmentsIcon'
 import Tooltip from 'components/Tooltip'
 
@@ -14,21 +15,32 @@ const SegmentOverridesIcon: FC<SegmentOverridesIconType> = ({
   if (!count) {
     return null
   }
+  const label = `${count} Segment Override${count !== 1 ? 's' : ''}`
+  const chip = (
+    <span
+      className='chip me-2 chip--xs bg-primary text-white'
+      style={{ border: 'none' }}
+    >
+      <SegmentsIcon className='chip-svg-icon' />
+      <span>{count}</span>
+    </span>
+  )
+  // The button wraps only the chip; the tooltip renders beside it
   return (
-    <div onClick={onClick}>
+    <div>
       <Tooltip
         title={
-          <span
-            className='chip me-2 chip--xs bg-primary text-white'
-            style={{ border: 'none' }}
-          >
-            <SegmentsIcon className='chip-svg-icon' />
-            <span>{count}</span>
-          </span>
+          onClick ? (
+            <BareButton aria-label={label} onClick={onClick}>
+              {chip}
+            </BareButton>
+          ) : (
+            chip
+          )
         }
         place='top'
       >
-        {`${count} Segment Override${count !== 1 ? 's' : ''}`}
+        {label}
       </Tooltip>
     </div>
   )

@@ -329,13 +329,21 @@ export class E2EHelpers {
     await userRow.locator('a').first().click();
   }
 
+  // The row opens from its edit button, named View without edit access
+  async openFeatureRow(featureRow: Locator, name: string) {
+    await featureRow
+      .getByRole('button', { name: `Edit ${name}`, exact: true })
+      .or(featureRow.getByRole('button', { name: `View ${name}`, exact: true }))
+      .click();
+  }
+
   // Navigate to a feature
   async gotoFeature(name: string) {
     const featureRow = this.page.locator('[data-test^="feature-item-"]').filter({
       has: this.page.locator(`span:text-is("${name}")`)
     }).first();
     await featureRow.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
-    await featureRow.dispatchEvent('click');
+    await this.openFeatureRow(featureRow, name);
     await this.waitForElementVisible('#create-feature-modal');
     await this.waitForElementVisible(this.featureValueField());
   }
@@ -738,7 +746,7 @@ export class E2EHelpers {
       has: this.page.locator(`span:text-is("${featureName}")`)
     }).first();
     await featureRow.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
-    await featureRow.dispatchEvent('click');
+    await this.openFeatureRow(featureRow, featureName);
     await this.waitForElementVisible(byId('update-feature-btn'));
     if (value !== '') {
       await this.setText(this.featureValueField(), `${value}`);
@@ -777,7 +785,7 @@ export class E2EHelpers {
       has: this.page.locator(`span:text-is("${featureName}")`)
     }).first();
     await featureRow.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
-    await featureRow.dispatchEvent('click');
+    await this.openFeatureRow(featureRow, featureName);
     await this.waitForElementVisible(byId('update-feature-btn'));
     await this.click(byId(`featureVariationKeyEdit${index}`));
     await this.setText(byId(`featureVariationKeyInput${index}`), label);
@@ -789,7 +797,7 @@ export class E2EHelpers {
     await this.closeModal();
     await this.waitForElementNotExist('#create-feature-modal');
     // Reopen the feature and verify the label was saved
-    await featureRow.dispatchEvent('click');
+    await this.openFeatureRow(featureRow, featureName);
     await this.waitForElementVisible(byId('update-feature-btn'));
     await expect(this.page.locator(byId(`featureVariationKey${index}`))).toHaveText(label);
     await this.closeModal();
