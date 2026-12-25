@@ -113,13 +113,16 @@ relevant section below for more details.
 
 ### Google OAuth {#oauth-google}
 
-To configure Google OAuth, set `GOOGLE_OAUTH_CLIENT_ID` to your Google OAuth client ID, and create the **Flagsmith on
-Flagsmith** flag as described in the [OAuth guide](/administration-and-security/access-control/oauth). The flag controls
-whether the Google SSO button appears in the dashboard, while `GOOGLE_OAUTH_CLIENT_ID` lets the API verify that access
-tokens were issued for your instance. Google login is disabled until `GOOGLE_OAUTH_CLIENT_ID` is set.
+To configure Google OAuth, set `GOOGLE_OAUTH_CLIENT_ID` to your Google OAuth client ID, and create the
+[`oauth_google`](/deployment-self-hosting/core-configuration/running-flagsmith-on-flagsmith#oauth_google) flag in your
+Flagsmith on Flagsmith project. The flag controls whether the Google SSO button appears in the dashboard, while
+`GOOGLE_OAUTH_CLIENT_ID` lets the API verify that access tokens were issued for your instance. Google login is disabled
+until `GOOGLE_OAUTH_CLIENT_ID` is set. See the [OAuth guide](/administration-and-security/access-control/oauth) for the
+full steps.
 
 ### GitHub OAuth {#oauth-github}
 
-To configure GitHub OAuth, ensure you have set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in your environment, and
-created the **Flagsmith on Flagsmith** flag as described in the
-[OAuth guide](/administration-and-security/access-control/oauth). This enables the GitHub SSO option in your instance.
+To configure GitHub OAuth, set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in your environment, and create the
+[`oauth_github`](/deployment-self-hosting/core-configuration/running-flagsmith-on-flagsmith#oauth_github) flag in your
+Flagsmith on Flagsmith project. This enables the GitHub SSO option in your instance. See the
+[OAuth guide](/administration-and-security/access-control/oauth) for the full steps.
