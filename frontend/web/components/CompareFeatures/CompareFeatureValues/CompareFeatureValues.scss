@@ -1,6 +1,6 @@
 .compare-feature-values {
-  // Lines the header up with the toggle column of the condensed FeatureRow
+  // Matches the toggle column width in CondensedFeatureRow
   &__toggle-column {
-    width: 120px;
+    width: 80px;
   }
 }
