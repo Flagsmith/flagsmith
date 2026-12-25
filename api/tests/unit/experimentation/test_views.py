@@ -2324,6 +2324,13 @@ def test_post_sdk_events__environment_without_flagsmith_database__returns_404(
 
     # Then
     assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.json() == {
+        "detail": (
+            "This environment does not store events in Flagsmith. "
+            "Enable experiment storage for this environment in "
+            "Environment Settings > Warehouse."
+        )
+    }
 
 
 def test_post_sdk_events__body_over_limit__returns_413(
