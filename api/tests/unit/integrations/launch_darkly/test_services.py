@@ -888,6 +888,65 @@ def test_process_import_request__valid_rules__imports_correctly(
     assert segment.rules_data == expected_rules_data
 
 
+@pytest.mark.parametrize(
+    "feature_name, environment_name, segment_name, expected_allocations",
+    [
+        (
+            "TEST_TARGETED_CONTEXT",
+            "Test",
+            "Reverted And",
+            {"1": 100, "2": 0, "3": 0, "-1": 0},
+        ),
+        (
+            "TEST_TARGETED_CONTEXT",
+            "Test",
+            "Regular And",
+            {"1": 0, "2": 100, "3": 0, "-1": 0},
+        ),
+        (
+            "TEST_TARGETED_CONTEXT",
+            "Test",
+            "Just Not",
+            {"1": 0, "2": 0, "3": 100, "-1": 0},
+        ),
+        (
+            "TEST_COMBINED_TARGET",
+            "Production",
+            "User List (Override for production)",
+            {"Foo": 100, "Bar": 0, "Zoo": 0},
+        ),
+    ],
+)
+@pytest.mark.django_db(transaction=True)
+def test_process_import_request__rule_serves_variation__allocates_full_percentage(
+    project: Project,
+    import_request: LaunchDarklyImportRequest,
+    feature_name: str,
+    environment_name: str,
+    segment_name: str,
+    expected_allocations: dict[str, int],
+) -> None:
+    # Given / When
+    process_import_request(import_request)
+
+    # Then
+    feature_state = FeatureState.objects.get(
+        feature__project=project,
+        feature__name=feature_name,
+        environment__name=environment_name,
+        feature_segment__segment__name=segment_name,
+    )
+    assert (
+        dict(
+            feature_state.multivariate_feature_state_values.values_list(
+                "multivariate_feature_option__string_value",
+                "percentage_allocation",
+            )
+        )
+        == expected_allocations
+    )
+
+
 @pytest.mark.django_db(transaction=True)
 def test_process_import_request__starts_with_clause__imports_start_anchored_regex(
     project: Project,
