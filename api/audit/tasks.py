@@ -1,10 +1,16 @@
+import json
 import logging
+import math
+import time
 import typing
 from datetime import datetime
 
+import structlog
 from django.contrib.auth import get_user_model
+from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 from task_processor.decorators import (
+    register_recurring_task,
     register_task_handler,
 )
 from task_processor.models import TaskPriority
@@ -12,10 +18,22 @@ from task_processor.models import TaskPriority
 from audit.constants import (
     FEATURE_STATE_UPDATED_BY_CHANGE_REQUEST_MESSAGE,
     FEATURE_STATE_WENT_LIVE_MESSAGE,
+    ORGANISATION_BACKFILL_BATCH_SIZE_LIMIT,
+    ORGANISATION_BACKFILL_DEFAULT_BATCH_SIZE,
+    ORGANISATION_BACKFILL_DEFAULT_MAX_RUN_SECONDS,
+    ORGANISATION_BACKFILL_DEFAULT_PAUSE_SECONDS,
+    ORGANISATION_BACKFILL_FLAG,
+    ORGANISATION_BACKFILL_MAX_RUN_SECONDS_LIMIT,
+    ORGANISATION_BACKFILL_RUN_EVERY,
+    ORGANISATION_BACKFILL_TIMEOUT,
 )
+from audit.dataclasses import OrganisationBackfillPacing
 from audit.models import AuditLog, RelatedObjectType  # type: ignore[attr-defined]
+from integrations.flagsmith.client import get_openfeature_client
+from projects.models import Project
 
 logger = logging.getLogger(__name__)
+audit_logger = structlog.get_logger("audit")
 
 
 @register_task_handler(priority=TaskPriority.HIGHEST)
@@ -201,3 +219,95 @@ def create_segment_priorities_changed_audit_log(  # type: ignore[no-untyped-def]
             else timezone.now()
         ),
     )
+
+
+@register_recurring_task(
+    run_every=ORGANISATION_BACKFILL_RUN_EVERY,
+    timeout=ORGANISATION_BACKFILL_TIMEOUT,
+)
+def backfill_audit_log_organisations() -> None:
+    """Set the organisation on older project audit logs, newest first."""
+    started_at = time.monotonic()
+    unfilled_logs = AuditLog.objects.filter(
+        organisation__isnull=True, project__isnull=False
+    )
+    # The default manager hides soft-deleted projects
+    project_organisation_id = Subquery(
+        Project.objects.all_with_deleted()
+        .filter(id=OuterRef("project_id"))
+        .values("organisation_id")
+    )
+    remaining_logs = unfilled_logs
+    filled_count = 0
+
+    while (pacing := get_organisation_backfill_pacing()) and (
+        batch := list(
+            remaining_logs.order_by("-id").values_list("id", "created_date")[
+                : pacing.batch_size
+            ]
+        )
+    ):
+        filled_count += unfilled_logs.filter(
+            id__in=[audit_log_id for audit_log_id, _ in batch]
+        ).update(organisation_id=project_organisation_id)
+        oldest_id, oldest_created_date = batch[-1]
+        remaining_logs = unfilled_logs.filter(id__lt=oldest_id)
+
+        elapsed_seconds = time.monotonic() - started_at
+        if elapsed_seconds + pacing.pause_seconds >= pacing.max_run_seconds:
+            break
+        time.sleep(pacing.pause_seconds)
+
+    if filled_count:
+        audit_logger.info(
+            "organisation_backfill.progressed",
+            audit_logs__count=filled_count,
+            oldest_audit_log__id=oldest_id,
+            oldest_audit_log__created_date=oldest_created_date.isoformat(),
+        )
+
+
+def get_organisation_backfill_pacing() -> OrganisationBackfillPacing | None:
+    """Read the pacing from the backfill flag, or None if the flag is off."""
+    client = get_openfeature_client()
+    if not client.get_boolean_value(ORGANISATION_BACKFILL_FLAG, default_value=False):
+        return None
+
+    raw = client.get_string_value(ORGANISATION_BACKFILL_FLAG, default_value="{}")
+    try:
+        parsed = json.loads(raw)
+    except (ValueError, RecursionError):
+        parsed = {}
+    config = parsed if isinstance(parsed, dict) else {}
+
+    return OrganisationBackfillPacing(
+        batch_size=int(
+            _get_number_or_default(
+                config.get("batch_size"),
+                default=ORGANISATION_BACKFILL_DEFAULT_BATCH_SIZE,
+                minimum=1,
+                limit=ORGANISATION_BACKFILL_BATCH_SIZE_LIMIT,
+            )
+        ),
+        pause_seconds=_get_number_or_default(
+            config.get("pause_seconds"),
+            default=ORGANISATION_BACKFILL_DEFAULT_PAUSE_SECONDS,
+            minimum=0,
+            limit=ORGANISATION_BACKFILL_MAX_RUN_SECONDS_LIMIT,
+        ),
+        max_run_seconds=_get_number_or_default(
+            config.get("max_run_seconds"),
+            default=ORGANISATION_BACKFILL_DEFAULT_MAX_RUN_SECONDS,
+            minimum=math.ulp(0),  # Anything above zero
+            limit=ORGANISATION_BACKFILL_MAX_RUN_SECONDS_LIMIT,
+        ),
+    )
+
+
+def _get_number_or_default(
+    value: object, *, default: float, minimum: float, limit: float
+) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return default
+    # NaN fails every comparison
+    return min(value, limit) if minimum <= value < math.inf else default
