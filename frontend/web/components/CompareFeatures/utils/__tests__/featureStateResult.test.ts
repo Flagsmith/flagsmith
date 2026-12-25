@@ -1,5 +1,5 @@
 import { FeatureState } from 'common/types/responses'
-import { getFeatureStateResult } from 'components/CompareFeatures/featureStateResult'
+import { getFeatureStateResult } from 'components/CompareFeatures/utils/featureStateResult'
 
 const featureState: FeatureState = {
   created_at: '2026-01-01T00:00:00Z',
