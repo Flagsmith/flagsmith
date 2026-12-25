@@ -1,4 +1,9 @@
-import { SDK_LANGS, SdkLang, splitSdkLangs } from 'components/connect/sdkLangs'
+import {
+  isHiddenUnderMore,
+  SDK_LANGS,
+  SdkLang,
+  splitSdkLangs,
+} from 'components/connect/sdkLangs'
 
 // The logos pull in Utils and its Flux stores, which Jest can't load.
 jest.mock('components/connect/logos', () => ({}))
@@ -43,4 +48,19 @@ describe('docs links', () => {
       ),
     ).toEqual([])
   })
+})
+
+describe('isHiddenUnderMore', () => {
+  it.each`
+    label      | moreOpen | expected
+    ${'curl'}  | ${false} | ${true}
+    ${'curl'}  | ${true}  | ${false}
+    ${'React'} | ${false} | ${false}
+    ${'React'} | ${true}  | ${false}
+  `(
+    '$label, More open $moreOpen → $expected',
+    ({ expected, label, moreOpen }) => {
+      expect(isHiddenUnderMore(pick([label])[0], moreOpen)).toBe(expected)
+    },
+  )
 })

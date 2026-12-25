@@ -5,7 +5,12 @@ import Chip from 'components/base/Chip'
 import { BodyText } from 'components/base/typography'
 import { colorIconSecondary } from 'common/theme/tokens'
 import { getRovingIndex } from 'components/connect/rovingIndex'
-import { SDK_LANGS, SdkLang, splitSdkLangs } from 'components/connect/sdkLangs'
+import {
+  isHiddenUnderMore,
+  SDK_LANGS,
+  SdkLang,
+  splitSdkLangs,
+} from 'components/connect/sdkLangs'
 import './SdkPicker.scss'
 
 export type SdkPickerProps = {
@@ -26,9 +31,7 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
 
   const { popular: popularLangs, rest: moreLangs } = splitSdkLangs(SDK_LANGS)
   const visibleLangs = moreOpen ? SDK_LANGS : popularLangs
-  // The selection sits in the collapsed tail, so More stands in for it.
-  const selectionHidden =
-    !moreOpen && moreLangs.some((l) => l.label === selected.label)
+  const selectionHidden = isHiddenUnderMore(selected, moreOpen)
 
   // Exactly one chip is the tab stop: the selected one, or the first visible if
   // the selection is hidden in the collapsed tail.

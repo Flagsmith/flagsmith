@@ -195,3 +195,10 @@ export const splitSdkLangs = (
   popular: langs.filter((lang) => lang.popular),
   rest: langs.filter((lang) => !lang.popular),
 })
+
+// A selection in the long tail is hidden while More is collapsed, so More
+// stands in for it.
+export const isHiddenUnderMore = (
+  selected: SdkLang,
+  moreOpen: boolean,
+): boolean => !moreOpen && !selected.popular
