@@ -1,3 +1,4 @@
+import pytest
 from rest_framework.test import APIClient
 
 from audit.models import AuditLog
@@ -5,6 +6,7 @@ from organisations.models import Organisation, OrganisationRole
 from users.models import FFAdminUser
 
 
+@pytest.mark.usefixtures("deployment")
 def test_get_logs__mixed_direct_and_indirect_relation_to_organisation__responds_200_with_all_logs(
     admin_client: APIClient,
     environment: int,
@@ -82,6 +84,7 @@ def test_get_logs__multiple_organisations__responds_200_with_all_logs(
     ]
 
 
+@pytest.mark.usefixtures("deployment")
 def test_get_logs__unrelated_organisation__responds_200_with_logs_from_organisations_user_is_related_to(
     admin_client: APIClient,
     organisation: int,
@@ -107,6 +110,7 @@ def test_get_logs__unrelated_organisation__responds_200_with_logs_from_organisat
     ]
 
 
+@pytest.mark.usefixtures("deployment")
 def test_get_logs__organisation_filter__responds_200_with_only_logs_for_that_organisation(
     admin_client: APIClient,
     organisation: int,
@@ -135,6 +139,40 @@ def test_get_logs__organisation_filter__responds_200_with_only_logs_for_that_org
         "Flag `squeeze` created",
         "User `alice@example.com` joined the organisation",
     ]
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/api/v1/audit/",
+        "/api/v1/projects/{project}/audit/?organisation={organisation}",
+        "/api/v1/organisations/{organisation}/audit/",
+    ],
+)
+@pytest.mark.parametrize(
+    "expected",
+    [
+        pytest.param(["Flag `squeeze` created"], id="self_hosted"),
+        pytest.param([], id="saas", marks=pytest.mark.saas_mode),
+    ],
+)
+def test_get_logs__project_log_without_organisation__responds_200_with_it_only_when_self_hosted(
+    admin_client: APIClient,
+    expected: list[str],
+    organisation: int,
+    project: int,
+    url: str,
+) -> None:
+    # Given
+    AuditLog.objects.create(project_id=project, log="Flag `squeeze` created")
+    AuditLog.objects.update(organisation=None)
+
+    # When
+    response = admin_client.get(url.format(organisation=organisation, project=project))
+
+    # Then
+    assert response.status_code == 200
+    assert [result["log"] for result in response.json()["results"]] == expected
 
 
 def test_get_logs__non_admin_user__responds_200_with_no_logs(

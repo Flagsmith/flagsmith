@@ -79,7 +79,10 @@ class AuditLog(LifecycleModel):  # type: ignore[misc]
         verbose_name_plural = "Audit Logs"
         ordering = ("-created_date",)
         indexes = [
-            models.Index(fields=["organisation"], name="audit_organisation_idx"),
+            models.Index(
+                fields=["organisation", "-created_date"],
+                name="audit_organisation_created_idx",
+            ),
             models.Index(
                 fields=["project", "-created_date"],
                 name="audit_project_created_idx",

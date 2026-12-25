@@ -149,7 +149,7 @@ Attributes:
 ### `audit.search.timed_out`
 
 Logged at `warning` from:
- - `api/audit/views.py:63`
+ - `api/audit/views.py:69`
 
 Attributes:
  - `organisation.id`

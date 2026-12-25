@@ -3,6 +3,7 @@ from datetime import timedelta
 from typing import Any
 
 import structlog
+from common.core.utils import is_saas
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -35,6 +36,11 @@ from util.db import with_statement_timeout
 logger = structlog.get_logger("audit")
 
 SEARCH_STATEMENT_TIMEOUT_MS = 3000
+
+
+def _get_organisation_filter(directly_related: Q, indirectly_related: Q) -> Q:
+    # Self-hosted installations may have older project logs with no organisation
+    return directly_related if is_saas() else directly_related | indirectly_related
 
 
 @method_decorator(
@@ -83,7 +89,7 @@ class _BaseAuditLogViewSet(
         if organisation_id := serializer.data.get("organisation"):
             directly_related = Q(organisation__id=organisation_id)
             indirectly_related = Q(project__organisation__id=organisation_id)
-            q = q & (directly_related | indirectly_related)
+            q = q & _get_organisation_filter(directly_related, indirectly_related)
         if project_id := serializer.data.get("project"):
             q = q & Q(project__id=project_id)
         if environment_ids := serializer.data.get("environments"):
@@ -137,7 +143,7 @@ class AllAuditLogViewSet(_BaseAuditLogViewSet):
         admin_organisations = self.request.user.get_admin_organisations()  # type: ignore[union-attr]
         directly_related = Q(organisation__in=admin_organisations)
         indirectly_related = Q(project__organisation__in=admin_organisations)
-        return directly_related | indirectly_related
+        return _get_organisation_filter(directly_related, indirectly_related)
 
     def _get_organisation(self) -> Organisation | None:
         """
@@ -187,7 +193,7 @@ class OrganisationAuditLogViewSet(_BaseAuditLogViewSet):
         organisation_id = self.kwargs["organisation_pk"]
         directly_related = Q(organisation__id=organisation_id)
         indirectly_related = Q(project__organisation__id=organisation_id)
-        return directly_related | indirectly_related
+        return _get_organisation_filter(directly_related, indirectly_related)
 
     def _get_organisation(self) -> Organisation | None:
         return (  # type: ignore[no-any-return]
