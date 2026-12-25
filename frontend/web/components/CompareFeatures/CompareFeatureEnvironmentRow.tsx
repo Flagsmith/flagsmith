@@ -37,7 +37,7 @@ const CompareFeatureEnvironmentRow: FC<CompareFeatureEnvironmentRowProps> = ({
       case 'error':
         return (
           <Flex className='table-column'>
-            <BodyText size='sm' className='text-danger'>
+            <BodyText size='sm' className='text-danger' role='alert'>
               Couldn't load this environment's value.
             </BodyText>
           </Flex>
@@ -82,7 +82,7 @@ const CompareFeatureEnvironmentRow: FC<CompareFeatureEnvironmentRowProps> = ({
   }
 
   return (
-    <Row className='list-item clickable'>
+    <Row className='list-item'>
       <Flex className='flex-row table-column px-3'>
         <Radio
           name='compare-environment'
