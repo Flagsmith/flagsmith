@@ -62,6 +62,8 @@ const CondensedFeatureRow: React.FC<CondensedFeatureRowProps> = ({
       <div
         className={`table-column ${fadeEnabled && 'faded'}`}
         style={{ width: '80px' }}
+        // The row opens the feature, which would replace the toggle confirmation
+        onClick={(e) => e.stopPropagation()}
       >
         <Row>
           <Switch
