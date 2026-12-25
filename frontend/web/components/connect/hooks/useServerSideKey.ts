@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useHasPermission } from 'common/providers/Permission'
 import { EnvironmentPermission } from 'common/types/permissions.types'
+import { useGetPermissionQuery } from 'common/services/usePermission'
 import {
   useCreateServersideEnvironmentKeysMutation,
   useGetServersideEnvironmentKeysQuery,
@@ -17,7 +18,6 @@ export type ServerSideKey = {
   // Only environment admins can list or create server-side keys.
   canCreate: boolean
   create: () => void
-  creating: boolean
   retry: () => void
   // Call when a server-side SDK is picked; nothing is fetched before that.
   request: () => void
@@ -34,6 +34,11 @@ export const useServerSideKey = (environmentKey: string): ServerSideKey => {
     level: 'environment',
     permission: EnvironmentPermission.ADMIN,
   })
+  // Same cached request as above; read for its error and to retry it.
+  const permissionCheck = useGetPermissionQuery(
+    { id: environmentKey, level: 'environment' },
+    { skip: !environmentKey },
+  )
   const canCreate = admin.permission
   const keys = useGetServersideEnvironmentKeysQuery(
     { environmentId: environmentKey },
@@ -56,22 +61,27 @@ export const useServerSideKey = (environmentKey: string): ServerSideKey => {
   const key = keys.data?.[0]?.key ?? null
   const status = getServerKeyStatus({
     autoCreating: autoCreate,
-    checkingPermission: admin.isLoading,
+    // No environment yet means setup is still creating it.
+    checkingPermission: !environmentKey || admin.isLoading,
     createFailed: created.isError,
     creating: created.isLoading,
     key,
     listFailed: keys.isError,
     listing: keys.isFetching,
+    permissionFailed: permissionCheck.isError && !canCreate,
     wanted,
   })
 
   return {
     canCreate,
     create,
-    creating: created.isLoading,
     key,
     request: () => setWanted(true),
-    retry: keys.isError ? keys.refetch : create,
+    retry: () => {
+      if (permissionCheck.isError) permissionCheck.refetch()
+      else if (keys.isError) keys.refetch()
+      else create()
+    },
     status,
   }
 }
