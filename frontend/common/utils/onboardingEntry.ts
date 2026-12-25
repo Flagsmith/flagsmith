@@ -2,8 +2,13 @@ import flagsmith from '@flagsmith/flagsmith'
 import { OnboardingVariant, User } from 'common/types/responses'
 import { storageGet, storageRemove, storageSet } from 'common/safeLocalStorage'
 
+// The experiment that decides the onboarding flow, and the flag behind it.
+export const ONBOARDING_EXPERIMENT_FLAG = 'onboarding_new_flow'
+
 const TARGETING_KEY_STORAGE_KEY = 'onboarding_targeting_key'
-const VARIANT_STORAGE_KEY = 'onboarding_variant'
+const VARIANT_STORAGE_KEY = 'onboarding_flow_variant'
+// Experiment 134's arm. Ignored, so its single_page browsers count as control.
+const LEGACY_VARIANT_STORAGE_KEY = 'onboarding_variant'
 
 // Invited users are left out through sign_up_type, since the invite cookie is
 // missing on another device.
@@ -35,9 +40,9 @@ export async function decideOnboardingEntry(
   // another trait needs that trait passed here too.
   // @ts-expect-error transient is missing from the SDK's identify type
   await flagsmith.identify(identifier, email ? { email } : {}, true)
-  const flag = flagsmith.getExperimentFlag('onboarding_quickstart_flow')
+  const flag = flagsmith.getExperimentFlag(ONBOARDING_EXPERIMENT_FLAG)
   const variant: OnboardingVariant =
-    flag?.enabled && flag.variant !== 'control' ? 'single_page' : 'control'
+    flag?.enabled && flag.variant === 'new_flow' ? 'new_flow' : 'control'
   return { targetingKey: identifier, variant }
 }
 
@@ -51,12 +56,13 @@ export function persistOnboardingEntry(
 ): OnboardingVariant {
   storageSet(TARGETING_KEY_STORAGE_KEY, decision.targetingKey)
   storageSet(VARIANT_STORAGE_KEY, decision.variant)
+  storageRemove(LEGACY_VARIANT_STORAGE_KEY)
   return decision.variant
 }
 
 export const getStoredOnboardingVariant = (): OnboardingVariant | null => {
   const variant = storageGet(VARIANT_STORAGE_KEY)
-  return variant === 'single_page' || variant === 'control' ? variant : null
+  return variant === 'new_flow' || variant === 'control' ? variant : null
 }
 
 export const getStoredOnboardingTargetingKey = (): string | null =>
@@ -71,4 +77,17 @@ export const clearOnboardingTargetingKey = (): void =>
 export const clearOnboardingEntry = (): void => {
   storageRemove(TARGETING_KEY_STORAGE_KEY)
   storageRemove(VARIANT_STORAGE_KEY)
+  storageRemove(LEGACY_VARIANT_STORAGE_KEY)
 }
+
+// Staging and local only, so production users and the experiment never see it.
+export const isOnboardingPreviewRequest = (
+  search: string,
+  env: string,
+): boolean =>
+  (env === 'staging' || env === 'dev') &&
+  new URLSearchParams(search).get('preview') === 'onboarding'
+
+// Puts this browser in the new flow, so /getting-started shows it.
+export const startOnboardingPreview = (): void =>
+  storageSet(VARIANT_STORAGE_KEY, 'new_flow')

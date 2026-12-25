@@ -4,8 +4,10 @@ import {
   decideOnboardingEntry,
   getStoredOnboardingTargetingKey,
   getStoredOnboardingVariant,
+  isOnboardingPreviewRequest,
   persistOnboardingEntry,
   shouldDecideOnboardingEntry,
+  startOnboardingPreview,
 } from 'common/utils/onboardingEntry'
 
 jest.mock('@flagsmith/flagsmith', () => ({
@@ -34,7 +36,7 @@ describe('decideOnboardingEntry', () => {
     mockFlagsmith.getExperimentFlag.mockReturnValue({
       enabled: true,
       value: null,
-      variant: 'single_page',
+      variant: 'new_flow',
     })
 
     // When
@@ -44,10 +46,23 @@ describe('decideOnboardingEntry', () => {
     // A decision losing the caller's timeout race must leave no trace.
     expect(decision).toEqual({
       targetingKey: 'onboarding.42',
-      variant: 'single_page',
+      variant: 'new_flow',
     })
     expect(getStoredOnboardingVariant()).toBeNull()
     expect(getStoredOnboardingTargetingKey()).toBeNull()
+  })
+
+  it.each`
+    flag                                                      | expected
+    ${{ enabled: false, value: null }}                        | ${'control'}
+    ${{ enabled: true, value: null, variant: 'control' }}     | ${'control'}
+    ${{ enabled: true, value: null, variant: 'new_flow' }}    | ${'new_flow'}
+    ${{ enabled: true, value: null, variant: 'single_page' }} | ${'control'}
+    ${undefined}                                              | ${'control'}
+  `('maps $flag to $expected', async ({ expected, flag }) => {
+    mockFlagsmith.getExperimentFlag.mockReturnValue(flag)
+    const decision = await decideOnboardingEntry(42)
+    expect(decision.variant).toBe(expected)
   })
 
   it('maps a disabled flag to control', async () => {
@@ -74,12 +89,12 @@ describe('persistOnboardingEntry', () => {
     // When
     const variant = persistOnboardingEntry({
       targetingKey: 'anon-123',
-      variant: 'single_page',
+      variant: 'new_flow',
     })
 
     // Then
-    expect(variant).toBe('single_page')
-    expect(getStoredOnboardingVariant()).toBe('single_page')
+    expect(variant).toBe('new_flow')
+    expect(getStoredOnboardingVariant()).toBe('new_flow')
     expect(getStoredOnboardingTargetingKey()).toBe('anon-123')
   })
 })
@@ -101,7 +116,7 @@ describe('shouldDecideOnboardingEntry', () => {
 describe('clearOnboardingEntry', () => {
   it('removes the stored variant and targeting key', () => {
     // Given
-    persistOnboardingEntry({ targetingKey: 'anon-1', variant: 'single_page' })
+    persistOnboardingEntry({ targetingKey: 'anon-1', variant: 'new_flow' })
 
     // When
     clearOnboardingEntry()
@@ -109,5 +124,43 @@ describe('clearOnboardingEntry', () => {
     // Then
     expect(getStoredOnboardingVariant()).toBeNull()
     expect(getStoredOnboardingTargetingKey()).toBeNull()
+  })
+})
+
+describe('experiment 134 browsers', () => {
+  beforeEach(() => storage.clear())
+
+  it('treats a stored single_page arm as no decision', () => {
+    storage.set('onboarding_variant', 'single_page')
+    expect(getStoredOnboardingVariant()).toBeNull()
+  })
+
+  it('drops the old arm once a new decision is stored', () => {
+    storage.set('onboarding_variant', 'single_page')
+    persistOnboardingEntry({ targetingKey: 'onboarding.1', variant: 'control' })
+    expect(storage.has('onboarding_variant')).toBe(false)
+  })
+})
+
+describe('isOnboardingPreviewRequest', () => {
+  it.each`
+    search                   | env             | expected
+    ${'?preview=onboarding'} | ${'staging'}    | ${true}
+    ${'?preview=onboarding'} | ${'dev'}        | ${true}
+    ${'?preview=onboarding'} | ${'prod'}       | ${false}
+    ${'?preview=onboarding'} | ${'selfhosted'} | ${false}
+    ${'?preview=other'}      | ${'staging'}    | ${false}
+    ${''}                    | ${'staging'}    | ${false}
+  `('$search on $env: $expected', ({ env, expected, search }) => {
+    expect(isOnboardingPreviewRequest(search, env)).toBe(expected)
+  })
+})
+
+describe('startOnboardingPreview', () => {
+  beforeEach(() => storage.clear())
+
+  it('puts the browser in the new flow', () => {
+    startOnboardingPreview()
+    expect(getStoredOnboardingVariant()).toBe('new_flow')
   })
 })
