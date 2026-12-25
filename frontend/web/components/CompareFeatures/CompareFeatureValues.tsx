@@ -5,7 +5,7 @@ import Loader from 'components/Loader'
 import PanelSearch from 'components/PanelSearch'
 import { ProjectFlag } from 'common/types/responses'
 import CompareFeatureEnvironmentRow from './CompareFeatureEnvironmentRow'
-import CompareLoadError from './CompareLoadError'
+import EmptyState from 'components/EmptyState'
 import { useComparedEnvironment } from './hooks/useComparedEnvironment'
 
 type CompareFeatureValuesProps = {
@@ -28,8 +28,9 @@ const CompareFeatureValues: FC<CompareFeatureValuesProps> = ({
 
   if (isError) {
     return (
-      <CompareLoadError
-        message="Couldn't load the environments."
+      <EmptyState
+        status='error'
+        title="Couldn't load the environments"
         onRetry={refetch}
       />
     )
