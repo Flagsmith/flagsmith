@@ -13,9 +13,10 @@ const Loader: FC<LoaderProps> = ({
   width = '40px',
 }) => (
   <svg
+    aria-label='Loading'
     className='loader'
+    role='status'
     version='1.1'
-    id='loader-1'
     x='0px'
     y='0px'
     width={width}
