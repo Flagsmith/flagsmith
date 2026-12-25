@@ -1,7 +1,8 @@
 from rest_framework.test import APIClient
 
 from audit.models import AuditLog
-from organisations.models import Organisation
+from organisations.models import Organisation, OrganisationRole
+from users.models import FFAdminUser
 
 
 def test_get_logs__mixed_direct_and_indirect_relation_to_organisation__responds_200_with_all_logs(
@@ -28,6 +29,28 @@ def test_get_logs__mixed_direct_and_indirect_relation_to_organisation__responds_
         "Flag `squeeze` created",
         "User `alice@example.com` joined the organisation",
         "New Environment created: Test Environment",
+    ]
+
+
+def test_get_logs__organisation_with_multiple_admins__responds_200_without_duplicates(
+    admin_client: APIClient,
+    organisation: int,
+    project: int,
+) -> None:
+    # Given
+    other_admin = FFAdminUser.objects.create(email="other-admin@example.com")
+    other_admin.add_organisation(
+        Organisation.objects.get(id=organisation), role=OrganisationRole.ADMIN
+    )
+    AuditLog.objects.create(project_id=project, log="Flag `squeeze` created")
+
+    # When
+    response = admin_client.get("/api/v1/audit/")
+
+    # Then
+    assert response.status_code == 200
+    assert [result["log"] for result in response.json()["results"]] == [
+        "Flag `squeeze` created",
     ]
 
 
