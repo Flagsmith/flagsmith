@@ -1,5 +1,4 @@
 import React, { FC } from 'react'
-import ConfigProvider from 'common/providers/ConfigProvider'
 import Setting from './Setting'
 import { setDarkMode, useTheme } from 'project/darkMode'
 
@@ -21,4 +20,4 @@ const DarkModeSwitch: FC<DarkModeSwitchType> = ({}) => {
   )
 }
 
-export default ConfigProvider(DarkModeSwitch)
+export default DarkModeSwitch
