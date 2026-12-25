@@ -30,7 +30,7 @@ import Flex from './base/grid/Flex'
 
 type CompareIdentitiesType = {
   projectId: string
-  environmentId: string
+  environmentId?: string
 }
 const selectWidth = 300
 const featureNameWidth = 300
@@ -71,7 +71,7 @@ const CompareIdentities: FC<CompareIdentitiesType> = ({
     },
     { skip: !envId || !projectId },
   )
-  const [environmentId, setEnvironmentId] = useState(_environmentId)
+  const [environmentId, setEnvironmentId] = useState(_environmentId ?? '')
   const [showArchived, setShowArchived] = useState(false)
 
   const { isLoading: permissionLoading, permission } = useHasPermission({
