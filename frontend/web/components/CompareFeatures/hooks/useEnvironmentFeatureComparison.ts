@@ -46,14 +46,14 @@ export const useEnvironmentFeatureComparison = ({
   ) => toggleFeature(flag, environmentFlag, environment, { onError })
 
   const { sameEnabled, sameValue } = compareFeatureStates(
-    featureState.data,
-    compareState.data,
+    featureState.currentData,
+    compareState.currentData,
   )
 
   return {
     canManage,
     featureState: getFeatureStateResult({
-      data: featureState.data,
+      data: featureState.currentData,
       isError: featureState.isError,
     }),
     sameEnabled,
