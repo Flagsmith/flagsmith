@@ -36,7 +36,7 @@ const SamlForm: FC = () => {
   }
 
   return (
-    <form onSubmit={submit} className='saml-form' id='pricing'>
+    <form onSubmit={submit} className='saml-form'>
       <div className='modal-body'>
         <InputGroup
           inputProps={{ className: 'full-width' }}
