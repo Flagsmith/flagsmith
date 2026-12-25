@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from users.auth_type import AuthType
 
 FEATURE_CREATED_MESSAGE = "New Flag / Remote Config created: %s"
@@ -114,13 +112,3 @@ USER_LOGGED_OUT_MESSAGE = "User `%s` logged out."
 USER_2FA_ENABLED_MESSAGE = "User `%s` enabled 2FA."
 USER_2FA_DISABLED_MESSAGE = "User `%s` disabled 2FA."
 USER_PASSWORD_CHANGED_MESSAGE = "User `%s` changed their password."
-
-ORGANISATION_BACKFILL_FLAG = "audit_log_organisation_backfill"
-ORGANISATION_BACKFILL_RUN_EVERY = timedelta(minutes=10)
-ORGANISATION_BACKFILL_TIMEOUT = timedelta(minutes=10)
-ORGANISATION_BACKFILL_DEFAULT_BATCH_SIZE = 500
-ORGANISATION_BACKFILL_DEFAULT_PAUSE_SECONDS = 1
-ORGANISATION_BACKFILL_DEFAULT_MAX_RUN_SECONDS = 60
-# Upper limits for the values set in the flag
-ORGANISATION_BACKFILL_BATCH_SIZE_LIMIT = 5000
-ORGANISATION_BACKFILL_MAX_RUN_SECONDS_LIMIT = 300

@@ -29,6 +29,7 @@ def environment(project: int) -> int:
     ).id
 
 
+@pytest.mark.usefixtures("deployment")
 def test_get_logs__logs_directly_associated_with_organisation__responds_200_with_them(
     admin_client: APIClient,
     organisation: int,
@@ -71,6 +72,7 @@ def test_get_logs__logs_directly_associated_with_organisation__responds_200_with
     }
 
 
+@pytest.mark.usefixtures("deployment")
 def test_get_logs__logs_indirectly_associated_with_organisation__responds_200_with_them(
     admin_client: APIClient,
     environment: int,
