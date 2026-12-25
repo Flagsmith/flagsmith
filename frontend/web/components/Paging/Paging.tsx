@@ -75,7 +75,7 @@ const Paging: FC<PagingProps> = ({
       )}
     >
       {!!paging.count && (
-        <BodyText inline muted size='xs'>
+        <BodyText inline muted size='sm'>
           {currentIndex * pageSize + 1}-
           {Math.min((currentIndex + 1) * pageSize, count)} of {count}
         </BodyText>
