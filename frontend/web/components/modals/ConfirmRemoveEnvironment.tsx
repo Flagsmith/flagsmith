@@ -2,7 +2,6 @@ import React, { FC, FormEvent, useState } from 'react'
 import ModalHR from './ModalHR'
 import Button from 'components/base/forms/Button'
 import { Environment } from 'common/types/responses'
-import ProjectProvider from 'common/providers/ProjectProvider'
 import InputGroup from 'components/base/forms/InputGroup'
 import Utils from 'common/utils/utils'
 
@@ -24,9 +23,7 @@ const ConfirmRemoveEnvironment: FC<ConfirmRemoveEnvironmentType> = ({
     }
   }
   return (
-    <ProjectProvider>
-      {() => (
-        <form onSubmit={submit}>
+    <form onSubmit={submit}>
           <div className='modal-body'>
             <p>
               This will remove the environment{' '}
@@ -61,8 +58,6 @@ const ConfirmRemoveEnvironment: FC<ConfirmRemoveEnvironmentType> = ({
             </Button>
           </div>
         </form>
-      )}
-    </ProjectProvider>
   )
 }
 export default ConfirmRemoveEnvironment

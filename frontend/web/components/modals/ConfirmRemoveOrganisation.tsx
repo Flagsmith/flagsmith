@@ -2,7 +2,6 @@ import React, { FC, FormEvent, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import Utils from 'common/utils/utils'
 import InputGroup from 'components/base/forms/InputGroup'
-import ProjectProvider from 'common/providers/ProjectProvider'
 import { Organisation } from 'common/types/responses'
 import ModalHR from './ModalHR'
 
@@ -25,9 +24,7 @@ const ConfirmRemoveOrganisation: FC<ConfirmRemoveOrganisationType> = ({
     }
   }
   return (
-    <ProjectProvider>
-      {() => (
-        <form onSubmit={submit}>
+    <form onSubmit={submit}>
           <div className='modal-body'>
             <>
               This will remove <strong>{organisation.name}</strong> and{' '}
@@ -60,8 +57,6 @@ const ConfirmRemoveOrganisation: FC<ConfirmRemoveOrganisationType> = ({
             </Button>
           </div>
         </form>
-      )}
-    </ProjectProvider>
   )
 }
 

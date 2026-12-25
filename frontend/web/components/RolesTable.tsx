@@ -12,12 +12,12 @@ import { useGetGroupsQuery } from 'common/services/useGroup'
 import Utils from 'common/utils/utils'
 import Constants from 'common/constants'
 import { useHasPermission } from 'common/providers/Permission'
-import { withRouter, useHistory, RouteComponentProps } from 'react-router-dom'
+import { useHistory } from 'react-router-dom'
 import { OrganisationPermission } from 'common/types/permissions.types'
 import Row from './base/grid/Row'
 const rolesWidths = [250, 100]
 
-interface RolesTableType extends RouteComponentProps {
+interface RolesTableType {
   organisationId: number
   users: User[]
 }
@@ -189,4 +189,4 @@ const RolesTable: FC<RolesTableType> = ({ organisationId, users }) => {
   )
 }
 
-export default withRouter(RolesTable)
+export default RolesTable

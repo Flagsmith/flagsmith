@@ -1,6 +1,5 @@
 import React, { FC, FormEvent, useState } from 'react'
 import { Segment } from 'common/types/responses'
-import ProjectProvider from 'common/providers/ProjectProvider'
 import InputGroup from 'components/base/forms/InputGroup'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
@@ -66,9 +65,7 @@ const ConfirmRemoveSegment: FC<ConfirmRemoveSegmentType> = ({
   }
 
   return (
-    <ProjectProvider>
-      {() => (
-        <form id='confirm-remove-segment-modal' onSubmit={submit}>
+    <form id='confirm-remove-segment-modal' onSubmit={submit}>
           <div className='modal-body'>
             <p>
               This will remove <strong>{segment.name}</strong> for{' '}
@@ -103,8 +100,6 @@ const ConfirmRemoveSegment: FC<ConfirmRemoveSegmentType> = ({
             </Button>
           </div>
         </form>
-      )}
-    </ProjectProvider>
   )
 }
 
