@@ -197,6 +197,22 @@ test.describe('Flag Tests', () => {
     await waitForToast()
     await closeModal()
 
+    log('Open the feature from the keyboard')
+    const editRow = page.getByRole('button', {
+      exact: true,
+      name: 'Edit test_flag_with_tags',
+    })
+    // Reach it by Tab order: the copy button comes right after it
+    await page
+      .locator('.feature-row', { has: editRow })
+      .getByRole('button', { name: 'Copy feature name' })
+      .focus()
+    await page.keyboard.press('Shift+Tab')
+    await expect(editRow).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#create-feature-modal')).toBeVisible({ timeout: LONG_TIMEOUT })
+    await closeModal()
+
     log('Archive Feature')
     await gotoFeature('test_flag_with_tags')
     await waitForToastsToClear()
