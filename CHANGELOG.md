@@ -1,5 +1,37 @@
 # Changelog
 
+## [2.302.0](https://github.com/Flagsmith/flagsmith/compare/v2.301.2...v2.302.0) (2026-12-25)
+
+
+### Features
+
+* **Analytics:** Log sign-up, activation and login events ([#9328](https://github.com/Flagsmith/flagsmith/issues/9328)) ([83ace25](https://github.com/Flagsmith/flagsmith/commit/83ace25491644adedf58d9278db76c1cb22996cd))
+
+
+### Bug Fixes
+
+* **Audit logs:** Creating a feature shows duplicate audit logs ([#9374](https://github.com/Flagsmith/flagsmith/issues/9374)) ([5606a51](https://github.com/Flagsmith/flagsmith/commit/5606a5152ad25842d20ab4f4757c0869bdf887ed))
+* **Auth:** Let users retry a wrong two-factor code ([#9391](https://github.com/Flagsmith/flagsmith/issues/9391)) ([f0fd953](https://github.com/Flagsmith/flagsmith/commit/f0fd9537766c159c18b79a7adf9cd0b067f91de5))
+* **E2E:** Skip the two-factor test until the API seeds its user ([#9397](https://github.com/Flagsmith/flagsmith/issues/9397)) ([5212c6c](https://github.com/Flagsmith/flagsmith/commit/5212c6c134391a459234dbaefbf61c2415ff7e2d))
+* **Loader:** Announce loading to screen readers ([#9413](https://github.com/Flagsmith/flagsmith/issues/9413)) ([f83b6cf](https://github.com/Flagsmith/flagsmith/commit/f83b6cf8ef8ff18643b4308b5bba055a6fc1a510))
+* **warehouse:** Update Python event snippet for SDK 6.6.0 ([#9412](https://github.com/Flagsmith/flagsmith/issues/9412)) ([50252db](https://github.com/Flagsmith/flagsmith/commit/50252db13cdb4138c377dc587e1416e47e91d866))
+
+
+### Docs
+
+* Clarify OAuth flags, change requests and Python event flushing ([#9403](https://github.com/Flagsmith/flagsmith/issues/9403)) ([3031c6f](https://github.com/Flagsmith/flagsmith/commit/3031c6fcacbc57dbdfabffd695076bdae06c2a23))
+* Rewrite the contributing guide ([#9364](https://github.com/Flagsmith/flagsmith/issues/9364)) ([765c23e](https://github.com/Flagsmith/flagsmith/commit/765c23ec9c17ddf441bc9062da0b36b9e09aa419))
+
+
+### Refactoring
+
+* **TypeScript:** Convert Headway, Token and two-factor components ([#9387](https://github.com/Flagsmith/flagsmith/issues/9387)) ([ccde9a8](https://github.com/Flagsmith/flagsmith/commit/ccde9a8e97745fa63a51e317a04d44bf2c85c58a))
+
+
+### Tests
+
+* **E2E:** Cover two-factor setup and login ([#9390](https://github.com/Flagsmith/flagsmith/issues/9390)) ([2db3691](https://github.com/Flagsmith/flagsmith/commit/2db36910945e1ca058dea3758ef9bb043fa80ffe))
+
 ## [2.301.2](https://github.com/Flagsmith/flagsmith/compare/v2.301.1...v2.301.2) (2026-12-24)
 
 
