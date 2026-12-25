@@ -77,6 +77,7 @@ const Paging: FC<PagingProps> = ({
         </span>
       )}
       <Button
+        aria-label='Previous page'
         disabled={isLoading || !paging.previous}
         className='icon fs-small page'
         onClick={() => prevPage?.()}
@@ -117,6 +118,7 @@ const Paging: FC<PagingProps> = ({
         )
       )}
       <Button
+        aria-label='Next page'
         className='icon fs-small page'
         disabled={isLoading || !paging.next}
         onClick={() => nextPage?.()}

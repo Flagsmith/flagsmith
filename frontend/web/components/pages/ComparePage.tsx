@@ -1,5 +1,5 @@
 import React, { FC } from 'react'
-import { useHistory, useParams } from 'react-router-dom'
+import { useHistory } from 'react-router-dom'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import CompareEnvironments from 'components/CompareEnvironments'
@@ -10,7 +10,6 @@ import { useRouteContext } from 'components/providers/RouteContext'
 
 const ComparePage: FC = () => {
   const history = useHistory()
-  const { environmentId } = useParams<{ environmentId: string }>()
   const { projectId } = useRouteContext()
 
   return (
@@ -21,10 +20,7 @@ const ComparePage: FC = () => {
       <Tabs className='mt-0' urlParam='tab' history={history}>
         <TabItem tabLabel='Environments'>
           <div className='mt-4'>
-            <CompareEnvironments
-              projectId={`${projectId}`}
-              environmentId={environmentId}
-            />
+            <CompareEnvironments projectId={`${projectId}`} />
           </div>
         </TabItem>
         <TabItem tabLabel='Feature Values'>
@@ -34,10 +30,7 @@ const ComparePage: FC = () => {
         </TabItem>
         <TabItem tabLabel='Identities'>
           <div className='mt-4'>
-            <CompareIdentities
-              environmentId={environmentId}
-              projectId={`${projectId}`}
-            />
+            <CompareIdentities projectId={`${projectId}`} />
           </div>
         </TabItem>
       </Tabs>
