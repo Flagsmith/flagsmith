@@ -43,9 +43,9 @@ that offline, so the defaults apply without you creating anything. To have the A
 - `FLAGSMITH_ON_FLAGSMITH_SERVER_KEY`
   - A server-side environment key for the project above. Required when offline mode is off.
 - `FLAGSMITH_ON_FLAGSMITH_SERVER_API_URL`
-  - The API the server-side SDK talks to. Falls back to the API's own `FLAGSMITH_ON_FLAGSMITH_API_URL`, which is unset by
-    default — this is a separate variable from the frontend one above, unless you run the unified image where both are
-    read from the same environment.
+  - The API the server-side SDK talks to. Falls back to the API's own `FLAGSMITH_ON_FLAGSMITH_API_URL`, which is unset
+    by default — this is a separate variable from the frontend one above, unless you run the unified image where both
+    are read from the same environment.
 
 ## Verification and Usage
 
@@ -76,9 +76,10 @@ example, to enable OAuth login or disable certain UI features.
 
 ### Organisation Management
 
-| Flag Name            | Value | Description                                            |
-| -------------------- | ----- | ------------------------------------------------------ |
-| `disable_create_org` | —     | Prevents users from creating additional organisations. |
+| Flag Name            | Value | Description                                                                                                                                                                       |
+| -------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `disable_create_org` | —     | Prevents users from creating additional organisations.                                                                                                                            |
+| `edge_server_keys`   | —     | Shows the **Edge Server** tab in Organisation Settings, for managing [Edge Server Enterprise](/deployment-self-hosting/edge-server-enterprise) keys. Self-hosted Enterprise only. |
 
 ### UI & Messaging
 

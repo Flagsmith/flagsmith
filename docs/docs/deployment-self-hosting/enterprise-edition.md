@@ -53,6 +53,11 @@ This image includes additions from the SaaS image above:
 - MySQL Support
 - AppDynamics Integration
 
+## Edge Server Enterprise (beta)
+
+[Edge Server Enterprise](/deployment-self-hosting/edge-server-enterprise) serves flags close to your applications, using the traits stored in your Flagsmith
+database. It is only available to self-hosted Enterprise customers.
+
 ## Licensing
 
 Enterprise Edition deployments require a valid licence to configure seat and project limits for your organisation. See

@@ -71,11 +71,12 @@ Ongoing administration tasks to keep your deployment running smoothly:
 - **[Upgrades and Rollbacks](/deployment-self-hosting/administration-and-maintenance/upgrades-and-rollbacks)**: Safely upgrade your deployment and roll back if needed
 - **[Troubleshooting](/deployment-self-hosting/administration-and-maintenance/troubleshooting)**: Common issues and their solutions
 
-## Edge Proxy
+## Edge Services
 
 For high-performance deployments:
 
 - **[Edge Proxy](/deployment-self-hosting/edge-proxy)**: Deploy edge proxies for improved performance and reduced latency
+- **[Edge Server Enterprise](/deployment-self-hosting/edge-server-enterprise)** (beta, Enterprise only): Serve flags at the edge using the traits stored in your Flagsmith database
 
 ## Getting Started
 
