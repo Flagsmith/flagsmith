@@ -28,6 +28,7 @@ def test_get_logs__mixed_direct_and_indirect_relation_to_organisation__responds_
         "Flag `squeeze` created",
         "User `alice@example.com` joined the organisation",
         "New Environment created: Test Environment",
+        "Project `Test Project` created.",
     ]
 
 
@@ -111,6 +112,7 @@ def test_get_logs__organisation_filter__responds_200_with_only_logs_for_that_org
     assert [result["log"] for result in response.json()["results"]] == [
         "Flag `squeeze` created",
         "User `alice@example.com` joined the organisation",
+        "Project `Test Project` created.",
     ]
 
 

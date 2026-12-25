@@ -1633,7 +1633,7 @@
           {
             "name": "is_organisation_level",
             "in": "query",
-            "description": "Filter on events unrelated to projects or environments.",
+            "description": "Filter on events recorded at the organisation level.",
             "schema": {
               "type": [
                 "boolean",
@@ -2258,7 +2258,7 @@
           {
             "name": "is_organisation_level",
             "in": "query",
-            "description": "Filter on events unrelated to projects or environments.",
+            "description": "Filter on events recorded at the organisation level.",
             "schema": {
               "type": [
                 "boolean",

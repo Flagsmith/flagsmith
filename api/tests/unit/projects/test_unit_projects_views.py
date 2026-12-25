@@ -10,12 +10,11 @@ from common.projects.permissions import (
 )
 from django.urls import reverse
 from django.utils import timezone
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django.fixtures import DjangoCaptureOnCommitCallbacks, SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
 from rest_framework import status
 from rest_framework.test import APIClient
-from task_processor.task_run_method import TaskRunMethod
 
 from environments.dynamodb.types import ProjectIdentityMigrationStatus
 from environments.identities.models import Identity
@@ -875,26 +874,28 @@ def test_get_project__with_features_and_segments__returns_detailed_data(
     assert response_json["show_edge_identity_overrides_for_feature"] is False
 
 
-def test_delete_project__existing_project__calls_cascade_delete(
+def test_delete_project__existing_project__deletes_related_data(
     admin_client: APIClient,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
     project: Project,
     mocker: MockerFixture,
-    settings: SettingsWrapper,
 ) -> None:
     # Given
-    settings.TASK_RUN_METHOD = TaskRunMethod.SYNCHRONOUSLY
-
-    url = reverse("api-v1:projects:project-detail", args=[project.id])
-    mocked_handle_cascade_delete = mocker.patch("projects.models.handle_cascade_delete")
+    handle_cascade_delete = mocker.patch("projects.models.handle_cascade_delete")
+    project_metadata_table = mocker.patch(
+        "environments.dynamodb.types.project_metadata_table"
+    )
 
     # When
-    response = admin_client.delete(url)
+    with django_capture_on_commit_callbacks(execute=True):
+        response = admin_client.delete(f"/api/v1/projects/{project.id}/")
 
     # Then
     assert response.status_code == status.HTTP_204_NO_CONTENT
-    mocked_handle_cascade_delete.delay.assert_called_once_with(
+    handle_cascade_delete.delay.assert_called_once_with(
         kwargs={"project_id": project.id}
     )
+    project_metadata_table.delete_item.assert_called_once_with(Key={"id": project.id})
 
 
 def test_create_project__duplicate_name__returns_400(

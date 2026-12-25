@@ -37,6 +37,7 @@ def test_list_audit_logs__with_project_filter__makes_expected_queries(  # type: 
         "Feature `feature_1` state updated in `Test Environment`.",
         "Feature `feature_1` created.",
         "New Environment created: Test Environment",
+        "Project `Test Project` created.",
     ]
 
 
@@ -354,7 +355,14 @@ def test_retrieve_audit_log__segment_override_created_and_deleted__includes_chan
     get_audit_logs_response_2 = admin_client.get(get_audit_logs_url)
     assert get_audit_logs_response_2.status_code == status.HTTP_200_OK
     results = get_audit_logs_response_2.json()["results"]
-    assert len(results) == 5
+    assert [result["log"] for result in results] == [
+        "Flag state / Remote config value deleted for feature 'feature_1' and segment 'Test Segment'",
+        "Flag state / Remote config value updated for feature 'feature_1' and segment 'Test Segment'",
+        "New Segment created: Test Segment",
+        "New Environment created: Test Environment",
+        "Feature `feature_1` created.",
+        "Project `Test Project` created.",
+    ]
 
     # and the first one in the list should be for the deletion of the segment override
     delete_override_audit_log_id = results[0]["id"]
@@ -412,9 +420,13 @@ def test_retrieve_audit_log__segment_override_created_for_feature_value__include
 
     # and we should only have one audit log in the list related to the segment override
     # (since the FeatureState hasn't changed)
-    # 1 for creating the feature + 1 for creating the environment + 1 for creating the segment
-    # + 1 for the segment override = 4
-    assert len(results) == 4
+    assert [result["log"] for result in results] == [
+        "Remote config updated for segment override on feature 'feature_1' and segment 'Test Segment'.",
+        "New Segment created: Test Segment",
+        "New Environment created: Test Environment",
+        "Feature `feature_1` created.",
+        "Project `Test Project` created.",
+    ]
 
     # the first audit log in the list (i.e. most recent) should be the one that we want
     audit_log_id = results[0]["id"]

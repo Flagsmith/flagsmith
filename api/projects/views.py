@@ -6,6 +6,7 @@ from common.projects.permissions import (
     VIEW_PROJECT,
 )
 from django.conf import settings
+from django.db import transaction
 from django.utils.decorators import method_decorator
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, viewsets
@@ -16,6 +17,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from core.dataclasses import AuthorData
 from environments.dynamodb.migrator import IdentityMigrator
 from environments.identities.models import Identity
 from environments.serializers import EnvironmentSerializerLight
@@ -48,6 +50,7 @@ from projects.serializers import (
     ProjectRetrieveSerializer,
     ProjectUpdateSerializer,
 )
+from projects.signals import project_created, project_deleted
 from users.models import FFAdminUser
 
 
@@ -104,12 +107,27 @@ class ProjectViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
 
         return queryset
 
+    @transaction.atomic
     def perform_create(self, serializer):  # type: ignore[no-untyped-def]
         project = serializer.save()
         if getattr(self.request.user, "is_master_api_key_user", False) is False:
             UserProjectPermission.objects.create(  # type: ignore[misc]
                 user=self.request.user, project=project, admin=True
             )
+        project_created.send(
+            sender=Project,
+            project=project,
+            author=AuthorData.from_request(self.request),
+        )
+
+    @transaction.atomic
+    def perform_destroy(self, instance: Project) -> None:
+        instance.delete()
+        project_deleted.send(
+            sender=Project,
+            project=instance,
+            author=AuthorData.from_request(self.request),
+        )
 
     @action(
         detail=False,

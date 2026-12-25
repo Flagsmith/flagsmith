@@ -262,7 +262,7 @@ paths:
               minimum: 0
         - name: is_organisation_level
           in: query
-          description: Filter on events unrelated to projects or environments.
+          description: Filter on events recorded at the organisation level.
           schema:
             type:
               - boolean
@@ -9836,7 +9836,7 @@ paths:
               minimum: 0
         - name: is_organisation_level
           in: query
-          description: Filter on events unrelated to projects or environments.
+          description: Filter on events recorded at the organisation level.
           schema:
             type:
               - boolean
@@ -15005,7 +15005,7 @@ paths:
               minimum: 0
         - name: is_organisation_level
           in: query
-          description: Filter on events unrelated to projects or environments.
+          description: Filter on events recorded at the organisation level.
           schema:
             type:
               - boolean

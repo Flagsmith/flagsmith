@@ -171,7 +171,7 @@ def test_delete__existing_metadata__removes_document_from_dynamodb(  # type: ign
     project_metadata = DynamoProjectMetadata.get_or_new(first_project_id)
 
     # When
-    project_metadata.delete()  # type: ignore[no-untyped-call]
+    project_metadata.delete()
 
     # Then
     assert flagsmith_project_metadata_table.scan()["Count"] == 1
