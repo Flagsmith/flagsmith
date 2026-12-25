@@ -56,6 +56,7 @@ from permissions.serializers import (
     UserObjectPermissionsSerializer,
 )
 from projects.serializers import ProjectListSerializer
+from telemetry.mixins import LogCreateFailureMixin
 from users.models import FFAdminUser
 from users.serializers import UserIdSerializer
 from webhooks.webhooks import WebhookType
@@ -73,7 +74,8 @@ organisations_logger = structlog.get_logger("organisations")
         description="Lists all organisations accessible with the provided user API key.",
     ),
 )
-class OrganisationViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class OrganisationViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "organisation"
     permission_classes = (IsAuthenticated, OrganisationPermission)
 
     def get_serializer_class(self):  # type: ignore[no-untyped-def]

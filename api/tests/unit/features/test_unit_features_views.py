@@ -26,6 +26,7 @@ from pytest_django import DjangoAssertNumQueries
 from pytest_django.fixtures import SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -3331,6 +3332,8 @@ def test_create_feature__max_limit_reached__returns_400(
     admin_client_new: APIClient,
     project: Project,
     settings: SettingsWrapper,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     settings.EDGE_ENABLED = True
@@ -3356,6 +3359,19 @@ def test_create_feature__max_limit_reached__returns_400(
         response.json()["project"]
         == "The Project has reached the maximum allowed features limit."
     )
+
+    assert {
+        "level": "info",
+        "event": "resource.create_failed",
+        "organisation__id": project.organisation_id,
+        "project__id": project.id,
+        "resource__type": "feature",
+        "reason": "invalid",
+        "field": "project",
+        "http__request__method": "POST",
+        "http__route": "/api/v1/projects/{project_pk}/features/",
+        **admin_client_new_user_context,
+    } in log.events
 
 
 def test_create_feature__edge_disabled_max_limit_reached__returns_201(

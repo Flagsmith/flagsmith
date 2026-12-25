@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from organisations.permissions.permissions import (
     NestedIsOrganisationAdminPermission,
 )
+from telemetry.mixins import LogCreateFailureMixin
 from trust_relationships.authentication import (
     TrustRelationshipTokenAuthentication,
 )
@@ -29,9 +30,11 @@ class ExcludeMasterAPIKeyAuthenticationMixin(APIView):
 
 
 class MasterAPIKeyViewSet(
+    LogCreateFailureMixin,
     ExcludeMasterAPIKeyAuthenticationMixin,
     viewsets.ModelViewSet,  # type: ignore[type-arg]
 ):
+    resource_type = "master_api_key"
     lookup_field = "prefix"
     serializer_class = MasterAPIKeySerializer
 

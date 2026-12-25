@@ -53,6 +53,7 @@ from integrations.github.serializers import (
 )
 from organisations.permissions.permissions import GithubIsAdminOrganisation
 from projects.code_references.services import get_code_references_for_feature_flag
+from telemetry.mixins import LogCreateFailureMixin
 
 logger = logging.getLogger(__name__)
 code_references_logger = structlog.get_logger("code_references")
@@ -104,7 +105,8 @@ def github_api_call_error_handler(
     return decorator
 
 
-class GithubConfigurationViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class GithubConfigurationViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "integration"
     permission_classes = (
         IsAuthenticated,
         HasPermissionToGithubConfiguration,
