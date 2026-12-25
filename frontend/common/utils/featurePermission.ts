@@ -1,6 +1,5 @@
 import { EnvironmentPermission } from 'common/types/permissions.types'
 
-// Kept out of Utils, which imports Flux stores
 export const changeRequestsEnabled = (value: number | null | undefined) =>
   typeof value === 'number'
 

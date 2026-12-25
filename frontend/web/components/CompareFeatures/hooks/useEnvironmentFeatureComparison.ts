@@ -24,7 +24,7 @@ export const useEnvironmentFeatureComparison = ({
     environmentId: environment.api_key,
     feature: projectFlag.id,
   })
-  // Same request as the compared environment's own row, served from the cache
+  // Cached: the compared environment's own row makes the same request
   const compareState = useGetEnvironmentFeatureStateQuery({
     environmentId: compareTo.api_key,
     feature: projectFlag.id,
