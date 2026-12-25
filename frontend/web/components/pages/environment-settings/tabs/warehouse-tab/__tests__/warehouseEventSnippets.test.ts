@@ -44,7 +44,11 @@ describe('getWarehouseEventSnippets', () => {
     ['Java', 'flagsmith-java-client 8.2.0+', 'flagsmith.close();'],
     ['JavaScript', '@flagsmith/flagsmith 12.4.0+', 'flagsmith.flushEvents();'],
     ['Node JS', '@flagsmith/nodejs 9.1.0+', 'await flagsmith.close();'],
-    ['Python', 'flagsmith 6.6.0+', 'flagsmith.close()'],
+    [
+      'Python',
+      'flagsmith 6.6.0+',
+      'flagsmith.flush_events()\nflagsmith.close()',
+    ],
     ['React', '@flagsmith/flagsmith 12.4.0+', 'useExperiment('],
   ])(
     '%s states its minimum version and the docs guidance',
