@@ -7,15 +7,18 @@ import { service } from 'common/service'
 // base query and its user token
 const sdkQuery = fetchBaseQuery()
 
+const getFromSdk = (
+  url: string,
+  environmentKey: string,
+  params?: Record<string, string>,
+) => ({ headers: { 'X-Environment-Key': environmentKey }, params, url })
+
 export const sdkService = service.injectEndpoints({
   endpoints: (builder) => ({
     getSdkFlags: builder.query<Res['sdkFlags'], Req['getSdkFlags']>({
       queryFn: async (query, api) => {
         const res = await sdkQuery(
-          {
-            headers: { 'X-Environment-Key': query.environmentKey },
-            url: `${query.sdkUrl}flags/`,
-          },
+          getFromSdk(`${query.sdkUrl}flags/`, query.environmentKey),
           api,
           {},
         )
@@ -26,11 +29,9 @@ export const sdkService = service.injectEndpoints({
     getSdkIdentity: builder.query<Res['sdkIdentity'], Req['getSdkIdentity']>({
       queryFn: async (query, api) => {
         const res = await sdkQuery(
-          {
-            headers: { 'X-Environment-Key': query.environmentKey },
-            params: { identifier: query.identifier },
-            url: `${query.sdkUrl}identities/`,
-          },
+          getFromSdk(`${query.sdkUrl}identities/`, query.environmentKey, {
+            identifier: query.identifier,
+          }),
           api,
           {},
         )

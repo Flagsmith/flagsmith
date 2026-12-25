@@ -3,19 +3,20 @@ import cn from 'classnames'
 import Constants from 'common/constants'
 import Utils from 'common/utils/utils'
 import API from 'project/api'
-import { SdkFlag, Res } from 'common/types/responses'
+import { skipToken } from '@reduxjs/toolkit/query'
 import { useGetProjectQuery } from 'common/services/useProject'
 import {
   useLazyGetSdkFlagsQuery,
   useLazyGetSdkIdentityQuery,
 } from 'common/services/useSdk'
-import { useRouteContext } from './providers/RouteContext'
-import Banner from './base/Banner'
-import Button from './base/forms/Button'
-import Row from './base/grid/Row'
-import { BodyText, HeadingText } from './base/typography'
-import Highlight from './Highlight'
-import Loader from './Loader'
+import { useRouteContext } from 'components/providers/RouteContext'
+import Banner from 'components/base/Banner'
+import Button from 'components/base/forms/Button'
+import Row from 'components/base/grid/Row'
+import { BodyText, HeadingText } from 'components/base/typography'
+import Highlight from 'components/Highlight'
+import Loader from 'components/Loader'
+import { flagsByName, identityResult } from './tryItResult'
 
 // Running a test is a real SDK evaluation, which marks the environment as
 // integrated (environment.first_evaluated), so hide it until the project looks
@@ -30,21 +31,6 @@ type TryItProps = {
   userId?: string
 }
 
-const byName = (flags: SdkFlag[]) =>
-  Object.fromEntries(
-    flags.map(({ enabled, feature, feature_state_value }) => [
-      feature.name,
-      { enabled, value: feature_state_value },
-    ]),
-  )
-
-const identityResult = ({ flags, traits }: Res['sdkIdentity']) => ({
-  features: byName(flags),
-  traits: Object.fromEntries(
-    traits.map(({ trait_key, trait_value }) => [trait_key, trait_value]),
-  ),
-})
-
 const TryIt: FC<TryItProps> = ({
   environmentId,
   title,
@@ -52,9 +38,8 @@ const TryIt: FC<TryItProps> = ({
   userId,
 }) => {
   const { projectId } = useRouteContext()
-  const { data: project } = useGetProjectQuery(
-    { id: projectId ?? 0 },
-    { skip: !projectId },
+  const { data: project, isError: projectError } = useGetProjectQuery(
+    projectId ? { id: projectId } : skipToken,
   )
   const [getFlags, flags] = useLazyGetSdkFlagsQuery()
   const [getIdentity, identity] = useLazyGetSdkIdentityQuery()
@@ -67,7 +52,7 @@ const TryIt: FC<TryItProps> = ({
 
   const output = userId
     ? identity.data && identityResult(identity.data)
-    : flags.data && byName(flags.data)
+    : flags.data && flagsByName(flags.data)
   const json = output && JSON.stringify(output, null, 2)
 
   const run = () => {
@@ -105,6 +90,11 @@ const TryIt: FC<TryItProps> = ({
           {json ? 'Test again' : 'Run test'}
         </Button>
       </Row>
+      {(projectError || !projectId) && (
+        <Banner className='mt-3' type='error'>
+          Couldn't load the project, so the test can't run.
+        </Banner>
+      )}
       {result.isError && !result.isFetching && (
         <Banner className='mt-3' type='error'>
           Couldn't run the test. Try again.
