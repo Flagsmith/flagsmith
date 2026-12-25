@@ -1,0 +1,20 @@
+.connect-with-ai {
+  &__prompt-text {
+    color: var(--color-text-default);
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+    background: transparent;
+    white-space: pre-wrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__steps {
+    padding-left: 18px;
+
+    li {
+      margin-bottom: 4px;
+    }
+  }
+}

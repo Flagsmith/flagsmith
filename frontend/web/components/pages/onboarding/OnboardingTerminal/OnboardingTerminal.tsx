@@ -5,6 +5,8 @@ import './OnboardingTerminal.scss'
 export type OnboardingTerminalProps = {
   featureName: string
   installCopied: boolean
+  // The chosen SDK calls the API directly, so there is nothing to install.
+  noInstall?: boolean
   snippetCopied: boolean
   // First evaluation received (#7767).
   connected: boolean
@@ -18,11 +20,14 @@ const OnboardingTerminal: FC<OnboardingTerminalProps> = ({
   connected,
   featureName,
   installCopied,
+  noInstall,
   sdkLabel,
   snippetCopied,
 }) => {
   const steps = [
-    { done: installCopied, label: 'Copy install command' },
+    ...(noInstall
+      ? []
+      : [{ done: installCopied, label: 'Copy install command' }]),
     { done: snippetCopied, label: 'Copy code snippet' },
     {
       done: connected,

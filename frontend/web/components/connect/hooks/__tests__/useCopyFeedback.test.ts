@@ -1,4 +1,4 @@
-import { useCopyFeedback } from 'components/pages/onboarding/hooks/useCopyFeedback'
+import { useCopyFeedback } from 'components/connect/hooks/useCopyFeedback'
 
 const setCopied = jest.fn()
 const copyToClipboard = jest.fn()

@@ -1,4 +1,5 @@
 import { ComponentType } from 'react'
+import { CodeIcon } from 'components/icons'
 import {
   DotnetLogo,
   FlutterLogo,
@@ -31,13 +32,18 @@ export type SdkLang = {
   logo: ComponentType
   // Popular SDKs show as quick-pick chips; the rest live behind "More".
   popular: boolean
+  docsUrl: string
+  // Calls the API directly: nothing to install and no SDK defaults.
+  directApi?: boolean
 }
 
-// Order matters: popular ones first (chips), then the long tail (More menu).
+// Order matters: popular ones first (chips), then the long tail.
 // React Native reuses the React logo; both Next.js routers share the Next mark.
 export const SDK_LANGS: SdkLang[] = [
   {
     codeHelpKey: 'React',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/react',
     label: 'React',
     language: 'javascript',
     logo: ReactLogo,
@@ -45,27 +51,35 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'JavaScript',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/javascript',
     label: 'JavaScript',
     language: 'javascript',
     logo: JavascriptLogo,
     popular: true,
   },
   {
-    codeHelpKey: 'Python',
-    label: 'Python',
-    language: 'python',
-    logo: PythonLogo,
-    popular: true,
-  },
-  {
     codeHelpKey: 'Node JS',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=nodejs',
     label: 'Node.js',
     language: 'javascript',
     logo: NodejsLogo,
     popular: true,
   },
   {
+    codeHelpKey: 'Python',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=python',
+    label: 'Python',
+    language: 'python',
+    logo: PythonLogo,
+    popular: true,
+  },
+  {
     codeHelpKey: 'Go',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=go',
     label: 'Go',
     language: 'go',
     logo: GoLogo,
@@ -73,6 +87,8 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'Ruby',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=ruby',
     label: 'Ruby',
     language: 'ruby',
     logo: RubyLogo,
@@ -80,6 +96,8 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: '.NET',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=dotnet',
     label: '.NET',
     language: 'csharp',
     logo: DotnetLogo,
@@ -87,6 +105,8 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'Flutter',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/flutter',
     label: 'Flutter',
     language: 'dart',
     logo: FlutterLogo,
@@ -94,6 +114,8 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'Next.js',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/nextjs-and-ssr',
     initKey: 'Next.js (app router)',
     label: 'Next.js (app router)',
     language: 'javascript',
@@ -102,6 +124,8 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'Next.js',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/nextjs-and-ssr',
     initKey: 'Next.js (pages router)',
     label: 'Next.js (pages router)',
     language: 'javascript',
@@ -110,6 +134,8 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'Java',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=java',
     label: 'Java',
     language: 'java',
     logo: JavaLogo,
@@ -117,6 +143,8 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'PHP',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=php',
     label: 'PHP',
     language: 'php',
     logo: PhpLogo,
@@ -124,6 +152,8 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'React Native',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/react',
     label: 'React Native',
     language: 'javascript',
     logo: ReactLogo,
@@ -131,6 +161,8 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'Rust',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=rust',
     label: 'Rust',
     language: 'rust',
     logo: RustLogo,
@@ -138,9 +170,35 @@ export const SDK_LANGS: SdkLang[] = [
   },
   {
     codeHelpKey: 'iOS',
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/ios',
     label: 'iOS',
     language: 'swift',
     logo: IosLogo,
     popular: false,
   },
+  {
+    codeHelpKey: 'curl',
+    directApi: true,
+    docsUrl:
+      'https://docs.flagsmith.com/integrating-with-flagsmith/flagsmith-api-overview',
+    label: 'curl',
+    language: 'bash',
+    logo: CodeIcon,
+    popular: false,
+  },
 ]
+
+export const splitSdkLangs = (
+  langs: SdkLang[],
+): { popular: SdkLang[]; rest: SdkLang[] } => ({
+  popular: langs.filter((lang) => lang.popular),
+  rest: langs.filter((lang) => !lang.popular),
+})
+
+// A selection in the long tail is hidden while More is collapsed, so More
+// stands in for it.
+export const isHiddenUnderMore = (
+  selected: SdkLang,
+  moreOpen: boolean,
+): boolean => !moreOpen && !selected.popular

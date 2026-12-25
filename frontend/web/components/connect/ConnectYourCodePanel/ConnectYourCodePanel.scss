@@ -1,0 +1,21 @@
+.connect-your-code {
+  &__pm {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border-default);
+  }
+
+  &__pm-opt {
+    background: transparent;
+    border: 0;
+    padding: 3px 12px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+
+    &--active {
+      background-color: var(--color-icon-action);
+      // The page surface reads on the action colour in both themes.
+      color: var(--color-surface-default);
+    }
+  }
+}

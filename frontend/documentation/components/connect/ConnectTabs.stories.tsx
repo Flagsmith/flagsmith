@@ -1,31 +1,29 @@
 import React, { useState } from 'react'
 import type { Meta, StoryObj } from 'storybook'
 
-import OnboardingTabs, {
-  OnboardingTab,
-} from 'components/pages/onboarding/OnboardingTabs'
+import ConnectTabs, { ConnectTabItem } from 'components/connect/ConnectTabs'
 
-const meta: Meta<typeof OnboardingTabs> = {
-  component: OnboardingTabs,
+const meta: Meta<typeof ConnectTabs> = {
+  component: ConnectTabs,
   parameters: {
     docs: {
       description: {
         component:
-          "One-off onboarding tablist following the WAI-ARIA tabs pattern: roving tabindex, Arrow/Home/End keys, aria-selected. A tab can be pushed to the trailing edge with `alignEnd` - the reason this isn't the shared navigation Tabs. Local to onboarding; pair with OnboardingTabPanel for the content side.",
+          "One-off connect tablist following the WAI-ARIA tabs pattern: roving tabindex, Arrow/Home/End keys, aria-selected. A tab can be pushed to the trailing edge with `alignEnd`, the reason this isn't the shared navigation Tabs. Pair with ConnectTabPanel for the content side.",
       },
     },
     layout: 'padded',
   },
-  title: 'Pages/Onboarding/OnboardingTabs',
+  title: 'Components/Connect/ConnectTabs',
 }
 export default meta
 
-type Story = StoryObj<typeof OnboardingTabs>
+type Story = StoryObj<typeof ConnectTabs>
 
-const Controlled = ({ tabs }: { tabs: OnboardingTab[] }) => {
+const Controlled = ({ tabs }: { tabs: ConnectTabItem[] }) => {
   const [active, setActive] = useState(tabs[0].id)
   return (
-    <OnboardingTabs
+    <ConnectTabs
       aria-label='Connect your app'
       tabs={tabs}
       activeId={active}

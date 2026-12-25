@@ -1,7 +1,8 @@
 import React, { KeyboardEvent, ReactNode, Ref } from 'react'
 import classNames from 'classnames'
+import { BodyText } from 'components/base/typography'
 
-export type OnboardingTabButtonProps = {
+export type ConnectTabButtonProps = {
   id: string
   label: ReactNode
   selected: boolean
@@ -12,10 +13,10 @@ export type OnboardingTabButtonProps = {
   ref?: Ref<HTMLButtonElement>
 }
 
-// A single tab within OnboardingTabs. Roving tabindex and keyboard navigation
+// A single tab within ConnectTabs. Roving tabindex and keyboard navigation
 // are owned by the parent tablist (which holds the ref and the key handler);
 // this just renders one role="tab" button wired to its panel by id.
-const OnboardingTabButton = ({
+const ConnectTabButton = ({
   alignEnd,
   id,
   label,
@@ -23,7 +24,7 @@ const OnboardingTabButton = ({
   onSelect,
   ref,
   selected,
-}: OnboardingTabButtonProps) => (
+}: ConnectTabButtonProps) => (
   <button
     ref={ref}
     type='button'
@@ -32,15 +33,17 @@ const OnboardingTabButton = ({
     aria-selected={selected}
     aria-controls={`${id}-panel`}
     tabIndex={selected ? 0 : -1}
-    className={classNames('onboarding-tabs__tab', {
+    className={classNames('connect-tabs__tab', {
+      'connect-tabs__tab--active': selected,
       'ms-auto': alignEnd,
-      'onboarding-tabs__tab--active': selected,
     })}
     onClick={onSelect}
     onKeyDown={onKeyDown}
   >
-    {label}
+    <BodyText inline size='lg' weight='semibold'>
+      {label}
+    </BodyText>
   </button>
 )
 
-export default OnboardingTabButton
+export default ConnectTabButton

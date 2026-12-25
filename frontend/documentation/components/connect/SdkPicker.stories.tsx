@@ -1,11 +1,8 @@
 import React, { useState } from 'react'
 import type { Meta, StoryObj } from 'storybook'
 
-import SdkPicker from 'components/pages/onboarding/OnboardingConnectPanel/SdkPicker'
-import {
-  SDK_LANGS,
-  SdkLang,
-} from 'components/pages/onboarding/OnboardingConnectPanel/sdkLangs'
+import SdkPicker from 'components/connect/SdkPicker'
+import { SDK_LANGS, SdkLang } from 'components/connect/sdkLangs'
 
 const meta: Meta<typeof SdkPicker> = {
   component: SdkPicker,
@@ -18,17 +15,22 @@ const meta: Meta<typeof SdkPicker> = {
     },
     layout: 'padded',
   },
-  title: 'Pages/Onboarding/SdkPicker',
+  title: 'Components/Connect/SdkPicker',
 }
 export default meta
 
 type Story = StoryObj<typeof SdkPicker>
 
-const Controlled = () => {
-  const [selected, setSelected] = useState<SdkLang>(SDK_LANGS[0])
+const Controlled = ({ initial = SDK_LANGS[0] }: { initial?: SdkLang }) => {
+  const [selected, setSelected] = useState<SdkLang>(initial)
   return <SdkPicker selected={selected} onSelect={setSelected} />
 }
 
 export const Default: Story = {
   render: () => <Controlled />,
+}
+
+// An SDK from the long tail, with More collapsed: More stands in for it.
+export const SelectedUnderMore: Story = {
+  render: () => <Controlled initial={SDK_LANGS[SDK_LANGS.length - 1]} />,
 }

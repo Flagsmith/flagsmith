@@ -2,8 +2,15 @@ import React, { FC, KeyboardEvent, useRef, useState } from 'react'
 import classNames from 'classnames'
 import Icon from 'components/icons/Icon'
 import Chip from 'components/base/Chip'
+import { BodyText } from 'components/base/typography'
 import { colorIconSecondary } from 'common/theme/tokens'
-import { SDK_LANGS, SdkLang } from './sdkLangs'
+import { getRovingIndex } from 'components/connect/rovingIndex'
+import {
+  isHiddenUnderMore,
+  SDK_LANGS,
+  SdkLang,
+  splitSdkLangs,
+} from 'components/connect/sdkLangs'
 import './SdkPicker.scss'
 
 export type SdkPickerProps = {
@@ -22,9 +29,9 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
   const [moreOpen, setMoreOpen] = useState(false)
   const refs = useRef<Record<string, HTMLSpanElement | null>>({})
 
-  const popularLangs = SDK_LANGS.filter((l) => l.popular)
-  const moreLangs = SDK_LANGS.filter((l) => !l.popular)
+  const { popular: popularLangs, rest: moreLangs } = splitSdkLangs(SDK_LANGS)
   const visibleLangs = moreOpen ? SDK_LANGS : popularLangs
+  const selectionHidden = isHiddenUnderMore(selected, moreOpen)
 
   // Exactly one chip is the tab stop: the selected one, or the first visible if
   // the selection is hidden in the collapsed tail.
@@ -34,26 +41,8 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
 
   const onKeyDown = (e: KeyboardEvent, lang: SdkLang) => {
     const index = visibleLangs.findIndex((l) => l.label === lang.label)
-    const last = visibleLangs.length - 1
-    let next: number
-    switch (e.key) {
-      case 'ArrowRight':
-      case 'ArrowDown':
-        next = index === last ? 0 : index + 1
-        break
-      case 'ArrowLeft':
-      case 'ArrowUp':
-        next = index === 0 ? last : index - 1
-        break
-      case 'Home':
-        next = 0
-        break
-      case 'End':
-        next = last
-        break
-      default:
-        return
-    }
+    const next = getRovingIndex(e.key, index, visibleLangs.length)
+    if (next === null) return
     e.preventDefault()
     const target = visibleLangs[next]
     onSelect(target)
@@ -69,7 +58,6 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
         ref={(el) => {
           refs.current[lang.label] = el
         }}
-        className='font-weight-medium'
         role='radio'
         aria-checked={isSelected}
         tabIndex={lang.label === tabStopLabel ? 0 : -1}
@@ -78,7 +66,9 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
         onKeyDown={(e) => onKeyDown(e, lang)}
       >
         <Logo />
-        {lang.label}
+        <BodyText inline size='sm' weight='medium'>
+          {lang.label}
+        </BodyText>
       </Chip>
     )
   }
@@ -92,11 +82,14 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
       <div className='d-flex flex-wrap align-items-center gap-2'>
         {popularLangs.map(renderOption)}
         <Chip
-          className='font-weight-medium'
+          variant={selectionHidden ? 'accent' : 'neutral'}
           onClick={() => setMoreOpen((open) => !open)}
           aria-expanded={moreOpen}
         >
-          {moreOpen ? 'Less' : 'More'}
+          <BodyText inline size='sm' weight='medium'>
+            {moreOpen ? 'Less' : 'More'}
+            {selectionHidden && `: ${selected.label}`}
+          </BodyText>
           <Icon
             name={moreOpen ? 'chevron-up' : 'chevron-down'}
             width={14}

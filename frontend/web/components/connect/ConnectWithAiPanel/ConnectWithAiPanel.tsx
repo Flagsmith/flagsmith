@@ -2,8 +2,10 @@ import React, { FC } from 'react'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import Constants from 'common/constants'
-import CodePlaceholder from './CodePlaceholder'
-import { useCopyFeedback } from 'components/pages/onboarding/hooks/useCopyFeedback'
+import { BodyText } from 'components/base/typography'
+import CodePlaceholder from 'components/connect/CodePlaceholder'
+import { useCopyFeedback } from 'components/connect/hooks/useCopyFeedback'
+import './ConnectWithAiPanel.scss'
 
 const PROMPT_PLACEHOLDER_WIDTHS = ['70%', '90%', '55%']
 
@@ -40,9 +42,9 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
 
   return (
     <>
-      <span className='text-default font-weight-semibold'>
+      <BodyText weight='semibold' className='text-default'>
         Paste this into your AI coding agent’s chat
-      </span>
+      </BodyText>
       <div className='bg-surface-muted p-3 d-flex align-items-start gap-3 rounded-md'>
         {loading ? (
           <CodePlaceholder
@@ -50,7 +52,7 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
             widths={PROMPT_PLACEHOLDER_WIDTHS}
           />
         ) : (
-          <code className='onboarding-connect__prompt-text flex-fill'>
+          <code className='connect-with-ai__prompt-text flex-fill'>
             {aiPrompt}
           </code>
         )}
@@ -74,10 +76,10 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
         </Button>
       </div>
       <div>
-        <span className='text-default font-weight-semibold'>
+        <BodyText weight='semibold' className='text-default'>
           What happens next
-        </span>
-        <ul className='onboarding-connect__steps text-muted mt-2 mb-0'>
+        </BodyText>
+        <ul className='connect-with-ai__steps text-muted mt-2 mb-0'>
           <li>Detects your stack: language, framework and package manager.</li>
           <li>Installs the Flagsmith SDK and wires it into your code.</li>
           <li>

@@ -1,0 +1,12 @@
+.step-heading__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-icon-action);
+  // The page surface reads on the action colour in both themes.
+  color: var(--color-surface-default);
+}
