@@ -368,7 +368,7 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
   // keyboard too
   const editButton = (
     <BareButton
-      aria-label={`Edit ${projectFlag.name}`}
+      aria-label={`${permission ? 'Edit' : 'View'} ${projectFlag.name}`}
       className='feature-row__edit'
       disabled={disableControls || isReadOnly}
       onClick={() => editFeature()}
@@ -384,7 +384,10 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
   )
   const nameAndTags = (
     <>
-      <FeatureName name={projectFlag.name} />
+      <FeatureName
+        copyButtonClassName='position-relative'
+        name={projectFlag.name}
+      />
       <span className='d-flex flex-wrap align-items-center position-relative'>
         <FeatureTags editFeature={editFeature} projectFlag={projectFlag} />
       </span>
@@ -444,10 +447,10 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
           <div className='flex-1 align-items-center flex-wrap'>
             {nameAndTags}
           </div>
-          <span className='position-relative'>{toggle}</span>
-          <span className='position-relative'>
+          <div className='position-relative'>{toggle}</div>
+          <div className='position-relative'>
             <FeatureAction {...featureActionProps} disableE2E={true} />
-          </span>
+          </div>
         </div>
       </div>
     </>
