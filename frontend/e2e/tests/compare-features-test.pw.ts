@@ -34,6 +34,13 @@ const valueCell = (page: Page, name: string) =>
     .locator('[data-test^="feature-value-"]')
     .locator('..')
 
+// The radio input is visually hidden, so pick it by its label like a user would
+const compareAgainst = async (page: Page, name: string) => {
+  const radio = page.getByRole('radio', { exact: true, name })
+  await page.locator('label', { has: radio }).click()
+  await expect(radio).toBeChecked()
+}
+
 const selectFeature = async (page: Page, featureName: string) => {
   await page.getByRole('button', { name: 'Feature Values' }).click()
   await page.getByRole('combobox', { name: 'Feature' }).click()
@@ -80,7 +87,7 @@ test.describe('Compare feature values', () => {
     await selectFeature(page, featureName)
 
     log('Compare against Development: Production matches it')
-    await page.getByRole('radio', { exact: true, name: 'Development' }).check()
+    await compareAgainst(page, 'Development')
     await expect(enabledCell(page, 'Production')).toHaveClass(/faded/)
     await expect(valueCell(page, 'Production')).toHaveClass(/faded/)
 
@@ -103,7 +110,7 @@ test.describe('Compare feature values', () => {
     ).toHaveText('On', { timeout: LONG_TIMEOUT })
 
     log('Compare against Production: Development differs in enabled only')
-    await page.getByRole('radio', { exact: true, name: 'Production' }).check()
+    await compareAgainst(page, 'Production')
     await expect(enabledCell(page, 'Development')).not.toHaveClass(/faded/)
     await expect(valueCell(page, 'Development')).toHaveClass(/faded/)
   })
