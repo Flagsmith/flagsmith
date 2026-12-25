@@ -106,7 +106,7 @@ But you can still achieve the same functionality using our POST /identities endp
 ### The API responses have been slimmed down
 
 Our core API responses are quite verbose, and the SDKs ignore a lot of the fields they receive. We've taken the
-opportunity to remove these additional, unused fields. This wont affect the SDKs but if you are using these values via
+opportunity to remove these additional, unused fields. This won't affect the SDKs but if you are using these values via
 the REST API, things have changed. The list of removed fields is as follows:
 
 ```txt
