@@ -1,5 +1,4 @@
 import React, { FC } from 'react'
-import ConfigProvider from 'common/providers/ConfigProvider'
 
 const Maintenance: FC = () => (
   <div className='fullscreen-container maintenance justify-content-center'>
@@ -19,4 +18,4 @@ const Maintenance: FC = () => (
   </div>
 )
 
-export default ConfigProvider(Maintenance)
+export default Maintenance

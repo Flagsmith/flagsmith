@@ -6,7 +6,6 @@ import CompareEnvironments from 'components/CompareEnvironments'
 import CompareFeatures from 'components/CompareFeatures'
 import CompareIdentities from 'components/CompareIdentities'
 import PageTitle from 'components/PageTitle'
-import ConfigProvider from 'common/providers/ConfigProvider'
 import { useRouteContext } from 'components/providers/RouteContext'
 
 const ComparePage: FC = () => {
@@ -46,4 +45,4 @@ const ComparePage: FC = () => {
   )
 }
 
-export default ConfigProvider(ComparePage)
+export default ComparePage
