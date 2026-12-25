@@ -72,13 +72,14 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   const directApi = !!sdkLang.directApi
   const serverSide = sdkLang.keyType === 'server'
   const serverKey = serverSide ? serverSideKey?.key : null
-  const serverKeyMissing = serverSide && (serverSideKey?.missing ?? true)
+  const keyStatus = serverSide ? serverSideKey?.status ?? 'missing' : 'idle'
+  const serverKeyMissing = keyStatus === 'missing' || keyStatus === 'error'
   const sdkSnippet = getSdkSnippet(
     sdkLang,
     getSnippetKey({ environmentKey, keyType: sdkLang.keyType, serverKey }),
     featureName,
   )
-  const wireLoading = loading || (serverSide && !!serverSideKey?.loading)
+  const wireLoading = loading || keyStatus === 'loading'
   const installCode =
     sdkSnippet.installYarn && installPm === 'yarn'
       ? sdkSnippet.installYarn

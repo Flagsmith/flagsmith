@@ -89,7 +89,7 @@ const OnboardingFlow: FC = () => {
   // status until Edge reports its first SDK evaluation.
   const connection = useOnboardingConnection(environmentKey)
   // A new environment has no server-side key: create one when a server SDK is picked.
-  const serverSideKey = useServerSideKey(environmentKey, { create: true })
+  const serverSideKey = useServerSideKey(environmentKey)
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)
   const [noInstall, setNoInstall] = useState(false)
