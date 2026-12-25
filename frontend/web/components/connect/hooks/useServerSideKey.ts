@@ -1,21 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useHasPermission } from 'common/providers/Permission'
 import { EnvironmentPermission } from 'common/types/permissions.types'
 import {
   useCreateServersideEnvironmentKeysMutation,
   useGetServersideEnvironmentKeysQuery,
 } from 'common/services/useServersideEnvironmentKey'
+import {
+  getServerKeyStatus,
+  ServerKeyStatus,
+  shouldAutoCreate,
+} from 'components/connect/serverKeyStatus'
 
 export type ServerSideKey = {
-  // Null until one is loaded, or when it can't be had.
   key: string | null
-  loading: boolean
-  // Loaded, and there is no key to show: none yet, no permission, or an error.
-  missing: boolean
+  status: ServerKeyStatus
   // Only environment admins can list or create server-side keys.
   canCreate: boolean
   create: () => void
   creating: boolean
+  retry: () => void
   // Call when a server-side SDK is picked; nothing is fetched before that.
   request: () => void
 }
@@ -23,11 +26,8 @@ export type ServerSideKey = {
 const KEY_NAME = 'Server-side key'
 
 // A server-side SDK needs a server-side key, not the client environment key.
-// With `create`, a new environment gets one the first time it's needed.
-export const useServerSideKey = (
-  environmentKey: string,
-  { create }: { create: boolean },
-): ServerSideKey => {
+// A new environment gets one the first time it's needed.
+export const useServerSideKey = (environmentKey: string): ServerSideKey => {
   const [wanted, setWanted] = useState(false)
   const admin = useHasPermission({
     id: environmentKey,
@@ -40,30 +40,38 @@ export const useServerSideKey = (
     { skip: !wanted || !environmentKey || !canCreate },
   )
   const [createKey, created] = useCreateServersideEnvironmentKeysMutation()
-  const none = keys.isSuccess && !keys.data?.length
-  const shouldCreate =
-    create && none && created.isUninitialized && !!environmentKey
+  const autoCreate = shouldAutoCreate({
+    createTried: !created.isUninitialized,
+    listEmpty: keys.isSuccess && !keys.data?.length,
+  })
 
-  const createNow = () =>
+  const create = useCallback(() => {
     createKey({ data: { name: KEY_NAME }, environmentId: environmentKey })
+  }, [createKey, environmentKey])
 
   useEffect(() => {
-    if (!shouldCreate) return
-    createKey({ data: { name: KEY_NAME }, environmentId: environmentKey })
-  }, [shouldCreate, createKey, environmentKey])
+    if (autoCreate) create()
+  }, [autoCreate, create])
 
-  const loading =
-    wanted &&
-    (admin.isLoading || keys.isFetching || created.isLoading || shouldCreate)
   const key = keys.data?.[0]?.key ?? null
+  const status = getServerKeyStatus({
+    autoCreating: autoCreate,
+    checkingPermission: admin.isLoading,
+    createFailed: created.isError,
+    creating: created.isLoading,
+    key,
+    listFailed: keys.isError,
+    listing: keys.isFetching,
+    wanted,
+  })
 
   return {
     canCreate,
-    create: createNow,
+    create,
     creating: created.isLoading,
     key,
-    loading,
-    missing: wanted && !loading && !key,
     request: () => setWanted(true),
+    retry: keys.isError ? keys.refetch : create,
+    status,
   }
 }
