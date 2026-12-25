@@ -7,8 +7,10 @@ import ProjectStore from 'common/stores/project-store'
 import Constants from 'common/constants'
 import { useProtectedTags } from 'common/utils/useProtectedTags'
 import Icon from 'components/icons/Icon'
-import FeatureValue from './FeatureValue'
-import FeatureAction, { FeatureActionProps } from './FeatureAction'
+import FeatureValue from 'components/feature-summary/FeatureValue'
+import FeatureAction, {
+  FeatureActionProps,
+} from 'components/feature-summary/FeatureAction'
 import classNames from 'classnames'
 import {
   Environment,
@@ -26,12 +28,14 @@ import { useHistory } from 'react-router-dom'
 import { useGetHealthEventsQuery } from 'common/services/useHealthEvents'
 import { useGetProjectQuery } from 'common/services/useProject'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
-import FeatureName from './FeatureName'
-import FeatureModalTitle from './FeatureModalTitle'
-import FeatureDescription from './FeatureDescription'
-import FeatureTags from './FeatureTags'
+import FeatureName from 'components/feature-summary/FeatureName'
+import FeatureModalTitle from 'components/feature-summary/FeatureModalTitle'
+import FeatureDescription from 'components/feature-summary/FeatureDescription'
+import FeatureTags from 'components/feature-summary/FeatureTags'
 import { useFeatureRowState } from 'components/pages/features/hooks/useFeatureRowState'
 import Row from 'components/base/grid/Row'
+import BareButton from 'components/base/forms/BareButton'
+import './FeatureRow.scss'
 
 interface FeatureRowProps {
   // Only the page that owns `?feature=` sets this: Compare renders one row per
@@ -360,29 +364,48 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
     readOnly: isReadOnly,
     tags: projectFlag.tags,
   }
+  // Stretched over the row, under its controls, so the row opens from the
+  // keyboard too
+  const editButton = (
+    <BareButton
+      aria-label={`Edit ${projectFlag.name}`}
+      className='feature-row__edit'
+      disabled={isReadOnly}
+      onClick={() => editFeature()}
+    />
+  )
+  const toggle = (
+    <Switch
+      disabled={!permission || isReadOnly || isLoading}
+      data-test={`feature-switch-${index}${displayEnabled ? '-on' : '-off'}`}
+      checked={displayEnabled}
+      onChange={onChange}
+    />
+  )
+  const nameAndTags = (
+    <>
+      <FeatureName name={projectFlag.name} />
+      <span className='feature-row__tags d-flex align-items-center'>
+        <FeatureTags editFeature={editFeature} projectFlag={projectFlag} />
+      </span>
+    </>
+  )
+
   return (
     <>
       <div
         className={classNames(
-          `d-none d-lg-flex align-items-lg-center flex-lg-row list-item py-0 list-item-xs fs-small' ${
-            isReadOnly ? '' : 'clickable'
-          }`,
+          'feature-row d-none d-lg-flex align-items-lg-center flex-lg-row list-item py-0 list-item-xs fs-small',
           className,
           { 'list-item--toggling': isLoading },
         )}
         key={id}
         data-test={`feature-item-${index}`}
-        onClick={() => !isReadOnly && editFeature()}
       >
+        {editButton}
         <div className='table-column ps-2 px-0 align-items-center flex-1'>
           <div className='mx-0 flex-1 flex-column'>
-            <div className='d-flex align-items-center'>
-              <FeatureName name={projectFlag.name} />
-              <FeatureTags
-                editFeature={editFeature}
-                projectFlag={projectFlag}
-              />
-            </div>
+            <div className='d-flex align-items-center'>{nameAndTags}</div>
             {!isCompact && <FeatureDescription description={description} />}
           </div>
           <div className='d-none d-lg-flex align-items-center'>
@@ -391,33 +414,16 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
               style={{ width: width[0] }}
             >
               <FeatureValue
-                onClick={() => !isReadOnly && editFeature()}
                 value={environmentFlags?.[id]?.feature_state_value ?? null}
                 data-test={`feature-value-${index}`}
               />
             </div>
-            <div
-              className='table-column'
-              style={{ width: width[1] }}
-              onClick={(e) => {
-                e.stopPropagation()
-              }}
-            >
-              <Switch
-                disabled={!permission || isReadOnly || isLoading}
-                data-test={`feature-switch-${index}${
-                  displayEnabled ? '-on' : '-off'
-                }`}
-                checked={displayEnabled}
-                onChange={onChange}
-              />
+            <div className='table-column' style={{ width: width[1] }}>
+              {toggle}
             </div>
             <div
               className='table-column px-1 px-lg-2'
               style={{ width: isCompact ? width[2] : width[3] }}
-              onClick={(e) => {
-                e.stopPropagation()
-              }}
             >
               <FeatureAction {...featureActionProps} />
             </div>
@@ -425,31 +431,17 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
         </div>
       </div>
       <div
-        onClick={() => !isReadOnly && editFeature()}
         className={classNames(
-          'd-flex cursor-pointer flex-column justify-content-center px-2 list-item py-1 d-lg-none',
+          'feature-row d-flex flex-column justify-content-center px-2 list-item py-1 d-lg-none',
           { 'list-item--toggling': isLoading },
         )}
       >
+        {editButton}
         <div className='d-flex gap-2 align-items-center'>
           <div className='flex-1 align-items-center flex-wrap'>
-            <FeatureName name={projectFlag.name} />
-            <FeatureTags editFeature={editFeature} projectFlag={projectFlag} />
+            {nameAndTags}
           </div>
-          <div
-            onClick={(e) => {
-              e.stopPropagation()
-            }}
-          >
-            <Switch
-              disabled={!permission || isReadOnly || isLoading}
-              data-test={`feature-switch-${index}${
-                displayEnabled ? '-on' : '-off'
-              }`}
-              checked={displayEnabled}
-              onChange={onChange}
-            />
-          </div>
+          {toggle}
           <FeatureAction {...featureActionProps} disableE2E={true} />
         </div>
       </div>

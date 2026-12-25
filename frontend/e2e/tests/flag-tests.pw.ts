@@ -197,6 +197,14 @@ test.describe('Flag Tests', () => {
     await waitForToast()
     await closeModal()
 
+    log('Open the feature from the keyboard')
+    await page
+      .getByRole('button', { exact: true, name: 'Edit test_flag_with_tags' })
+      .focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#create-feature-modal')).toBeVisible({ timeout: LONG_TIMEOUT })
+    await closeModal()
+
     log('Archive Feature')
     await gotoFeature('test_flag_with_tags')
     await waitForToastsToClear()

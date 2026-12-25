@@ -1,0 +1,16 @@
+// The edit button covers the row; controls come later in the markup, so
+// position: relative paints them above it without a stacking context that
+// would trap the actions menu
+.feature-row {
+  position: relative;
+
+  &__edit {
+    position: absolute;
+    inset: 0;
+  }
+
+  &__tags,
+  button:not(.feature-row__edit) {
+    position: relative;
+  }
+}
