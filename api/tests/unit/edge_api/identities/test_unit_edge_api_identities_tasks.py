@@ -306,6 +306,7 @@ def test_call_environment_webhook_for_feature_state_change__no_enabled_webhooks_
 
 def test_sync_identity_document_features__deleted_feature_exists__removes_deleted_feature(  # type: ignore[no-untyped-def]  # noqa: E501
     edge_identity_dynamo_wrapper_mock,
+    dynamodb_wrapper_v2,
     identity_document_without_fs,
     environment,
     feature,

@@ -115,7 +115,7 @@ def sync_identity_document_features(identity_uuid: str):  # type: ignore[no-unty
         ).values_list("feature_id", flat=True)
     )
 
-    identity.synchronise_features(valid_feature_ids)
+    identity.engine_identity_model.prune_features(list(valid_feature_ids))
     identity.save()
 
 
@@ -206,6 +206,7 @@ def delete_environments_v2_identity_overrides_by_feature(feature_id: int) -> Non
                     for identity_override in identity_override_group
                 },
                 projection_expression="composite_key,identity_features",
+                consistent_read=True,
             )
             for identity_document in identity_documents:
                 dynamodb_identity_wrapper.delete_feature_overrides(

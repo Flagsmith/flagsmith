@@ -244,16 +244,17 @@ class DynamoIdentityWrapper(BaseDynamoWrapper):
     def delete_feature_overrides(
         self, identity_document: dict[str, typing.Any], feature_id: int
     ) -> None:
-        identity_features = identity_document.get("identity_features") or []
-        remaining = [
-            fs for fs in identity_features if fs["feature"]["id"] != feature_id
-        ]
-        if len(remaining) < len(identity_features):
-            self.table.update_item(  # type: ignore[union-attr]
-                Key={"composite_key": identity_document["composite_key"]},
-                UpdateExpression="SET identity_features = :identity_features",
-                ExpressionAttributeValues={":identity_features": remaining},
-            )
+        for index, feature_state in enumerate(
+            identity_document.get("identity_features") or []
+        ):
+            if feature_state["feature"]["id"] == feature_id:
+                path = f"identity_features[{index}]"
+                self.table.update_item(  # type: ignore[union-attr]
+                    Key={"composite_key": identity_document["composite_key"]},
+                    UpdateExpression=f"REMOVE {path}",
+                    ConditionExpression=Attr(f"{path}.feature.id").eq(feature_id),
+                )
+                return
 
     def delete_item(self, composite_key: str):  # type: ignore[no-untyped-def]
         self.table.delete_item(Key={"composite_key": composite_key})  # type: ignore[union-attr]
