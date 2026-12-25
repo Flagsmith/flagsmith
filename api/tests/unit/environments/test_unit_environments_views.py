@@ -12,6 +12,7 @@ from flag_engine.segments.constants import EQUAL
 from pytest_django import DjangoAssertNumQueries
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -139,6 +140,8 @@ def test_clone_environment__user_with_create_permission__returns_200(
     environment: Environment,
     user_project_permission: UserProjectPermission,
     create_environment_permission: PermissionModel,
+    staff_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     env_name = "Cloned env"
@@ -151,6 +154,20 @@ def test_clone_environment__user_with_create_permission__returns_200(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "environment.created",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": response.json()["id"],
+            "is_clone": True,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{api_key}/clone/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 def test_list_identities__multiple_identities_exist__returns_all_identities(
@@ -650,7 +667,7 @@ def test_delete_api_key__existing_key__deletes_key(
     ],
 )
 def test_create_environment__valid_data__returns_201_with_defaults(  # type: ignore[no-untyped-def]
-    project, client, admin_user, is_admin_master_api_key_client
+    project, client, admin_user, is_admin_master_api_key_client, log
 ) -> None:
     # Given
     url = reverse("api-v1:environments:environment-list")
@@ -676,6 +693,23 @@ def test_create_environment__valid_data__returns_201_with_defaults(  # type: ign
         assert UserEnvironmentPermission.objects.filter(
             user=admin_user, admin=True, environment__id=response.json()["id"]
         ).exists()
+    # and the creation is logged
+    user_context = (
+        {} if is_admin_master_api_key_client else {"user__id": str(admin_user.uuid)}
+    )
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "environment.created",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "environment__id": response.json()["id"],
+            "is_clone": False,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/",
+            **user_context,
+        }
+    ]
 
 
 def test_create_environment__duplicate_name__returns_400(

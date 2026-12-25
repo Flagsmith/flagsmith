@@ -26,6 +26,7 @@ from pytest_django import DjangoAssertNumQueries
 from pytest_django.fixtures import SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -5727,6 +5728,8 @@ def test_create_feature__type_provided__validates_and_sets_type(
     project: Project,
     feature_type: str,
     expected_status: int,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     url = reverse("api-v1:projects:project-features-list", args=[project.id])
@@ -5741,6 +5744,19 @@ def test_create_feature__type_provided__validates_and_sets_type(
     assert response.status_code == expected_status
     if expected_status == status.HTTP_201_CREATED:
         assert response.json()["type"] == feature_type
+        assert log.events == [
+            {
+                "level": "info",
+                "event": "feature.created",
+                "organisation__id": project.organisation_id,
+                "project__id": project.id,
+                "feature__id": response.json()["id"],
+                "feature__type": feature_type,
+                "http__request__method": "POST",
+                "http__route": "/api/v1/projects/{project_pk}/features/",
+                **admin_client_new_user_context,
+            }
+        ]
 
 
 def test_create_feature__multivariate_options_provided__sets_type_to_multivariate(

@@ -390,6 +390,17 @@ Attributes:
  - `environment_api_key`
  - `environment_id`
 
+### `environments.environment.created`
+
+Logged at `info` from:
+ - `api/environments/views.py:170`
+
+Attributes:
+ - `environment.id`
+ - `is_clone`
+ - `organisation.id`
+ - `project.id`
+
 ### `experimentation.encrypted_field.decrypt_failed`
 
 Logged at `warning` from:
@@ -593,6 +604,17 @@ Attributes:
  - `feature.name`
  - `organisation.id`
  - `prerequisite_feature.name`
+ - `project.id`
+
+### `features.feature.created`
+
+Logged at `info` from:
+ - `api/features/views.py:371`
+
+Attributes:
+ - `feature.id`
+ - `feature.type`
+ - `organisation.id`
  - `project.id`
 
 ### `features.flag.staged`
@@ -969,6 +991,15 @@ Logged at `warning` from:
 
 Attributes:
 
+### `projects.project.created`
+
+Logged at `info` from:
+ - `api/projects/views.py:116`
+
+Attributes:
+ - `organisation.id`
+ - `project.id`
+
 ### `segment_membership.compute.segment.skipped`
 
 Logged at `error` from:
@@ -1052,12 +1083,23 @@ Attributes:
 ### `segments.delete_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:296`
+ - `api/segments/views.py:307`
 
 Attributes:
  - `organisation.id`
  - `project.id`
  - `reason`
+ - `segment.id`
+
+### `segments.segment.created`
+
+Logged at `info` from:
+ - `api/segments/views.py:100`
+
+Attributes:
+ - `is_feature_specific`
+ - `organisation.id`
+ - `project.id`
  - `segment.id`
 
 ### `segments.serializers.segment_revision_created`
@@ -1072,7 +1114,7 @@ Attributes:
 ### `segments.update_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:268`
+ - `api/segments/views.py:279`
 
 Attributes:
  - `organisation.id`

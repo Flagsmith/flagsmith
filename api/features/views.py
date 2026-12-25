@@ -3,6 +3,7 @@ import typing
 from datetime import timedelta
 from functools import reduce
 
+import structlog
 from common.core.utils import is_database_replica_setup, using_database_replica
 from common.environments.permissions import VIEW_ENVIRONMENT
 from common.projects.permissions import VIEW_PROJECT
@@ -144,6 +145,7 @@ from .versioning.versioning_service import (
 )
 
 logger = logging.getLogger(__name__)
+features_logger = structlog.get_logger("features")
 
 flags_cache = caches[settings.FLAGS_CACHE_LOCATION]
 
@@ -362,9 +364,16 @@ class FeatureViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
         return self._page  # type: ignore[return-value]
 
     def perform_create(self, serializer):  # type: ignore[no-untyped-def]
-        serializer.save(
+        feature = serializer.save(
             project_id=int(self.kwargs.get("project_pk")),  # type: ignore[arg-type]
             user=self.request.user,
+        )
+        features_logger.info(
+            "feature.created",
+            organisation__id=feature.project.organisation_id,
+            project__id=feature.project_id,
+            feature__id=feature.id,
+            feature__type=feature.type,
         )
 
     def perform_update(self, serializer):  # type: ignore[no-untyped-def]
