@@ -569,6 +569,31 @@ def test_add_users_to_group__duplicate_user_ids__added_once(
     assert list(group.users.all()) == [staff_user]
 
 
+def test_add_users_to_group__string_numeric_user_ids__added(
+    staff_user: FFAdminUser,
+    organisation: Organisation,
+    admin_client_new: APIClient,
+) -> None:
+    # Given
+    group = UserPermissionGroup.objects.create(
+        name="Test Group", organisation=organisation
+    )
+    url = reverse(
+        "api-v1:organisations:organisation-groups-add-users",
+        args=[organisation.id, group.id],
+    )
+    data = {"user_ids": [str(staff_user.id)]}
+
+    # When
+    response = admin_client_new.post(
+        url, data=json.dumps(data), content_type="application/json"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert list(group.users.all()) == [staff_user]
+
+
 def test_add_users_to_group__user_from_another_org__returns_400(  # type: ignore[no-untyped-def]
     admin_client_new: APIClient,
     organisation: Organisation,
@@ -593,7 +618,10 @@ def test_add_users_to_group__user_from_another_org__returns_400(  # type: ignore
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert str(another_user.id) in response.json()["detail"]
+    assert (
+        response.json()["detail"]
+        == f"Users {another_user.id} do not exist in this organisation"
+    )
 
 
 def test_add_users_to_group__mixed_valid_and_foreign_users__returns_400(
@@ -621,7 +649,10 @@ def test_add_users_to_group__mixed_valid_and_foreign_users__returns_400(
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert str(another_user.id) in response.json()["detail"]
+    assert (
+        response.json()["detail"]
+        == f"Users {another_user.id} do not exist in this organisation"
+    )
     assert staff_user not in group.users.all()
 
 
@@ -655,8 +686,11 @@ def test_add_users_to_group__multiple_missing_users__lists_all_missing_ids(
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    detail = response.json()["detail"]
-    assert all(str(missing_id) in detail for missing_id in missing_ids)
+    expected_missing = ", ".join(str(i) for i in sorted(missing_ids))
+    assert (
+        response.json()["detail"]
+        == f"Users {expected_missing} do not exist in this organisation"
+    )
     assert not group.users.exists()
 
 
