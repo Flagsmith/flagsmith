@@ -32,12 +32,7 @@ const ServerKeyBanner: FC<ServerKeyBannerProps> = ({ serverSideKey }) => {
       className='mb-2'
       action={
         serverSideKey.canCreate && (
-          <Button
-            size='small'
-            theme='outline'
-            isLoading={serverSideKey.creating}
-            onClick={serverSideKey.create}
-          >
+          <Button size='small' theme='outline' onClick={serverSideKey.create}>
             Create key
           </Button>
         )

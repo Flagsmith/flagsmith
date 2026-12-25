@@ -11,6 +11,7 @@ const base = {
   key: null,
   listFailed: false,
   listing: false,
+  permissionFailed: false,
   wanted: true,
 }
 

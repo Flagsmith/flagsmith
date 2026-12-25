@@ -4,6 +4,7 @@ type ServerKeyInputs = {
   // A server-side SDK was picked.
   wanted: boolean
   checkingPermission: boolean
+  permissionFailed: boolean
   listing: boolean
   listFailed: boolean
   key: string | null
@@ -30,11 +31,14 @@ export const getServerKeyStatus = ({
   key,
   listFailed,
   listing,
+  permissionFailed,
   wanted,
 }: ServerKeyInputs): ServerKeyStatus => {
   if (!wanted) return 'idle'
   if (checkingPermission || listing || creating || autoCreating)
     return 'loading'
-  if (listFailed || createFailed) return 'error'
+  // A failed permission check is not "no permission": an admin would be told
+  // to ask an admin.
+  if (permissionFailed || listFailed || createFailed) return 'error'
   return key ? 'ready' : 'missing'
 }
