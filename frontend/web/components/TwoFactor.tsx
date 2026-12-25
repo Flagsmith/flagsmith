@@ -43,25 +43,23 @@ const TwoFactor: FC<TwoFactorProps> = ({ isLoginPage = false }) => {
             enableTwoFactor,
           }: AccountActions,
         ) => (
-          <div>
-            <TwoFactorSetup
-              pin={pin}
-              error={error}
-              onEnable={enableTwoFactor}
-              onDisable={disableTwoFactor}
-              backupCodes={user.backupCodes}
-              hasConfirmed={!!user.twoFactorConfirmed}
-              hasEnabled={!!user.twoFactorEnabled}
-              activationQR={user.twoFactor?.qr_link}
-              activationCode={user.twoFactor?.secret}
-              isLoading={isSaving}
-              onChange={(e) => setPin(Utils.safeParseEventValue(e))}
-              onRegister={() => {
-                setError(false)
-                confirmTwoFactor(pin, () => setError(true), isLoginPage)
-              }}
-            />
-          </div>
+          <TwoFactorSetup
+            pin={pin}
+            error={error}
+            onEnable={enableTwoFactor}
+            onDisable={disableTwoFactor}
+            backupCodes={user.backupCodes}
+            hasConfirmed={!!user.twoFactorConfirmed}
+            hasEnabled={!!user.twoFactorEnabled}
+            activationQR={user.twoFactor?.qr_link}
+            activationCode={user.twoFactor?.secret}
+            isLoading={isSaving}
+            onChange={(e) => setPin(Utils.safeParseEventValue(e))}
+            onRegister={() => {
+              setError(false)
+              confirmTwoFactor(pin, () => setError(true), isLoginPage)
+            }}
+          />
         )}
       </AccountProvider>
     </div>
