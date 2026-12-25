@@ -25,38 +25,38 @@ const ConfirmRemoveProject: FC<ConfirmRemoveProjectType> = ({
   }
   return (
     <form onSubmit={submit}>
-          <div className='modal-body'>
-            <p>
-              This will remove <strong>{project.name}</strong> and{' '}
-              <strong>all environments</strong>. You should ensure that you do
-              not contain any references to this project in your applications
-              before proceeding. This action cannot be undone.
-            </p>
-            <InputGroup
-              className='mb-0'
-              inputProps={{ className: 'full-width' }}
-              title='Please type the project name to confirm'
-              placeholder='Project name'
-              onChange={(e: InputEvent) =>
-                setChallenge(Utils.safeParseEventValue(e))
-              }
-            />
-          </div>
+      <div className='modal-body'>
+        <p>
+          This will remove <strong>{project.name}</strong> and{' '}
+          <strong>all environments</strong>. You should ensure that you do not
+          contain any references to this project in your applications before
+          proceeding. This action cannot be undone.
+        </p>
+        <InputGroup
+          className='mb-0'
+          inputProps={{ className: 'full-width' }}
+          title='Please type the project name to confirm'
+          placeholder='Project name'
+          onChange={(e: InputEvent) =>
+            setChallenge(Utils.safeParseEventValue(e))
+          }
+        />
+      </div>
 
-          <ModalHR />
-          <div className='modal-footer'>
-            <Button className='mr-2' onClick={closeModal} theme='secondary'>
-              Cancel
-            </Button>
-            <Button
-              theme='danger'
-              disabled={challenge != project.name}
-              type='submit'
-            >
-              Confirm
-            </Button>
-          </div>
-        </form>
+      <ModalHR />
+      <div className='modal-footer'>
+        <Button className='mr-2' onClick={closeModal} theme='secondary'>
+          Cancel
+        </Button>
+        <Button
+          theme='danger'
+          disabled={challenge != project.name}
+          type='submit'
+        >
+          Confirm
+        </Button>
+      </div>
+    </form>
   )
 }
 
