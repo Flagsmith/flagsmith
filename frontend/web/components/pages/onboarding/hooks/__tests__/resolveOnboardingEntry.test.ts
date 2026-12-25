@@ -45,7 +45,7 @@ describe('resolveOnboardingEntry', () => {
     mockFlagsmith.getExperimentFlag.mockReturnValue({
       enabled: true,
       value: null,
-      variant: 'single_page',
+      variant: 'new_flow',
     })
   })
 
@@ -55,7 +55,7 @@ describe('resolveOnboardingEntry', () => {
 
   it('keeps a stored variant without deciding again', async () => {
     // Given
-    storage.set('onboarding_variant', 'control')
+    storage.set('onboarding_flow_variant', 'control')
 
     // When
     const variant = await resolveOnboardingEntry()
@@ -74,9 +74,13 @@ describe('resolveOnboardingEntry', () => {
     const variant = await resolveOnboardingEntry()
 
     // Then
-    expect(variant).toBe('single_page')
-    expect(storage.get('onboarding_variant')).toBe('single_page')
+    expect(variant).toBe('new_flow')
+    expect(storage.get('onboarding_flow_variant')).toBe('new_flow')
     expect(storage.get('onboarding_targeting_key')).toBe('onboarding.42')
+    expect(mockApi.trackTraits).toHaveBeenCalledWith({
+      onboarding_experiment: 'onboarding_new_flow',
+      onboarding_variant: 'new_flow',
+    })
   })
 
   it('routes an invited user to control without a decision', async () => {

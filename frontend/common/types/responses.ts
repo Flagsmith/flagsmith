@@ -634,7 +634,7 @@ export type Subscription = {
   current_billing_period: CurrentBillingPeriod | null
 }
 
-export type OnboardingVariant = 'control' | 'single_page'
+export type OnboardingVariant = 'control' | 'new_flow'
 // What consenting to an OAuth scope grants, as the API describes it.
 export type OAuthScopeDescription = {
   label: string

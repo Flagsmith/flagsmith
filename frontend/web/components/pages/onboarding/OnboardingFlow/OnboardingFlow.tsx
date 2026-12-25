@@ -31,8 +31,8 @@ type OnboardingSnippet = 'install' | 'wire'
 type OnboardingEvent = { category: string; event: string }
 type TrackExtra = Record<string, string | number | boolean | null>
 
-// The single-page onboarding flow, rendered at /getting-started when
-// onboarding_quickstart_flow is on (see GettingStartedGate).
+// The onboarding flow, rendered at /getting-started for the new_flow arm of
+// onboarding_new_flow (see GettingStartedGate).
 const OnboardingFlow: FC = () => {
   const {
     caseSensitive,
