@@ -136,6 +136,16 @@ Logged at `warning` from:
 Attributes:
  - `details`
 
+### `audit.organisation_backfill.progressed`
+
+Logged at `info` from:
+ - `api/audit/tasks.py:262`
+
+Attributes:
+ - `audit_logs.count`
+ - `oldest_audit_log.created_date`
+ - `oldest_audit_log.id`
+
 ### `audit.search.timed_out`
 
 Logged at `warning` from:

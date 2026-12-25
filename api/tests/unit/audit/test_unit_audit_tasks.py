@@ -1,29 +1,44 @@
+from collections.abc import Callable
 from datetime import timedelta
+from unittest.mock import MagicMock
 
+import openfeature.api as openfeature_api
 import pytest
 from django.utils import timezone
+from flagsmith.models import Flag
 from freezegun import freeze_time
+from freezegun.api import FrozenDateTimeFactory
+from openfeature_flagsmith.provider import FlagsmithProvider
 from pytest import LogCaptureFixture
+from pytest_django import DjangoAssertNumQueries
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from task_processor.decorators import TaskHandler
 
 from audit.constants import (
     FEATURE_STATE_UPDATED_BY_CHANGE_REQUEST_MESSAGE,
     FEATURE_STATE_WENT_LIVE_MESSAGE,
 )
+from audit.dataclasses import OrganisationBackfillPacing
 from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
 from audit.tasks import (
+    backfill_audit_log_organisations,
     create_audit_log_from_historical_record,
     create_feature_state_updated_by_change_request_audit_log,
     create_feature_state_went_live_audit_log,
     create_segment_priorities_changed_audit_log,
+    get_organisation_backfill_pacing,
 )
 from environments.models import Environment
 from features.models import Feature, FeatureSegment, FeatureState
 from features.versioning.tasks import enable_v2_versioning
 from features.workflows.core.models import ChangeRequest
+from integrations.flagsmith.client import DEFAULT_OPENFEATURE_DOMAIN
+from organisations.models import Organisation, OrganisationWebhook
+from projects.models import Project
 from segments.models import Segment
+from tests.types import EnableFeaturesFixture
 from users.models import FFAdminUser
 
 
@@ -637,3 +652,254 @@ def test_create_feature_state_went_live_audit_log__feature_state_deleted_with_me
         ).count()
         == 0
     )
+
+
+@pytest.fixture()
+def sleep_mock(freezer: FrozenDateTimeFactory, mocker: MockerFixture) -> MagicMock:
+    mock: MagicMock = mocker.patch("audit.tasks.time.sleep", side_effect=freezer.tick)
+    return mock
+
+
+@pytest.fixture()
+def set_backfill_flag(mocker: MockerFixture) -> Callable[..., None]:
+    def _set_backfill_flag(
+        value: str | int | None = None, enabled: bool = True
+    ) -> None:
+        client = mocker.Mock()
+        client.get_environment_flags.return_value.get_flag.return_value = Flag(
+            enabled=enabled,
+            value=value,
+            feature_name="audit_log_organisation_backfill",
+            feature_id=1,
+        )
+        openfeature_api.set_provider(
+            FlagsmithProvider(client=client), domain=DEFAULT_OPENFEATURE_DOMAIN
+        )
+
+    return _set_backfill_flag
+
+
+@pytest.fixture()
+def unfilled_audit_logs(project: Project) -> list[AuditLog]:
+    audit_logs = [AuditLog.objects.create(project=project) for _ in range(5)]
+    AuditLog.objects.update(organisation=None)
+    return audit_logs
+
+
+def _get_organisation_ids(audit_logs: list[AuditLog]) -> list[int | None]:
+    organisation_ids = dict(AuditLog.objects.values_list("id", "organisation_id"))
+    return [organisation_ids[audit_log.id] for audit_log in audit_logs]
+
+
+def test_backfill_audit_log_organisations__flag_off__does_not_query(
+    django_assert_num_queries: DjangoAssertNumQueries,
+    log: StructuredLogCapture,
+    set_backfill_flag: Callable[..., None],
+    unfilled_audit_logs: list[AuditLog],
+) -> None:
+    # Given
+    set_backfill_flag(enabled=False)
+
+    # When
+    with django_assert_num_queries(0):
+        backfill_audit_log_organisations()
+
+    # Then
+    assert _get_organisation_ids(unfilled_audit_logs) == [None] * 5
+    assert log.events == []
+
+
+def test_backfill_audit_log_organisations__max_run_time_reached__next_run_resumes(
+    django_assert_num_queries: DjangoAssertNumQueries,
+    log: StructuredLogCapture,
+    organisation: Organisation,
+    set_backfill_flag: Callable[..., None],
+    sleep_mock: MagicMock,
+    unfilled_audit_logs: list[AuditLog],
+) -> None:
+    # Given
+    set_backfill_flag('{"batch_size": 2, "max_run_seconds": 2}')
+
+    # When
+    with django_assert_num_queries(4):  # A select and an update per batch
+        backfill_audit_log_organisations()
+
+    # Then
+    assert _get_organisation_ids(unfilled_audit_logs) == [None] + [organisation.id] * 4
+    sleep_mock.assert_called_once_with(1)
+
+    # When
+    backfill_audit_log_organisations()
+
+    # Then
+    assert _get_organisation_ids(unfilled_audit_logs) == [organisation.id] * 5
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "organisation_backfill.progressed",
+            "audit_logs__count": filled_count,
+            "oldest_audit_log__id": oldest.id,
+            "oldest_audit_log__created_date": oldest.created_date.isoformat(),
+        }
+        for filled_count, oldest in [
+            (4, unfilled_audit_logs[1]),
+            (1, unfilled_audit_logs[0]),
+        ]
+    ]
+
+
+def test_backfill_audit_log_organisations__flag_switched_off_mid_run__stops_before_next_batch(
+    organisation: Organisation,
+    set_backfill_flag: Callable[..., None],
+    sleep_mock: MagicMock,
+    unfilled_audit_logs: list[AuditLog],
+) -> None:
+    # Given
+    set_backfill_flag('{"batch_size": 2}')
+    sleep_mock.side_effect = lambda _: set_backfill_flag(enabled=False)
+
+    # When
+    backfill_audit_log_organisations()
+
+    # Then
+    assert (
+        _get_organisation_ids(unfilled_audit_logs) == [None] * 3 + [organisation.id] * 2
+    )
+
+
+def test_backfill_audit_log_organisations__pacing_changed_mid_run__applies_to_next_batch(
+    freezer: FrozenDateTimeFactory,
+    organisation: Organisation,
+    set_backfill_flag: Callable[..., None],
+    sleep_mock: MagicMock,
+    unfilled_audit_logs: list[AuditLog],
+) -> None:
+    # Given
+    set_backfill_flag('{"batch_size": 1, "pause_seconds": 3}')
+
+    def change_pacing(seconds: float) -> None:
+        freezer.tick(seconds)
+        set_backfill_flag('{"batch_size": 3, "pause_seconds": 2, "max_run_seconds": 5}')
+
+    sleep_mock.side_effect = change_pacing
+
+    # When
+    backfill_audit_log_organisations()
+
+    # Then
+    assert _get_organisation_ids(unfilled_audit_logs) == [None] + [organisation.id] * 4
+    sleep_mock.assert_called_once_with(3)
+
+
+def test_backfill_audit_log_organisations__soft_deleted_project__sends_no_webhooks_or_signals(
+    enable_features: EnableFeaturesFixture,
+    mocker: MockerFixture,
+    organisation: Organisation,
+    project: Project,
+    sleep_mock: MagicMock,
+    unfilled_audit_logs: list[AuditLog],
+) -> None:
+    # Given
+    enable_features("audit_log_organisation_backfill")
+    project.delete()
+    OrganisationWebhook.objects.create(
+        organisation=organisation, url="http://example.com/webhook", enabled=True
+    )
+    post_save_mock = mocker.patch("django.db.models.signals.post_save.send")
+    call_webhooks_mock = mocker.patch("audit.signals.call_organisation_webhooks")
+
+    # When
+    backfill_audit_log_organisations()
+
+    # Then
+    assert _get_organisation_ids(unfilled_audit_logs) == [organisation.id] * 5
+    post_save_mock.assert_not_called()
+    call_webhooks_mock.delay.assert_not_called()
+
+
+def test_backfill_audit_log_organisations__nothing_to_fill__leaves_logs_untouched(
+    enable_features: EnableFeaturesFixture,
+    log: StructuredLogCapture,
+    organisation: Organisation,
+    organisation_two: Organisation,
+    project: Project,
+) -> None:
+    # Given
+    enable_features("audit_log_organisation_backfill")
+    audit_logs = [
+        AuditLog.objects.create(organisation=organisation),
+        AuditLog.objects.create(organisation=organisation_two, project=project),
+        AuditLog.objects.create(),
+    ]
+
+    # When
+    backfill_audit_log_organisations()
+
+    # Then
+    assert _get_organisation_ids(audit_logs) == [
+        organisation.id,
+        organisation_two.id,
+        None,
+    ]
+    assert log.events == []
+
+
+@pytest.mark.parametrize(
+    "flag_value, expected_pacing",
+    [
+        (None, (500, 1, 60)),
+        ("", (500, 1, 60)),
+        (5, (500, 1, 60)),
+        ("not json", (500, 1, 60)),
+        ("[" * 20_000, (500, 1, 60)),
+        ("[100]", (500, 1, 60)),
+        (
+            '{"batch_size": 0, "pause_seconds": -1, "max_run_seconds": 0}',
+            (500, 1, 60),
+        ),
+        (
+            '{"batch_size": "9", "pause_seconds": false, "max_run_seconds": null}',
+            (500, 1, 60),
+        ),
+        (
+            '{"batch_size": 1e999, "pause_seconds": NaN, "max_run_seconds": NaN}',
+            (500, 1, 60),
+        ),
+        ('{"batch_size": 100, "pause_seconds": "none"}', (100, 1, 60)),
+        (
+            '{"batch_size": 9.9, "pause_seconds": 0, "max_run_seconds": 0.5}',
+            (9, 0, 0.5),
+        ),
+        (
+            f'{{"batch_size": 5001, "pause_seconds": {10**400}, "max_run_seconds": 301}}',
+            (5000, 300, 300),
+        ),
+    ],
+    ids=[
+        "none",
+        "empty",
+        "integer",
+        "invalid-json",
+        "nested-too-deeply",
+        "non-object",
+        "too-low",
+        "wrong-types",
+        "non-finite",
+        "one-invalid-key",
+        "lowest-values",
+        "capped",
+    ],
+)
+def test_get_organisation_backfill_pacing__flag_value__returns_safe_pacing(
+    expected_pacing: tuple[int, float, float],
+    flag_value: str | int | None,
+    set_backfill_flag: Callable[..., None],
+) -> None:
+    # Given
+    set_backfill_flag(flag_value)
+
+    # When
+    pacing = get_organisation_backfill_pacing()
+
+    # Then
+    assert pacing == OrganisationBackfillPacing(*expected_pacing)
