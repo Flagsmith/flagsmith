@@ -5,6 +5,7 @@ import BareButton from './base/forms/BareButton'
 import Row from './base/grid/Row'
 import Button from './base/forms/Button'
 import Icon from './icons/Icon'
+import { BodyText } from './base/typography'
 
 export type PagingInfo = {
   count?: number
@@ -55,6 +56,8 @@ const Paging: FC<PagingProps> = ({
   const pageButton = (page: number, active: boolean) => (
     <BareButton
       key={page}
+      aria-current={active ? 'page' : undefined}
+      aria-label={`Page ${page}`}
       className={cn('fs-small page', { active })}
       onClick={paging.currentPage === page ? undefined : () => goToPage?.(page)}
     >
@@ -71,10 +74,10 @@ const Paging: FC<PagingProps> = ({
       )}
     >
       {!!paging.count && (
-        <span className='fs-caption text-muted'>
+        <BodyText inline muted size='xs'>
           {currentIndex * pageSize + 1}-
           {Math.min((currentIndex + 1) * pageSize, count)} of {count}
-        </span>
+        </BodyText>
       )}
       <Button
         aria-label='Previous page'
@@ -90,7 +93,9 @@ const Paging: FC<PagingProps> = ({
             <>
               {pageButton(1, currentIndex === 1)}
               {!pageRange.includes(1) && (
-                <div className='fs-small page'>...</div>
+                <div aria-hidden className='fs-small page'>
+                  ...
+                </div>
               )}
             </>
           )}
@@ -101,7 +106,9 @@ const Paging: FC<PagingProps> = ({
           {!noPages &&
             !pageRange.includes(lastPage - 1) &&
             !pageRange.includes(lastPage - 2) && (
-              <div className='page'>...</div>
+              <div aria-hidden className='page'>
+                ...
+              </div>
             )}
           {!noPages &&
             !pageRange.includes(lastPage - 1) &&
@@ -109,12 +116,12 @@ const Paging: FC<PagingProps> = ({
         </Row>
       ) : (
         !!paging.page && (
-          <span>
+          <BodyText inline>
             Page {paging.page}
             {paging.pageSize && paging.count
               ? ` of ${Math.ceil(paging.count / paging.pageSize)}`
               : ''}
-          </span>
+          </BodyText>
         )
       )}
       <Button

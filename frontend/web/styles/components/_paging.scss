@@ -2,7 +2,7 @@
 
 .paging {
 	padding: 5px;
-	border-top: 1px solid $basic-alpha-16;
+	border-top: 1px solid var(--color-border-default);
 	border-bottom-left-radius: $border-radius;
 	border-bottom-right-radius: $border-radius;
 	justify-content: center;
@@ -23,18 +23,12 @@
 		background: transparent;
 		color: var(--color-icon-secondary);
 		&:hover {
-			color: $primary;
+			color: var(--color-text-action);
 		}
 		&.active {
-			background-color: $primary-alfa-8;
-			color: $primary;
+			background-color: var(--color-surface-action-subtle);
+			color: var(--color-text-action);
 		}
 	}
 }
 
-.dark{
-	.paging{
-		background-color: $bg-dark400;
-		border-top: 1px solid $white-alpha-8;
-	}
-}
