@@ -28,9 +28,11 @@ const SdkDocsLink: FC<{ lang: SdkLang }> = ({ lang }) => (
 const SdkBadge: FC<{ lang: SdkLang }> = ({ lang }) => {
   const Logo = lang.logo
   return (
-    <Chip variant='accent' className='font-weight-medium'>
+    <Chip variant='accent'>
       <Logo />
-      {lang.label}
+      <BodyText inline size='sm' weight='medium'>
+        {lang.label}
+      </BodyText>
     </Chip>
   )
 }
@@ -129,8 +131,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
           copyLabel='Copy code snippet'
         />
         <BodyText size='sm' muted className='mt-2'>
-          All your keys are in Environment settings → SDK keys. Server SDKs use
-          a server-side key.
+          All your keys are in Environment settings → SDK keys.
         </BodyText>
       </div>
     </>

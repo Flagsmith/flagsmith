@@ -9,9 +9,4 @@
   background-color: var(--color-icon-action);
   // The page surface reads on the action colour in both themes.
   color: var(--color-surface-default);
-
-  &--optional {
-    background-color: var(--color-surface-emphasis);
-    color: var(--color-text-secondary);
-  }
 }

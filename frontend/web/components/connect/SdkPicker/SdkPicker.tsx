@@ -2,6 +2,7 @@ import React, { FC, KeyboardEvent, useRef, useState } from 'react'
 import classNames from 'classnames'
 import Icon from 'components/icons/Icon'
 import Chip from 'components/base/Chip'
+import { BodyText } from 'components/base/typography'
 import { colorIconSecondary } from 'common/theme/tokens'
 import { getRovingIndex } from 'components/connect/rovingIndex'
 import { SDK_LANGS, SdkLang, splitSdkLangs } from 'components/connect/sdkLangs'
@@ -51,7 +52,6 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
         ref={(el) => {
           refs.current[lang.label] = el
         }}
-        className='font-weight-medium'
         role='radio'
         aria-checked={isSelected}
         tabIndex={lang.label === tabStopLabel ? 0 : -1}
@@ -60,7 +60,9 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
         onKeyDown={(e) => onKeyDown(e, lang)}
       >
         <Logo />
-        {lang.label}
+        <BodyText inline size='sm' weight='medium'>
+          {lang.label}
+        </BodyText>
       </Chip>
     )
   }
@@ -74,11 +76,12 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
       <div className='d-flex flex-wrap align-items-center gap-2'>
         {popularLangs.map(renderOption)}
         <Chip
-          className='font-weight-medium'
           onClick={() => setMoreOpen((open) => !open)}
           aria-expanded={moreOpen}
         >
-          {moreOpen ? 'Less' : 'More'}
+          <BodyText inline size='sm' weight='medium'>
+            {moreOpen ? 'Less' : 'More'}
+          </BodyText>
           <Icon
             name={moreOpen ? 'chevron-up' : 'chevron-down'}
             width={14}
