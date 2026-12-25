@@ -22,11 +22,11 @@ This first account is a superuser. Once it exists, the dashboard shows the usual
 
 As well as the Environment Variables specified in the [API](/deployment-self-hosting/core-configuration/environment-variables#api-environment-variables) and [Frontend](/deployment-self-hosting/core-configuration/environment-variables#frontend-environment-variables), you can also specify the following:
 
-- `GUNICORN_CMD_ARGS`: Gunicorn command line arguments. Overrides Flagsmith's defaults. See [Gunicorn documentation](https://docs.gunicorn.org/en/stable/settings.html) for reference.
-- `GUNICORN_WORKERS`: The number of [Gunicorn Workers](https://docs.gunicorn.org/en/stable/settings.html#workers) that are created
-- `GUNICORN_THREADS`: The number of [Gunicorn Threads per Worker](https://docs.gunicorn.org/en/stable/settings.html#threads)
-- `GUNICORN_TIMEOUT`: The number of seconds before the [Gunicorn times out](https://docs.gunicorn.org/en/stable/settings.html#timeout)
-- `ACCESS_LOG_FORMAT`: Message format for Gunicorn's access log. See [variable details](https://docs.gunicorn.org/en/stable/settings.html#access-log-format) to define your own format.
+- `GUNICORN_CMD_ARGS`: Gunicorn command line arguments. Overrides Flagsmith's defaults. See [Gunicorn documentation](https://gunicorn.org/reference/settings/) for reference.
+- `GUNICORN_WORKERS`: The number of [Gunicorn Workers](https://gunicorn.org/reference/settings/#workers) that are created
+- `GUNICORN_THREADS`: The number of [Gunicorn Threads per Worker](https://gunicorn.org/reference/settings/#threads)
+- `GUNICORN_TIMEOUT`: The number of seconds before the [Gunicorn times out](https://gunicorn.org/reference/settings/#timeout)
+- `ACCESS_LOG_FORMAT`: Message format for Gunicorn's access log. See [variable details](https://gunicorn.org/reference/settings/#access_log_format) to define your own format.
 - `ACCESS_LOG_LOCATION`: The location to write access logs to. If set to `-`, the logs will be sent to `stdout`
 
 ## Platform Architectures
