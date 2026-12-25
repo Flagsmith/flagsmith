@@ -18,20 +18,14 @@ const ComparePage: FC = () => {
         Compare data across your environments, features and identities.
       </PageTitle>
       <Tabs className='mt-0' urlParam='tab' history={history}>
-        <TabItem tabLabel='Environments'>
-          <div className='mt-4'>
-            <CompareEnvironments projectId={`${projectId}`} />
-          </div>
+        <TabItem className='mt-4' tabLabel='Environments'>
+          <CompareEnvironments projectId={`${projectId}`} />
         </TabItem>
-        <TabItem tabLabel='Feature Values'>
-          <div className='mt-4'>
-            <CompareFeatures projectId={`${projectId}`} />
-          </div>
+        <TabItem className='mt-4' tabLabel='Feature Values'>
+          <CompareFeatures projectId={`${projectId}`} />
         </TabItem>
-        <TabItem tabLabel='Identities'>
-          <div className='mt-4'>
-            <CompareIdentities projectId={`${projectId}`} />
-          </div>
+        <TabItem className='mt-4' tabLabel='Identities'>
+          <CompareIdentities projectId={`${projectId}`} />
         </TabItem>
       </Tabs>
     </div>
