@@ -11,7 +11,6 @@ type IdentityIdPageParams = {
   projectId: string
 }
 
-// Opens an identity from its identifier by looking up its id
 const IdentityIdPage: FC = () => {
   const history = useHistory()
   const { environmentId, identity, projectId } =
@@ -25,7 +24,7 @@ const IdentityIdPage: FC = () => {
           environmentId,
           isEdge: !!project.use_edge_identities,
           page: 1,
-          q: `"${identity}"`,
+          q: `"${decodeURIComponent(identity)}"`,
         }
       : skipToken,
   )

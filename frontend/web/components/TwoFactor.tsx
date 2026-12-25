@@ -6,7 +6,7 @@ import TwoFactorSetup from './SimpleTwoFactor'
 // What AccountProvider passes down for two-factor
 type AccountState = {
   isSaving: boolean
-  user: {
+  user: null | {
     backupCodes?: string[]
     twoFactor?: { qr_link: string; secret: string }
     twoFactorConfirmed?: boolean
@@ -42,25 +42,27 @@ const TwoFactor: FC<TwoFactorProps> = ({ isLoginPage = false }) => {
             disableTwoFactor,
             enableTwoFactor,
           }: AccountActions,
-        ) => (
-          <TwoFactorSetup
-            pin={pin}
-            error={error}
-            onEnable={enableTwoFactor}
-            onDisable={disableTwoFactor}
-            backupCodes={user.backupCodes}
-            hasConfirmed={!!user.twoFactorConfirmed}
-            hasEnabled={!!user.twoFactorEnabled}
-            activationQR={user.twoFactor?.qr_link}
-            activationCode={user.twoFactor?.secret}
-            isLoading={isSaving}
-            onChange={(e) => setPin(Utils.safeParseEventValue(e))}
-            onRegister={() => {
-              setError(false)
-              confirmTwoFactor(pin, () => setError(true), isLoginPage)
-            }}
-          />
-        )}
+        ) =>
+          user && (
+            <TwoFactorSetup
+              pin={pin}
+              error={error}
+              onEnable={enableTwoFactor}
+              onDisable={disableTwoFactor}
+              backupCodes={user.backupCodes}
+              hasConfirmed={!!user.twoFactorConfirmed}
+              hasEnabled={!!user.twoFactorEnabled}
+              activationQR={user.twoFactor?.qr_link}
+              activationCode={user.twoFactor?.secret}
+              isLoading={isSaving}
+              onChange={(e) => setPin(Utils.safeParseEventValue(e))}
+              onRegister={() => {
+                setError(false)
+                confirmTwoFactor(pin, () => setError(true), isLoginPage)
+              }}
+            />
+          )
+        }
       </AccountProvider>
     </div>
   )
