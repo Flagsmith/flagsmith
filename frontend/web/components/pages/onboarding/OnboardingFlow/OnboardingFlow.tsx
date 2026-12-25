@@ -5,6 +5,7 @@ import Icon from 'components/icons/Icon'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
 import ThemeToggle from 'components/ThemeToggle'
 import ConnectPanel, { ConnectTab } from 'components/connect/ConnectPanel'
+import { SDK_LANGS } from 'components/connect/sdkLangs'
 import OnboardingTerminal from 'components/pages/onboarding/OnboardingTerminal'
 import OnboardingFlagsTable from 'components/pages/onboarding/OnboardingFlagsTable'
 import OnboardingNextSteps, {
@@ -88,6 +89,7 @@ const OnboardingFlow: FC = () => {
   const connection = useOnboardingConnection(environmentKey)
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)
+  const [noInstall, setNoInstall] = useState(false)
   const [snippetCopied, setSnippetCopied] = useState(false)
   const [promptCopied, setPromptCopied] = useState(false)
   const {
@@ -234,8 +236,10 @@ const OnboardingFlow: FC = () => {
     track(Constants.events.ONBOARDING_AI_CONNECT)
     setPromptCopied(true)
   }
-  const handleSelectSdk = (sdk: string) =>
+  const handleSelectSdk = (sdk: string) => {
+    setNoInstall(!!SDK_LANGS.find((lang) => lang.label === sdk)?.directApi)
     track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk })
+  }
   const handleSelectTab = (tab: ConnectTab) =>
     track(Constants.events.ONBOARDING_CONNECT_TAB_SELECTED, { tab })
   const trackedConnection = useRef(false)
@@ -315,6 +319,7 @@ const OnboardingFlow: FC = () => {
       <OnboardingTerminal
         featureName={featureName}
         installCopied={installCopied}
+        noInstall={noInstall}
         snippetCopied={snippetCopied}
         connected={connection.status === 'connected'}
         sdkLabel={connection.sdkLabel}

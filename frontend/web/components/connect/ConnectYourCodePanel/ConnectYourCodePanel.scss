@@ -14,7 +14,8 @@
 
     &--active {
       background-color: var(--color-icon-action);
-      color: var(--always-white);
+      // The page surface reads on the action colour in both themes.
+      color: var(--color-surface-default);
     }
   }
 }

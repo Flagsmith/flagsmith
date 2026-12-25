@@ -96,6 +96,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
                     <button
                       key={pm}
                       type='button'
+                      aria-pressed={installPm === pm}
                       className={classNames('connect-your-code__pm-opt', {
                         'connect-your-code__pm-opt--active': installPm === pm,
                       })}
