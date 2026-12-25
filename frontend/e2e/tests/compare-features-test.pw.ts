@@ -5,8 +5,7 @@ import { E2E_USER, PASSWORD } from '../config'
 import { readSession } from '../sessions'
 import Project from '../../common/project'
 
-// Seeded with Development and Production. The feature is unique per run, so
-// no other test touches it.
+// Seeded with Development and Production; the feature name is unique per run
 const PROJECT_NAME = 'My Test Project'
 
 type ApiList<T> = T[] | { results: T[] }
@@ -14,7 +13,7 @@ type ApiList<T> = T[] | { results: T[] }
 const unwrap = <T>(body: ApiList<T>): T[] =>
   Array.isArray(body) ? body : body.results
 
-// Global setup saves this session on every run; the `t` cookie is the API token
+// The saved session's `t` cookie holds the API token
 const token = () =>
   readSession(E2E_USER, PASSWORD)?.cookies.find((c) => c.name === 't')?.value
 
@@ -23,7 +22,6 @@ const environmentRow = (page: Page, name: string) =>
     .locator('.list-item')
     .filter({ has: page.getByRole('radio', { exact: true, name }) })
 
-// The enabled column fades when it matches the compared environment
 const enabledCell = (page: Page, name: string) =>
   environmentRow(page, name)
     .locator('.table-column')
@@ -34,7 +32,7 @@ const valueCell = (page: Page, name: string) =>
     .locator('[data-test^="feature-value-"]')
     .locator('..')
 
-// The radio input is visually hidden, so pick it by its label like a user would
+// The radio input is visually hidden
 const compareAgainst = async (page: Page, name: string) => {
   const radio = page.getByRole('radio', { exact: true, name })
   await page.locator('label', { has: radio }).click()
@@ -45,7 +43,7 @@ const selectFeature = async (page: Page, featureName: string) => {
   await page.getByRole('button', { name: 'Feature Values' }).click()
   await page.getByRole('combobox', { name: 'Feature' }).click()
   await page.getByRole('option', { exact: true, name: featureName }).click()
-  // Other tests may add environments to this project, so wait for ours by name
+  // Other tests add environments here, so don't count rows
   for (const name of ['Development', 'Production']) {
     await expect(valueCell(page, name)).toBeVisible({ timeout: LONG_TIMEOUT })
   }
@@ -113,5 +111,15 @@ test.describe('Compare feature values', () => {
     await compareAgainst(page, 'Production')
     await expect(enabledCell(page, 'Development')).not.toHaveClass(/faded/)
     await expect(valueCell(page, 'Development')).toHaveClass(/faded/)
+
+    log('Open the feature from the keyboard')
+    const edit = page.getByRole('button', {
+      name: `Edit ${featureName} in Production`,
+    })
+    await edit.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#create-feature-modal')).toBeVisible({
+      timeout: LONG_TIMEOUT,
+    })
   })
 })

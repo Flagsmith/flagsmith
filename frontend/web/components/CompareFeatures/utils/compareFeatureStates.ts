@@ -6,7 +6,6 @@ export type FeatureStateMatch = {
   sameValue: boolean
 }
 
-// Rows that match the compared environment are faded, so differences stand out
 export const compareFeatureStates = (
   featureState: FeatureState | null | undefined,
   compareTo: FeatureState | null | undefined,
