@@ -1,4 +1,6 @@
 import React, { FC } from 'react'
+import API from 'project/api'
+import Constants from 'common/constants'
 import CopyField from 'components/CopyField'
 import PageTitle from 'components/PageTitle'
 import Button from 'components/base/forms/Button'
@@ -43,7 +45,14 @@ const SDKKeysPage: FC = () => {
         SDKs.
       </PageTitle>
       <div className='col-md-6'>
-        <CopyField value={environmentId} />
+        <CopyField
+          value={environmentId}
+          onCopied={() =>
+            API.trackEvent(
+              Constants.events.KEY_COPIED('client_side', 'sdk_keys_page'),
+            )
+          }
+        />
       </div>
       <hr className='py-0 my-4' />
       <ServerSideSDKKeys

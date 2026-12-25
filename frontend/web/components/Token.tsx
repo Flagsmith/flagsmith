@@ -7,10 +7,11 @@ import Utils from 'common/utils/utils'
 type TokenProps = {
   token?: string
   show?: boolean
+  onCopied?: () => void
   style?: CSSProperties
 }
 
-const Token: FC<TokenProps> = ({ show, style, token }) => {
+const Token: FC<TokenProps> = ({ onCopied, show, style, token }) => {
   if (!token) return null
   return (
     <Row className='flex-nowrap gap-2'>
@@ -25,7 +26,7 @@ const Token: FC<TokenProps> = ({ show, style, token }) => {
         <Button
           theme='outline'
           onClick={() => {
-            Utils.copyToClipboard(token)
+            Utils.copyToClipboard(token).then(onCopied)
           }}
         >
           Copy

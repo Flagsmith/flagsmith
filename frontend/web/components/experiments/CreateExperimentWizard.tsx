@@ -1,4 +1,5 @@
 import { FC, useCallback, useEffect, useMemo, useState } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import {
   ExpectedDirection,
   ExperimentAudienceMatch,
@@ -48,6 +49,7 @@ const CreateExperimentWizard: FC<CreateExperimentWizardProps> = ({
   onCreated,
   projectId,
 }) => {
+  useTrackCreateFormOpened('experiment')
   const [currentStep, setCurrentStep] = useState(0)
   const [name, setName] = useState('')
   const [hypothesis, setHypothesis] = useState('')

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import Icon from 'components/icons/Icon'
 import ConfigProvider from 'common/providers/ConfigProvider'
-import Permission from 'common/providers/Permission'
+import Permission, { useHasPermission } from 'common/providers/Permission'
 import Constants from 'common/constants'
 import ErrorMessage from 'components/ErrorMessage'
 import PageTitle from 'components/PageTitle'
@@ -50,6 +51,12 @@ const CreateEnvironmentPage: React.FC = () => {
 
   const history = useHistory()
   const { projectId } = useRouteContext()
+  const { permission: canCreateEnvironment } = useHasPermission({
+    id: projectId,
+    level: 'project',
+    permission: ProjectPermission.CREATE_ENVIRONMENT,
+  })
+  useTrackCreateFormOpened('environment', canCreateEnvironment)
 
   // ProjectProvider wires onSave into a Flux listener once on mount, so any
   // state we read in the saved handler is stale. Mirror selections into refs.

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import Link from 'components/base/link/Link'
 import { useHistory } from 'react-router-dom'
@@ -35,6 +36,15 @@ const CreateOrganisationPage: React.FC = () => {
   const [updateTools] = useUpdateOnboardingMutation({})
   const showHostingPreferences =
     Utils.isSaas() && Utils.getFlagsmithHasFeature('hosting_preferences')
+  const isSuperUserRequired =
+    Project.superUserCreateOnly &&
+    // @ts-ignore
+    !(AccountStore.model as Account)?.is_superuser
+  const isCreateDisabled = Utils.getFlagsmithHasFeature('disable_create_org')
+  useTrackCreateFormOpened(
+    'organisation',
+    !isSuperUserRequired && !isCreateDisabled,
+  )
   useEffect(() => {
     const onChangeAccountStore = () => {
       setAccountStoreSaving(AccountStore.isSaving)
@@ -92,11 +102,7 @@ const CreateOrganisationPage: React.FC = () => {
     }
   }, [])
 
-  if (
-    Project.superUserCreateOnly &&
-    // @ts-ignore
-    !(AccountStore.model as Account)?.is_superuser
-  ) {
+  if (isSuperUserRequired) {
     return (
       <div className='text-center alert'>
         Your Flagsmith instance is setup to only allow super users to create an
@@ -105,7 +111,7 @@ const CreateOrganisationPage: React.FC = () => {
     )
   }
 
-  if (Utils.getFlagsmithHasFeature('disable_create_org')) {
+  if (isCreateDisabled) {
     return (
       <div id='create-org-page' className='container app-container'>
         This Flagsmith instance is configured to prevent additional
