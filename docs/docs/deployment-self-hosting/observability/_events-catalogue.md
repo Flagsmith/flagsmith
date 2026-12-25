@@ -505,7 +505,7 @@ Attributes:
 ### `feature_health.feature_health_event_dismissal_not_supported`
 
 Logged at `warning` from:
- - `api/features/feature_health/services.py:136`
+ - `api/features/feature_health/services.py:233`
 
 Attributes:
  - `feature_health_event_external_id`
@@ -516,7 +516,7 @@ Attributes:
 ### `feature_health.feature_health_provider_error`
 
 Logged at `error` from:
- - `api/features/feature_health/services.py:51`
+ - `api/features/feature_health/services.py:87`
 
 Attributes:
  - `exc_info`
@@ -530,6 +530,32 @@ Logged at `warning` from:
 
 Attributes:
  - `path`
+
+### `feature_health.webhook_payload.invalid`
+
+Logged at `warning` from:
+ - `api/features/feature_health/services.py:81`
+
+Attributes:
+ - `environment.id`
+ - `errors`
+ - `organisation.id`
+ - `project.id`
+ - `provider.id`
+ - `provider.name`
+
+### `feature_health.webhook_payload.no_events_created`
+
+Logged at `info` from:
+ - `api/features/feature_health/services.py:159`
+
+Attributes:
+ - `environment.id`
+ - `feature_names`
+ - `organisation.id`
+ - `project.id`
+ - `provider.id`
+ - `provider.name`
 
 ### `feature_lifecycle.summarised`
 
