@@ -506,10 +506,12 @@ class UserPermissionGroup(models.Model):
         users_to_add = list(
             FFAdminUser.objects.filter(id__in=user_ids, organisations=self.organisation)
         )
-        if len(user_ids) != len(users_to_add):
-            missing_ids = set(users_to_add).difference({u.id for u in users_to_add})
+        requested_ids = {int(user_id) for user_id in user_ids}
+        missing_ids = sorted(requested_ids.difference({u.id for u in users_to_add}))
+        if missing_ids:
             raise FFAdminUser.DoesNotExist(
-                "Users %s do not exist in this organisation" % ", ".join(missing_ids)
+                "Users %s do not exist in this organisation"
+                % ", ".join(str(user_id) for user_id in missing_ids)
             )
         self.users.add(*users_to_add)
 
