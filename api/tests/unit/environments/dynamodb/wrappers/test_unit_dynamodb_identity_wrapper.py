@@ -846,6 +846,41 @@ def test_unset_system_trait__unexpected_client_error__reraises(
     assert exc_info.value.response["Error"]["Code"] == "ValidationException"
 
 
+@pytest.mark.parametrize(
+    "stored_document",
+    [
+        {
+            "composite_key": "api-key_user-1",
+            "identifier": "user-1",
+            "environment_api_key": "api-key",
+            "identity_features": [{"feature": {"id": 2}}, {"feature": {"id": 1}}],
+        },
+        None,
+    ],
+)
+def test_delete_feature_overrides__document_changed_since_read__raises_without_writing(
+    dynamodb_identity_wrapper: DynamoIdentityWrapper,
+    stored_document: dict[str, typing.Any] | None,
+) -> None:
+    # Given
+    if stored_document:
+        dynamodb_identity_wrapper.put_item(stored_document)
+
+    # When
+    with pytest.raises(ClientError) as exc_info:
+        dynamodb_identity_wrapper.delete_feature_overrides(
+            {
+                "composite_key": "api-key_user-1",
+                "identity_features": [{"feature": {"id": 1}}],
+            },
+            feature_id=1,
+        )
+
+    # Then
+    assert exc_info.value.response["Error"]["Code"] == "ConditionalCheckFailedException"
+    assert dynamodb_identity_wrapper.get_item("api-key_user-1") == stored_document
+
+
 def test_unset_system_trait__trait_absent__no_error(
     dynamodb_identity_wrapper: DynamoIdentityWrapper,
 ) -> None:

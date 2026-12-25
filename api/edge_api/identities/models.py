@@ -144,12 +144,12 @@ class EdgeIdentity:
                 ),
             )
 
-    def synchronise_features(self, valid_feature_names: typing.Collection[str]) -> None:
-        identity_feature_names = {
-            fs.feature.name for fs in self.engine_identity_model.identity_features
+    def synchronise_features(self, valid_feature_ids: typing.Collection[int]) -> None:
+        identity_feature_ids = {
+            fs.feature.id for fs in self.engine_identity_model.identity_features
         }
-        if not identity_feature_names.issubset(valid_feature_names):
-            self.engine_identity_model.prune_features(list(valid_feature_names))
+        if not identity_feature_ids.issubset(valid_feature_ids):
+            self.engine_identity_model.prune_features(list(valid_feature_ids))
             sync_identity_document_features.delay(args=(str(self.identity_uuid),))
 
     def to_document(self) -> dict:  # type: ignore[type-arg]
@@ -165,7 +165,7 @@ class EdgeIdentity:
                 "identifier": self.identifier,
                 "user_id": (
                     user.id  # type: ignore[union-attr]
-                    if not getattr(user, "is_master_api_key_user", False)
+                    if user and not getattr(user, "is_master_api_key_user", False)
                     else None
                 ),
                 "changes": changeset,

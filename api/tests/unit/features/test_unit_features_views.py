@@ -5264,6 +5264,53 @@ def test_delete_feature__dynamo_identity_overrides__deletes_overrides(
     )
 
 
+def test_delete_feature__edge_identity_override__removes_override_from_identity_document(
+    flagsmith_environments_v2_table: "Table",
+    flagsmith_identities_table: "Table",
+    dynamodb_identity_wrapper: DynamoIdentityWrapper,
+    dynamodb_wrapper_v2: DynamoEnvironmentV2Wrapper,
+    environment: Environment,
+    feature: Feature,
+    identity_featurestate: FeatureState,
+    identity: Identity,
+    admin_client_new: APIClient,
+) -> None:
+    # Given
+    engine_identity = map_identity_to_engine(identity, with_overrides=True)
+    identity_document = map_engine_identity_to_identity_document(engine_identity)
+    dynamodb_identity_wrapper.put_item(identity_document)
+    flagsmith_environments_v2_table.put_item(
+        Item=map_identity_override_to_identity_override_document(
+            map_engine_feature_state_to_identity_override(
+                feature_state=engine_identity.identity_features[0],
+                identity_uuid=str(engine_identity.identity_uuid),
+                identifier=engine_identity.identifier,
+                environment_api_key=environment.api_key,
+                environment_id=environment.id,
+            ),
+        )
+    )
+
+    feature.project.enable_dynamo_db = True
+    feature.project.save()
+
+    delete_feature_url = reverse(
+        "api-v1:projects:project-features-detail", args=[feature.project_id, feature.id]
+    )
+
+    # When
+    delete_feature_response = admin_client_new.delete(delete_feature_url)
+
+    # Then
+    assert delete_feature_response.status_code == status.HTTP_204_NO_CONTENT
+    assert (
+        flagsmith_identities_table.get_item(
+            Key={"composite_key": identity_document["composite_key"]}
+        )["Item"]["identity_features"]
+        == []
+    )
+
+
 def test_get_multivariate_options__existing_feature__returns_control_and_options(
     api_client: APIClient,
     environment: Environment,

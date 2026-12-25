@@ -306,6 +306,7 @@ def test_call_environment_webhook_for_feature_state_change__no_enabled_webhooks_
 
 def test_sync_identity_document_features__deleted_feature_exists__removes_deleted_feature(  # type: ignore[no-untyped-def]  # noqa: E501
     edge_identity_dynamo_wrapper_mock,
+    dynamodb_wrapper_v2,
     identity_document_without_fs,
     environment,
     feature,
@@ -330,7 +331,13 @@ def test_sync_identity_document_features__deleted_feature_exists__removes_delete
         }
     )
     edge_identity_dynamo_wrapper_mock.get_item_from_uuid.return_value = (
-        identity_document_without_fs
+        identity_document
+    )
+    dynamodb_wrapper_v2.table.put_item(
+        Item={
+            "environment_id": str(environment.id),
+            "document_key": f"identity_override:99:{identity_uuid}",
+        }
     )
 
     # When
@@ -343,6 +350,7 @@ def test_sync_identity_document_features__deleted_feature_exists__removes_delete
     edge_identity_dynamo_wrapper_mock.put_item.assert_called_with(
         identity_document_without_fs
     )
+    assert dynamodb_wrapper_v2.table.scan()["Items"] == []
 
 
 @pytest.mark.parametrize(

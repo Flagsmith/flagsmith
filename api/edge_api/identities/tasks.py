@@ -27,11 +27,14 @@ from edge_api.identities.orphaned_overrides import (
     reconcile_identity_overrides,
 )
 from edge_api.identities.types import IdentityChangeset
-from environments.dynamodb import DynamoEnvironmentV2Wrapper
+from environments.dynamodb import DynamoEnvironmentV2Wrapper, DynamoIdentityWrapper
+from environments.dynamodb.constants import DYNAMODB_MAX_BATCH_GET_ITEM_COUNT
 from environments.models import Environment, Webhook
 from features.models import Feature, FeatureState
 from users.models import FFAdminUser
+from util.engine_models.identities.models import IdentityModel
 from util.mappers import map_identity_changeset_to_identity_override_changeset
+from util.util import batched
 from webhooks.webhooks import WebhookEventType, call_environment_webhooks
 
 logger = logging.getLogger(__name__)
@@ -106,13 +109,13 @@ def sync_identity_document_features(identity_uuid: str):  # type: ignore[no-unty
         EdgeIdentity.dynamo_wrapper.get_item_from_uuid(identity_uuid)
     )
 
-    valid_feature_names = set(
+    valid_feature_ids = set(
         FeatureState.objects.filter(
             environment__api_key=identity.environment_api_key
-        ).values_list("feature__name", flat=True)
+        ).values_list("feature_id", flat=True)
     )
 
-    identity.synchronise_features(valid_feature_names)
+    identity.engine_identity_model.prune_features(list(valid_feature_ids))
     identity.save()
 
 
@@ -180,12 +183,35 @@ def update_flagsmith_environments_v2_identity_overrides(
     dynamodb_wrapper_v2.update_identity_overrides(identity_override_changeset)
 
 
-@register_task_handler()
+@register_task_handler(timeout=timedelta(hours=1))
 def delete_environments_v2_identity_overrides_by_feature(feature_id: int) -> None:
     dynamodb_wrapper_v2 = DynamoEnvironmentV2Wrapper()
+    dynamodb_identity_wrapper = DynamoIdentityWrapper()
 
     feature = Feature.objects.all_with_deleted().get(id=feature_id)
     for environment in feature.project.environments.all():
+        identity_overrides = (
+            dynamodb_wrapper_v2.iter_identity_overrides_by_environment_id(
+                environment_id=environment.id, feature_id=feature_id
+            )
+        )
+        for identity_override_group in batched(
+            identity_overrides, size=DYNAMODB_MAX_BATCH_GET_ITEM_COUNT
+        ):
+            identity_documents = dynamodb_identity_wrapper.iter_items_by_composite_keys(
+                {
+                    IdentityModel.generate_composite_key(
+                        environment.api_key, identity_override["identifier"]
+                    )
+                    for identity_override in identity_override_group
+                },
+                projection_expression="composite_key,identity_features",
+                consistent_read=True,
+            )
+            for identity_document in identity_documents:
+                dynamodb_identity_wrapper.delete_feature_overrides(
+                    identity_document=identity_document, feature_id=feature_id
+                )
         dynamodb_wrapper_v2.delete_identity_overrides(
             environment_id=environment.id, feature_id=feature_id
         )
