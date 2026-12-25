@@ -71,6 +71,7 @@ describe('createOnboardingFlag', () => {
         tags: [1],
         type: 'MULTIVARIATE',
       },
+      isAutomatic: true,
       project_id: 3,
     })
     expect(createMultivariateOption).toHaveBeenCalledTimes(1)

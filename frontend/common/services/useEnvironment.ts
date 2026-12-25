@@ -1,6 +1,7 @@
 import { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import { Environment, Res } from 'common/types/responses'
 import { Req } from 'common/types/requests'
+import { AUTOMATIC_BAGGAGE_HEADERS } from 'common/utils/automaticBaggage'
 import { service } from 'common/service'
 import { fetchAllPages } from 'common/utils/fetchAllPages'
 
@@ -13,8 +14,9 @@ export const environmentService = service
         Req['createEnvironment']
       >({
         invalidatesTags: [{ id: 'LIST', type: 'Environment' }],
-        query: (body: Req['createEnvironment']) => ({
+        query: ({ isAutomatic, ...body }: Req['createEnvironment']) => ({
           body,
+          headers: isAutomatic ? AUTOMATIC_BAGGAGE_HEADERS : undefined,
           method: 'POST',
           url: `environments/`,
         }),

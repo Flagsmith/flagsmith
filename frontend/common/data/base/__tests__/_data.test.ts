@@ -1,4 +1,5 @@
 import data from 'common/data/base/_data'
+import { AUTOMATIC_BAGGAGE_HEADERS } from 'common/utils/automaticBaggage'
 
 jest.mock('common/project', () => ({
   __esModule: true,
@@ -31,6 +32,19 @@ describe('_request', () => {
     // Then
     expect(fetchMock.mock.calls[0][1].headers.baggage).toBe(
       'amplitude.device_id=device-1',
+    )
+  })
+
+  it('marks resources created on the user’s behalf', async () => {
+    // Given
+    const url = 'https://api.example.com/api/v1/environments/'
+
+    // When
+    await data._request('post', url, {}, AUTOMATIC_BAGGAGE_HEADERS)
+
+    // Then
+    expect(fetchMock.mock.calls[0][1].headers.baggage).toBe(
+      'amplitude.device_id=device-1,flagsmith.automatic=true',
     )
   })
 

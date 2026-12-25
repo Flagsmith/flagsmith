@@ -2,6 +2,7 @@ import Constants from 'common/constants'
 import { projectService } from 'common/services/useProject'
 import { getStore } from 'common/store'
 import sortBy from 'lodash/sortBy'
+import { AUTOMATIC_BAGGAGE_HEADERS } from 'common/utils/automaticBaggage'
 import { getSubscriptionMetadata } from 'common/services/useSubscriptionMetadata'
 
 import Dispatcher from 'common/dispatcher/dispatcher'
@@ -24,6 +25,7 @@ const controller = {
             environment: res.id,
             identifier: `${envName}_user_123456`,
           },
+          AUTOMATIC_BAGGAGE_HEADERS,
         )
         .then(() => res)
     if (
@@ -50,10 +52,14 @@ const controller = {
         Promise.all(
           defaultEnvironmentNames.map((envName) => {
             return data
-              .post(`${Project.api}environments/`, {
-                name: envName,
-                project: project.id,
-              })
+              .post(
+                `${Project.api}environments/`,
+                {
+                  name: envName,
+                  project: project.id,
+                },
+                AUTOMATIC_BAGGAGE_HEADERS,
+              )
               .then((res) => createSampleUser(res, envName, project))
           }),
         ).then((res) => {

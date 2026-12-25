@@ -16,8 +16,15 @@ const mockStore = {
   },
 }
 
+const mockAutomaticCreates: string[] = []
+
 function mockEndpoint(name: string) {
-  return { initiate: () => ({ name }) }
+  return {
+    initiate: ({ isAutomatic }: { isAutomatic?: boolean }) => {
+      if (isAutomatic) mockAutomaticCreates.push(name)
+      return { name }
+    },
+  }
 }
 
 jest.mock('common/store', () => ({ getStore: () => mockStore }))
@@ -51,7 +58,16 @@ jest.mock('common/services/useEnvironment', () => ({
   environmentService: {
     endpoints: {
       createEnvironment: {
-        initiate: ({ name }: { name: string }) => ({ name: `create ${name}` }),
+        initiate: ({
+          isAutomatic,
+          name,
+        }: {
+          isAutomatic?: boolean
+          name: string
+        }) => {
+          if (isAutomatic) mockAutomaticCreates.push(`create ${name}`)
+          return { name: `create ${name}` }
+        },
       },
     },
   },
@@ -95,6 +111,7 @@ const flushPromises = () => new Promise((resolve) => setImmediate(resolve))
 
 beforeEach(() => {
   mockLog.length = 0
+  mockAutomaticCreates.length = 0
   mockResponses = {
     'create Development': () => Promise.resolve(development),
     'create Production': () => Promise.resolve(production),
@@ -122,6 +139,21 @@ describe('bootstrapOnboarding for a new organisation', () => {
     })
     expect(result.environment).toEqual(development)
     expect(result.createdProject).toBe(true)
+  })
+
+  it('marks what it creates as automatic, not created by the user', async () => {
+    // Given
+    const input = { defaults }
+
+    // When
+    await bootstrapOnboarding(getStore(), input)
+
+    // Then
+    expect(mockAutomaticCreates).toEqual([
+      'createProject',
+      'create Development',
+      'create Production',
+    ])
   })
 
   it('starts Development and the tag before either finishes, and returns before Production', async () => {
