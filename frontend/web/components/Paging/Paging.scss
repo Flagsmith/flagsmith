@@ -1,13 +1,11 @@
-@import "../variables";
-
 .paging {
 	padding: 5px;
 	border-top: 1px solid var(--color-border-default);
-	border-bottom-left-radius: $border-radius;
-	border-bottom-right-radius: $border-radius;
+	border-bottom-left-radius: var(--radius-md);
+	border-bottom-right-radius: var(--radius-md);
 	justify-content: center;
 	.page {
-		border-radius: $border-radius;
+		border-radius: var(--radius-md);
 		margin-left: 4px;
 		margin-right: 4px;
 		min-width: 32px;

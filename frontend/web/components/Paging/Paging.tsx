@@ -1,11 +1,12 @@
 import React, { FC } from 'react'
 import range from 'lodash/range'
 import cn from 'classnames'
-import BareButton from './base/forms/BareButton'
-import Row from './base/grid/Row'
-import Button from './base/forms/Button'
-import Icon from './icons/Icon'
-import { BodyText } from './base/typography'
+import BareButton from 'components/base/forms/BareButton'
+import Row from 'components/base/grid/Row'
+import Button from 'components/base/forms/Button'
+import Icon from 'components/icons/Icon'
+import { BodyText } from 'components/base/typography'
+import './Paging.scss'
 
 export type PagingInfo = {
   count?: number
