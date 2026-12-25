@@ -4325,7 +4325,7 @@ def test_list_features__without_rbac__no_n_plus_1(
         with_project_permissions,
         django_assert_num_queries,
         environment,
-        num_queries=17,
+        num_queries=18,
     )
 
 
@@ -4619,6 +4619,79 @@ def test_list_features__with_environment__returns_feature_state_data(
     assert results[2]["environment_feature_state"]["enabled"] is False
     assert results[2]["environment_feature_state"]["feature_state_value"] == "present"
     assert results[2]["name"] == feature3.name
+
+
+def test_list_features__with_environment__includes_multivariate_state_values(
+    staff_client: APIClient,
+    project: Project,
+    with_project_permissions: WithProjectPermissionsCallable,
+    environment: Environment,
+) -> None:
+    # Given
+    with_project_permissions([VIEW_PROJECT])  # type: ignore[call-arg]
+    mv_feature = Feature.objects.create(
+        name="mv_feature",
+        project=project,
+        initial_value="control",
+        type="MULTIVARIATE",
+    )
+    variant = MultivariateFeatureOption.objects.create(
+        feature=mv_feature,
+        default_percentage_allocation=100,
+        type=STRING,
+        string_value="variant",
+    )
+    variant_feature_state = FeatureState.objects.get(
+        feature=mv_feature,
+        environment=environment,
+        feature_segment__isnull=True,
+        identity__isnull=True,
+    )
+    variant_feature_state_value = (
+        variant_feature_state.multivariate_feature_state_values.get()
+    )
+
+    # When
+    url = reverse("api-v1:projects:project-features-list", args=[project.id])
+    response = staff_client.get(url, {"environment": environment.id})
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    results = response.json()["results"]
+    assert len(results) == 1
+
+    environment_feature_state = results[0]["environment_feature_state"]
+    assert environment_feature_state["multivariate_feature_state_values"] == [
+        {
+            "id": variant_feature_state_value.id,
+            "multivariate_feature_option": variant.id,
+            "percentage_allocation": 100,
+        }
+    ]
+
+
+def test_list_features__non_multivariate_feature__returns_empty_multivariate_state_values(
+    staff_client: APIClient,
+    project: Project,
+    feature: Feature,
+    with_project_permissions: WithProjectPermissionsCallable,
+    environment: Environment,
+) -> None:
+    # Given
+    with_project_permissions([VIEW_PROJECT])  # type: ignore[call-arg]
+
+    # When
+    url = reverse("api-v1:projects:project-features-list", args=[project.id])
+    response = staff_client.get(url, {"environment": environment.id})
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    results = response.json()["results"]
+    assert len(results) == 1
+    assert (
+        results[0]["environment_feature_state"]["multivariate_feature_state_values"]
+        == []
+    )
 
 
 def test_list_features__value_search_string_and_int__returns_matching(
@@ -4984,7 +5057,7 @@ def test_list_features__last_modified_without_rbac__returns_expected(
         feature,
         with_project_permissions,
         django_assert_num_queries,
-        num_queries=19,
+        num_queries=20,
     )
 
 
@@ -5012,7 +5085,7 @@ def test_list_features__last_modified_with_rbac__returns_expected(
         feature,
         with_project_permissions,
         django_assert_num_queries,
-        num_queries=20,
+        num_queries=21,
     )
 
 
