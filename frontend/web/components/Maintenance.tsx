@@ -5,7 +5,9 @@ import Link from './base/link'
 const Maintenance: FC = () => (
   <div className='fullscreen-container maintenance justify-content-center'>
     <div className='col-md-6 mt-5' id='sign-up'>
-      <HeadingText level={1}>Maintenance</HeadingText>
+      <HeadingText className='mb-3' level={1}>
+        Maintenance
+      </HeadingText>
       <BodyText size='lg'>
         We are currently undergoing some scheduled maintenance of the admin
         site, this will not affect your application's feature flags. Check{' '}
