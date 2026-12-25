@@ -16,24 +16,33 @@ const SegmentOverridesIcon: FC<SegmentOverridesIconType> = ({
     return null
   }
   const label = `${count} Segment Override${count !== 1 ? 's' : ''}`
-  const Wrapper = onClick ? BareButton : 'div'
+  const chip = (
+    <span
+      className='chip me-2 chip--xs bg-primary text-white'
+      style={{ border: 'none' }}
+    >
+      <SegmentsIcon className='chip-svg-icon' />
+      <span>{count}</span>
+    </span>
+  )
+  // The button wraps only the chip; the tooltip renders beside it
   return (
-    <Wrapper aria-label={onClick ? label : undefined} onClick={onClick}>
+    <div>
       <Tooltip
         title={
-          <span
-            className='chip me-2 chip--xs bg-primary text-white'
-            style={{ border: 'none' }}
-          >
-            <SegmentsIcon className='chip-svg-icon' />
-            <span>{count}</span>
-          </span>
+          onClick ? (
+            <BareButton aria-label={label} onClick={onClick}>
+              {chip}
+            </BareButton>
+          ) : (
+            chip
+          )
         }
         place='top'
       >
         {label}
       </Tooltip>
-    </Wrapper>
+    </div>
   )
 }
 
