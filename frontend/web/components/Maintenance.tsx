@@ -1,5 +1,6 @@
 import React, { FC } from 'react'
 import { BodyText, HeadingText } from './base/typography'
+import Link from './base/link'
 
 const Maintenance: FC = () => (
   <div className='fullscreen-container maintenance justify-content-center'>
@@ -8,9 +9,9 @@ const Maintenance: FC = () => (
       <BodyText size='lg'>
         We are currently undergoing some scheduled maintenance of the admin
         site, this will not affect your application's feature flags. Check{' '}
-        <a target='_blank' href='https://x.com/getflagsmith' rel='noreferrer'>
+        <Link href='https://x.com/getflagsmith' target='_blank'>
           @getflagsmith
-        </a>{' '}
+        </Link>{' '}
         for updates.
       </BodyText>
       <BodyText className='small'>
