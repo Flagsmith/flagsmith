@@ -1,28 +1,34 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '../test-setup'
-import {
-  createEnvironment,
-  createHelpers,
-  createProject,
-  LONG_TIMEOUT,
-  log,
-} from '../helpers'
+import { createHelpers, LONG_TIMEOUT, log } from '../helpers'
 import { E2E_USER, PASSWORD } from '../config'
+import { readSession } from '../sessions'
+import Project from '../../common/project'
 
-// Alpha and Beta serve the same value and Gamma a different one, so comparing
-// against Alpha fades Beta's value and not Gamma's.
-const VALUES: Record<string, string> = {
-  Alpha: 'shared',
-  Beta: 'shared',
-  Gamma: 'gamma',
-}
+// Seeded with Development and Production. The feature is unique per run, so
+// no other test touches it.
+const PROJECT_NAME = 'My Test Project'
+
+type ApiList<T> = T[] | { results: T[] }
+
+const unwrap = <T>(body: ApiList<T>): T[] =>
+  Array.isArray(body) ? body : body.results
+
+// Global setup saves this session on every run; the `t` cookie is the API token
+const token = () =>
+  readSession(E2E_USER, PASSWORD)?.cookies.find((c) => c.name === 't')?.value
 
 const environmentRow = (page: Page, name: string) =>
   page
     .locator('.list-item')
-    .filter({ has: page.getByRole('radio', { name, exact: true }) })
+    .filter({ has: page.getByRole('radio', { exact: true, name }) })
 
-// The fade sits on the cell that wraps the value
+// The enabled column fades when it matches the compared environment
+const enabledCell = (page: Page, name: string) =>
+  environmentRow(page, name)
+    .locator('.table-column')
+    .filter({ has: page.getByRole('switch') })
+
 const valueCell = (page: Page, name: string) =>
   environmentRow(page, name)
     .locator('[data-test^="feature-value-"]')
@@ -32,10 +38,9 @@ const selectFeature = async (page: Page, featureName: string) => {
   await page.getByRole('button', { name: 'Feature Values' }).click()
   await page.getByRole('combobox', { name: 'Feature' }).click()
   await page.getByRole('option', { exact: true, name: featureName }).click()
-  await expect(page.locator('[data-test^="feature-value-"]')).toHaveCount(
-    Object.keys(VALUES).length,
-    { timeout: LONG_TIMEOUT },
-  )
+  await expect(page.locator('[data-test^="feature-value-"]')).toHaveCount(2, {
+    timeout: LONG_TIMEOUT,
+  })
 }
 
 test.describe('Compare feature values', () => {
@@ -44,74 +49,61 @@ test.describe('Compare feature values', () => {
     request,
   }) => {
     const { login, waitForModalToClose } = createHelpers(page)
-    const runId = Date.now()
+    const api = Project.api
+    const headers = { Authorization: `Token ${token()}` }
 
-    log('Create a project with one environment per value')
-    const { api, headers, project } = await createProject(
-      request,
-      `Compare Toggle Project ${runId}`,
-    )
-    const environments = []
-    for (const name of Object.keys(VALUES)) {
-      environments.push(
-        await createEnvironment(request, headers, api, name, project.id),
-      )
-    }
+    log('Find the seeded project')
+    const organisation = unwrap<{ id: number; name: string }>(
+      await (await request.get(`${api}organisations/`, { headers })).json(),
+    ).find((o) => o.name === 'Bullet Train Ltd')
+    expect(organisation).toBeTruthy()
+    const project = unwrap<{ id: number; name: string }>(
+      await (
+        await request.get(`${api}projects/?organisation=${organisation?.id}`, {
+          headers,
+        })
+      ).json(),
+    ).find((p) => p.name === PROJECT_NAME)
+    expect(project).toBeTruthy()
 
-    log('Create one feature, off everywhere, with a value per environment')
-    const featureName = `e2e_compare_toggle_${runId}`
+    log('Create a feature, off and with the same value in both environments')
+    const featureName = `e2e_compare_toggle_${Date.now()}`
     const featureRes = await request.post(
-      `${api}projects/${project.id}/features/`,
-      { data: { initial_value: 'unset', name: featureName }, headers },
+      `${api}projects/${project?.id}/features/`,
+      { data: { initial_value: 'shared', name: featureName }, headers },
     )
     expect(featureRes.ok()).toBeTruthy()
-    const feature = (await featureRes.json()) as { id: number }
-
-    for (const environment of environments) {
-      const statesUrl = `${api}environments/${environment.api_key}/featurestates/`
-      const states = await (
-        await request.get(`${statesUrl}?feature=${feature.id}`, { headers })
-      ).json()
-      const state = states.results[0] as { id: number }
-      const res = await request.put(`${statesUrl}${state.id}/`, {
-        data: {
-          ...state,
-          enabled: false,
-          feature_state_value: VALUES[environment.name],
-        },
-        headers,
-      })
-      expect(res.ok()).toBeTruthy()
-    }
 
     await login(E2E_USER, PASSWORD)
-    await page.goto(`/project/${project.id}/compare`)
+    await page.goto(`/project/${project?.id}/compare`)
     await selectFeature(page, featureName)
 
-    log('Compare against Alpha: Beta matches it, Gamma does not')
-    await page.getByRole('radio', { exact: true, name: 'Alpha' }).check()
-    await expect(valueCell(page, 'Beta')).toHaveClass(/faded/)
-    await expect(valueCell(page, 'Gamma')).not.toHaveClass(/faded/)
+    log('Compare against Development: Production matches it')
+    await page.getByRole('radio', { exact: true, name: 'Development' }).check()
+    await expect(enabledCell(page, 'Production')).toHaveClass(/faded/)
+    await expect(valueCell(page, 'Production')).toHaveClass(/faded/)
 
-    log('Toggle Gamma on')
-    const gammaSwitch = environmentRow(page, 'Gamma').getByRole('switch')
-    await expect(gammaSwitch).toHaveText('Off')
-    await gammaSwitch.click()
+    log('Toggle Production on')
+    const productionSwitch = environmentRow(page, 'Production').getByRole(
+      'switch',
+    )
+    await expect(productionSwitch).toHaveText('Off')
+    await productionSwitch.click()
     await page.locator('#confirm-toggle-feature-btn').click()
     await waitForModalToClose()
-    await expect(gammaSwitch).toHaveText('On', { timeout: LONG_TIMEOUT })
+    await expect(productionSwitch).toHaveText('On', { timeout: LONG_TIMEOUT })
+    await expect(enabledCell(page, 'Production')).not.toHaveClass(/faded/)
 
     log('The toggle is saved, not just shown')
     await page.reload()
     await selectFeature(page, featureName)
-    await expect(environmentRow(page, 'Gamma').getByRole('switch')).toHaveText(
-      'On',
-      { timeout: LONG_TIMEOUT },
-    )
+    await expect(
+      environmentRow(page, 'Production').getByRole('switch'),
+    ).toHaveText('On', { timeout: LONG_TIMEOUT })
 
-    log('Compare against Gamma: neither Alpha nor Beta matches its value')
-    await page.getByRole('radio', { exact: true, name: 'Gamma' }).check()
-    await expect(valueCell(page, 'Alpha')).not.toHaveClass(/faded/)
-    await expect(valueCell(page, 'Beta')).not.toHaveClass(/faded/)
+    log('Compare against Production: Development differs in enabled only')
+    await page.getByRole('radio', { exact: true, name: 'Production' }).check()
+    await expect(enabledCell(page, 'Development')).not.toHaveClass(/faded/)
+    await expect(valueCell(page, 'Development')).toHaveClass(/faded/)
   })
 })
