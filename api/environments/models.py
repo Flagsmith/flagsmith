@@ -307,7 +307,15 @@ class Environment(
                 "description"
             )
             qs_for_embedded_api_key = base_qs.filter(api_key=api_key)
-            qs_for_fk_api_key = base_qs.filter(api_keys__key=api_key)
+            # Exclude server-side API keys that have been deactivated or expired.
+            qs_for_fk_api_key = base_qs.filter(
+                Q(api_keys__key=api_key)
+                & Q(api_keys__active=True)
+                & (
+                    Q(api_keys__expires_at__isnull=True)
+                    | Q(api_keys__expires_at__gt=timezone.now())
+                )
+            )
 
             try:
                 environment = qs_for_embedded_api_key.union(qs_for_fk_api_key).get()
@@ -712,6 +720,18 @@ class EnvironmentAPIKey(LifecycleModel):  # type: ignore[misc]
     @property
     def is_valid(self) -> bool:
         return self.active and (not self.expires_at or self.expires_at > timezone.now())
+
+    @hook(AFTER_UPDATE)  # type: ignore[misc]
+    def clear_environment_cache(self) -> None:
+        self._clear_caches()
+
+    @hook(AFTER_DELETE)  # type: ignore[misc]
+    def clear_environment_cache_on_delete(self) -> None:
+        self._clear_caches()
+
+    def _clear_caches(self) -> None:
+        environment_cache.delete(self.key)
+        bad_environments_cache.delete(self.key)
 
     @hook(AFTER_SAVE, when="_should_update_dynamo", is_now=True)
     def send_to_dynamo(self):  # type: ignore[no-untyped-def]
