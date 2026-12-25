@@ -4,9 +4,10 @@ import Row from 'components/base/grid/Row'
 import Loader from 'components/Loader'
 import PanelSearch from 'components/PanelSearch'
 import { ProjectFlag } from 'common/types/responses'
-import CompareFeatureEnvironmentRow from './CompareFeatureEnvironmentRow'
+import CompareFeatureEnvironmentRow from 'components/CompareFeatures/CompareFeatureEnvironmentRow'
 import EmptyState from 'components/EmptyState'
-import { useComparedEnvironment } from './hooks/useComparedEnvironment'
+import { useComparedEnvironment } from 'components/CompareFeatures/hooks/useComparedEnvironment'
+import './CompareFeatureValues.scss'
 
 type CompareFeatureValuesProps = {
   projectFlag: ProjectFlag
@@ -51,7 +52,7 @@ const CompareFeatureValues: FC<CompareFeatureValuesProps> = ({
         <Row className='table-header'>
           <Flex className='table-column px-3'>Environment</Flex>
           <Flex className='flex-row'>
-            <div className='table-column compare-features__toggle-column' />
+            <div className='table-column compare-feature-values__toggle-column' />
             <Flex className='table-column'>Value</Flex>
           </Flex>
         </Row>

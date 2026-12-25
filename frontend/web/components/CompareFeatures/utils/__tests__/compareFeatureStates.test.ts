@@ -1,5 +1,5 @@
 import { FeatureState } from 'common/types/responses'
-import { compareFeatureStates } from 'components/CompareFeatures/compareFeatureStates'
+import { compareFeatureStates } from 'components/CompareFeatures/utils/compareFeatureStates'
 
 const featureState = (overrides: Partial<FeatureState> = {}): FeatureState => ({
   created_at: '2026-01-01T00:00:00Z',

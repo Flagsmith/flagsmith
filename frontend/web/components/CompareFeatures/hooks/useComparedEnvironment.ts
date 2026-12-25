@@ -3,7 +3,7 @@ import { useHistory } from 'react-router-dom'
 import { getStore } from 'common/store'
 import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
 import { featureStateService } from 'common/services/useFeatureState'
-import { getComparedEnvironment } from 'components/CompareFeatures/comparedEnvironment'
+import { getComparedEnvironment } from 'components/CompareFeatures/utils/comparedEnvironment'
 
 export const useComparedEnvironment = (projectId: number) => {
   const history = useHistory()

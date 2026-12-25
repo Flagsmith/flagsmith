@@ -6,8 +6,8 @@ import {
   getManageFeaturePermission,
 } from 'common/utils/featurePermission'
 import { useToggleFeatureWithToast } from 'components/pages/features/hooks/useToggleFeatureWithToast'
-import { compareFeatureStates } from 'components/CompareFeatures/compareFeatureStates'
-import { getFeatureStateResult } from 'components/CompareFeatures/featureStateResult'
+import { compareFeatureStates } from 'components/CompareFeatures/utils/compareFeatureStates'
+import { getFeatureStateResult } from 'components/CompareFeatures/utils/featureStateResult'
 
 type UseEnvironmentFeatureComparisonParams = {
   compareTo: Environment

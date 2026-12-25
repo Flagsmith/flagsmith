@@ -1,5 +1,5 @@
 import { makeEnvironment } from 'common/utils/__tests__/environmentFixture'
-import { getComparedEnvironment } from 'components/CompareFeatures/comparedEnvironment'
+import { getComparedEnvironment } from 'components/CompareFeatures/utils/comparedEnvironment'
 
 const production = makeEnvironment(1, 'Production')
 const staging = makeEnvironment(2, 'Staging')
