@@ -1,4 +1,5 @@
 import AppActions from 'common/dispatcher/app-actions'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import AccountProvider from 'common/providers/AccountProvider'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
@@ -9,6 +10,7 @@ import { organisationService } from 'common/services/useOrganisation'
 import { getStore } from 'common/store'
 
 const CreateOrganisationModal: FC = () => {
+  useTrackCreateFormOpened('organisation')
   const [name, setName] = useState('')
 
   const onSave = (id: any) => {

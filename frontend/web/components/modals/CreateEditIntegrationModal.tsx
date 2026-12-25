@@ -1,4 +1,5 @@
 import React, { FC, FormEvent, useEffect, useRef, useState } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import EnvironmentSelect from 'components/EnvironmentSelect'
 import MyGitHubRepositoriesComponent from 'components/MyGitHubRepositoriesComponent'
 import _data from 'common/data/base/_data'
@@ -101,6 +102,7 @@ const CreateEditIntegration: FC<CreateEditIntegrationProps> = (props) => {
     readOnly,
     requiresProjectSelection,
   } = props
+  useTrackCreateFormOpened('integration', !!modal && !data?.id && id !== 'mcp')
   const [fields, setFields] = useState(cloneDeep(integration.fields || []))
 
   const buildDefaultFormData = (): Record<string, any> => {

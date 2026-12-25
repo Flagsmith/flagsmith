@@ -31,7 +31,7 @@ class Token extends Component {
             theme='outline'
             className='ml-2'
             onClick={() => {
-              Utils.copyToClipboard(this.props.token)
+              Utils.copyToClipboard(this.props.token).then(this.props.onCopied)
             }}
           >
             Copy

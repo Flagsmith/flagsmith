@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useState,
 } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 
 import Constants from 'common/constants'
 import AccountStore from 'common/stores/account-store'
@@ -797,6 +798,7 @@ type LoadingCreateSegmentType = {
 }
 
 const LoadingCreateSegment: FC<LoadingCreateSegmentType> = (props) => {
+  useTrackCreateFormOpened('segment', !props.segment)
   const [environmentId, setEnvironmentId] = useState(props.environmentId)
   const { data: segmentData, isLoading: segmentLoading } = useGetSegmentQuery(
     {
