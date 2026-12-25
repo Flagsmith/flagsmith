@@ -4,7 +4,7 @@ import FlagSelect from 'components/FlagSelect'
 import Loader from 'components/Loader'
 import { useGetProjectFlagsQuery } from 'common/services/useProjectFlag'
 import CompareFeatureValues from './CompareFeatureValues'
-import CompareLoadError from './CompareLoadError'
+import EmptyState from 'components/EmptyState'
 import './CompareFeatures.scss'
 
 type CompareFeaturesProps = {
@@ -19,8 +19,9 @@ const CompareFeatures: FC<CompareFeaturesProps> = ({ projectId }) => {
   const renderSelect = () => {
     if (flags.isError && !flags.currentData) {
       return (
-        <CompareLoadError
-          message="Couldn't load the features."
+        <EmptyState
+          status='error'
+          title="Couldn't load the features"
           onRetry={flags.refetch}
         />
       )
