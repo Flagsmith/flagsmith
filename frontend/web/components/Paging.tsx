@@ -81,9 +81,7 @@ const Paging: FC<PagingProps> = ({
         className='icon fs-small page'
         onClick={() => prevPage?.()}
       >
-        <div>
-          <Icon name='chevron-left' width={20} />
-        </div>
+        <Icon name='chevron-left' width={20} />
       </Button>
       {paging.currentPage ? (
         <Row>
@@ -123,9 +121,7 @@ const Paging: FC<PagingProps> = ({
         disabled={isLoading || !paging.next}
         onClick={() => nextPage?.()}
       >
-        <div>
-          <Icon name='chevron-right' width={20} />
-        </div>
+        <Icon name='chevron-right' width={20} />
       </Button>
     </Row>
   )
