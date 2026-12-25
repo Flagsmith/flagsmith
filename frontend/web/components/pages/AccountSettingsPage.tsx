@@ -364,7 +364,7 @@ const AccountSettingsPage: FC = () => {
               <p className='fs-small lh-sm'></p>
             </div>
             <div className='col-md-6'>
-              <Token className='full-width' token={_data.token} />
+              <Token token={_data.token} />
               <div className='text-right'>
                 <Button
                   onClick={invalidateToken}
