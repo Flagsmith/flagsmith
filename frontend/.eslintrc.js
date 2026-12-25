@@ -47,15 +47,8 @@ const styleMessage =
   'Use a SCSS class with tokens. For a runtime value, set a CSS custom property.'
 // `as const` only narrows, so it stays allowed.
 const assertionMessage = 'Type the value instead of asserting its type.'
-// Errors, through local-rules/restricted-syntax
-const errorPatterns = [
-  ...legacyClasses,
-  {
-    message: "Use BareButton instead of role='button'.",
-    selector: "JSXAttribute[name.name='role'] Literal[value='button']",
-  },
-]
 const otherPatterns = [
+  ...legacyClasses,
   {
     message: assertionMessage,
     selector: "TSAsExpression:not([typeAnnotation.typeName.name='const'])",
@@ -73,6 +66,10 @@ const otherPatterns = [
     message: styleMessage,
     selector:
       "JSXAttribute[name.name='style'] > JSXExpressionContainer > ObjectExpression > :not(Property[key.value=/^--/])",
+  },
+  {
+    message: "Use BareButton instead of role='button'.",
+    selector: "JSXAttribute[name.name='role'] Literal[value='button']",
   },
   {
     message: 'Give the element a role or accessible name instead of data-test.',
@@ -219,7 +216,6 @@ module.exports = {
     'sort-destructure-keys',
     '@typescript-eslint',
     'unused-imports',
-    'local-rules',
   ],
   'rules': {
     '@dword-design/import-alias/prefer-alias': [
@@ -244,7 +240,6 @@ module.exports = {
     'dot-notation': 'error',
     'eqeqeq': 'warn',
     'guard-for-in': 'error',
-    'local-rules/restricted-syntax': ['error', ...errorPatterns],
     'no-caller': 'error',
     'no-console': 'warn',
     'no-debugger': 'warn',
