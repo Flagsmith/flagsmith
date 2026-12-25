@@ -202,7 +202,7 @@ test.describe('Deep link to feature slideout', () => {
     await page.getByRole('combobox', { name: 'Feature' }).click()
     await page.getByRole('option', { name: featureName, exact: true }).click()
 
-    // The compare rows are condensed, so the value is the row's own handle.
+    // One condensed row per environment, each showing that environment's value.
     const rows = page.locator('[data-test^="feature-value-"]')
     await expect(rows).toHaveCount(COMPARE_ENVIRONMENTS.length, {
       timeout: LONG_TIMEOUT,
