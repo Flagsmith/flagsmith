@@ -8,7 +8,6 @@ import { Link, useHistory, withRouter } from 'react-router-dom'
 import { IonIcon } from '@ionic/react'
 import { checkmarkCircle, createOutline, menu, warning } from 'ionicons/icons'
 import ProjectProvider from 'common/providers/ProjectProvider'
-import OrganisationProvider from 'common/providers/OrganisationProvider'
 // @ts-ignore
 import { AsyncStorage } from 'polyfill-react-native'
 import AccountStore from 'common/stores/account-store'
@@ -132,9 +131,7 @@ const EnvironmentAside: FC<HomeAsideType> = ({ environmentId, projectId }) => {
   }
   return (
     <>
-      <OrganisationProvider>
-        {() => (
-          <ProjectProvider id={projectId} onSave={onProjectSave}>
+      <ProjectProvider id={projectId} onSave={onProjectSave}>
             {({}) => {
               const createEnvironmentButton = (
                 <Permission
@@ -270,8 +267,6 @@ const EnvironmentAside: FC<HomeAsideType> = ({ environmentId, projectId }) => {
               )
             }}
           </ProjectProvider>
-        )}
-      </OrganisationProvider>
     </>
   )
 }

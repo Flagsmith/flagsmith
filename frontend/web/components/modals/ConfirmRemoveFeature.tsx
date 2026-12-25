@@ -1,7 +1,6 @@
 import React, { FC, FormEvent, useState } from 'react'
 import ModalHR from './ModalHR'
 import { ProjectFlag } from 'common/types/responses'
-import ProjectProvider from 'common/providers/ProjectProvider'
 import InputGroup from 'components/base/forms/InputGroup'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
@@ -27,9 +26,7 @@ const ConfirmRemoveFeature: FC<ConfirmRemoveFeatureType> = ({
   }
 
   return (
-    <ProjectProvider>
-      {() => (
-        <form id='confirm-remove-feature-modal' onSubmit={submit}>
+    <form id='confirm-remove-feature-modal' onSubmit={submit}>
           <div className='modal-body'>
             <>
               {identity ? (
@@ -76,8 +73,6 @@ const ConfirmRemoveFeature: FC<ConfirmRemoveFeatureType> = ({
             </Button>
           </div>
         </form>
-      )}
-    </ProjectProvider>
   )
 }
 

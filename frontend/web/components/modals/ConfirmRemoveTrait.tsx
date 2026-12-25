@@ -1,5 +1,4 @@
 import React, { FC, FormEvent, useState } from 'react'
-import ProjectProvider from 'common/providers/ProjectProvider'
 import InputGroup from 'components/base/forms/InputGroup'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
@@ -20,9 +19,7 @@ const ConfirmRemoveTrait: FC<ConfirmRemoveTraitType> = ({ cb, trait_key }) => {
     }
   }
   return (
-    <ProjectProvider>
-      {() => (
-        <form id='confirm-remove-trait-modal' onSubmit={submit}>
+    <form id='confirm-remove-trait-modal' onSubmit={submit}>
           <p>
             This will remove trait <strong>{trait_key}</strong> for{' '}
             <strong>all users</strong>.
@@ -49,8 +46,6 @@ const ConfirmRemoveTrait: FC<ConfirmRemoveTraitType> = ({ cb, trait_key }) => {
             </Button>
           </FormGroup>
         </form>
-      )}
-    </ProjectProvider>
   )
 }
 
