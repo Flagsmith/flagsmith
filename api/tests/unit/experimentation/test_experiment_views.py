@@ -12,6 +12,7 @@ from django.utils import timezone
 from freezegun import freeze_time
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -1365,6 +1366,8 @@ def test_post__inline_metric__creates_experiment_metric(
     environment: Environment,
     multivariate_feature: Feature,
     metric: Metric,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given / When
     response = admin_client_new.post(
@@ -1388,6 +1391,21 @@ def test_post__inline_metric__creates_experiment_metric(
     )
     assert experiment_metric.metric == metric
     assert experiment_metric.expected_direction == ExpectedDirection.INCREASE
+
+    assert {
+        "level": "info",
+        "event": "experiment.created",
+        "organisation__id": environment.project.organisation_id,
+        "project__id": environment.project_id,
+        "environment__id": environment.id,
+        "environment__key": environment.api_key,
+        "experiment__id": response.json()["id"],
+        "feature__id": multivariate_feature.id,
+        "metrics__count": 1,
+        "http__request__method": "POST",
+        "http__route": "/api/v1/environments/{environment_api_key}/experiments/",
+        **admin_client_new_user_context,
+    } in log.events
 
 
 def test_post__metric_from_other_environment__returns_400(
