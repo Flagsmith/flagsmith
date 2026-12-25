@@ -2,6 +2,7 @@ import json
 
 import pytest
 from django.urls import reverse
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -23,6 +24,8 @@ def grafana_organisation_configuration(
 def test_grafana_organisation_view__create_configuration__persist_expected(
     admin_client_new: APIClient,
     organisation: Organisation,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     data = {
@@ -54,6 +57,18 @@ def test_grafana_organisation_view__create_configuration__persist_expected(
     ).first()
     assert created_config.base_url == data["base_url"]
     assert created_config.api_key == data["api_key"]
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "integration.created",
+            "organisation__id": organisation.id,
+            "integration__type": "grafana",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/integrations/grafana/",
+            **admin_client_new_user_context,
+        }
+    ]
 
 
 def test_grafana_organisation_view__create_configuration_already_exists__returns_400(

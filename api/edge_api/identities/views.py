@@ -3,6 +3,7 @@ import json
 import typing
 
 import pydantic
+import structlog
 from common.environments.permissions import (
     MANAGE_IDENTITIES,
     VIEW_IDENTITIES,
@@ -27,6 +28,7 @@ from rest_framework.mixins import (
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 
@@ -66,6 +68,8 @@ from .permissions import (
     GetEdgeIdentityOverridesPermission,
 )
 from .search import EdgeIdentitySearchData
+
+logger = structlog.get_logger("identities")
 
 
 class EdgeIdentityViewSet(
@@ -150,6 +154,16 @@ class EdgeIdentityViewSet(
         """
         return get_object_or_404(
             Environment, api_key=self.kwargs["environment_api_key"]
+        )
+
+    def perform_create(self, serializer: BaseSerializer[EdgeIdentity]) -> None:
+        super().perform_create(serializer)
+        environment = self.get_environment_from_request()
+        logger.info(
+            "identity.created",
+            organisation__id=environment.project.organisation_id,
+            project__id=environment.project_id,
+            environment__id=environment.id,
         )
 
     def perform_destroy(self, instance: EdgeIdentity) -> None:

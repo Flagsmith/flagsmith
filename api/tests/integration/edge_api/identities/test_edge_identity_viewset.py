@@ -88,6 +88,10 @@ def test_create_identity__new_identifier__returns_201_and_stores_item(  # type: 
     environment_api_key,
     edge_identity_dynamo_wrapper_mock,
     identity_document,
+    admin_user,
+    organisation,
+    dynamo_enabled_project,
+    log,
 ):
     # Given
     identifier = identity_document["identifier"]
@@ -114,6 +118,20 @@ def test_create_identity__new_identifier__returns_201_and_stores_item(  # type: 
     assert response.status_code == status.HTTP_201_CREATED
     assert response.json()["identifier"] == identifier
     assert response.json()["identity_uuid"] is not None
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "identity.created",
+            "organisation__id": organisation,
+            "project__id": dynamo_enabled_project,
+            "environment__id": dynamo_enabled_environment,
+            "environment__key": environment_api_key,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/edge-identities/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_create_identity__already_exists__returns_400(  # type: ignore[no-untyped-def]

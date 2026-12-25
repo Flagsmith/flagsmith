@@ -1,5 +1,6 @@
 from typing import Any
 
+import structlog
 from common.environments.permissions import (
     VIEW_ENVIRONMENT,
 )
@@ -19,6 +20,8 @@ from organisations.permissions.permissions import (
 )
 from projects.models import Project
 from projects.permissions import NestedProjectPermissions
+
+logger = structlog.get_logger("integrations")
 
 
 class EnvironmentIntegrationCommonViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
@@ -60,7 +63,15 @@ class EnvironmentIntegrationCommonViewSet(viewsets.ModelViewSet):  # type: ignor
             raise ValidationError(
                 "This integration already exists for this environment."
             )
-        serializer.save(environment=self.request.environment)
+        environment = self.request.environment
+        integration = serializer.save(environment=environment)
+        logger.info(
+            "integration.created",
+            organisation__id=environment.project.organisation_id,
+            project__id=environment.project_id,
+            environment__id=environment.id,
+            integration__type=integration._meta.app_label,
+        )
 
     def perform_update(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         serializer.save(environment=self.request.environment)
@@ -95,7 +106,13 @@ class ProjectIntegrationBaseViewSet(viewsets.ModelViewSet):  # type: ignore[type
     def perform_create(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         if self.get_queryset().exists():
             raise ValidationError("This integration already exists for this project.")
-        serializer.save(project_id=self.kwargs["project_pk"])
+        integration = serializer.save(project_id=self.kwargs["project_pk"])
+        logger.info(
+            "integration.created",
+            organisation__id=integration.project.organisation_id,
+            project__id=integration.project.id,
+            integration__type=integration._meta.app_label,
+        )
 
     def perform_update(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         serializer.save(project_id=self.kwargs["project_pk"])
@@ -126,7 +143,12 @@ class OrganisationIntegrationBaseViewSet(viewsets.ModelViewSet):  # type: ignore
             raise ValidationError(
                 "This integration already exists for this organisation."
             )
-        serializer.save(organisation_id=self.kwargs["organisation_pk"])
+        integration = serializer.save(organisation_id=self.kwargs["organisation_pk"])
+        logger.info(
+            "integration.created",
+            organisation__id=integration.organisation.id,
+            integration__type=integration._meta.app_label,
+        )
 
     def perform_update(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         serializer.save(organisation_id=self.kwargs["organisation_pk"])

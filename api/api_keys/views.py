@@ -1,3 +1,4 @@
+import structlog
 from rest_framework import viewsets
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.permissions import IsAuthenticated
@@ -13,6 +14,8 @@ from trust_relationships.authentication import (
 from .authentication import MasterAPIKeyAuthentication
 from .models import MasterAPIKey
 from .serializers import MasterAPIKeySerializer
+
+logger = structlog.get_logger("api_keys")
 
 
 class ExcludeMasterAPIKeyAuthenticationMixin(APIView):
@@ -45,7 +48,13 @@ class MasterAPIKeyViewSet(
         )
 
     def perform_create(self, serializer):  # type: ignore[no-untyped-def]
-        serializer.save(
+        master_api_key = serializer.save(
             organisation_id=self.kwargs.get("organisation_pk"),
             created_by=self.request.user,
+        )
+        logger.info(
+            "master_api_key.created",
+            organisation__id=master_api_key.organisation.id,
+            is_admin=master_api_key.is_admin,
+            has_expiry=master_api_key.expiry_date is not None,
         )

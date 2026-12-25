@@ -1,6 +1,7 @@
 import logging
 from typing import Any, Generic, Type, TypeVar
 
+import structlog
 from common.environments.permissions import (
     TAG_SUPPORTED_PERMISSIONS,
     VIEW_ENVIRONMENT,
@@ -65,6 +66,7 @@ from .serializers import (
 T = TypeVar("T", bound=AbstractBaseExportableModel)
 
 logger = logging.getLogger(__name__)
+environments_logger = structlog.get_logger("environments")
 
 
 @method_decorator(
@@ -379,6 +381,16 @@ class EnvironmentAPIKeyViewSet(
     pagination_class = None
     permission_classes = [IsAuthenticated, EnvironmentAdminPermission]
     model_class: Type[EnvironmentAPIKey] = EnvironmentAPIKey
+
+    def perform_create(self, serializer: BaseSerializer[EnvironmentAPIKey]) -> None:
+        super().perform_create(serializer)
+        environment = serializer.instance.environment  # type: ignore[union-attr]
+        environments_logger.info(
+            "server_side_key.created",
+            organisation__id=environment.project.organisation_id,
+            project__id=environment.project_id,
+            environment__id=environment.id,
+        )
 
 
 class EnvironmentMetricsViewSet(GenericViewSet[Environment]):

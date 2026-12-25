@@ -56,6 +56,7 @@ from projects.code_references.services import get_code_references_for_feature_fl
 
 logger = logging.getLogger(__name__)
 code_references_logger = structlog.get_logger("code_references")
+integrations_logger = structlog.get_logger("integrations")
 
 
 def github_auth_required(func):  # type: ignore[no-untyped-def]
@@ -115,7 +116,12 @@ class GithubConfigurationViewSet(viewsets.ModelViewSet):  # type: ignore[type-ar
 
     def perform_create(self, serializer):  # type: ignore[no-untyped-def]
         organisation_id = self.kwargs["organisation_pk"]
-        serializer.save(organisation_id=organisation_id)
+        github_configuration = serializer.save(organisation_id=organisation_id)
+        integrations_logger.info(
+            "integration.created",
+            organisation__id=github_configuration.organisation.id,
+            integration__type=github_configuration._meta.app_label,
+        )
 
     def get_queryset(self):  # type: ignore[no-untyped-def]
         if getattr(self, "swagger_fake_view", False):
