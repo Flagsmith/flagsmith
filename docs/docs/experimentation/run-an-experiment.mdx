@@ -211,8 +211,8 @@ flagsmith.close()
 ```
 
 Events still buffered when the interpreter exits are dropped. In short-lived scripts and jobs, use the default buffer
-and call `flush_events()` then `close()` before the script exits. Don't set `max_buffer_items=1`: it limits the
-buffer to one event, so events tracked back to back can be dropped.
+and call `flush_events()` then `close()` before the script exits. Don't set `max_buffer_items=1`: it limits the buffer
+to one event, so events tracked back to back can be dropped.
 
 </TabItem>
 <TabItem value="java" label="Java">

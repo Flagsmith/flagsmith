@@ -1114,6 +1114,14 @@ flagsmith = Flagsmith(
     # Defaults to False
     enable_analytics: bool = False,
 
+    # Controls whether events are sent to Flagsmith for Experimentation. Use version 6.6.0+.
+    # Call `flagsmith.flush_events()` then `flagsmith.close()` before your application exits,
+    # or events still buffered are lost.
+    # See https://docs.flagsmith.com/experimentation/run-an-experiment
+    # Optional
+    # Defaults to False
+    enable_events: bool = False,
+
     # You can pass custom headers to the Flagsmith API with this Dictionary.
     # This can be helpful, for example, when sending request IDs to help trace requests.
     # Optional
