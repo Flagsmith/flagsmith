@@ -38,6 +38,7 @@ from segment_membership.services import (
     get_segment_members_page,
     is_membership_enabled,
 )
+from telemetry.mixins import LogCreateFailureMixin
 
 from .models import Segment
 from .permissions import SegmentPermissions
@@ -89,7 +90,8 @@ logger = structlog.get_logger("segments")
         description="Updates an existing user segment's properties and rules.",
     ),
 )
-class SegmentViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class SegmentViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "segment"
     serializer_class = SegmentSerializer
     permission_classes = [SegmentPermissions]
     pagination_class = CustomPagination

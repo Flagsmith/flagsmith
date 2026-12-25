@@ -262,7 +262,7 @@ Attributes:
 ### `code_references.cleanup_issues.created`
 
 Logged at `info` from:
- - `api/integrations/github/views.py:388`
+ - `api/integrations/github/views.py:390`
 
 Attributes:
  - `issues_created.count`
@@ -952,7 +952,7 @@ Attributes:
 ### `organisations.organisation.created`
 
 Logged at `info` from:
- - `api/organisations/views.py:134`
+ - `api/organisations/views.py:136`
 
 Attributes:
  - `amplitude.group_properties.plan`
@@ -1052,7 +1052,7 @@ Attributes:
 ### `segments.delete_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:296`
+ - `api/segments/views.py:298`
 
 Attributes:
  - `organisation.id`
@@ -1072,7 +1072,7 @@ Attributes:
 ### `segments.update_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:268`
+ - `api/segments/views.py:270`
 
 Attributes:
  - `organisation.id`
@@ -1121,6 +1121,16 @@ Logged at `info` from:
 Attributes:
  - `feature_name`
  - `sentry_action`
+
+### `setup.resource.create_failed`
+
+Logged at `info` from:
+ - `api/telemetry/mixins.py:27`
+
+Attributes:
+ - `field`
+ - `reason`
+ - `resource.type`
 
 ### `trust_relationships.created`
 

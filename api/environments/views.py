@@ -39,6 +39,7 @@ from permissions.serializers import (
     UserObjectPermissionsSerializer,
 )
 from projects.models import Project
+from telemetry.mixins import LogCreateFailureMixin
 from users.models import FFAdminUser
 from webhooks.webhooks import WebhookType
 
@@ -84,7 +85,9 @@ logger = logging.getLogger(__name__)
         description="Lists all environments the user has access to",
     ),
 )
-class EnvironmentViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class EnvironmentViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "environment"
+    create_actions = ("create", "clone")
     lookup_field = "api_key"
     permission_classes = [EnvironmentPermissions]
 
@@ -367,6 +370,7 @@ class WebhookViewSet(
 
 
 class EnvironmentAPIKeyViewSet(
+    LogCreateFailureMixin,
     NestedEnvironmentViewSet[EnvironmentAPIKey],
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
@@ -375,6 +379,7 @@ class EnvironmentAPIKeyViewSet(
 ):
     """Manage server-side SDK keys for an environment."""
 
+    resource_type = "server_side_key"
     serializer_class = EnvironmentAPIKeySerializer
     pagination_class = None
     permission_classes = [IsAuthenticated, EnvironmentAdminPermission]

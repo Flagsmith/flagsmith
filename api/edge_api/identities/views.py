@@ -55,6 +55,7 @@ from evaluation.services import get_edge_identity_feature_states
 from features.models import FeatureState
 from features.permissions import IdentityFeatureStatePermissions
 from projects.exceptions import DynamoNotEnabledError
+from telemetry.mixins import LogCreateFailureMixin
 from util.engine_models.identities.models import IdentityFeaturesList, IdentityModel
 from util.engine_models.identities.traits.models import TraitModel
 
@@ -69,6 +70,7 @@ from .search import EdgeIdentitySearchData
 
 
 class EdgeIdentityViewSet(
+    LogCreateFailureMixin,
     GenericViewSet,  # type: ignore[type-arg]
     CreateModelMixin,
     RetrieveModelMixin,
@@ -76,6 +78,7 @@ class EdgeIdentityViewSet(
     ListModelMixin,
     UpdateModelMixin,
 ):
+    resource_type = "identity"
     pagination_class = EdgeIdentityPagination
     lookup_field = "identity_uuid"
     queryset = Identity.objects.none()

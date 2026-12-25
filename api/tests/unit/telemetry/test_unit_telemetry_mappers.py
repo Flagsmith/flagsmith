@@ -1,9 +1,18 @@
 import typing
 
 import pytest
+from rest_framework.exceptions import (
+    APIException,
+    NotAuthenticated,
+    PermissionDenied,
+    ValidationError,
+)
 
-from telemetry.mappers import map_view_kwargs_to_telemetry_attributes
-from telemetry.types import ResolvedTelemetryAttributes
+from telemetry.mappers import (
+    map_api_error_to_error_info,
+    map_view_kwargs_to_telemetry_attributes,
+)
+from telemetry.types import ApiErrorInfo, ResolvedTelemetryAttributes
 
 
 @pytest.mark.parametrize(
@@ -35,3 +44,46 @@ def test_map_view_kwargs_to_telemetry_attributes__view_kwargs__returns_expected_
 
     # Then
     assert ids == expected_ids
+
+
+@pytest.mark.parametrize(
+    "error, expected_error_info",
+    [
+        (
+            PermissionDenied("An invite is required.", code="invite_required"),
+            ApiErrorInfo(reason="invite_required", field=None),
+        ),
+        (
+            PermissionDenied("Signing up with this method is not allowed."),
+            ApiErrorInfo(reason="permission_denied", field=None),
+        ),
+        (NotAuthenticated(), ApiErrorInfo(reason="not_authenticated", field=None)),
+        (
+            ValidationError(
+                {"email": ["Enter a valid email address."]}, code="invalid"
+            ),
+            ApiErrorInfo(reason="invalid", field="email"),
+        ),
+        (
+            ValidationError("Something went wrong.", code="custom"),
+            ApiErrorInfo(reason="custom", field=None),
+        ),
+        (
+            ValidationError(
+                {"rules": [{}, {"conditions": [{"value": "Too long"}]}]}, code="nested"
+            ),
+            ApiErrorInfo(reason="nested", field="rules"),
+        ),
+        (ValidationError([]), ApiErrorInfo(reason="invalid", field=None)),
+        (ValidationError({}), ApiErrorInfo(reason="invalid", field=None)),
+    ],
+)
+def test_map_api_error_to_error_info__error__returns_reason_and_field(
+    error: APIException,
+    expected_error_info: ApiErrorInfo,
+) -> None:
+    # Given / When
+    error_info = map_api_error_to_error_info(error)
+
+    # Then
+    assert error_info == expected_error_info

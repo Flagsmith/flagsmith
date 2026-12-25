@@ -36,10 +36,12 @@ from environments.sdk.serializers import (
 from evaluation.services import get_identity_feature_states
 from features.serializers import SDKIdentityFeatureStateSerializer
 from integrations.integration import identify_integrations
+from telemetry.mixins import LogCreateFailureMixin
 from util.views import SDKAPIView
 
 
-class IdentityViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class IdentityViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "identity"
     serializer_class = IdentitySerializer
     pagination_class = CustomPagination
 

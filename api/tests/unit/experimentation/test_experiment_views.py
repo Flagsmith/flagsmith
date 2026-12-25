@@ -12,6 +12,7 @@ from django.utils import timezone
 from freezegun import freeze_time
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -186,6 +187,8 @@ def test_post__active_experiment_exists__returns_409(
     environment: Environment,
     experiment: Experiment,
     multivariate_feature: Feature,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given / When
     response = admin_client_new.post(
@@ -201,6 +204,23 @@ def test_post__active_experiment_exists__returns_409(
 
     # Then
     assert response.status_code == status.HTTP_409_CONFLICT
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "resource__type": "experiment",
+            "reason": "active_experiment_exists",
+            "field": "feature",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/experiments/",
+            **admin_client_new_user_context,
+        }
+    ]
 
 
 def test_post__completed_experiment_exists__returns_201(
