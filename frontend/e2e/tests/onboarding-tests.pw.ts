@@ -2,11 +2,11 @@ import { test, expect } from '../test-setup';
 import { byId, createHelpers, getFlagsmith, log, visualSnapshot } from '../helpers';
 import { E2E_ONBOARDING_RELOAD_USER, PASSWORD } from '../config';
 
-// The single-page onboarding flow (onboarding_quickstart_flow), at
+// The onboarding flow (the new_flow arm of onboarding_new_flow), at
 // /getting-started. Pins the variant instead of reading the real flag, so this
 // runs whatever the experiment is set to.
 test.describe('Onboarding', () => {
-  test('New user connects via the single-page onboarding flow, after a reload before the organisation exists @oss', async ({
+  test('New user connects via the onboarding flow, after a reload before the organisation exists @oss', async ({
     page,
   }, testInfo) => {
     const { addErrorLogging, click, setText, waitForElementVisible } =
@@ -24,8 +24,8 @@ test.describe('Onboarding', () => {
       const response = await route.fetch();
       const json = await response.json();
       json.flags = (json.flags ?? []).map((flag) =>
-        flag.feature?.name === 'onboarding_quickstart_flow'
-          ? { ...flag, enabled: true, variant: 'single_page' }
+        flag.feature?.name === 'onboarding_new_flow'
+          ? { ...flag, enabled: true, variant: 'new_flow' }
           : flag,
       );
       await route.fulfill({ json, response });

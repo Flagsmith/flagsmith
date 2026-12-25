@@ -30,7 +30,7 @@ test.describe('Signup', () => {
     await setText(byId('email'), E2E_SIGN_UP_USER);
     await setText(byId('password'), PASSWORD);
     await click(byId('signup-btn'));
-    // onboarding_quickstart_flow buckets per organisation, on an identifier
+    // onboarding_new_flow buckets per organisation, on an identifier
     // created at signup. `hasFeature` here identifies nobody, so it only ever
     // sees the environment default.
     await page.waitForURL(

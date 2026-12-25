@@ -153,12 +153,12 @@ const App = class extends Component {
     // through the branch below: onboarding provisions the organisation the
     // client needs, then answers the request itself.
     if (!AccountStore.getOrganisation() && !invite) {
-      // New users with no organisation go through the single-page onboarding
-      // flow when it's enabled - it creates the organisation itself, so it
-      // replaces the legacy /create page. Everyone else still gets /create.
+      // New users with no organisation in the new_flow arm go through
+      // onboarding, which creates the organisation itself. Everyone else still
+      // gets /create.
       resolveOnboardingEntry().then((variant) => {
         this.props.history.replace(
-          variant === 'single_page' ? '/getting-started' : `/create${query}`,
+          variant === 'new_flow' ? '/getting-started' : `/create${query}`,
         )
       })
       return
@@ -246,7 +246,7 @@ const App = class extends Component {
     const pathname = location.pathname
     const isOnboardingFlow =
       pathname === '/getting-started' &&
-      getStoredOnboardingVariant() === 'single_page'
+      getStoredOnboardingVariant() === 'new_flow'
 
     // The usage dashboard says the same thing in its own banner, with the
     // detail this one cannot reach.
