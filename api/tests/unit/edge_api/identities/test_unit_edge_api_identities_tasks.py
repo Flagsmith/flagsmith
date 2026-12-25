@@ -333,6 +333,12 @@ def test_sync_identity_document_features__deleted_feature_exists__removes_delete
     edge_identity_dynamo_wrapper_mock.get_item_from_uuid.return_value = (
         identity_document
     )
+    dynamodb_wrapper_v2.table.put_item(
+        Item={
+            "environment_id": str(environment.id),
+            "document_key": f"identity_override:99:{identity_uuid}",
+        }
+    )
 
     # When
     sync_identity_document_features(identity_uuid)
@@ -344,6 +350,7 @@ def test_sync_identity_document_features__deleted_feature_exists__removes_delete
     edge_identity_dynamo_wrapper_mock.put_item.assert_called_with(
         identity_document_without_fs
     )
+    assert dynamodb_wrapper_v2.table.scan()["Items"] == []
 
 
 @pytest.mark.parametrize(
