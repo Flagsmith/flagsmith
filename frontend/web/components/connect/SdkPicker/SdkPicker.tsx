@@ -26,6 +26,9 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
 
   const { popular: popularLangs, rest: moreLangs } = splitSdkLangs(SDK_LANGS)
   const visibleLangs = moreOpen ? SDK_LANGS : popularLangs
+  // The selection sits in the collapsed tail, so More stands in for it.
+  const selectionHidden =
+    !moreOpen && moreLangs.some((l) => l.label === selected.label)
 
   // Exactly one chip is the tab stop: the selected one, or the first visible if
   // the selection is hidden in the collapsed tail.
@@ -76,11 +79,13 @@ const SdkPicker: FC<SdkPickerProps> = ({ onSelect, selected }) => {
       <div className='d-flex flex-wrap align-items-center gap-2'>
         {popularLangs.map(renderOption)}
         <Chip
+          variant={selectionHidden ? 'accent' : 'neutral'}
           onClick={() => setMoreOpen((open) => !open)}
           aria-expanded={moreOpen}
         >
           <BodyText inline size='sm' weight='medium'>
             {moreOpen ? 'Less' : 'More'}
+            {selectionHidden && `: ${selected.label}`}
           </BodyText>
           <Icon
             name={moreOpen ? 'chevron-up' : 'chevron-down'}

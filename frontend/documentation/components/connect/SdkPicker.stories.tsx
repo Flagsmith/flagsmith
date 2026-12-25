@@ -21,11 +21,16 @@ export default meta
 
 type Story = StoryObj<typeof SdkPicker>
 
-const Controlled = () => {
-  const [selected, setSelected] = useState<SdkLang>(SDK_LANGS[0])
+const Controlled = ({ initial = SDK_LANGS[0] }: { initial?: SdkLang }) => {
+  const [selected, setSelected] = useState<SdkLang>(initial)
   return <SdkPicker selected={selected} onSelect={setSelected} />
 }
 
 export const Default: Story = {
   render: () => <Controlled />,
+}
+
+// An SDK from the long tail, with More collapsed: More stands in for it.
+export const SelectedUnderMore: Story = {
+  render: () => <Controlled initial={SDK_LANGS[SDK_LANGS.length - 1]} />,
 }
