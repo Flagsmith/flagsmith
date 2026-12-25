@@ -110,7 +110,8 @@ const CondensedFeatureRow: React.FC<CondensedFeatureRowProps> = ({
             />
           </span>
           <div
-            className={classNames('flex-1 overflow-hidden', {
+            // Faded content paints above the edit button, so clicks pass through
+            className={classNames('flex-1 overflow-hidden pe-none', {
               faded: fadeValue,
             })}
           >
