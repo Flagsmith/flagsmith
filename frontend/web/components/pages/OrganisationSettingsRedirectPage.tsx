@@ -1,7 +1,6 @@
 import { FC, useEffect } from 'react'
 import { useHistory } from 'react-router-dom'
 import AccountStore from 'common/stores/account-store'
-import ConfigProvider from 'common/providers/ConfigProvider'
 import Loader from 'components/Loader'
 
 const OrganisationSettingsRedirectPage: FC = () => {
@@ -24,4 +23,4 @@ const OrganisationSettingsRedirectPage: FC = () => {
   )
 }
 
-export default ConfigProvider(OrganisationSettingsRedirectPage)
+export default OrganisationSettingsRedirectPage

@@ -3,7 +3,6 @@ import { Redirect } from 'react-router-dom'
 import { useSortedProjectEnvironments } from 'common/hooks/useSortedProjectEnvironments'
 import Utils from 'common/utils/utils'
 import { getProjectLandingPath } from 'common/utils/projectLandingPath'
-import ConfigProvider from 'common/providers/ConfigProvider'
 import { useRouteContext } from 'components/providers/RouteContext'
 import Loader from 'components/Loader'
 
@@ -24,4 +23,4 @@ const ProjectRedirectPage: FC = () => {
   )
 }
 
-export default ConfigProvider(ProjectRedirectPage)
+export default ProjectRedirectPage
