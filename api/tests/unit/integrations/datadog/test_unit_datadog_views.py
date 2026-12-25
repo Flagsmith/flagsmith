@@ -1,16 +1,20 @@
 import json
 
 from django.urls import reverse
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from integrations.datadog.models import DataDogConfiguration
 from projects.models import Project
+from users.models import FFAdminUser
 
 
 def test_datadog_config__post_valid_data__creates_configuration(
     admin_client: APIClient,
     project: Project,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     data = {
@@ -34,6 +38,19 @@ def test_datadog_config__post_valid_data__creates_configuration(
     assert created_config.base_url == data["base_url"]
     assert created_config.api_key == data["api_key"]
     assert created_config.use_custom_source == data["use_custom_source"]
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "integration.created",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "integration__type": "datadog",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/integrations/datadog/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_datadog_config__post_duplicate__returns_bad_request(

@@ -43,6 +43,16 @@ def test_create_configuration__valid_data__persists_and_masks_token(
 
     assert log.events == [
         {
+            "level": "info",
+            "event": "integration.created",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "integration__type": "gitlab",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/integrations/gitlab/",
+            **admin_client_new_user_context,
+        },
+        {
             "event": "configuration.created",
             "http__request__method": "POST",
             "http__route": "/api/v1/projects/{project_pk}/integrations/gitlab/",

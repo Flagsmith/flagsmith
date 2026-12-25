@@ -1,6 +1,7 @@
 import typing
 from collections import namedtuple
 
+import structlog
 from common.core.utils import is_database_replica_setup, using_database_replica
 from common.environments.permissions import (
     MANAGE_IDENTITIES,
@@ -37,6 +38,8 @@ from evaluation.services import get_identity_feature_states
 from features.serializers import SDKIdentityFeatureStateSerializer
 from integrations.integration import identify_integrations
 from util.views import SDKAPIView
+
+logger = structlog.get_logger("identities")
 
 
 class IdentityViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
@@ -91,6 +94,12 @@ class IdentityViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
     def perform_create(self, serializer):  # type: ignore[no-untyped-def]
         environment = self.get_environment_from_request()  # type: ignore[no-untyped-call]
         serializer.save(environment=environment)
+        logger.info(
+            "identity.created",
+            organisation__id=environment.project.organisation_id,
+            project__id=environment.project_id,
+            environment__id=environment.id,
+        )
 
     def perform_update(self, serializer):  # type: ignore[no-untyped-def]
         environment = self.get_environment_from_request()  # type: ignore[no-untyped-call]

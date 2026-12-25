@@ -1,4 +1,5 @@
 from django.urls import reverse
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -7,7 +8,10 @@ from users.models import FFAdminUser
 
 
 def test_create_master_api_key__valid_data__returns_key_in_response(
-    admin_user: FFAdminUser, admin_client: APIClient, organisation: Organisation
+    admin_user: FFAdminUser,
+    admin_client: APIClient,
+    organisation: Organisation,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse(
@@ -24,6 +28,19 @@ def test_create_master_api_key__valid_data__returns_key_in_response(
     assert response.json()["key"] is not None
     assert response.json()["is_admin"] is True
     assert response.json()["created_by"] == admin_user.id
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "master_api_key.created",
+            "organisation__id": organisation,
+            "is_admin": True,
+            "has_expiry": False,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/master-api-keys/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_create_master_api_key__non_admin_without_rbac__returns_400(  # type: ignore[no-untyped-def]

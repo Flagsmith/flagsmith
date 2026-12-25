@@ -12,6 +12,7 @@ from flag_engine.segments.constants import EQUAL
 from pytest_django import DjangoAssertNumQueries
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -576,6 +577,8 @@ def test_list_api_keys__multiple_keys_exist__returns_all_keys(
 def test_create_api_key__valid_data__returns_201_with_generated_key(
     admin_client_new: APIClient,
     environment: Environment,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     some_key = "some.key"
@@ -593,6 +596,20 @@ def test_create_api_key__valid_data__returns_201_with_generated_key(
     assert response.data["key"] and response.data["key"].startswith("ser.")
     assert response.data["key"] != some_key
     assert response.data["active"] is True
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "server_side_key.created",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/api-keys/",
+            **admin_client_new_user_context,
+        }
+    ]
 
 
 def test_update_api_key__patch_name_and_active__updates_fields_but_not_key(
