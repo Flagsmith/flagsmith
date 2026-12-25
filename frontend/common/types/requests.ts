@@ -1157,12 +1157,6 @@ export type Req = {
   getAdminDashboardMetrics: {
     days?: number
   }
-  createCleanupIssue: {
-    organisation_id: number
-    body: {
-      feature_id: number
-    }
-  }
   getIdentityOverrides: {
     environmentId: string
     featureId: number
