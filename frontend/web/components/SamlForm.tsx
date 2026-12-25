@@ -1,5 +1,4 @@
-import React, { FC, FormEvent, useState } from 'react'
-import Utils from 'common/utils/utils'
+import React, { ChangeEvent, FC, FormEvent, useState } from 'react'
 import API from 'project/api'
 import { useCreateSamlLoginRequestMutation } from 'common/services/useSamlLogin'
 import Banner from './base/Banner'
@@ -41,8 +40,8 @@ const SamlForm: FC = () => {
       <div className='modal-body'>
         <InputGroup
           inputProps={{ className: 'full-width' }}
-          onChange={(e: InputEvent) =>
-            setOrganisation(Utils.safeParseEventValue(e))
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            setOrganisation(e.target.value)
           }
           value={organisation}
           type='text'
