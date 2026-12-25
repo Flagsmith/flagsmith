@@ -29,15 +29,16 @@ const KEY_NAME = 'Server-side key'
 // A new environment gets one the first time it's needed.
 export const useServerSideKey = (environmentKey: string): ServerSideKey => {
   const [wanted, setWanted] = useState(false)
+  // Nothing is fetched until a server-side SDK is picked.
   const admin = useHasPermission({
-    id: environmentKey,
+    id: wanted ? environmentKey : '',
     level: 'environment',
     permission: EnvironmentPermission.ADMIN,
   })
   // Same cached request as above; read for its error and to retry it.
   const permissionCheck = useGetPermissionQuery(
     { id: environmentKey, level: 'environment' },
-    { skip: !environmentKey },
+    { skip: !wanted || !environmentKey },
   )
   const canCreate = admin.permission
   const keys = useGetServersideEnvironmentKeysQuery(
@@ -78,9 +79,14 @@ export const useServerSideKey = (environmentKey: string): ServerSideKey => {
     key,
     request: () => setWanted(true),
     retry: () => {
-      if (permissionCheck.isError) permissionCheck.refetch()
-      else if (keys.isError) keys.refetch()
-      else create()
+      if (permissionCheck.isError) {
+        permissionCheck.refetch()
+        return
+      }
+      // After a failed create, check the list first: the key may exist anyway.
+      // An empty list then creates it again.
+      if (created.isError) created.reset()
+      keys.refetch()
     },
     status,
   }

@@ -23,9 +23,10 @@ describe('getServerKeyStatus', () => {
     ${{ listing: true }}                    | ${'loading'}
     ${{ creating: true }}                   | ${'loading'}
     ${{ autoCreating: true }}               | ${'loading'}
+    ${{ permissionFailed: true }}           | ${'error'}
     ${{ listFailed: true }}                 | ${'error'}
     ${{ createFailed: true }}               | ${'error'}
-    ${{ key: 'ser.abc', listFailed: true }} | ${'error'}
+    ${{ key: 'ser.abc', listFailed: true }} | ${'ready'}
     ${{ key: 'ser.abc' }}                   | ${'ready'}
     ${{}}                                   | ${'missing'}
   `('$inputs → $expected', ({ expected, inputs }) => {

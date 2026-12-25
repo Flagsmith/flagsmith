@@ -19,8 +19,7 @@ const KeyNote: FC<KeyNoteProps> = ({ missing, serverKey }) => {
   }
   return (
     <BodyText size='sm' muted className='mt-2'>
-      All your keys are in Environment settings → SDK keys. Server SDKs use a
-      server-side key.
+      All your keys are in Environment settings → SDK keys.
     </BodyText>
   )
 }
