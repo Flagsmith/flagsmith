@@ -11,6 +11,7 @@ import {
   useInteractions,
   useRole,
 } from '@floating-ui/react'
+import showInTopLayer from 'components/base/Popover/showInTopLayer'
 import './BottomSheet.scss'
 
 type BottomSheetProps = {
@@ -52,6 +53,8 @@ const BottomSheet: FC<BottomSheetProps> = ({
   return (
     <FloatingPortal>
       <FloatingOverlay
+        ref={showInTopLayer}
+        popover='manual'
         className='ds-bottom-sheet__overlay'
         lockScroll
         // The sheet portals out of a row that may be clickable

@@ -35,12 +35,7 @@ const DropdownMenu: FC<DropdownMenuProps> = ({
   >
     {(close, asSheet) => (
       <DropdownMenuCloseProvider value={close}>
-        <List
-          asSheet={asSheet}
-          // On desktop the popover panel is the menu; the sheet holds one
-          role={asSheet ? 'menu' : undefined}
-          aria-label={asSheet ? ariaLabel : undefined}
-        >
+        <List asSheet={asSheet} sheetRole='menu' aria-label={ariaLabel}>
           {children}
         </List>
       </DropdownMenuCloseProvider>
