@@ -111,11 +111,11 @@ const dsPatterns = [
   },
   ...classPatterns(
     '(^|\\s)(fs|fw|font-weight)-',
-    'Use the size or weight of BodyText (inline for a span) or HeadingText.',
+    'Use the size or weight of BodyText or HeadingText.',
   ),
   ...classPatterns(
     '(^|\\s)text-muted(\\s|$)',
-    'Use text-secondary, or BodyText muted (inline for a span).',
+    'Use text-secondary, or BodyText muted.',
   ),
 ]
 
