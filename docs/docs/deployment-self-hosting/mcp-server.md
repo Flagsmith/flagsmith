@@ -14,7 +14,7 @@ additional container alongside your API.
 
 It runs as a [Docker container](https://hub.docker.com/r/flagsmith/flagsmith-mcp) with no dependencies of its own: it
 talks to your Flagsmith API over HTTP, and MCP clients connect to it over
-[Streamable HTTP](https://modelcontextprotocol.io/specification/basic/transports#streamable-http).
+[Streamable HTTP](https://modelcontextprotocol.io/specification/latest/basic/transports#streamable-http).
 
 ## Running the server
 
