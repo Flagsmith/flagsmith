@@ -217,11 +217,20 @@ def test_change_request_commit__not_scheduled__sets_committed_at_and_version(  #
     assert change_request_no_required_approvals.feature_states.first().live_from == now
 
 
+@pytest.mark.parametrize(
+    "live_from_offset, is_scheduled",
+    [(timedelta(), False), (timedelta(days=1), True)],
+)
 def test_change_request_commit__valid_request__emits_structlog_event(
     change_request_no_required_approvals: ChangeRequest,
     log: StructuredLogCapture,
+    live_from_offset: timedelta,
+    is_scheduled: bool,
 ) -> None:
     # Given
+    change_request_no_required_approvals.feature_states.update(
+        live_from=timezone.now() + live_from_offset
+    )
     user = FFAdminUser.objects.create(email="committer@example.com")
 
     # When
@@ -236,6 +245,7 @@ def test_change_request_commit__valid_request__emits_structlog_event(
         "organisation__id": environment.project.organisation_id,
         "environment__id": environment.id,
         "feature_states__count": change_request_no_required_approvals.feature_states.count(),
+        "is_scheduled": is_scheduled,
     } in log.events
 
 
