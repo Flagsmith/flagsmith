@@ -37,9 +37,10 @@ const AppActions = Object.assign({}, BaseAppActions, {
       segmentOverrides,
     })
   },
-  createOrganisation(name, targetingKey) {
+  createOrganisation(name, targetingKey, isAutomatic) {
     Dispatcher.handleViewAction({
       actionType: Actions.CREATE_ORGANISATION,
+      isAutomatic,
       name,
       targetingKey,
     })

@@ -10,6 +10,7 @@ import {
 } from 'common/utils/onboardingEntry'
 import Dispatcher from 'common/dispatcher/dispatcher'
 import BaseStore from './base/_store'
+import { AUTOMATIC_BAGGAGE_HEADERS } from 'common/utils/automaticBaggage'
 import data from 'common/data/base/_data'
 import Constants from 'common/constants'
 import { sortBy } from 'lodash'
@@ -84,7 +85,7 @@ const controller = {
         API.ajaxHandler(store, e)
       })
   },
-  createOrganisation: (name, targetingKey) => {
+  createOrganisation: (name, targetingKey, isAutomatic) => {
     store.saving()
     if (
       !AccountStore.model?.organisations ||
@@ -105,10 +106,14 @@ const controller = {
     }
 
     return data
-      .post(`${Project.api}organisations/`, {
-        name,
-        ...(targetingKey ? { targeting_key: targetingKey } : {}),
-      })
+      .post(
+        `${Project.api}organisations/`,
+        {
+          name,
+          ...(targetingKey ? { targeting_key: targetingKey } : {}),
+        },
+        isAutomatic ? AUTOMATIC_BAGGAGE_HEADERS : {},
+      )
       .then(async (res) => {
         // Membership of any organisation spends the onboarding entry
         // decision — a later organisation must not consume a stale key.
@@ -609,7 +614,11 @@ store.dispatcherIndex = Dispatcher.register(store, (payload) => {
       controller.selectOrganisation(action.id)
       break
     case Actions.CREATE_ORGANISATION:
-      controller.createOrganisation(action.name, action.targetingKey)
+      controller.createOrganisation(
+        action.name,
+        action.targetingKey,
+        action.isAutomatic,
+      )
       break
     case Actions.ACCEPT_INVITE:
       controller.acceptInvite(action.id)
