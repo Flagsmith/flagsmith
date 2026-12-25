@@ -52,10 +52,8 @@ const IdentityIdPage: FC = () => {
   ])
 
   return (
-    <div className='app-container'>
-      <div className='text-center'>
-        <Loader />
-      </div>
+    <div className='app-container text-center'>
+      <Loader />
     </div>
   )
 }
