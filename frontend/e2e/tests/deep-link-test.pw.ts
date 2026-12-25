@@ -220,7 +220,11 @@ test.describe('Deep link to feature slideout', () => {
     const shown = await rows.locator('.feature-value').allInnerTexts()
     expect(new Set(shown).size).toBe(COMPARE_ENVIRONMENTS.length)
 
-    await firstRow.click()
+    // The row opens from its edit button, which covers the value
+    await page
+      .getByRole('button', { name: `Edit ${featureName} in ` })
+      .first()
+      .click()
 
     // The slideout takes its tab from the same `tab` param the compare page
     // uses for its own tabs, so it opens on one that does not exist here.
