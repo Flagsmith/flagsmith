@@ -1,32 +1,24 @@
 .paging {
-	padding: 5px;
-	border-top: 1px solid var(--color-border-default);
-	border-bottom-left-radius: var(--radius-md);
-	border-bottom-right-radius: var(--radius-md);
-	justify-content: center;
-	.page {
-		border-radius: var(--radius-md);
-		margin-left: 4px;
-		margin-right: 4px;
-		min-width: 32px;
-		height: 32px;
-		line-height: 1;
-		font-weight: 500;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		border: 1px solid var(--color-border-default);
-		text-align: center;
-		padding: 0;
-		background: transparent;
-		color: var(--color-icon-secondary);
-		&:hover {
-			color: var(--color-text-action);
-		}
-		&.active {
-			background-color: var(--color-surface-action-subtle);
-			color: var(--color-text-action);
-		}
-	}
-}
+  border-top: 1px solid var(--color-border-default);
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
 
+  .page {
+    min-width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    line-height: 1;
+    font-weight: 500;
+    color: var(--color-icon-secondary);
+
+    &:hover {
+      color: var(--color-text-action);
+    }
+
+    &.active {
+      background-color: var(--color-surface-action-subtle);
+      color: var(--color-text-action);
+    }
+  }
+}

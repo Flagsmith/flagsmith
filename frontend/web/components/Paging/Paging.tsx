@@ -3,7 +3,7 @@ import range from 'lodash/range'
 import cn from 'classnames'
 import BareButton from 'components/base/forms/BareButton'
 import Row from 'components/base/grid/Row'
-import Button from 'components/base/forms/Button'
+import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import { BodyText } from 'components/base/typography'
 import './Paging.scss'
@@ -28,6 +28,8 @@ type PagingProps = {
 }
 
 const SPACE_BETWEEN = 2
+const pageClassName =
+  'page fs-small mx-1 d-flex justify-content-center align-items-center'
 
 const Paging: FC<PagingProps> = ({
   className,
@@ -59,7 +61,7 @@ const Paging: FC<PagingProps> = ({
       key={page}
       aria-current={active ? 'page' : undefined}
       aria-label={`Page ${page}`}
-      className={cn('fs-small page', { active })}
+      className={cn(pageClassName, { active })}
       onClick={paging.currentPage === page ? undefined : () => goToPage?.(page)}
     >
       {page}
@@ -80,21 +82,23 @@ const Paging: FC<PagingProps> = ({
           {Math.min((currentIndex + 1) * pageSize, count)} of {count}
         </BodyText>
       )}
-      <Button
+      <IconButton
         aria-label='Previous page'
+        className='mx-1'
         disabled={isLoading || !paging.previous}
-        className='icon fs-small page'
         onClick={() => prevPage?.()}
+        size='medium'
+        variant='ghost'
       >
         <Icon name='chevron-left' width={20} />
-      </Button>
+      </IconButton>
       {paging.currentPage ? (
         <Row>
           {!pageRange.includes(0) && !noPages && (
             <>
               {pageButton(1, currentIndex === 1)}
               {!pageRange.includes(1) && (
-                <div aria-hidden className='fs-small page'>
+                <div aria-hidden className={pageClassName}>
                   ...
                 </div>
               )}
@@ -107,7 +111,7 @@ const Paging: FC<PagingProps> = ({
           {!noPages &&
             !pageRange.includes(lastPage - 1) &&
             !pageRange.includes(lastPage - 2) && (
-              <div aria-hidden className='page'>
+              <div aria-hidden className={pageClassName}>
                 ...
               </div>
             )}
@@ -125,14 +129,16 @@ const Paging: FC<PagingProps> = ({
           </BodyText>
         )
       )}
-      <Button
+      <IconButton
         aria-label='Next page'
-        className='icon fs-small page'
+        className='mx-1'
         disabled={isLoading || !paging.next}
         onClick={() => nextPage?.()}
+        size='medium'
+        variant='ghost'
       >
         <Icon name='chevron-right' width={20} />
-      </Button>
+      </IconButton>
     </Row>
   )
 }
