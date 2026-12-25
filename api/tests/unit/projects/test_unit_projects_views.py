@@ -13,6 +13,7 @@ from django.utils import timezone
 from pytest_django.fixtures import SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 from task_processor.task_run_method import TaskRunMethod
@@ -46,6 +47,7 @@ def test_create_project__valid_data__returns_201_and_creates_project(
     admin_client: APIClient,
     organisation: Organisation,
     enterprise_subscription: Subscription,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     settings.PROJECT_METADATA_TABLE_NAME_DYNAMO = None
@@ -69,6 +71,18 @@ def test_create_project__valid_data__returns_201_and_creates_project(
 
     project = Project.objects.get(name=project_name)
     assert project.stale_flags_limit_days == stale_flags_limit_days
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "project.created",
+            "organisation__id": organisation.id,
+            "project__id": project.id,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
     assert (
         response.json()["migration_status"]

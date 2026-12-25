@@ -1,6 +1,7 @@
 import logging
 from typing import Any, Generic, Type, TypeVar
 
+import structlog
 from common.environments.permissions import (
     TAG_SUPPORTED_PERMISSIONS,
     VIEW_ENVIRONMENT,
@@ -65,6 +66,7 @@ from .serializers import (
 T = TypeVar("T", bound=AbstractBaseExportableModel)
 
 logger = logging.getLogger(__name__)
+environments_logger = structlog.get_logger("environments")
 
 
 @method_decorator(
@@ -162,6 +164,16 @@ class EnvironmentViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
             UserEnvironmentPermission.objects.create(  # type: ignore[misc]
                 user=self.request.user, environment=environment, admin=True
             )
+        self._log_created(environment, is_clone=False)
+
+    def _log_created(self, environment: Environment, *, is_clone: bool) -> None:
+        environments_logger.info(
+            "environment.created",
+            organisation__id=environment.project.organisation_id,
+            project__id=environment.project_id,
+            environment__id=environment.id,
+            is_clone=is_clone,
+        )
 
     @action(
         detail=False,
@@ -210,6 +222,7 @@ class EnvironmentViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
             UserEnvironmentPermission.objects.create(  # type: ignore[misc]
                 user=self.request.user, environment=clone, admin=True
             )
+        self._log_created(clone, is_clone=True)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
 

@@ -14,6 +14,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.generics import get_object_or_404
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer
 
 from app.pagination import CustomPagination
 from cohorts.models import Cohort
@@ -93,6 +94,16 @@ class SegmentViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
     serializer_class = SegmentSerializer
     permission_classes = [SegmentPermissions]
     pagination_class = CustomPagination
+
+    def perform_create(self, serializer: BaseSerializer[Segment]) -> None:
+        segment = serializer.save()
+        logger.info(
+            "segment.created",
+            organisation__id=segment.project.organisation_id,
+            project__id=segment.project_id,
+            segment__id=segment.id,
+            is_feature_specific=segment.feature_id is not None,
+        )
 
     def get_project(self) -> Project:
         user: "FFAdminUser" = self.request.user  # type: ignore[assignment]

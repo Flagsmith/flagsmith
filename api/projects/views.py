@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import unicode_literals
 
+import structlog
 from common.projects.permissions import (
     TAG_SUPPORTED_PERMISSIONS,
     VIEW_PROJECT,
@@ -49,6 +50,8 @@ from projects.serializers import (
     ProjectUpdateSerializer,
 )
 from users.models import FFAdminUser
+
+logger = structlog.get_logger("projects")
 
 
 @method_decorator(
@@ -110,6 +113,11 @@ class ProjectViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
             UserProjectPermission.objects.create(  # type: ignore[misc]
                 user=self.request.user, project=project, admin=True
             )
+        logger.info(
+            "project.created",
+            organisation__id=project.organisation_id,
+            project__id=project.id,
+        )
 
     @action(
         detail=False,
