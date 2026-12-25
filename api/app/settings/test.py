@@ -1,4 +1,7 @@
+import hashlib
+
 import dj_database_url
+from django.contrib.auth.hashers import PBKDF2PasswordHasher
 
 from app.settings.common import *  # noqa
 from app.settings.common import (
@@ -16,7 +19,27 @@ for alias, variable in (
     if alias in DATABASES and (url := env.str(variable, default="")):
         DATABASES[alias] = {**DATABASES[alias], **dj_database_url.parse(url)}
 
-PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+def _md5_available() -> bool:
+    try:
+        hashlib.md5(b"")
+    except ValueError:
+        return False
+    return True
+
+
+class SinglePassPBKDF2PasswordHasher(PBKDF2PasswordHasher):
+    """PBKDF2 at minimum cost, for FIPS test runs where MD5 is unavailable."""
+
+    iterations = 1
+
+
+# MD5 is the fastest hasher, but the FIPS provider rejects it.
+PASSWORD_HASHERS = (
+    ["django.contrib.auth.hashers.MD5PasswordHasher"]
+    if _md5_available()
+    else ["app.settings.test.SinglePassPBKDF2PasswordHasher"]
+)
 
 # TODO: remove once permissions are an enum
 # https://github.com/Flagsmith/flagsmith/issues/7850
