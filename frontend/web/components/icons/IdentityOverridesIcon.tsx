@@ -1,4 +1,5 @@
 import React, { FC, FormEvent } from 'react'
+import BareButton from 'components/base/forms/BareButton'
 import Tooltip from 'components/Tooltip'
 import UsersIcon from './UsersIcon'
 
@@ -17,8 +18,12 @@ const IdentityOverridesIcon: FC<IdentityOverridesIconType> = ({
     return null
   }
   const plusIndicatorText = showPlusIndicator ? '+' : ''
+  const label = `${count}${plusIndicatorText} Identity Override${
+    count !== 1 || showPlusIndicator ? 's' : ''
+  }`
+  const Wrapper = onClick ? BareButton : 'div'
   return (
-    <div onClick={onClick}>
+    <Wrapper aria-label={onClick ? label : undefined} onClick={onClick}>
       <Tooltip
         title={
           <span
@@ -34,11 +39,9 @@ const IdentityOverridesIcon: FC<IdentityOverridesIconType> = ({
         }
         place='top'
       >
-        {`${count}${plusIndicatorText} Identity Override${
-          count !== 1 || showPlusIndicator ? 's' : ''
-        }`}
+        {label}
       </Tooltip>
-    </div>
+    </Wrapper>
   )
 }
 

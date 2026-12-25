@@ -1,0 +1,25 @@
+// The edit button stretches over the whole row; the controls sit above it
+.condensed-feature-row {
+  position: relative;
+
+  &__edit {
+    flex: 1;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+  }
+
+  &__toggle,
+  &__overrides {
+    position: relative;
+    z-index: 1;
+  }
+
+  &__toggle {
+    width: 80px;
+  }
+}

@@ -312,6 +312,7 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
         environmentFlags={environmentFlags}
         permission={permission}
         editFeature={editFeature}
+        environmentName={environment?.name}
         hasUnhealthyEvents={
           isFeatureHealthEnabled && !!featureUnhealthyEvents?.length
         }
