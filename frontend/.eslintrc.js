@@ -1,6 +1,7 @@
-// Patterns we keep catching in review. Warnings only, on changed lines only
-// (CI and pre-commit), so they never block a PR. For a real exception,
-// disable the rule on that line and say why.
+// Patterns we keep catching in review, on changed lines only (CI and
+// pre-commit). Errors fail the lint check but don't block a merge; warnings
+// only annotate. For a real exception, disable the rule on that line and say
+// why.
 const colourMessage = 'Use a colour token, not a hex, rgb or hsl literal.'
 const fetchMessage =
   'Add an RTK Query endpoint in common/services/ instead of fetch().'
@@ -73,11 +74,6 @@ const otherPatterns = [
   {
     message: 'Give the element a role or accessible name instead of data-test.',
     selector: "JSXAttribute[name.name='data-test']",
-  },
-  {
-    message: fetchMessage,
-    selector:
-      "CallExpression[callee.object.name=/^(window|globalThis|self)$/][callee.property.name='fetch']",
   },
 ]
 
@@ -251,14 +247,14 @@ module.exports = {
     'no-empty-pattern': 'off',
     'no-nested-ternary': 'error',
     'no-restricted-globals': [
-      'warn',
+      'error',
       {
         message: fetchMessage,
         name: 'fetch',
       },
     ],
     'no-restricted-imports': [
-      'warn',
+      'error',
       {
         patterns: [
           {
@@ -271,6 +267,14 @@ module.exports = {
           },
         ],
       },
+    ],
+    'no-restricted-properties': [
+      'error',
+      ...['window', 'globalThis', 'self'].map((object) => ({
+        message: fetchMessage,
+        object,
+        property: 'fetch',
+      })),
     ],
     'no-restricted-syntax': ['warn', ...colourLiterals, ...otherPatterns],
     'no-unused-vars': 'off',
