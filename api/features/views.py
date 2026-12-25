@@ -589,11 +589,16 @@ class FeatureViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
     @extend_schema(
         tags=["mcp"],
         parameters=[GetUsageDataQuerySerializer],
-        responses={200: FeatureEvaluationDataSerializer()},
+        responses={200: FeatureEvaluationDataSerializer(many=True)},
         operation_id="get_feature_evaluation_data",
         description="Retrieves evaluation data and analytics for a specific feature flag.",
     )
-    @action(detail=True, methods=["GET"], url_path="evaluation-data")
+    @action(
+        detail=True,
+        methods=["GET"],
+        url_path="evaluation-data",
+        pagination_class=None,
+    )
     @throttle_classes([InfluxQueryThrottle])
     def get_evaluation_data(self, request, pk, project_pk):  # type: ignore[no-untyped-def]
         feature = self.get_object()

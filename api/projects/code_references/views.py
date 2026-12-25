@@ -78,12 +78,16 @@ class FeatureFlagCodeReferenceDetailAPIView(
     """
 
     serializer_class = FeatureFlagCodeReferencesRepositorySummarySerializer
+    pagination_class = None
     permission_classes = [ViewFeatureFlagCodeReferences]
 
     @extend_schema(
         tags=["mcp"],
         operation_id="get_feature_code_references",
         description="Retrieves code references and usage information for the feature flag.",
+        responses={
+            200: FeatureFlagCodeReferencesRepositorySummarySerializer(many=True)
+        },
     )
     def get(self, *args: Any, **kwargs: Any) -> response.Response:
         feature = get_object_or_404(

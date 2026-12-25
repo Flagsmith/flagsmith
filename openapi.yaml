@@ -14561,7 +14561,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrganisationSerializerFull'
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectList'
       security:
         - tokenAuth: []
         - Master API Key: []
@@ -14891,7 +14893,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ProjectList'
+                type: array
+                items:
+                  $ref: '#/components/schemas/EnvironmentSerializerLight'
       security:
         - tokenAuth: []
         - Master API Key: []
@@ -15825,7 +15829,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FeatureFlagCodeReferencesRepositorySummary'
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeatureFlagCodeReferencesRepositorySummary'
       security:
         - tokenAuth: []
         - Master API Key: []
@@ -16529,7 +16535,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FeatureEvaluationData'
+                type: array
+                items:
+                  $ref: '#/components/schemas/FeatureEvaluationData'
       security:
         - tokenAuth: []
         - Master API Key: []

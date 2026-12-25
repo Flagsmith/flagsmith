@@ -126,6 +126,7 @@ class ProjectViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
         tags=["mcp"],
         operation_id="list_project_environments",
         description="Retrieves all environments configured for the specified project.",
+        responses={200: EnvironmentSerializerLight(many=True)},
     )
     @action(detail=True)
     def environments(self, request, pk):  # type: ignore[no-untyped-def]
