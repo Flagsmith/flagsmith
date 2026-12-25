@@ -1,11 +1,13 @@
 from abc import abstractmethod
 
+import structlog
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.signals import user_logged_in
 from django.db.models import F
 from rest_framework import serializers
 from rest_framework.authtoken.models import Token
+from rest_framework.exceptions import PermissionDenied
 
 from custom_auth.signals import user_login_sso_completed
 from integrations.lead_tracking.hubspot.services import (
@@ -21,6 +23,8 @@ from .google import get_user_info
 
 GOOGLE_URL = "https://www.googleapis.com/oauth2/v1/userinfo?alt=json&"
 UserModel = get_user_model()
+
+logger = structlog.get_logger("auth")
 
 
 class OAuthTokenSerializer(serializers.Serializer):  # type: ignore[type-arg]
@@ -71,7 +75,10 @@ class OAuthLoginSerializer(InviteLinkValidationMixin, serializers.Serializer):  
             sender=UserModel, request=self.context.get("request"), user=user
         )
         user_login_sso_completed.send(
-            sender=UserModel, user=user, auth_type=self.get_auth_type()
+            sender=UserModel,
+            user=user,
+            auth_type=self.get_auth_type(),
+            is_new_user=self.is_new_user,
         )
         return Token.objects.get_or_create(user=user)[0]
 
@@ -101,9 +108,18 @@ class OAuthLoginSerializer(InviteLinkValidationMixin, serializers.Serializer):  
 
         if not existing_user:
             sign_up_type = self.validated_data.get("sign_up_type")
-            self._validate_registration_invite(
-                email=email, sign_up_type=self.validated_data.get("sign_up_type")
-            )
+            try:
+                self._validate_registration_invite(
+                    email=email, sign_up_type=sign_up_type
+                )
+            except PermissionDenied:
+                logger.info(
+                    "signup.failed",
+                    auth_type=self.get_auth_type().value,
+                    reason="invite_required",
+                    field=None,
+                )
+                raise
 
             user = FFAdminUser.objects.create(
                 **user_data, email=email.lower(), sign_up_type=sign_up_type
