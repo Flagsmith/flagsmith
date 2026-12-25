@@ -61,7 +61,9 @@ const CondensedFeatureRow: React.FC<CondensedFeatureRowProps> = ({
       )}
     >
       <BareButton
-        aria-label={`Edit ${projectFlag.name}${where}`}
+        aria-label={`${permission ? 'Edit' : 'View'} ${
+          projectFlag.name
+        }${where}`}
         className='condensed-feature-row__edit'
         disabled={disableControls || readOnly}
         onClick={() =>
