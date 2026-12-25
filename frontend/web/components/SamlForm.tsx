@@ -68,15 +68,13 @@ const SamlForm: FC = () => {
         </Row>
       </div>
       <ModalHR />
-      <div className='modal-footer'>
-        <div className='text-right'>
-          <Button onClick={closeModal} theme='secondary' className='mr-2'>
-            Cancel
-          </Button>
-          <Button type='submit' disabled={!organisation || isLoading}>
-            Continue
-          </Button>
-        </div>
+      <div className='modal-footer gap-2'>
+        <Button onClick={closeModal} theme='secondary'>
+          Cancel
+        </Button>
+        <Button type='submit' disabled={!organisation || isLoading}>
+          Continue
+        </Button>
       </div>
     </form>
   )
