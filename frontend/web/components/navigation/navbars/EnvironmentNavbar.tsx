@@ -9,6 +9,7 @@ import {
   useGetScheduledChangeRequestsQuery,
 } from 'common/services/useChangeRequest'
 import { useExperimentationEnabled } from 'common/hooks/useExperimentationEnabled'
+import Loader from 'components/Loader'
 
 type EnvironmentNavType = {
   projectId: number

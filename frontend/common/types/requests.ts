@@ -32,6 +32,7 @@ import {
   MetricAggregation,
   MetricDirection,
   MetricDefinition,
+  MetricStatsDays,
   FlagsmithValue,
   TagStrategy,
   FeatureType,
@@ -52,6 +53,11 @@ export type UpdateProjectBody = {
   stale_flags_limit_days?: number | null
   only_allow_lower_case_feature_names?: boolean
   feature_name_regex?: string | null
+}
+
+export type EdgeServerKeyBody = {
+  name: string
+  expiry_date: string | null
 }
 
 export type UpdateOrganisationBody = {
@@ -639,6 +645,14 @@ export type Req = {
     }
   }
   deleteTrustRelationship: { organisation_id: number; id: number }
+  getEdgeServerKeys: { organisation_id: number }
+  createEdgeServerKey: { organisation_id: number; body: EdgeServerKeyBody }
+  updateEdgeServerKey: {
+    organisation_id: number
+    prefix: string
+    body: EdgeServerKeyBody
+  }
+  deleteEdgeServerKey: { organisation_id: number; prefix: string }
   createLaunchDarklyProjectImport: {
     project_id: number
     body: {
@@ -808,7 +822,7 @@ export type Req = {
   }>
   getGithubRepos: { installation_id: string; organisation_id: number }
   getServersideEnvironmentKeys: { environmentId: string }
-  deleteServersideEnvironmentKeys: { environmentId: string; id: string }
+  deleteServersideEnvironmentKeys: { environmentId: string; id: number }
   createServersideEnvironmentKeys: {
     environmentId: string
     data: { name: string }
@@ -1275,6 +1289,12 @@ export type Req = {
     q?: string
   }>
   getMetric: { environmentId: string; metricId: number }
+  getMetricStats: {
+    environmentId: string
+    metricId: number
+    days: MetricStatsDays
+    refresh?: boolean
+  }
   createMetric: {
     environmentId: string
     body: {

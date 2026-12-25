@@ -3,6 +3,7 @@ import ProjectProvider from 'common/providers/ProjectProvider'
 import InputGroup from 'components/base/forms/InputGroup'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type ConfirmRemoveTraitType = {
   trait_key: string

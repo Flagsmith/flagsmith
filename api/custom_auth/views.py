@@ -2,6 +2,7 @@ import json
 from datetime import timedelta
 from typing import Any
 
+import structlog
 from django.conf import settings
 from django.contrib.auth import user_logged_out
 from django.utils import timezone
@@ -11,6 +12,7 @@ from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -18,11 +20,13 @@ from rest_framework.status import HTTP_204_NO_CONTENT
 from rest_framework.throttling import ScopedRateThrottle
 
 from custom_auth.jwt_cookie.services import authorise_response, blacklist_user_tokens
+from custom_auth.mappers import map_signup_error_to_reason
 from custom_auth.mfa.backends.application import CustomApplicationBackend
 from custom_auth.mfa.trench.command.authenticate_second_factor import (
     authenticate_second_step_command,
 )
 from custom_auth.mfa.trench.exceptions import (
+    InvalidTokenError,
     MFAMethodDoesNotExistError,
     MFAValidationError,
 )
@@ -36,11 +40,14 @@ from integrations.lead_tracking.hubspot.client import HubspotClient
 from integrations.lead_tracking.hubspot.services import (
     register_hubspot_tracker_and_track_user,
 )
+from users.auth_type import AuthType
 from users.constants import DEFAULT_DELETE_ORPHAN_ORGANISATIONS_VALUE
 from users.models import FFAdminUser
 from users.serializers import PatchOnboardingSerializer
 
 from .models import UserPasswordResetRequest
+
+logger = structlog.get_logger("auth")
 
 
 class CustomAuthTokenLoginOrRequestMFACode(TokenCreateView):  # type: ignore[misc]
@@ -102,6 +109,12 @@ class CustomAuthTokenLoginWithMFACode(TokenCreateView):  # type: ignore[misc]
                 return authorise_response(user, Response(status=HTTP_204_NO_CONTENT))
             return self._action(serializer)  # type: ignore[no-any-return]
         except MFAValidationError as cause:
+            if isinstance(cause, InvalidTokenError):
+                logger.info(
+                    "login.failed",
+                    auth_type=AuthType.EMAIL.value,
+                    reason="mfa_session_expired",
+                )
             return ErrorResponse(error=cause, status=status.HTTP_401_UNAUTHORIZED)  # type: ignore[arg-type]
 
 
@@ -145,7 +158,24 @@ class FFAdminUserViewSet(UserViewSet):  # type: ignore[misc]
         return [ScopedRateThrottle()]
 
     def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        response = super().create(request, *args, **kwargs)
+        try:
+            response = super().create(request, *args, **kwargs)
+        except (PermissionDenied, ValidationError) as error:
+            error_info = map_signup_error_to_reason(error)
+            logger.info(
+                "signup.failed",
+                auth_type=AuthType.EMAIL.value,
+                reason=error_info.reason,
+                field=error_info.field,
+            )
+            raise
+        logger.info(
+            "user.signed_up",
+            amplitude__user_id=str(self.user.uuid),
+            auth_type=AuthType.EMAIL.value,
+            sign_up_type=self.user.sign_up_type,
+            email_verification_required=not self.user.is_active,
+        )
         register_hubspot_tracker_and_track_user(request, user=self.user)
 
         if settings.COOKIE_AUTH_ENABLED:

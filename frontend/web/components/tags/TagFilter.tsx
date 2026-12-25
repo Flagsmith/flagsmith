@@ -4,6 +4,8 @@ import { Tag as TTag, TagStrategy } from 'common/types/responses'
 import { useGetTagsQuery } from 'common/services/useTag'
 import Tag from './Tag'
 import Button from 'components/base/forms/Button'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type TagFilterType = {
   value?: (number | string)[]

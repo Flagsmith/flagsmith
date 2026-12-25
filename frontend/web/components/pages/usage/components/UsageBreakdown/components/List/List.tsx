@@ -7,6 +7,7 @@ import {
   BreakdownStatus,
   sharesOf,
 } from 'components/pages/usage/components/UsageBreakdown/utils'
+import Loader from 'components/Loader'
 
 export type ListProps = {
   rows: BreakdownRow[]

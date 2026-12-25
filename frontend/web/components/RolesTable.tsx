@@ -14,6 +14,7 @@ import Constants from 'common/constants'
 import { useHasPermission } from 'common/providers/Permission'
 import { withRouter, useHistory, RouteComponentProps } from 'react-router-dom'
 import { OrganisationPermission } from 'common/types/permissions.types'
+import Row from './base/grid/Row'
 const rolesWidths = [250, 100]
 
 interface RolesTableType extends RouteComponentProps {

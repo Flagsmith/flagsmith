@@ -6,6 +6,7 @@ import { Req } from 'common/types/requests'
 import { useGetGithubResourcesQuery } from 'common/services/useGithub'
 import Constants from 'common/constants'
 import MyRepositoriesSelect from './MyRepositoriesSelect'
+import Loader from './Loader'
 
 type GitHubResourcesSelectType = {
   onChange: (value: string) => void

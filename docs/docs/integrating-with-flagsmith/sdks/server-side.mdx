@@ -606,6 +606,8 @@ request to the API fails when retrieving flags.
 <TabItem value="python" label="Python">
 
 ```python
+import json
+
 from flagsmith import Flagsmith
 from flagsmith.models import DefaultFlag
 
@@ -618,9 +620,8 @@ def default_flag_handler(feature_name: str) -> DefaultFlag:
         return DefaultFlag(
             enabled=False,
             value=json.dumps({"colour": "#b8b8b8"}),
-            feature_name="secret_button",
         )
-    ],
+
     return DefaultFlag(False, None)
 
 flagsmith = Flagsmith(
@@ -1073,6 +1074,9 @@ You can modify the behaviour of the SDK during initialisation. Full configuratio
 <TabItem value="python" label="Python">
 
 ```python
+from flagsmith import Flagsmith
+from flagsmith.models import DefaultFlag
+
 flagsmith = Flagsmith(
     # Your API Token.
     # Note that this is either the `Environment API` key or the `Server Side SDK Token`
@@ -1100,47 +1104,55 @@ flagsmith = Flagsmith(
     # how often to request an updated Environment document in seconds
     # Optional
     # Defaults to 60 seconds
-    environment_refresh_interval_seconds: int = 60,
+    environment_refresh_interval_seconds = 60,
 
     # A `urllib3` Retries object to control network retry policy
     # See https://urllib3.readthedocs.io/en/latest/reference/urllib3.util.html#urllib3.util.Retry
     # Optional
     # Defaults to None
-    retries: Retry = None,
+    retries = None,
 
     # Controls whether Flag Analytics data is sent to the Flagsmith API
     # See https://docs.flagsmith.com/advanced-use/flag-analytics
     # Optional
     # Defaults to False
-    enable_analytics: bool = False,
+    enable_analytics = False,
+
+    # Controls whether events are sent to Flagsmith for Experimentation. Use version 6.6.0+.
+    # Call `flagsmith.flush_events()` then `flagsmith.close()` before your application exits,
+    # or events still buffered are lost.
+    # See https://docs.flagsmith.com/experimentation/run-an-experiment
+    # Optional
+    # Defaults to False
+    enable_events = False,
 
     # You can pass custom headers to the Flagsmith API with this Dictionary.
     # This can be helpful, for example, when sending request IDs to help trace requests.
     # Optional
     # Defaults to None
-    custom_headers: typing.Dict[str, typing.Any] = None,
+    custom_headers = None,
 
     # You can specify a function to handle returning defaults in the case that
     # the request to flagsmith fails or the flag requested is not included in the
     # response
     # Optional
-    default_flag_handler = lambda feature_name: return DefaultFlag(enabled=False, value=None),
+    default_flag_handler = lambda feature_name: DefaultFlag(enabled=False, value=None),
 
     # (Available in 3.2.0+) Pass a mapping of protocol to proxy URL as per
     # https://requests.readthedocs.io/en/latest/api/#requests.Session.proxies
     # Optional
-    proxies: typing.Dict[str, str] = None,
+    proxies = None,
 
     # (Available in 3.4.0+) Set the SDK into offline mode.
     # Optional
     # Defaults to False
-    offline_mode: bool = False,
+    offline_mode = False,
 
     # (Available in 3.4.0+) Provide an offline handler to use with offline mode, or
     # as a means of returning default flags.
     # Optional
     # Defaults to None
-    offline_handler: BaseOfflineHander = None,
+    offline_handler = None,
 )
 ```
 
@@ -1189,7 +1201,7 @@ private static FlagsmithClient flagsmith = FlagsmithClient
         .baseUri("https://api.yourselfhostedflagsmith.com/api/v1/")
 
         // The network timeout in milliseconds.
-        // See https://square.github.io/okhttp/4.x/okhttp/okhttp3/ for details
+        // See https://lysine.dev/okhttp/5.x/okhttp/okhttp3/ for details
         // Defaults are:
         //   connect: 2000
         //   write: 5000
@@ -1200,7 +1212,7 @@ private static FlagsmithClient flagsmith = FlagsmithClient
         .readTimeout(<millisecond int>)
 
         // Override the sslSocketFactory
-        // See https://square.github.io/okhttp/4.x/okhttp/okhttp3/ for details
+        // See https://lysine.dev/okhttp/5.x/okhttp/okhttp3/ for details
         // Optional.
         .sslSocketFactory(SSLSocketFactory sslSocketFactory, X509TrustManager trustManager)
 

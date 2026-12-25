@@ -3,6 +3,7 @@ import Setting from 'components/Setting'
 import Utils from 'common/utils/utils'
 import { Organisation } from 'common/types/responses'
 import { useUpdateOrganisationWithToast } from 'components/pages/organisation-settings/hooks'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type RestrictProjectCreationSettingProps = {
   organisation: Organisation

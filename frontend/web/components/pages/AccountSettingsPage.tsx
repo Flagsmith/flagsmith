@@ -26,6 +26,7 @@ import Project from 'common/project'
 import { PASSWORD_CHANGED_SESSION_KEY } from 'common/constants'
 import flagsmith from '@flagsmith/flagsmith'
 import { Account, AuthType } from 'common/types/responses'
+import Row from 'components/base/grid/Row'
 
 const AccountSettingsPage: FC = () => {
   const [firstName, setFirstName] = useState<string>(
@@ -363,7 +364,7 @@ const AccountSettingsPage: FC = () => {
               <p className='fs-small lh-sm'></p>
             </div>
             <div className='col-md-6'>
-              <Token className='full-width' token={_data.token} />
+              <Token token={_data.token} />
               <div className='text-right'>
                 <Button
                   onClick={invalidateToken}

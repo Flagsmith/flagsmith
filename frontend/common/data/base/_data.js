@@ -1,4 +1,5 @@
 import Project from 'common/project'
+import { getAmplitudeBaggage } from 'common/utils/amplitudeBaggage'
 const getQueryString = (params) => {
   const esc = encodeURIComponent
   return Object.keys(params)
@@ -28,6 +29,13 @@ export default {
     ) {
       // add auth tokens to headers of all requests
       options.headers.AUTHORIZATION = `Token ${this.token}`
+    }
+
+    if (!isExternal) {
+      const baggage = getAmplitudeBaggage()
+      if (baggage) {
+        options.headers.baggage = baggage
+      }
     }
 
     let url = _url
@@ -86,7 +94,9 @@ export default {
     if (response.status >= 200 && response.status < 300) {
       return Promise.resolve(response)
     }
-    if (!isExternal && response.status === 401) {
+    // Without a token there is no session to end. The two-factor prompt
+    // gets a 401 for a wrong code and still needs its login token.
+    if (!isExternal && response.status === 401 && this.token) {
       AppActions.setUser(null)
     }
     return Promise.reject(response)

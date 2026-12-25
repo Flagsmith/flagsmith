@@ -16,6 +16,7 @@ import { useGetSubscriptionMetadataQuery } from 'common/services/useSubscription
 import UsageChartFilters from 'components/organisation-settings/usage/components/UsageChartFilters'
 import UsageChartTotals from 'components/organisation-settings/usage/components/UsageChartTotals'
 import UsageDashboardPage from './usage'
+import Row from 'components/base/grid/Row'
 
 const OrganisationUsagePage: FC = () => {
   const isSdkViewEnabled = Utils.getFlagsmithHasFeature('sdk_usage_charts')

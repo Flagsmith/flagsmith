@@ -10,6 +10,8 @@ import Tooltip from 'components/Tooltip'
 import { Link, useHistory } from 'react-router-dom'
 import DiffVariations from './DiffVariations'
 import { ProjectFlag } from 'common/types/responses'
+import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 
 type DiffSegmentOverride = {
   diff: TDiffSegmentOverride

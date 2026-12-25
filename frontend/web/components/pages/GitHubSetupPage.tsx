@@ -12,6 +12,8 @@ import { useCreateGithubIntegrationMutation } from 'common/services/useGithubInt
 import { useCreateGithubRepositoryMutation } from 'common/services/useGithubRepository'
 import { useGetGithubReposQuery } from 'common/services/useGithub'
 import PanelSearch from 'components/PanelSearch'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type Location = {
   search: string

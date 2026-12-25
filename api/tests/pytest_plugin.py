@@ -24,6 +24,7 @@ import os
 import site
 import typing
 import uuid
+from contextlib import suppress
 from unittest.mock import MagicMock
 
 import boto3
@@ -189,13 +190,14 @@ def fs(fs: FakeFilesystem) -> FakeFilesystem:
     # FS still mounts api/app/templates/, api/users/templates/, etc.
     app_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     site_packages = site.getsitepackages()  # Allow files within dependencies
-    paths_to_add = [app_path]
+    fs.add_real_paths([app_path])
     for site_package_path in site_packages:
         if not site_package_path.startswith(app_path):
-            # In CI the venv lives inside api/, so this branch is unreachable;
-            # it only fires for system Python or non-nested venvs.
-            paths_to_add.append(site_package_path)  # pragma: no cover
-    fs.add_real_paths(paths_to_add)
+            # Unreachable in this repository, where the venv lives inside api/.
+            # Downstream consumers keep theirs elsewhere, and a Debian-patched
+            # interpreter reports dist-packages paths the venv never creates.
+            with suppress(FileNotFoundError):  # pragma: no cover
+                fs.add_real_paths([site_package_path])
     return fs
 
 

@@ -7,6 +7,7 @@ import Constants from 'common/constants'
 import { useHasPermission } from 'common/providers/Permission'
 import { Tag as TTag } from 'common/types/responses'
 import { ProjectPermission } from 'common/types/permissions.types'
+import Row from 'components/base/grid/Row'
 
 type TagValuesType = {
   onAdd?: (tag?: TTag) => void

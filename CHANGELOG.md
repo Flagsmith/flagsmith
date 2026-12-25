@@ -1,5 +1,71 @@
 # Changelog
 
+## [2.301.2](https://github.com/Flagsmith/flagsmith/compare/v2.301.1...v2.301.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **Dashboard:** Only block requests to unrecognised hosts on app.flagsmith.com ([#9388](https://github.com/Flagsmith/flagsmith/issues/9388)) ([9d1b97d](https://github.com/Flagsmith/flagsmith/commit/9d1b97d3bac25affd0791cab7f3b08c277d9c398))
+* **Dashboard:** Skip the CSP report URI when no Sentry key is set ([#9384](https://github.com/Flagsmith/flagsmith/issues/9384)) ([a4c7af5](https://github.com/Flagsmith/flagsmith/commit/a4c7af593647ae488b620a66799a6d3b01d01aeb))
+
+
+### Docs
+
+* **api:** Prefer literal URLs over reverse() in tests ([#9278](https://github.com/Flagsmith/flagsmith/issues/9278)) ([6607ead](https://github.com/Flagsmith/flagsmith/commit/6607ead64c16f0ebae7aaa8664a66b96f4a75013))
+
+## [2.301.1](https://github.com/Flagsmith/flagsmith/compare/v2.301.0...v2.301.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **API:** Skip site paths the venv never created in the fs fixture ([#9379](https://github.com/Flagsmith/flagsmith/issues/9379)) ([4d12ec3](https://github.com/Flagsmith/flagsmith/commit/4d12ec33b3003f1f014deb6683c92f0aee849671))
+* **Dashboard:** Block requests from app.flagsmith.com to unrecognised hosts ([#9366](https://github.com/Flagsmith/flagsmith/issues/9366)) ([6bcd09c](https://github.com/Flagsmith/flagsmith/commit/6bcd09ce8b7cb2995b08843cf46e3d388c53db31))
+* **Feature Lifecycle:** Add missing documentation ([#9098](https://github.com/Flagsmith/flagsmith/issues/9098)) ([fc09e14](https://github.com/Flagsmith/flagsmith/commit/fc09e142413e1857abafcfb3cef5925e919dbb78))
+
+
+### Dependency Updates
+
+* **API:** Update dependency flagsmith-common to &gt;=3.17.2,&lt;4 ([#9383](https://github.com/Flagsmith/flagsmith/issues/9383)) ([be654e4](https://github.com/Flagsmith/flagsmith/commit/be654e4c1ecd17a4abd678f12f8b85dfe932521d))
+* **API:** Update dependency flagsmith-private to &gt;=0.20.1,&lt;1 ([#9380](https://github.com/Flagsmith/flagsmith/issues/9380)) ([4cb61c5](https://github.com/Flagsmith/flagsmith/commit/4cb61c5659aec68a295a9a8a0efe0f29e5503a14))
+* **API:** Update dependency sqlparse to v0.6.1 [SECURITY] ([#9367](https://github.com/Flagsmith/flagsmith/issues/9367)) ([0799fdc](https://github.com/Flagsmith/flagsmith/commit/0799fdc1e0ffa6f8d930a6e5a227b27972ae7398))
+* **API:** Update flagsmith-flag-engine to 11.1.4 ([#9382](https://github.com/Flagsmith/flagsmith/issues/9382)) ([5260083](https://github.com/Flagsmith/flagsmith/commit/5260083fc32e31fb1360dd9786a9e167fcbf6738))
+* **Docs:** Override websocket-driver to clear eight advisories [SECURITY] ([#9378](https://github.com/Flagsmith/flagsmith/issues/9378)) ([df0d6de](https://github.com/Flagsmith/flagsmith/commit/df0d6de5f4a87f2b3f77b9d53b354af5dbb43ac7))
+* Lock file maintenance ([#9322](https://github.com/Flagsmith/flagsmith/issues/9322)) ([61fdb3d](https://github.com/Flagsmith/flagsmith/commit/61fdb3db3866773bd6a247dcc45143a21b603541))
+
+
+### CI
+
+* Assign community issues to the team ([#9370](https://github.com/Flagsmith/flagsmith/issues/9370)) ([435f539](https://github.com/Flagsmith/flagsmith/commit/435f5393b8ebc19f5771f38ea9bcb2801b83c2ed))
+
+
+### Docs
+
+* **CLI:** Document CLI feature flags and telemetry ([#9363](https://github.com/Flagsmith/flagsmith/issues/9363)) ([562a625](https://github.com/Flagsmith/flagsmith/commit/562a625fa10fa896f73366795cc04a7d1b07921f))
+* Fix broken external links ([#9270](https://github.com/Flagsmith/flagsmith/issues/9270)) ([99b0f0e](https://github.com/Flagsmith/flagsmith/commit/99b0f0e881bb65f897d511d113bc96670b16ca25))
+
+
+### Refactoring
+
+* Import Loader instead of using the global ([#9376](https://github.com/Flagsmith/flagsmith/issues/9376)) ([d4dc877](https://github.com/Flagsmith/flagsmith/commit/d4dc877ffa712f49af1889926300cbc31e2691be))
+* Import the layout components instead of using globals ([#9373](https://github.com/Flagsmith/flagsmith/issues/9373)) ([3e50866](https://github.com/Flagsmith/flagsmith/commit/3e50866b7f74cc4a5d091e77669002cd5daa52ce))
+* Import the UI components instead of using globals ([#9375](https://github.com/Flagsmith/flagsmith/issues/9375)) ([d6b1d14](https://github.com/Flagsmith/flagsmith/commit/d6b1d1478fea744bdf550a429eadf206cfc0d762))
+
+## [2.301.0](https://github.com/Flagsmith/flagsmith/compare/v2.300.1...v2.301.0) (2026-12-23)
+
+
+### Features
+
+* **Analytics:** Attribute sign-up and login API events to the browser's Amplitude session ([#9327](https://github.com/Flagsmith/flagsmith/issues/9327)) ([b01cffe](https://github.com/Flagsmith/flagsmith/commit/b01cffe70b08cff25e34fbe119b31e51df8b122f))
+* **Analytics:** Count Amplitude events towards the selected organisation ([#9352](https://github.com/Flagsmith/flagsmith/issues/9352)) ([28639ab](https://github.com/Flagsmith/flagsmith/commit/28639aba4c1670ac27a3f7b80fc6979ff78bda01))
+* **Analytics:** Log checkout and subscription lifecycle events ([#9354](https://github.com/Flagsmith/flagsmith/issues/9354)) ([6460c25](https://github.com/Flagsmith/flagsmith/commit/6460c2550fad48346e0e94f0064850ceced6f5d4))
+* **Dashboard:** Add an Edge Server tab for managing keys ([#9368](https://github.com/Flagsmith/flagsmith/issues/9368)) ([ae773e0](https://github.com/Flagsmith/flagsmith/commit/ae773e013c1e6068bf24577344649361383d26cc))
+* **Experiments:** Metric detail page ([#9349](https://github.com/Flagsmith/flagsmith/issues/9349)) ([654e7e0](https://github.com/Flagsmith/flagsmith/commit/654e7e03e7c0a6ec733f8a1bcefd14057953a7ed))
+
+
+### Bug Fixes
+
+* **E2E:** flaky segment tests ([#9316](https://github.com/Flagsmith/flagsmith/issues/9316)) ([d65994e](https://github.com/Flagsmith/flagsmith/commit/d65994e5c17d644f3adfdc191838d947d05c05c4))
+
 ## [2.300.1](https://github.com/Flagsmith/flagsmith/compare/v2.300.0...v2.300.1) (2026-12-21)
 
 

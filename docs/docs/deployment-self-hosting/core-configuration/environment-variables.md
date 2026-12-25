@@ -30,7 +30,7 @@ relevant section below for more details.
 - `ENV`: The environment the application is running in, e.g. "prod".
 - `SENTRY_DSN`: If you want to send errors to Sentry, specify the DSN here.
 - `SENTRY_TRACE_SAMPLE_RATE`: The percentage of transactions to trace in Sentry. See
-  [Sentry's documentation](https://docs.sentry.io/platforms/python/performance/instrumentation/django/#configure) for
+  [Sentry's documentation](https://docs.sentry.io/platforms/python/configuration/options/#traces_sample_rate) for
   more info.
 - `LOG_LEVEL`: The log level to output at. One of `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`.
 - `LOG_FORMAT`: The format to use for logging. One of `generic` or `json`.
@@ -113,13 +113,16 @@ relevant section below for more details.
 
 ### Google OAuth {#oauth-google}
 
-To configure Google OAuth, set `GOOGLE_OAUTH_CLIENT_ID` to your Google OAuth client ID, and create the **Flagsmith on
-Flagsmith** flag as described in the [OAuth guide](/administration-and-security/access-control/oauth). The flag controls
-whether the Google SSO button appears in the dashboard, while `GOOGLE_OAUTH_CLIENT_ID` lets the API verify that access
-tokens were issued for your instance. Google login is disabled until `GOOGLE_OAUTH_CLIENT_ID` is set.
+To configure Google OAuth, set `GOOGLE_OAUTH_CLIENT_ID` to your Google OAuth client ID, and create the
+[`oauth_google`](/deployment-self-hosting/core-configuration/running-flagsmith-on-flagsmith#oauth_google) flag in your
+Flagsmith on Flagsmith project. The flag controls whether the Google SSO button appears in the dashboard, while
+`GOOGLE_OAUTH_CLIENT_ID` lets the API verify that access tokens were issued for your instance. Google login is disabled
+until `GOOGLE_OAUTH_CLIENT_ID` is set. See the [OAuth guide](/administration-and-security/access-control/oauth) for the
+full steps.
 
 ### GitHub OAuth {#oauth-github}
 
-To configure GitHub OAuth, ensure you have set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in your environment, and
-created the **Flagsmith on Flagsmith** flag as described in the
-[OAuth guide](/administration-and-security/access-control/oauth). This enables the GitHub SSO option in your instance.
+To configure GitHub OAuth, set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in your environment, and create the
+[`oauth_github`](/deployment-self-hosting/core-configuration/running-flagsmith-on-flagsmith#oauth_github) flag in your
+Flagsmith on Flagsmith project. This enables the GitHub SSO option in your instance. See the
+[OAuth guide](/administration-and-security/access-control/oauth) for the full steps.

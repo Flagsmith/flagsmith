@@ -28,6 +28,7 @@ import AccountProvider from 'common/providers/AccountProvider'
 import Nav from './navigation/Nav'
 import { isAllowedWhileBlocked, isOrganisationUsage } from 'web/routePaths'
 import 'project/darkMode'
+import Loader from './Loader'
 
 const App = class extends Component {
   static propTypes = {
@@ -310,21 +311,25 @@ const App = class extends Component {
           {({ isSaving, user }, { twoFactorLogin }) => {
             if (user && user.twoFactorPrompt) {
               return (
-                <div className='col-md-6 push-md-3 mt-5'>
-                  <TwoFactorPrompt
-                    pin={this.state.pin}
-                    error={this.state.error}
-                    onSubmit={() => {
-                      this.setState({ error: false })
-                      twoFactorLogin(this.state.pin, () => {
-                        this.setState({ error: true })
-                      })
-                    }}
-                    isLoading={isSaving}
-                    onChange={(e) =>
-                      this.setState({ pin: Utils.safeParseEventValue(e) })
-                    }
-                  />
+                <div className='container py-5'>
+                  <div className='row justify-content-center'>
+                    <div className='col-12 col-sm-8 col-md-6 col-lg-4'>
+                      <TwoFactorPrompt
+                        pin={this.state.pin}
+                        error={this.state.error}
+                        onSubmit={() => {
+                          this.setState({ error: false })
+                          twoFactorLogin(this.state.pin, () => {
+                            this.setState({ error: true })
+                          })
+                        }}
+                        isLoading={isSaving}
+                        onChange={(e) =>
+                          this.setState({ pin: Utils.safeParseEventValue(e) })
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
               )
             }

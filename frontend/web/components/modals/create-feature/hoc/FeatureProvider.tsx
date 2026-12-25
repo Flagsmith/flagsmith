@@ -3,6 +3,7 @@ import FeatureListStore from 'common/stores/feature-list-store'
 import ES6Component from 'common/ES6Component'
 import { setModalTitle } from 'components/modals/base/ModalDefault'
 import FeatureModalTitle from 'components/feature-summary/FeatureModalTitle'
+import Row from 'components/base/grid/Row'
 
 // TODO: Migrate to a custom hook once we move away from Flux stores.
 // This class component is necessary because it uses ES6Component/listenTo

@@ -118,12 +118,12 @@ const LineChart: FC<LineChartProps> = ({
         {series.map((line, index) => (
           <Line
             key={line.key}
-            type='monotone'
+            type={line.curve ?? 'monotone'}
             dataKey={line.key}
             stroke={line.colour}
             strokeWidth={2}
             strokeDasharray={line.dashed ? '6 6' : undefined}
-            dot={false}
+            dot={line.showDots ? { fill: line.colour, r: 3 } : false}
             // Recharts' default, pinned: a gap in a series must stay a gap.
             connectNulls={false}
             animationBegin={index * 80}

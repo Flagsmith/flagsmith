@@ -4,6 +4,7 @@ import {} from 'common/types/responses'
 import { useGetHealthProvidersQuery } from 'common/services/useHealthProvider'
 import FeatureHealthEventsList from './components/FeatureHealthEventsList'
 import EmptyFeatureHealthProviders from './components/EmptyFeatureHealthProviders'
+import Loader from 'components/Loader'
 
 type FeatureHealthTabContentProps = {
   projectId: number

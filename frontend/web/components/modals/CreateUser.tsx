@@ -4,6 +4,7 @@ import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
 import { useCreateIdentitiesMutation } from 'common/services/useIdentity'
 import Utils from 'common/utils/utils'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type CreateUserType = {
   environmentId: string

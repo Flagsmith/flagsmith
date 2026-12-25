@@ -18,6 +18,7 @@ import ExperimentMetricScorecard from 'components/experiments/results/Experiment
 import ExperimentExposuresPanel from 'components/experiments/results/ExperimentExposuresPanel'
 import ExperimentResultsRefreshControl from 'components/experiments/results/ExperimentResultsRefreshControl'
 import ExperimentConversionRateCard from 'components/experiments/results/ExperimentConversionRateCard'
+import Loader from 'components/Loader'
 
 type ExperimentDetailParams = {
   projectId: string

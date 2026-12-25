@@ -22,6 +22,7 @@ import { getBuildVersion } from 'common/services/useBuildVersion'
 import { createOnboardingSupportOptIn } from 'common/services/useOnboardingSupportOptIn'
 import flagsmith from '@flagsmith/flagsmith'
 import isFreeEmailDomain from 'common/utils/isFreeEmailDomain'
+import { setAmplitudeOrganisation } from 'common/utils/amplitudeOrganisation'
 
 const controller = {
   acceptInvite: (id) => {
@@ -369,6 +370,9 @@ const controller = {
     API.setCookie('organisation', `${id}`)
     store.organisation = find(store.model.organisations, { id })
     getStore().dispatch(setSelectedOrganisationId(id))
+    if (!Project.excludeAnalytics?.includes(store.model.email)) {
+      setAmplitudeOrganisation(id)
+    }
     // Keep the org-scoped traits pointing at the organisation on screen, so
     // org-scoped segments are evaluated against it. setTraits rather than
     // identify: the identity is unchanged, so bucketing is undisturbed.
@@ -467,6 +471,8 @@ const controller = {
         API.trackEvent(Constants.events.LOGIN)
         data.setToken(Project.cookieAuthEnabled ? 'true' : res.key)
         store.ephemeral_token = null
+        // Logging out doesn't reload, so the next prompt would start disabled
+        store.isSaving = false
         controller.onLogin()
       })
       .catch((e) => {

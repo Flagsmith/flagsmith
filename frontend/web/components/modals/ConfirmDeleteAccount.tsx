@@ -7,6 +7,7 @@ import InputGroup from 'components/base/forms/InputGroup'
 import ModalHR from './ModalHR'
 import AppActions from 'common/dispatcher/app-actions'
 import ErrorMessage from 'components/ErrorMessage'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type ConfirmDeleteAccountType = {
   lastUserOrganisations: Organisation[]

@@ -18,6 +18,7 @@ import { links, resources } from 'components/onboarding/data/onboarding.data'
 import { useGetProfileQuery } from 'common/services/useProfile'
 import IntegrationSelect from 'components/IntegrationSelect'
 import { useGetBuildVersionQuery } from 'common/services/useBuildVersion'
+import Loader from 'components/Loader'
 
 const GettingStartedPage: FC = () => {
   useGetBuildVersionQuery({})

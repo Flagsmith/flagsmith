@@ -77,7 +77,7 @@ export const Button = React.forwardRef<
         className={classes}
         ref={ref as React.RefObject<HTMLButtonElement>}
       >
-        {isLoading && <Loader width='15px' height='15px' />}
+        {isLoading && <Loader fill='currentColor' width='15px' height='15px' />}
         {children}
       </button>
     )

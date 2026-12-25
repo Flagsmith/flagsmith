@@ -25,6 +25,7 @@ import Constants from 'common/constants'
 import { isPendingAuthorisation } from 'common/utils/pendingAuthorisation'
 import { skippedExtra } from 'components/pages/onboarding/hooks/onboardingEvents'
 import './OnboardingFlow.scss'
+import Loader from 'components/Loader'
 
 type OnboardingSnippet = 'install' | 'wire'
 type OnboardingEvent = { category: string; event: string }

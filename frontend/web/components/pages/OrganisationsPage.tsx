@@ -11,6 +11,7 @@ import AppActions from 'common/dispatcher/app-actions'
 import { useHistory } from 'react-router-dom'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { routes } from 'web/routes'
+import Row from 'components/base/grid/Row'
 
 const OrganisationsPage: FC = () => {
   const history = useHistory()

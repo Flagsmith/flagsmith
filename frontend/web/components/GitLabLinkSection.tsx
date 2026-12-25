@@ -6,6 +6,7 @@ import GitLabSearchSelect from './GitLabSearchSelect'
 import { useCreateExternalResourceMutation } from 'common/services/useExternalResource'
 import { useGetGitLabProjectsQuery } from 'common/services/useGitlab'
 import type { GitLabIssue, GitLabMergeRequest } from 'common/types/responses'
+import Button from './base/forms/Button'
 
 type GitLabLinkSectionProps = {
   projectId: number

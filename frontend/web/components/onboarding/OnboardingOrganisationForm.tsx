@@ -5,6 +5,7 @@ import Button from 'components/base/forms/Button'
 import ErrorMessage from 'components/messages/ErrorMessage'
 import isFreeEmailDomain from 'common/utils/isFreeEmailDomain'
 import { Req } from 'common/types/requests'
+import Loader from 'components/Loader'
 
 type OnboardingOrganisationFormProps = {
   onboarding: Req['register']

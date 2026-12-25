@@ -18,6 +18,7 @@ import { Environment } from 'common/types/responses'
 import { useGetSegmentQuery } from 'common/services/useSegment'
 import PageTitle from 'components/PageTitle'
 import ConnectedFeatureOverrideRow from 'components/ConnectedFeatureOverrideRow'
+import Loader from 'components/Loader'
 
 type AssociatedSegmentOverridesType = {
   projectId: number

@@ -6,6 +6,8 @@ import Icon from 'components/icons/Icon'
 import { StageActionBody, StageActionType } from 'common/types/responses'
 import PhasedRolloutAction from './PhasedRolloutAction'
 import { useMemo } from 'react'
+import Row from 'components/base/grid/Row'
+import FormGroup from 'components/base/grid/FormGroup'
 
 const getActionType = (action: StageActionRequest | undefined) => {
   if (!action) {

@@ -21,6 +21,7 @@ import Constants from 'common/constants'
 import EnvironmentNavbar from './navbars/EnvironmentNavbar'
 import OverflowNav from './OverflowNav'
 import { ProjectPermission } from 'common/types/permissions.types'
+import Tooltip from 'components/Tooltip'
 
 type HomeAsideType = {
   environmentId: string

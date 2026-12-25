@@ -749,6 +749,8 @@ export type MetricExperiment = {
   id: number
   name: string
   status: ExperimentStatus
+  feature_name: string
+  started_at: string | null
 }
 
 export type Metric = {
@@ -761,6 +763,44 @@ export type Metric = {
   experiments: MetricExperiment[]
   created_at: string
   updated_at: string
+}
+
+export type MetricStatsDays = 7 | 30 | 90
+
+export type MetricStatsErrorCode =
+  | 'no_warehouse_connection'
+  | 'unsupported_warehouse'
+  | 'warehouse_unavailable'
+
+export type MetricStatsTotals = {
+  events: number
+  identified_events: number
+  unique_identities: number
+  last_event_at: string | null
+}
+
+export type MetricStatsDay = {
+  day: string
+  events: number
+  identified_events: number
+  unique_identities: number
+  value_sum: number
+  value_mean: number | null
+}
+
+export type MetricStatsSdk = {
+  sdk_language: string | null
+  sdk_version: string | null
+  events: number
+}
+
+export type MetricStats = {
+  window_start: string
+  window_end: string
+  as_of: string
+  totals: MetricStatsTotals
+  daily: MetricStatsDay[]
+  sdks: MetricStatsSdk[]
 }
 
 export type ExperimentFeature = {
@@ -1594,6 +1634,19 @@ export type TrustRelationship = {
   created_by: number | null
 }
 
+export type EdgeServerKey = {
+  prefix: string
+  name: string
+  created: string
+  expiry_date: string | null
+  has_expired: boolean
+  revoked: boolean
+  created_by_user: number | null
+  created_by_master_api_key: string | null
+}
+
+export type EdgeServerKeyCreated = EdgeServerKey & { key: string }
+
 export type Res = {
   segments: PagedResponse<Segment>
   segment: Segment
@@ -1693,6 +1746,9 @@ export type Res = {
   roleMasterApiKey: { id: number; master_api_key: string; role: number }
   trustRelationship: TrustRelationship
   trustRelationships: PagedResponse<TrustRelationship>
+  edgeServerKey: EdgeServerKey
+  edgeServerKeyCreated: EdgeServerKeyCreated
+  edgeServerKeys: EdgeServerKey[]
   masterAPIKeyWithMasterAPIKeyRoles: {
     id: string
     prefix: string
@@ -1858,6 +1914,7 @@ export type Res = {
   experimentBayesianResults: ExperimentBayesianResults
   metric: Metric
   metrics: PagedResponse<Metric>
+  metricStats: MetricStats
   multivariateOption: MultivariateOption
   saveMultivariateOptions: {
     multivariate_options: MultivariateOption[]

@@ -27,6 +27,8 @@ import CreateFlagModal from 'components/modals/create-feature'
 import { useHistory } from 'react-router-dom'
 import ConfirmToggleFeature from 'components/modals/ConfirmToggleFeature'
 import FeatureOverrideCTA from './FeatureOverrideCTA'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 const COLUMN_WIDTHS = [200, 60, 78]
 

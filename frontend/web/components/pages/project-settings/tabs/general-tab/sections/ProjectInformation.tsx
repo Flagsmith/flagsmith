@@ -7,6 +7,11 @@ import PlanBasedBanner from 'components/PlanBasedAccess'
 import Utils from 'common/utils/utils'
 import { Project } from 'common/types/responses'
 import { useUpdateProjectWithToast } from 'components/pages/project-settings/hooks'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import FormGroup from 'components/base/grid/FormGroup'
+import Button from 'components/base/forms/Button'
+import Input from 'components/base/forms/Input'
 
 type ProjectInformationProps = {
   project: Project
