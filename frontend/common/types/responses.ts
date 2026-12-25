@@ -20,6 +20,13 @@ export interface GitHubPagedResponse<T> extends PagedResponse<T> {
 }
 export type FlagsmithValue = string | number | boolean | null
 
+// A flag as the SDK API serves it
+export type SdkFlag = {
+  enabled: boolean
+  feature: { name: string }
+  feature_state_value: FlagsmithValue
+}
+
 // A value shown in a diff. JSON fields, e.g. segment `rules_data`, arrive as
 // arrays or objects.
 export type DiffValue = FlagsmithValue | unknown[] | Record<string, unknown>
@@ -1789,6 +1796,13 @@ export type Res = {
   featureStates: PagedResponse<FeatureState>
   identityOverrides: PagedResponse<IdentityOverride>
   samlConfiguration: SAMLConfiguration
+  // The SAML app answers with where to send the browser in its body
+  samlLoginRequest: { headers?: { Location?: string } }
+  sdkFlags: SdkFlag[]
+  sdkIdentity: {
+    flags: SdkFlag[]
+    traits: { trait_key: string; trait_value: FlagsmithValue }[]
+  }
   samlConfigurations: PagedResponse<SAMLConfiguration>
   samlMetadata: {
     entity_id: string
