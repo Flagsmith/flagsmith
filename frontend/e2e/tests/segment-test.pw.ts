@@ -1,5 +1,5 @@
 import { test, expect } from '../test-setup';
-import { byId, log, createHelpers, visualSnapshot, getFlagsmith, isSaas } from '../helpers';
+import { byId, log, createHelpers, visualSnapshot, getFlagsmith, isSaas, LONG_TIMEOUT } from '../helpers';
 import { E2E_USER, PASSWORD, E2E_TEST_IDENTITY, E2E_SEGMENT_PROJECT_1, E2E_SEGMENT_PROJECT_2, E2E_SEGMENT_PROJECT_3 } from '../config'
 
 const REMOTE_CONFIG_FEATURE = 'remote_config'
@@ -274,6 +274,25 @@ test('Segment test 2 - Test segment priority and overrides @oss', async ({ page 
   // Wait for feature values to update after trait creation
   await page.waitForTimeout(1000)
   await assertUserFeatureValue('config', '1')
+
+  log('Run test shows the identity\'s features and traits')
+  // The SDK API can lag behind the trait just set, so run it until it agrees
+  await expect
+    .poll(
+      async () => {
+        await page
+          .getByRole('button', { name: /^(Run test|Test again)$/ })
+          .click()
+        const results = page.locator('#try-it-results')
+        await results.waitFor({ timeout: LONG_TIMEOUT })
+        return JSON.parse(await results.innerText())
+      },
+      { timeout: LONG_TIMEOUT },
+    )
+    .toMatchObject({
+      features: { flag: { enabled: true } },
+      traits: { trait: expect.anything() },
+    })
 
   log('Prioritise segment 2')
   await gotoFeatures()
