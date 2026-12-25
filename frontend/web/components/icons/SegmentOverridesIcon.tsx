@@ -1,4 +1,5 @@
 import React, { FC, FormEvent } from 'react'
+import BareButton from 'components/base/forms/BareButton'
 import SegmentsIcon from './SegmentsIcon'
 import Tooltip from 'components/Tooltip'
 
@@ -14,8 +15,10 @@ const SegmentOverridesIcon: FC<SegmentOverridesIconType> = ({
   if (!count) {
     return null
   }
+  const label = `${count} Segment Override${count !== 1 ? 's' : ''}`
+  const Wrapper = onClick ? BareButton : 'div'
   return (
-    <div onClick={onClick}>
+    <Wrapper aria-label={onClick ? label : undefined} onClick={onClick}>
       <Tooltip
         title={
           <span
@@ -28,9 +31,9 @@ const SegmentOverridesIcon: FC<SegmentOverridesIconType> = ({
         }
         place='top'
       >
-        {`${count} Segment Override${count !== 1 ? 's' : ''}`}
+        {label}
       </Tooltip>
-    </div>
+    </Wrapper>
   )
 }
 
