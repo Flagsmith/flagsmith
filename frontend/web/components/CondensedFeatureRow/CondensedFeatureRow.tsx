@@ -60,10 +60,23 @@ const CondensedFeatureRow: React.FC<CondensedFeatureRowProps> = ({
         className,
       )}
     >
+      <BareButton
+        aria-label={`Edit ${projectFlag.name}${where}`}
+        className='condensed-feature-row__edit'
+        disabled={disableControls || readOnly}
+        onClick={() =>
+          editFeature(
+            hasUnhealthyEvents
+              ? Constants.featurePanelTabs.FEATURE_HEALTH
+              : undefined,
+          )
+        }
+      />
       <div
-        className={classNames('condensed-feature-row__toggle table-column', {
-          faded: fadeEnabled,
-        })}
+        className={classNames(
+          'condensed-feature-row__toggle table-column position-relative',
+          { faded: fadeEnabled },
+        )}
       >
         <Row>
           <Switch
@@ -79,7 +92,7 @@ const CondensedFeatureRow: React.FC<CondensedFeatureRowProps> = ({
       </div>
       <Flex className='table-column'>
         <Row>
-          <span className='condensed-feature-row__overrides d-flex'>
+          <span className='d-flex position-relative'>
             <SegmentOverridesIcon
               onClick={() =>
                 editFeature(Constants.featurePanelTabs.SEGMENT_OVERRIDES)
@@ -94,28 +107,16 @@ const CondensedFeatureRow: React.FC<CondensedFeatureRowProps> = ({
               showPlusIndicator={showPlusIndicator}
             />
           </span>
-          <BareButton
-            aria-label={`Edit ${projectFlag.name}${where}`}
-            disabled={disableControls || readOnly}
-            onClick={() =>
-              editFeature(
-                hasUnhealthyEvents
-                  ? Constants.featurePanelTabs.FEATURE_HEALTH
-                  : undefined,
-              )
-            }
-            className={classNames(
-              'condensed-feature-row__edit overflow-hidden',
-              {
-                faded: fadeValue,
-              },
-            )}
+          <div
+            className={classNames('flex-1 overflow-hidden', {
+              faded: fadeValue,
+            })}
           >
             <FeatureValue
               value={environmentFlags?.[id]?.feature_state_value ?? null}
               data-test={`feature-value-${index}`}
             />
-          </BareButton>
+          </div>
         </Row>
       </Flex>
     </Flex>
