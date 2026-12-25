@@ -959,6 +959,14 @@ export type Req = {
   }
   deleteChangeRequest: { id: number }
   getSamlConfiguration: { name: string }
+  createSamlLoginRequest: { organisation: string }
+  // sdkUrl is the core or Edge API, depending on the project
+  getSdkFlags: { environmentKey: string; sdkUrl: string }
+  getSdkIdentity: {
+    environmentKey: string
+    identifier: string
+    sdkUrl: string
+  }
   getSamlConfigurations: { organisation_id: number }
   getSamlConfigurationMetadata: { name: string }
   updateSamlConfiguration: { name: string; body: SAMLConfiguration }
