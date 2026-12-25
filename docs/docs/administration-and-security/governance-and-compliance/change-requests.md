@@ -22,11 +22,12 @@ similarly to Pull Requests in GitHub.
 ### Create a Feature Change Request
 
 Once an environment is configured with Feature Change Requests enabled, a Change Request will be required when updating
-an environment default for a feature flag, or when creating or updating a segment override. **Identity overrides are
-applied immediately**.
+an environment default for a feature flag. In environments using
+[Feature Versioning](/managing-flags/feature-versioning), it will also be required when creating or updating a segment
+override. Without Feature Versioning, segment overrides are applied immediately. **Identity overrides are always applied
+immediately**.
 
-In environments using [Feature Versioning](/managing-flags/feature-versioning), this applies to the API as well as the
-dashboard: publishing a feature version directly, either with `publish_immediately` or through the version's `publish`
+In environments using Feature Versioning, this applies to the API as well as the dashboard: publishing a feature version directly, either with `publish_immediately` or through the version's `publish`
 action, is rejected with a `409 Conflict` and a `change_requests_enabled` error code. Unpublished versions can still be
 created.
 

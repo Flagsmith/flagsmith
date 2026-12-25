@@ -31,7 +31,7 @@ No application to hand? The agent can build a small demo page or script instead.
 - A Flagsmith instance with a [connected warehouse](/experimentation/connect-a-warehouse): either Flagsmith Cloud, or a
   local instance set up with the [local setup prompt](/getting-started/run-locally-with-a-coding-agent).
 - An application using an SDK that supports experimentation: JavaScript or React (`@flagsmith/flagsmith` 12.4.0+),
-  Python (`flagsmith` 6.3.0+), Java (`com.flagsmith:flagsmith-java-client` 8.2.0+), Node.js (`@flagsmith/nodejs`
+  Python (`flagsmith` 6.6.0+), Java (`com.flagsmith:flagsmith-java-client` 8.2.0+), Node.js (`@flagsmith/nodejs`
   9.1.0+), Go (`flagsmith-go-client/v5` v5.3.0+) or Flutter (`flagsmith` 6.2.0+). See
   [Run an Experiment](/experimentation/run-an-experiment).
 - The [Flagsmith CLI](/integrating-with-flagsmith/CLI) v2 or later. The agent installs it if it's missing.
@@ -56,7 +56,7 @@ If something fails, stop and show me the exact error; don't guess or work around
 
 2. Check the stack. Read https://docs.flagsmith.com/experimentation/run-an-experiment and follow its tab for this
    app's language from here on; it has the install, initialise, exposure and conversion code for each SDK. The SDKs
-   that can send events are JavaScript and React (`@flagsmith/flagsmith` 12.4.0+), Python (`flagsmith` 6.3.0+), Java
+   that can send events are JavaScript and React (`@flagsmith/flagsmith` 12.4.0+), Python (`flagsmith` 6.6.0+), Java
    (`com.flagsmith:flagsmith-java-client` 8.2.0+), Node.js (`@flagsmith/nodejs` 9.1.0+; the older `flagsmith-nodejs`
    package can't), Go (`flagsmith-go-client/v5` v5.3.0+) and Flutter (`flagsmith` 6.2.0+). If the app uses none of
    them, tell me and stop. Find how the app identifies users: exposures and conversions are joined per identity, so

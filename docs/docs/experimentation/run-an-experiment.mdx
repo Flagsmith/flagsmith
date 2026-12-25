@@ -42,7 +42,7 @@ use the same identifier for flags and events.
 </TabItem>
 <TabItem value="python" label="Python">
 
-- Experimentation support: **`flagsmith` 6.3.0+**
+- Experimentation support: **`flagsmith` 6.6.0+**
 - Source code: https://github.com/Flagsmith/flagsmith-python-client
 
 </TabItem>
@@ -92,7 +92,7 @@ npm install @flagsmith/flagsmith@^12.4.0
 <TabItem value="python" label="Python">
 
 ```bash
-pip install "flagsmith>=6.3.0"
+pip install "flagsmith>=6.6.0"
 ```
 
 </TabItem>
@@ -204,11 +204,15 @@ flagsmith = Flagsmith(
     #     events_api_url="https://events.flagsmith.example.com/",
     # ),
 )
+
+# Before your application exits
+flagsmith.flush_events()
+flagsmith.close()
 ```
 
 Events still buffered when the interpreter exits are dropped. In short-lived scripts and jobs, use the default buffer
-and call `flush_events()` then `close()` before the script exits. Don't set `max_buffer_items=1`, because events tracked
-back to back can be dropped.
+and call `flush_events()` then `close()` before the script exits. Don't set `max_buffer_items=1`: it limits the
+buffer to one event, so events tracked back to back can be dropped.
 
 </TabItem>
 <TabItem value="java" label="Java">
