@@ -111,12 +111,17 @@ export default async function RootLayout({
 
 ```javascript
 // src/pages/_app.jsx
+import { useRef } from 'react';
 import { FlagsmithProvider } from '@flagsmith/flagsmith/react';
 import { createFlagsmithInstance } from '@flagsmith/flagsmith/isomorphic';
 function MyApp({ Component, pageProps, flagsmithState }) {
  const flagsmithRef = useRef(createFlagsmithInstance());
  return (
-  <FlagsmithProvider flagsmith={flagsmithRef.current} serverState={flagsmithState}>
+  <FlagsmithProvider
+   flagsmith={flagsmithRef.current}
+   serverState={flagsmithState}
+   options={{ preventFetch: true }}
+  >
    <Component {...pageProps} />
   </FlagsmithProvider>
  );
@@ -134,6 +139,15 @@ MyApp.getInitialProps = async () => {
 
 export default MyApp;
 ```
+
+:::note
+
+Pass `options` to `FlagsmithProvider` so that it calls `flagsmith.init()` on the client. Without `options`, the provider
+only loads the flags from `serverState`: `init()` never runs, so initialisation settings such as `onChange`,
+`enableAnalytics` and `cacheFlags` have no effect unless you call `flagsmith.init()` yourself. Setting
+`preventFetch: true` tells `init()` to reuse the flags from the server instead of requesting them again.
+
+:::
 
 #### Client Component
 
