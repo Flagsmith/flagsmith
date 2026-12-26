@@ -45,7 +45,9 @@ def test_retrieve_log__zero_day_visibility_limit__keeps_existing_not_found_behav
     project: int,
 ) -> None:
     # Given
-    audit_log = AuditLog.objects.create(project_id=project, log="Flag `squeeze` created")
+    audit_log = AuditLog.objects.create(
+        project_id=project, log="Flag `squeeze` created"
+    )
     mocker.patch(
         "organisations.models.Subscription.get_subscription_metadata",
         return_value=BaseSubscriptionMetadata(audit_log_visibility_days=0),
