@@ -82,6 +82,88 @@ def test_compute_experiment_exposures__running_experiment__stores_summary(
     assert exposures.last_error_at is None
 
 
+@pytest.mark.parametrize(
+    "previous_payload",
+    [
+        None,
+        {
+            "excluded_identities": 0,
+            "timeseries": {"granularity": "hour", "points": []},
+        },
+    ],
+)
+def test_compute_experiment_exposures__first_users_exposed__logs_first_exposure(
+    experiment: Experiment,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+    previous_payload: dict[str, Any] | None,
+) -> None:
+    # Given
+    experiment.status = ExperimentStatus.RUNNING
+    experiment.started_at = datetime(2026, 6, 1, tzinfo=dt_timezone.utc)
+    experiment.save()
+    ExperimentExposures.objects.create(experiment=experiment, payload=previous_payload)
+    mocker.patch(
+        "experimentation.tasks.compute_exposures_summary",
+        return_value=_summary(),
+    )
+
+    # When
+    compute_experiment_exposures(experiment_id=experiment.id)
+
+    # Then
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "experiment.first_exposed",
+            "organisation__id": experiment.environment.project.organisation_id,
+            "project__id": experiment.environment.project_id,
+            "environment__id": experiment.environment_id,
+            "experiment__id": experiment.id,
+            "feature__id": experiment.feature_id,
+            "first_exposed_at": "2026-06-01T00:00:00+00:00",
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    "previous_payload, summary",
+    [
+        (asdict(_summary()), _summary()),
+        (
+            None,
+            ExposuresSummary(
+                excluded_identities=3,
+                timeseries=ExposuresTimeseries(granularity="hour", points=[]),
+            ),
+        ),
+    ],
+    ids=["already_exposed", "only_excluded_users"],
+)
+def test_compute_experiment_exposures__no_newly_exposed_experiment__logs_nothing(
+    experiment: Experiment,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+    previous_payload: dict[str, Any] | None,
+    summary: ExposuresSummary,
+) -> None:
+    # Given
+    experiment.status = ExperimentStatus.RUNNING
+    experiment.started_at = datetime(2026, 6, 1, tzinfo=dt_timezone.utc)
+    experiment.save()
+    ExperimentExposures.objects.create(experiment=experiment, payload=previous_payload)
+    mocker.patch(
+        "experimentation.tasks.compute_exposures_summary",
+        return_value=summary,
+    )
+
+    # When
+    compute_experiment_exposures(experiment_id=experiment.id)
+
+    # Then
+    assert log.events == []
+
+
 def test_compute_experiment_exposures__completed_experiment__window_ends_at_ended_at(
     experiment: Experiment,
     mocker: MockerFixture,

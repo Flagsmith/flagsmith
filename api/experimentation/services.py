@@ -653,6 +653,13 @@ def transition_experiment_status(
                 f"Cannot transition from '{experiment.status}' to '{target_status}'."
             )
 
+        log = experimentation_logger.bind(
+            organisation__id=experiment.environment.project.organisation_id,
+            project__id=experiment.environment.project_id,
+            environment__id=experiment.environment_id,
+            experiment__id=experiment.id,
+            feature__id=experiment.feature_id,
+        )
         experiment.status = target_status
         if target_status == ExperimentStatus.RUNNING and not experiment.started_at:
             list(
@@ -664,6 +671,11 @@ def transition_experiment_status(
             _remove_superseded_experiment_rollouts(
                 experiment, AuthorData.from_user(user)
             )
+            transaction.on_commit(lambda: log.info("experiment.started"))
+        elif target_status == ExperimentStatus.RUNNING:
+            transaction.on_commit(lambda: log.info("experiment.resumed"))
+        elif target_status == ExperimentStatus.PAUSED:
+            transaction.on_commit(lambda: log.info("experiment.paused"))
         elif target_status == ExperimentStatus.COMPLETED:
             if rollout_decision is None:
                 raise ValueError(
@@ -676,11 +688,8 @@ def transition_experiment_status(
                 experiment, rollout_decision, AuthorData.from_user(user)
             )
             transaction.on_commit(
-                lambda: experimentation_logger.info(
+                lambda: log.info(
                     "experiment.completed",
-                    experiment__id=experiment.id,
-                    environment__id=experiment.environment_id,
-                    feature__id=experiment.feature_id,
                     rollout__decision=rollout_decision.decision,
                     variant__id=rollout_decision.rollout_variant_id,
                 )

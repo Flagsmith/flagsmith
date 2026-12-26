@@ -10,6 +10,7 @@ from django_lifecycle import (  # type: ignore[import-untyped]
     LifecycleModelMixin,
     hook,
 )
+from pydantic import TypeAdapter
 
 from core.models import SoftDeleteExportableModel
 from environments.models import Environment
@@ -278,6 +279,14 @@ class ExperimentExposures(ExperimentComputation[ExposuresSummary]):
         on_delete=models.CASCADE,
         related_name="exposures",
     )
+
+    @property
+    def has_exposed_identities(self) -> bool:
+        adapter: TypeAdapter[ExposuresSummary | None] = TypeAdapter(
+            ExposuresSummary | None
+        )
+        summary = adapter.validate_python(self.payload)
+        return summary is not None and bool(summary.timeseries.points)
 
 
 class ExperimentResults(ExperimentComputation[ResultsSummary]):
