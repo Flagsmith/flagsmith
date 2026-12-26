@@ -1,6 +1,7 @@
 import { FC } from 'react'
 import { useHistory, useParams } from 'react-router-dom'
 import { useExperimentationEnabled } from 'common/hooks/useExperimentationEnabled'
+import { useTrackExperimentResultsViewed } from 'common/hooks/useTrackExperimentResultsViewed'
 import {
   useGetExperimentBayesianResultsQuery,
   useGetExperimentExposuresQuery,
@@ -54,6 +55,8 @@ const ExperimentDetailPage: FC = () => {
   )
 
   const results = bayesianResults?.payload ?? undefined
+
+  useTrackExperimentResultsViewed(experiment)
 
   if (!isLoadingFeature && !hasFeature) {
     history.replace(

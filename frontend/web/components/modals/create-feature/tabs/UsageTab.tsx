@@ -1,6 +1,7 @@
 import { FC } from 'react'
 import flagsmith from '@flagsmith/flagsmith'
 import Project from 'common/project'
+import { useTrackFeatureUsageViewed } from 'common/hooks/useTrackFeatureUsageViewed'
 import FeatureAnalytics from 'components/feature-page/FeatureNavTab/FeatureAnalytics'
 import FeatureCodeReferencesContainer from 'components/feature-page/FeatureNavTab/CodeReferences/FeatureCodeReferencesContainer'
 import FormGroup from 'components/base/grid/FormGroup'
@@ -16,6 +17,8 @@ const UsageTab: FC<UsageTabProps> = ({
   featureId,
   projectId,
 }) => {
+  useTrackFeatureUsageViewed(featureId, environmentId)
+
   if (!projectId) {
     return null
   }
