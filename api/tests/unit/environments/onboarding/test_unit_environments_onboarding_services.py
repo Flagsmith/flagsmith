@@ -1,11 +1,14 @@
+from datetime import timedelta
 from unittest.mock import MagicMock, Mock
 
 import pytest
 from django.utils import timezone
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 
 from environments.models import Environment
 from environments.onboarding.services import record_environment_first_evaluation
+from projects.models import Project
 
 
 @pytest.fixture(autouse=True)
@@ -75,3 +78,80 @@ def test_record_environment_first_evaluation__already_evaluated__does_not_track(
 
     # Then
     mock_openfeature_client.track.assert_not_called()
+
+
+def test_record_environment_first_evaluation__old_environment__logs_environment_age(
+    environment: Environment,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    environment.created_date = timezone.now() - timedelta(days=30)
+    environment.save(update_fields=["created_date"])
+
+    # When
+    record_environment_first_evaluation(environment, "flagsmith-python-sdk")
+
+    # Then
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "environment.first_evaluated",
+            "environment__id": environment.id,
+            "environment__age_days": 30,
+            "project__id": environment.project_id,
+            "organisation__id": environment.project.organisation_id,
+            "sdk__label": "flagsmith-python-sdk",
+            "is_first_in_organisation": True,
+        }
+    ]
+
+
+@pytest.mark.parametrize("is_deleted", [False, True])
+def test_record_environment_first_evaluation__organisation_already_evaluating__logs_not_first(
+    environment: Environment,
+    project: Project,
+    log: StructuredLogCapture,
+    is_deleted: bool,
+) -> None:
+    # Given
+    Environment.objects.create(
+        name="Already evaluated",
+        project=project,
+        first_evaluated_at=timezone.now(),
+        deleted_at=timezone.now() if is_deleted else None,
+    )
+
+    # When
+    record_environment_first_evaluation(environment, "flagsmith-python-sdk")
+
+    # Then
+    assert log.has(
+        "environment.first_evaluated",
+        level="info",
+        environment__id=environment.id,
+        is_first_in_organisation=False,
+    )
+
+
+def test_record_environment_first_evaluation__other_organisation_evaluating__logs_first(
+    environment: Environment,
+    organisation_two_project_one: Project,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    Environment.objects.create(
+        name="Another organisation",
+        project=organisation_two_project_one,
+        first_evaluated_at=timezone.now(),
+    )
+
+    # When
+    record_environment_first_evaluation(environment, "flagsmith-python-sdk")
+
+    # Then
+    assert log.has(
+        "environment.first_evaluated",
+        level="info",
+        environment__id=environment.id,
+        is_first_in_organisation=True,
+    )

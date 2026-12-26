@@ -26,6 +26,15 @@ def record_environment_first_evaluation(
         log.info("environment.already_evaluated")
         return
 
+    is_first_in_organisation = (
+        not Environment.objects.all_with_deleted()
+        .filter(
+            project__organisation_id=environment.project.organisation_id,
+            first_evaluated_at__isnull=False,
+        )
+        .exists()
+    )
+
     environment.first_evaluated_at = timezone.now()
     environment.first_evaluated_sdk_label = sdk_label
     environment.save(update_fields=["first_evaluated_at", "first_evaluated_sdk_label"])
@@ -42,4 +51,10 @@ def record_environment_first_evaluation(
         ),
     )
 
-    log.info("environment.first_evaluated")
+    log.info(
+        "environment.first_evaluated",
+        environment__age_days=(
+            environment.first_evaluated_at - environment.created_date
+        ).days,
+        is_first_in_organisation=is_first_in_organisation,
+    )
