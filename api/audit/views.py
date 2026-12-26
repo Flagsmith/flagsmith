@@ -9,6 +9,7 @@ from django.utils.decorators import method_decorator
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, viewsets
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -116,6 +117,11 @@ class _BaseAuditLogViewSet(
             subscription_metadata
             and (limit := subscription_metadata.audit_log_visibility_days) is not None
         ):
+            if limit == 0 and self.action == "list":
+                raise PermissionDenied(
+                    "Audit log visibility is disabled by your plan (0 days)."
+                )
+
             queryset = queryset.filter(
                 created_date__gte=timezone.now() - timedelta(days=limit)
             )
