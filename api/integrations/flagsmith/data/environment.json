@@ -19,7 +19,7 @@
     },
     {
       "django_id": 1493937,
-      "enabled": false,
+      "enabled": true,
       "feature": {
         "id": 185615,
         "name": "experimental_flags",
@@ -27,12 +27,12 @@
       },
       "feature_segment": null,
       "feature_state_value": null,
-      "featurestate_uuid": "36d8e915-cf70-429e-b4d5-9606f67f6a04",
+      "featurestate_uuid": "ac89fe22-bf96-4307-aea6-cfbfa0d7e928",
       "multivariate_feature_state_values": []
     },
     {
       "django_id": 1493943,
-      "enabled": false,
+      "enabled": true,
       "feature": {
         "id": 208348,
         "name": "experimentation_warehouse_connection",
@@ -40,12 +40,12 @@
       },
       "feature_segment": null,
       "feature_state_value": null,
-      "featurestate_uuid": "11bb3661-ecfa-4656-b9b8-800afa82961d",
+      "featurestate_uuid": "cac36412-4ab4-4a19-a41a-a73c47b2a379",
       "multivariate_feature_state_values": []
     },
     {
       "django_id": 1440302,
-      "enabled": false,
+      "enabled": true,
       "feature": {
         "id": 211418,
         "name": "onboarding_quickstart_flow",
@@ -53,23 +53,16 @@
       },
       "feature_segment": null,
       "feature_state_value": "",
-      "featurestate_uuid": "e23e8e9f-f3a4-42db-85ee-1e0a099872fa",
-      "metadata": {
-        "experiment": {
-          "id": 134,
-          "in_experiment": false,
-          "name": "New onboarding Flow - v2"
-        }
-      },
+      "featurestate_uuid": "4c4087cf-dfb7-4df4-8c75-761eb37482c2",
       "multivariate_feature_state_values": [
         {
-          "id": 367626,
+          "id": 411319,
           "multivariate_feature_option": {
             "id": 30000,
             "key": "single_page",
             "value": ""
           },
-          "mv_fs_value_uuid": "5748944c-39f9-4662-8cdb-66567a292e14",
+          "mv_fs_value_uuid": "5d397962-47a3-408c-982b-7f54e52797aa",
           "percentage_allocation": 0
         }
       ]
@@ -136,7 +129,7 @@
       },
       "feature_segment": null,
       "feature_state_value": null,
-      "featurestate_uuid": "c046a458-39b4-4a59-bcb8-ce3bff4707bb",
+      "featurestate_uuid": "70580811-5b74-49cb-b345-156060a93ae5",
       "multivariate_feature_state_values": []
     },
     {
@@ -190,6 +183,69 @@
       "feature_state_value": null,
       "featurestate_uuid": "c954677b-6f35-4711-bd5f-5eb12c117f74",
       "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 1738316,
+      "enabled": true,
+      "feature": {
+        "id": 276609,
+        "name": "experimentation_warehouses",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": "{\n  \"auto_connect_flagsmith\": true,\n  \"minimum_plans\": {\n    \"flagsmith\": null,\n    \"clickhouse\": \"scale-up\",\n    \"databricks\": \"scale-up\",\n    \"snowflake\": \"scale-up\",\n    \"postgres\": \"scale-up\"\n  }\n}",
+      "featurestate_uuid": "6e36b7f5-db91-4830-8150-512eec5480bd",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 1929906,
+      "enabled": true,
+      "feature": {
+        "id": 315180,
+        "name": "feature_name_validation",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": null,
+      "featurestate_uuid": "4cfcc9b1-018e-43ff-b33a-375635e43ada",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 1962180,
+      "enabled": false,
+      "feature": {
+        "id": 322073,
+        "name": "identity_override_reconciliation",
+        "type": "STANDARD"
+      },
+      "feature_segment": null,
+      "feature_state_value": null,
+      "featurestate_uuid": "eea610e5-f944-4b7c-a80c-6206e6bcd297",
+      "multivariate_feature_state_values": []
+    },
+    {
+      "django_id": 1989630,
+      "enabled": false,
+      "feature": {
+        "id": 328355,
+        "name": "onboarding_new_flow",
+        "type": "MULTIVARIATE"
+      },
+      "feature_segment": null,
+      "feature_state_value": null,
+      "featurestate_uuid": "417ffb18-5358-4664-b20f-381e913f1d3b",
+      "multivariate_feature_state_values": [
+        {
+          "id": 411326,
+          "multivariate_feature_option": {
+            "id": 42574,
+            "key": "new_flow",
+            "value": "new_flow"
+          },
+          "mv_fs_value_uuid": "1ebbe418-e9a2-489e-9618-51dd3299f5a9",
+          "percentage_allocation": 0
+        }
+      ]
     }
   ],
   "project": {
