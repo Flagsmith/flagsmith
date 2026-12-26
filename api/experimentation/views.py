@@ -489,6 +489,13 @@ class ExperimentViewSet(
                 }
             ) from exc
 
+    @extend_schema(
+        tags=["mcp"],
+        operation_id="start_experiment",
+        description="(Beta) Starts an experiment and begins serving its configured rollout.",
+        request=None,
+        responses={200: ExperimentListSerializer},
+    )
     @action(detail=True, methods=["post"])
     def start(self, request: Request, **kwargs: object) -> Response:
         with transaction.atomic():
@@ -504,8 +511,10 @@ class ExperimentViewSet(
         return self._transition_status(ExperimentStatus.PAUSED)
 
     @extend_schema(
+        tags=["mcp"],
+        operation_id="complete_experiment",
         description=(
-            "Completes an experiment and decides what its feature serves "
+            "(Beta) Completes an experiment and decides what its feature serves "
             "afterwards: control, one variant, or the flag disabled. The "
             "rollout override is removed."
         ),
@@ -525,9 +534,8 @@ class ExperimentViewSet(
             ),
         )
 
-    # Deliberately not tagged for MCP: the sibling mutating actions (start,
-    # pause, complete) are not agent-exposed either, and this one re-targets a
-    # live experiment.
+    # Deliberately not tagged for MCP: this action can re-target a live
+    # experiment and change its audience.
     @extend_schema(
         description=(
             "Sets an experiment's rollout: the percentage of eligible "
