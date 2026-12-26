@@ -615,6 +615,74 @@
         ]
       }
     },
+    "/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/complete/": {
+      "post": {
+        "operationId": "complete_experiment",
+        "description": "(Beta) Completes an experiment and decides what its feature serves afterwards: control, one variant, or the flag disabled. The rollout override is removed.",
+        "parameters": [
+          {
+            "name": "environment_api_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "description": "A unique integer value identifying this experiment.",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentRolloutDecision"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentRolloutDecision"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentRolloutDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenAuth": []
+          },
+          {
+            "Master API Key": []
+          }
+        ],
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
     "/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/exposures/": {
       "get": {
         "operationId": "get_experiment_exposures",
@@ -693,6 +761,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Experiment"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenAuth": []
+          },
+          {
+            "Master API Key": []
+          }
+        ],
+        "tags": [
+          "mcp"
+        ]
+      }
+    },
+    "/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/start/": {
+      "post": {
+        "operationId": "start_experiment",
+        "description": "(Beta) Starts an experiment and begins serving its configured rollout.",
+        "parameters": [
+          {
+            "name": "environment_api_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "description": "A unique integer value identifying this experiment.",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentList"
                 }
               }
             }
@@ -5712,6 +5828,20 @@
           "feature_state_value",
           "multivariate_feature_state_values",
           "rollout_percentage"
+        ]
+      },
+      "ExperimentRolloutDecision": {
+        "type": "object",
+        "properties": {
+          "rollout_decision": {
+            "$ref": "#/components/schemas/RolloutDecisionEnum"
+          },
+          "rollout_variant": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rollout_decision"
         ]
       },
       "FeatureEvaluationData": {

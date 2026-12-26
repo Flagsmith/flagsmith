@@ -3781,8 +3781,8 @@ paths:
         - Environments
   '/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/complete/':
     post:
-      operationId: api_v1_environments_experiments_complete_create
-      description: 'Completes an experiment and decides what its feature serves afterwards: control, one variant, or the flag disabled. The rollout override is removed.'
+      operationId: complete_experiment
+      description: '(Beta) Completes an experiment and decides what its feature serves afterwards: control, one variant, or the flag disabled. The rollout override is removed.'
       parameters:
         - name: environment_api_key
           in: path
@@ -3818,7 +3818,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Environments
+        - mcp
   '/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/exposures/':
     get:
       operationId: get_experiment_exposures
@@ -4036,8 +4036,8 @@ paths:
         - Environments
   '/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/start/':
     post:
-      operationId: api_v1_environments_experiments_start_create
-      description: Manage experiments for an environment.
+      operationId: start_experiment
+      description: (Beta) Starts an experiment and begins serving its configured rollout.
       parameters:
         - name: environment_api_key
           in: path
@@ -4050,18 +4050,6 @@ paths:
           required: true
           schema:
             type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ExperimentList'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/ExperimentList'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/ExperimentList'
       responses:
         '200':
           description: ''
@@ -4073,7 +4061,7 @@ paths:
         - tokenAuth: []
         - Master API Key: []
       tags:
-        - Environments
+        - mcp
   '/api/v1/environments/{environment_api_key}/experiments/results/':
     get:
       operationId: api_v1_environments_experiments_results_retrieve
