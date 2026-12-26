@@ -931,10 +931,12 @@ Attributes:
 ### `onboarding.environment.first_evaluated`
 
 Logged at `info` from:
- - `api/environments/onboarding/services.py:45`
+ - `api/environments/onboarding/services.py:54`
 
 Attributes:
+ - `environment.age_days`
  - `environment.id`
+ - `is_first_in_organisation`
  - `organisation.id`
  - `project.id`
  - `sdk.label`
