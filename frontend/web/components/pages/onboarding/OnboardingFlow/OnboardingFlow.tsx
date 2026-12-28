@@ -249,8 +249,9 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
     )
   }
 
-  // Without the connection there's no telling which step to show.
-  if (step === null && connection.status === 'error') {
+  // A failed check shows over every step, the questions included, so Retry is
+  // always on offer.
+  if (connection.status === 'error') {
     return (
       <div className='onboarding-flow__message mx-auto py-5 px-4'>
         <Banner
