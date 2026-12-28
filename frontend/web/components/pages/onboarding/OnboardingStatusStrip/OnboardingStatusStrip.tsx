@@ -8,7 +8,6 @@ export type OnboardingStatusStripProps = {
   connected: boolean
   // The first evaluation happened while this page was open.
   justConnected: boolean
-  // The first evaluation is being celebrated.
   celebrating?: boolean
   featureName: string
   enabled: boolean

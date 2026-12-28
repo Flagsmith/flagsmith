@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { storageGet, storageSet } from 'common/safeLocalStorage'
 import { celebratedStorageKey, isCelebrating } from './celebration'
 
-// The first evaluation is celebrated once per environment, wherever it's seen
-// first. The environment can arrive after the evaluation, so it waits for both.
+// The environment can arrive after the evaluation, so it waits for both.
 export const useCelebrateOnce = (
   environmentId: number | null,
   landed: boolean,

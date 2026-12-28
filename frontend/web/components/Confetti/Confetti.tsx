@@ -10,7 +10,7 @@ const OPTIONS: Record<ConfettiSize, Options> = {
 }
 // Long enough for the last pieces to fall out of view.
 const DURATION_MS = 3500
-// Above every modal and overlay, until the z-index scale lands (ENG-1415).
+// Above every modal and overlay, until there's a z-index scale.
 const Z_INDEX = 2000000000002
 
 type ConfettiProps = {
@@ -18,8 +18,7 @@ type ConfettiProps = {
   onDone: () => void
 }
 
-// Decorative, and off under reduced motion, so any message it goes with has
-// to stand on its own.
+// Off under reduced motion, so the message it goes with must stand alone.
 const Confetti: FC<ConfettiProps> = ({ onDone, size = 'burst' }) => {
   useEffect(() => {
     confetti({
