@@ -115,7 +115,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
       }
     />
   )
-  const wireCard = (
+  const snippetCard = (
     <>
       <CodeCard
         code={sdkSnippet.wire}
@@ -137,7 +137,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
             <StepHeading step={index + 1}>{title}</StepHeading>
             {index === 0 && <SdkDocsLink lang={sdkLang} />}
           </div>
-          {key === 'install' ? installCard : wireCard}
+          {key === 'install' ? installCard : snippetCard}
         </div>
       ))}
     </>
