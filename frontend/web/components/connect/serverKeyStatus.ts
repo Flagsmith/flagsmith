@@ -39,3 +39,9 @@ export const getVisibleServerKey = (
   status: ServerKeyStatus,
   key: string | null,
 ): string | null => (status === 'ready' ? key : null)
+
+// A user who lost admin may still have the list cached; never read it then.
+export const getLoadedServerKey = (
+  canCreate: boolean,
+  keys: { key: string }[] | undefined,
+): string | null => (canCreate ? keys?.[0]?.key ?? null : null)

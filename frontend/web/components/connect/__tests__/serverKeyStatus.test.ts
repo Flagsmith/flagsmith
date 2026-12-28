@@ -1,4 +1,5 @@
 import {
+  getLoadedServerKey,
   getServerKeyStatus,
   getVisibleServerKey,
 } from 'components/connect/serverKeyStatus'
@@ -43,5 +44,17 @@ describe('getVisibleServerKey', () => {
     ${'idle'}    | ${null}
   `('$status: $expected', ({ expected, status }) => {
     expect(getVisibleServerKey(status, 'ser.abc')).toBe(expected)
+  })
+})
+
+describe('getLoadedServerKey', () => {
+  it.each`
+    canCreate | keys                    | expected
+    ${true}   | ${[{ key: 'ser.abc' }]} | ${'ser.abc'}
+    ${true}   | ${[]}                   | ${null}
+    ${true}   | ${undefined}            | ${null}
+    ${false}  | ${[{ key: 'ser.abc' }]} | ${null}
+  `('admin $canCreate, $keys: $expected', ({ canCreate, expected, keys }) => {
+    expect(getLoadedServerKey(canCreate, keys)).toBe(expected)
   })
 })

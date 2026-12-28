@@ -148,8 +148,8 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
           loading={wireLoading}
           copyLabel='Copy code snippet'
         />
-        {keyStatus !== 'loading' && (
-          <KeyNote serverKey={serverKey} missing={serverKeyMissing} />
+        {keyStatus !== 'loading' && !serverKeyMissing && (
+          <KeyNote keyType={sdkLang.keyType} />
         )}
       </div>
     </>
