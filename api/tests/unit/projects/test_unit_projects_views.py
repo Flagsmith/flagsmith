@@ -207,6 +207,42 @@ def test_my_permissions__master_api_key_client__returns_400(  # type: ignore[no-
     )
 
 
+def test_create_project__plan_limit_reached__returns_403(
+    organisation: Organisation,
+    admin_master_api_key_client: APIClient,
+    settings: SettingsWrapper,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    for i in range(settings.MAX_PROJECTS_IN_FREE_PLAN):
+        Project.objects.create(name=f"Project {i}", organisation=organisation)
+
+    # When
+    response = admin_master_api_key_client.post(
+        "/api/v1/projects/",
+        data={"name": "one too many", "organisation": organisation.id},
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.json() == {
+        "detail": "You do not have permission to perform this action."
+    }
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": organisation.id,
+            "resource__type": "project",
+            "reason": "project_limit_reached",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/",
+        }
+    ]
+
+
 def test_create_project__user_not_organisation_admin__returns_403(
     organisation: Organisation,
     staff_user: FFAdminUser,

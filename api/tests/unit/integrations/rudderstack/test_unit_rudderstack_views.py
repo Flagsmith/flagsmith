@@ -71,7 +71,7 @@ def test_create_rudderstack_config__duplicate_config__returns_400(
             "environment__id": environment.id,
             "environment__key": environment.api_key,
             "resource__type": "integration",
-            "reason": "invalid",
+            "reason": "integration_exists",
             "field": None,
             "http__request__method": "POST",
             "http__route": "/api/v1/environments/{environment_api_key}/integrations/rudderstack/",

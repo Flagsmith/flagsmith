@@ -3366,12 +3366,39 @@ def test_create_feature__max_limit_reached__returns_400(
         "organisation__id": project.organisation_id,
         "project__id": project.id,
         "resource__type": "feature",
-        "reason": "invalid",
+        "reason": "feature_limit_reached",
         "field": "project",
         "http__request__method": "POST",
         "http__route": "/api/v1/projects/{project_pk}/features/",
         **admin_client_new_user_context,
     } in log.events
+
+
+def test_create_feature__duplicate_name__returns_400(
+    admin_client_new: APIClient,
+    project: Project,
+    feature: Feature,
+    log: StructuredLogCapture,
+) -> None:
+    # Given / When
+    response = admin_client_new.post(
+        f"/api/v1/projects/{project.id}/features/",
+        data={"name": feature.name.upper(), "project": project.id},
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {
+        "name": [
+            "Feature with that name already exists for this project. "
+            "Note that feature names are case insensitive."
+        ]
+    }
+
+    assert [
+        (event["event"], event["resource__type"], event["reason"], event["field"])
+        for event in log.events
+    ] == [("resource.create_failed", "feature", "name_exists", "name")]
 
 
 def test_create_feature__edge_disabled_max_limit_reached__returns_201(

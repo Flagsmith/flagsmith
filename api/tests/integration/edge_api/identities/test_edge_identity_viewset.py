@@ -142,7 +142,7 @@ def test_create_identity__already_exists__returns_400(  # type: ignore[no-untype
     assert [
         (event["event"], event["resource__type"], event["reason"])
         for event in log.events
-    ] == [("resource.create_failed", "identity", "invalid")]
+    ] == [("resource.create_failed", "identity", "identifier_exists")]
 
 
 def test_delete_identity__existing_identity__removes_from_dynamo(

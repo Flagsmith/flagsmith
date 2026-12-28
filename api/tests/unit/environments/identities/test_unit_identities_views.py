@@ -143,7 +143,7 @@ def test_create_identity__duplicate_identifier__logs_create_failed(
             "environment__id": environment.id,
             "environment__key": environment.api_key,
             "resource__type": "identity",
-            "reason": "invalid",
+            "reason": "identifier_exists",
             "field": "identifier",
             "http__request__method": "POST",
             "http__route": "/api/v1/environments/{environment_api_key}/identities/",

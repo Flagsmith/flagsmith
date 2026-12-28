@@ -60,7 +60,8 @@ class EnvironmentIntegrationCommonViewSet(LogCreateFailureMixin, viewsets.ModelV
     def perform_create(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         if self.get_queryset().exists():
             raise ValidationError(
-                "This integration already exists for this environment."
+                "This integration already exists for this environment.",
+                code="integration_exists",
             )
         serializer.save(environment=self.request.environment)
 
@@ -97,7 +98,10 @@ class ProjectIntegrationBaseViewSet(LogCreateFailureMixin, viewsets.ModelViewSet
 
     def perform_create(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         if self.get_queryset().exists():
-            raise ValidationError("This integration already exists for this project.")
+            raise ValidationError(
+                "This integration already exists for this project.",
+                code="integration_exists",
+            )
         serializer.save(project_id=self.kwargs["project_pk"])
 
     def perform_update(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
@@ -128,7 +132,8 @@ class OrganisationIntegrationBaseViewSet(LogCreateFailureMixin, viewsets.ModelVi
     def perform_create(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         if self.get_queryset().exists():
             raise ValidationError(
-                "This integration already exists for this organisation."
+                "This integration already exists for this organisation.",
+                code="integration_exists",
             )
         serializer.save(organisation_id=self.kwargs["organisation_pk"])
 

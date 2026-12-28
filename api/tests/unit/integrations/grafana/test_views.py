@@ -89,7 +89,7 @@ def test_grafana_organisation_view__create_configuration_already_exists__returns
             "event": "resource.create_failed",
             "organisation__id": organisation.id,
             "resource__type": "integration",
-            "reason": "invalid",
+            "reason": "integration_exists",
             "field": None,
             "http__request__method": "POST",
             "http__route": "/api/v1/organisations/{organisation_pk}/integrations/grafana/",

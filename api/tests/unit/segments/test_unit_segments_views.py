@@ -290,7 +290,7 @@ def test_create_segment__invalid_rules__returns_400(
     [lazy_fixture("admin_master_api_key_client"), lazy_fixture("admin_client")],
 )
 def test_create_segment__max_segments_limit_reached__returns_400(  # type: ignore[no-untyped-def]
-    project, client, settings
+    project, client, settings, log
 ):
     # Given
     settings.EDGE_ENABLED = True
@@ -325,6 +325,11 @@ def test_create_segment__max_segments_limit_reached__returns_400(  # type: ignor
         "The project has reached the maximum allowed segments limit."
     ]
     assert project.segments.count() == 1
+    assert [
+        (event["resource__type"], event["reason"], event["field"])
+        for event in log.events
+        if event["event"] == "resource.create_failed"
+    ] == [("segment", "segment_limit_reached", "project")]
 
 
 def test_create_segment__edge_disabled_max_limit_reached__returns_201(
