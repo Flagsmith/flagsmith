@@ -9,6 +9,8 @@ import SdkPicker from 'components/connect/SdkPicker'
 import StepHeading from 'components/connect/StepHeading'
 import { getSdkSnippet } from 'components/connect/sdkSnippets'
 import { SDK_LANGS, SdkLang } from 'components/connect/sdkLangs'
+import { getSnippetKey } from 'components/connect/snippetKey'
+import KeyNote from './KeyNote'
 import './ConnectYourCodePanel.scss'
 
 type PackageManager = 'npm' | 'yarn'
@@ -49,8 +51,8 @@ export type ConnectYourCodePanelProps = {
 }
 
 // "Connect your code" tab: pick an SDK, then copy the install and wire
-// snippets, pre-filled with the real env key and flag passed in. The copy
-// actions feed the verify checklist.
+// snippets. Client snippets carry the environment key, server ones a
+// placeholder. The copy actions feed the verify checklist.
 const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   environmentKey,
   featureName,
@@ -62,7 +64,11 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   const [sdkLang, setSdkLang] = useState<SdkLang>(SDK_LANGS[0])
   const [installPm, setInstallPm] = useState<PackageManager>('npm')
 
-  const sdkSnippet = getSdkSnippet(sdkLang, environmentKey, featureName)
+  const sdkSnippet = getSdkSnippet(
+    sdkLang,
+    getSnippetKey({ environmentKey, keyType: sdkLang.keyType }),
+    featureName,
+  )
   const installCode =
     sdkSnippet.installYarn && installPm === 'yarn'
       ? sdkSnippet.installYarn
@@ -128,9 +134,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
           loading={loading}
           copyLabel='Copy code snippet'
         />
-        <BodyText size='sm' muted className='mt-2'>
-          All your keys are in Environment settings → SDK keys.
-        </BodyText>
+        <KeyNote keyType={sdkLang.keyType} />
       </div>
     </>
   )
