@@ -53,8 +53,8 @@ describe('docs links', () => {
 describe('isHiddenUnderMore', () => {
   it.each`
     label      | moreOpen | expected
-    ${'curl'}  | ${false} | ${true}
-    ${'curl'}  | ${true}  | ${false}
+    ${'.NET'}  | ${false} | ${true}
+    ${'.NET'}  | ${true}  | ${false}
     ${'React'} | ${false} | ${false}
     ${'React'} | ${true}  | ${false}
   `(

@@ -18,7 +18,7 @@ const PACKAGE_MANAGERS: PackageManager[] = ['npm', 'yarn']
 // Sits on the first step's row, so it follows the chosen SDK.
 const SdkDocsLink: FC<{ lang: SdkLang }> = ({ lang }) => (
   <Link href={lang.docsUrl} target='_blank'>
-    {lang.directApi ? 'API docs' : `${lang.label} docs`}
+    {`${lang.label} docs`}
     <ExternalLinkIcon width={14} aria-hidden />
   </Link>
 )
@@ -62,7 +62,6 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   const [sdkLang, setSdkLang] = useState<SdkLang>(SDK_LANGS[0])
   const [installPm, setInstallPm] = useState<PackageManager>('npm')
 
-  const directApi = !!sdkLang.directApi
   const sdkSnippet = getSdkSnippet(sdkLang, environmentKey, featureName)
   const installCode =
     sdkSnippet.installYarn && installPm === 'yarn'
@@ -78,54 +77,49 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   return (
     <>
       <SdkPicker selected={sdkLang} onSelect={selectSdk} />
-      {!directApi && (
-        <div>
-          <div className='mb-2 d-flex align-items-center justify-content-between gap-2'>
-            <StepHeading step={1}>Install the SDK</StepHeading>
-            <SdkDocsLink lang={sdkLang} />
-          </div>
-          <CodeCard
-            code={installCode}
-            language='bash'
-            onCopy={() => onCopyInstall?.(sdkLang.label)}
-            copyLabel='Copy install command'
-            headerLeft={
-              sdkSnippet.installYarn ? (
-                <div className='d-inline-flex rounded-md overflow-hidden border'>
-                  {PACKAGE_MANAGERS.map((pm) => (
-                    <button
-                      key={pm}
-                      type='button'
-                      aria-pressed={installPm === pm}
-                      className={classNames(
-                        'connect-your-code__pm-opt cursor-pointer',
-                        {
-                          'connect-your-code__pm-opt--active': installPm === pm,
-                        },
-                      )}
-                      onClick={() => setInstallPm(pm)}
-                    >
-                      <BodyText inline size='xs' weight='semibold'>
-                        {pm}
-                      </BodyText>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <SdkBadge lang={sdkLang} />
-              )
-            }
-          />
-        </div>
-      )}
       <div>
         <div className='mb-2 d-flex align-items-center justify-content-between gap-2'>
-          <StepHeading step={directApi ? 1 : 2}>
-            {directApi
-              ? 'Request your flags'
-              : 'Wire it in & take instant control of what users see'}
+          <StepHeading step={1}>Install the SDK</StepHeading>
+          <SdkDocsLink lang={sdkLang} />
+        </div>
+        <CodeCard
+          code={installCode}
+          language='bash'
+          onCopy={() => onCopyInstall?.(sdkLang.label)}
+          copyLabel='Copy install command'
+          headerLeft={
+            sdkSnippet.installYarn ? (
+              <div className='d-inline-flex rounded-md overflow-hidden border'>
+                {PACKAGE_MANAGERS.map((pm) => (
+                  <button
+                    key={pm}
+                    type='button'
+                    aria-pressed={installPm === pm}
+                    className={classNames(
+                      'connect-your-code__pm-opt cursor-pointer',
+                      {
+                        'connect-your-code__pm-opt--active': installPm === pm,
+                      },
+                    )}
+                    onClick={() => setInstallPm(pm)}
+                  >
+                    <BodyText inline size='xs' weight='semibold'>
+                      {pm}
+                    </BodyText>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <SdkBadge lang={sdkLang} />
+            )
+          }
+        />
+      </div>
+      <div>
+        <div className='mb-2'>
+          <StepHeading step={2}>
+            Wire it in & take instant control of what users see
           </StepHeading>
-          {directApi && <SdkDocsLink lang={sdkLang} />}
         </div>
         <CodeCard
           code={sdkSnippet.wire}

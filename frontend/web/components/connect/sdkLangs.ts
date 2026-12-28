@@ -1,5 +1,4 @@
 import { ComponentType } from 'react'
-import { CodeIcon } from 'components/icons'
 import {
   DotnetLogo,
   FlutterLogo,
@@ -33,8 +32,6 @@ export type SdkLang = {
   // Popular SDKs show as quick-pick chips; the rest live behind "More".
   popular: boolean
   docsUrl: string
-  // Calls the API directly: nothing to install and no SDK defaults.
-  directApi?: boolean
 }
 
 // Order matters: popular ones first (chips), then the long tail.
@@ -175,16 +172,6 @@ export const SDK_LANGS: SdkLang[] = [
     label: 'iOS',
     language: 'swift',
     logo: IosLogo,
-    popular: false,
-  },
-  {
-    codeHelpKey: 'curl',
-    directApi: true,
-    docsUrl:
-      'https://docs.flagsmith.com/integrating-with-flagsmith/flagsmith-api-overview',
-    label: 'curl',
-    language: 'bash',
-    logo: CodeIcon,
     popular: false,
   },
 ]

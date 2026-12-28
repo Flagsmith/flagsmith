@@ -89,7 +89,6 @@ const OnboardingFlow: FC = () => {
   const connection = useOnboardingConnection(environmentKey)
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)
-  const [noInstall, setNoInstall] = useState(false)
   const [snippetCopied, setSnippetCopied] = useState(false)
   const [promptCopied, setPromptCopied] = useState(false)
   const {
@@ -236,10 +235,8 @@ const OnboardingFlow: FC = () => {
     track(Constants.events.ONBOARDING_AI_CONNECT)
     setPromptCopied(true)
   }
-  const handleSelectSdk = (lang: SdkLang) => {
-    setNoInstall(!!lang.directApi)
+  const handleSelectSdk = (lang: SdkLang) =>
     track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk: lang.label })
-  }
   const handleSelectTab = (tab: ConnectTab) =>
     track(Constants.events.ONBOARDING_CONNECT_TAB_SELECTED, { tab })
   const trackedConnection = useRef(false)
@@ -319,7 +316,6 @@ const OnboardingFlow: FC = () => {
       <OnboardingTerminal
         featureName={featureName}
         installCopied={installCopied}
-        noInstall={noInstall}
         snippetCopied={snippetCopied}
         connected={connection.status === 'connected'}
         sdkLabel={connection.sdkLabel}

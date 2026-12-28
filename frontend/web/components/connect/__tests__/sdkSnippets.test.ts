@@ -13,8 +13,6 @@ describe('getSdkSnippet', () => {
     (_, lang) => {
       const snippet = getSdkSnippet(lang, 'env-key-123', 'my_flag')
       expect(snippet.wire).toContain('env-key-123')
-      // A direct API call lists every flag and has nothing to install.
-      if (lang.directApi) return
       expect(snippet.install).not.toBe('')
       expect(snippet.wire).toContain('my_flag')
     },

@@ -1,13 +1,10 @@
 import React, { FC } from 'react'
 import classNames from 'classnames'
-import { getTerminalSteps } from './terminalSteps'
 import './OnboardingTerminal.scss'
 
 export type OnboardingTerminalProps = {
   featureName: string
   installCopied: boolean
-  // The chosen SDK calls the API directly, so there is nothing to install.
-  noInstall?: boolean
   snippetCopied: boolean
   // First evaluation received (#7767).
   connected: boolean
@@ -21,17 +18,19 @@ const OnboardingTerminal: FC<OnboardingTerminalProps> = ({
   connected,
   featureName,
   installCopied,
-  noInstall,
   sdkLabel,
   snippetCopied,
 }) => {
-  const steps = getTerminalSteps({
-    connected,
-    featureName,
-    installCopied,
-    noInstall,
-    snippetCopied,
-  })
+  const steps = [
+    { done: installCopied, label: 'Copy install command' },
+    { done: snippetCopied, label: 'Copy code snippet' },
+    {
+      done: connected,
+      label: featureName
+        ? `First evaluation of '${featureName}'`
+        : 'First evaluation of your flag',
+    },
+  ]
   // The first unfinished step is the active one (amber).
   const currentIndex = steps.findIndex((step) => !step.done)
 
