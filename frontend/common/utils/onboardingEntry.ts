@@ -7,8 +7,6 @@ export const ONBOARDING_EXPERIMENT_FLAG = 'onboarding_new_flow'
 
 const TARGETING_KEY_STORAGE_KEY = 'onboarding_targeting_key'
 const VARIANT_STORAGE_KEY = 'onboarding_flow_variant'
-// Experiment 134's arm. Ignored, so its single_page browsers count as control.
-const LEGACY_VARIANT_STORAGE_KEY = 'onboarding_variant'
 
 // Invited users are left out through sign_up_type, since the invite cookie is
 // missing on another device.
@@ -56,7 +54,6 @@ export function persistOnboardingEntry(
 ): OnboardingVariant {
   storageSet(TARGETING_KEY_STORAGE_KEY, decision.targetingKey)
   storageSet(VARIANT_STORAGE_KEY, decision.variant)
-  storageRemove(LEGACY_VARIANT_STORAGE_KEY)
   return decision.variant
 }
 
@@ -77,7 +74,6 @@ export const clearOnboardingTargetingKey = (): void =>
 export const clearOnboardingEntry = (): void => {
   storageRemove(TARGETING_KEY_STORAGE_KEY)
   storageRemove(VARIANT_STORAGE_KEY)
-  storageRemove(LEGACY_VARIANT_STORAGE_KEY)
 }
 
 // Staging and local only, so production users and the experiment never see it.

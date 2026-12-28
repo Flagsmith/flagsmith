@@ -134,12 +134,6 @@ describe('experiment 134 browsers', () => {
     storage.set('onboarding_variant', 'single_page')
     expect(getStoredOnboardingVariant()).toBeNull()
   })
-
-  it('drops the old arm once a new decision is stored', () => {
-    storage.set('onboarding_variant', 'single_page')
-    persistOnboardingEntry({ targetingKey: 'onboarding.1', variant: 'control' })
-    expect(storage.has('onboarding_variant')).toBe(false)
-  })
 })
 
 describe('isOnboardingPreviewRequest', () => {
