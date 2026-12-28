@@ -16,24 +16,6 @@
     align-items: stretch;
   }
 
-  &--done {
-    .wizard-step__title {
-      color: var(--color-text-default);
-    }
-  }
-
-  &--active {
-    .wizard-step__title {
-      color: var(--color-text-default);
-    }
-  }
-
-  &--upcoming {
-    .wizard-step__title {
-      color: var(--color-text-disabled);
-    }
-  }
-
   &__left {
     display: flex;
     flex-direction: column;
@@ -57,35 +39,7 @@
     flex: 1;
   }
 
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  &__title {
-    font-size: var(--font-h6-size);
-    font-weight: var(--font-weight-semibold);
-  }
-
   &__badge {
-    font-size: var(--font-caption-xs-size);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-text-success);
-    background: var(--color-surface-success);
     padding: 3px 10px;
-    border-radius: var(--radius-full);
-  }
-
-  &__subtitle {
-    font-size: var(--font-body-sm-size);
-    color: var(--color-text-disabled);
-  }
-
-  &--active &__subtitle {
-    color: var(--color-text-secondary);
-    font-size: var(--font-body-size);
-    line-height: 1.5;
   }
 }
