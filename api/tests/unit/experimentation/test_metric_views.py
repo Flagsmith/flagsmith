@@ -10,6 +10,7 @@ from django.urls import reverse
 from freezegun import freeze_time
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
@@ -77,6 +78,8 @@ def _metric(environment: Environment, name: str) -> Metric:
 def test_create_metric__admin__returns_201(
     admin_client_new: APIClient,
     environment: Environment,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given / When
     response = admin_client_new.post(
@@ -93,6 +96,22 @@ def test_create_metric__admin__returns_201(
         related_object_type=RelatedObjectType.METRIC.name,
         related_object_id=metric.id,
     ).exists()
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "metric.created",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "metric__id": metric.id,
+            "metric__aggregation": "count",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/experiment-metrics/",
+            **admin_client_new_user_context,
+        }
+    ]
 
 
 def test_create_metric__experimentation_not_deployed__returns_403(
