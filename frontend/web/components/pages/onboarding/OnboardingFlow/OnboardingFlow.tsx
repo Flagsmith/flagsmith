@@ -336,17 +336,20 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
                 onSelectTab={tracking.onSelectTab}
               />
             </div>
-            <OnboardingStatusStrip
-              connected={connected}
-              justConnected={connection.connectedOnPage}
-              featureName={featureName}
-              enabled={flagEnabled}
-              toggleBusy={!flagStateReady || isToggling}
-              flagError={flagFailed}
-              onToggle={handleToggleFlag}
-              onRetryFlag={retryFlag}
-              onLater={loading ? undefined : skipToApp}
-            />
+            {/* Nothing to listen for until setup has made the key. */}
+            {!loading && (
+              <OnboardingStatusStrip
+                connected={connected}
+                justConnected={connection.connectedOnPage}
+                featureName={featureName}
+                enabled={flagEnabled}
+                toggleBusy={!flagStateReady || isToggling}
+                flagError={flagFailed}
+                onToggle={handleToggleFlag}
+                onRetryFlag={retryFlag}
+                onLater={skipToApp}
+              />
+            )}
             {connected && <OnboardingNextSteps onSelect={goToNextStep} />}
           </>
         )}

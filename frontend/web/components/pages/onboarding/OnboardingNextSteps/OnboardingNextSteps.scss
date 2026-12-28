@@ -18,6 +18,11 @@
   }
 
   // Equal-width cards regardless of their copy length.
+  // Stacked on phones. Not .flex-column: the global one adds side margins.
+  &__row {
+    flex-direction: column;
+  }
+
   &__row > * {
     flex: 1 1 0;
     min-width: 0;

@@ -41,8 +41,11 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
   const { data: profile } = useGetProfileQuery({})
   // isFetching, not isLoading: after /create invalidates the list, the cached
   // one is stale and would read as "no organisation".
-  const { data: organisations, isFetching: orgsFetching } =
-    useGetOrganisationsQuery({})
+  const {
+    data: organisations,
+    isError: orgsFailed,
+    isFetching: orgsFetching,
+  } = useGetOrganisationsQuery({})
   const defaults = useSmartDefaults(
     profile?.email ?? '',
     profile?.first_name ?? '',
@@ -73,6 +76,12 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
     // Run once, and only after the profile + organisations have loaded so the
     // reuse-vs-create decision is made against real data.
     if (ranRef.current || !profile || orgsFetching) {
+      return
+    }
+    // A failed list isn't an empty one: carrying on would create a second
+    // organisation.
+    if (orgsFailed) {
+      setStatus('error')
       return
     }
     ranRef.current = true
@@ -122,7 +131,14 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
         setError(e)
         setStatus('error')
       })
-  }, [profile, orgsFetching, organisations, selectedOrganisation, defaults])
+  }, [
+    profile,
+    orgsFailed,
+    orgsFetching,
+    organisations,
+    selectedOrganisation,
+    defaults,
+  ])
 
   return {
     caseSensitive,

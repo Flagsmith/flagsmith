@@ -15,8 +15,8 @@ export type OnboardingStatusStripProps = {
   flagError?: boolean
   onToggle: (enabled: boolean) => void
   onRetryFlag?: () => void
-  // Leaves setup before connecting. Only offered while waiting.
-  onLater?: () => void
+  // Leaves setup before connecting.
+  onLater: () => void
 }
 
 // Waiting is expected here, so it reads as info rather than a warning.
@@ -40,14 +40,29 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
         type='info'
         title='Listening for your app…'
         action={
-          onLater && (
-            <Button size='small' theme='text' onClick={onLater}>
-              I’ll connect later
-            </Button>
-          )
+          <Button size='small' theme='text' onClick={onLater}>
+            I’ll connect later
+          </Button>
         }
       >
         Run it once with the snippet above. This updates on its own.
+      </Banner>
+    )
+  }
+
+  if (flagError) {
+    return (
+      <Banner
+        className='onboarding-status-strip position-sticky'
+        type='error'
+        title={`Couldn’t load ${flagLabel}`}
+        action={
+          <Button size='small' theme='text' onClick={onRetryFlag}>
+            Retry
+          </Button>
+        }
+      >
+        Your app is connected. Retry to turn the flag on here.
       </Banner>
     )
   }
@@ -62,26 +77,18 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
           : `You’re live. Your app reads ${flagLabel}`
       }
       action={
-        flagError ? (
-          <Button size='small' theme='text' onClick={onRetryFlag}>
-            Retry
-          </Button>
-        ) : (
-          <span className='d-flex align-items-center gap-2'>
-            <code className='d-none d-md-inline'>{flagLabel}</code>
-            <Switch
-              checked={enabled}
-              disabled={toggleBusy}
-              onChange={onToggle}
-              aria-label={`Toggle ${flagLabel}`}
-            />
-          </span>
-        )
+        <span className='d-flex align-items-center gap-2'>
+          <code className='d-none d-md-inline'>{flagLabel}</code>
+          <Switch
+            checked={enabled}
+            disabled={toggleBusy}
+            onChange={onToggle}
+            aria-label={`Toggle ${flagLabel}`}
+          />
+        </span>
       }
     >
-      {flagError
-        ? 'Couldn’t load your flag. Retry to turn it on here.'
-        : 'Turn it on here, then reload your app to see the change.'}
+      Turn it on here, then reload your app to see the change.
     </Banner>
   )
 }

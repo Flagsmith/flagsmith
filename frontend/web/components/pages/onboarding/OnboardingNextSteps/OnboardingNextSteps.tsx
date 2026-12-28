@@ -74,7 +74,7 @@ const OnboardingNextSteps: FC<OnboardingNextStepsProps> = ({ onSelect }) => (
           evolve into any of these, no new code, just configuration.
         </p>
       </div>
-      <div className='onboarding-next-steps__row d-flex flex-column flex-md-row gap-3'>
+      <div className='onboarding-next-steps__row d-flex flex-md-row gap-3'>
         {STEPS.map((step) => (
           <SelectableCard
             key={step.key}
