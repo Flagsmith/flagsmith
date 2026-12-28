@@ -1,5 +1,6 @@
 import React, { ReactElement, ReactNode } from 'react'
 import cn from 'classnames'
+import { BodyText } from 'components/base/typography'
 import './SelectableCard.scss'
 
 export type SelectableCardRadioProps<T extends string> = {
@@ -42,8 +43,12 @@ const SelectableCardRadio = <T extends string>({
     />
     <span className='selectable-card__body'>
       <span className='selectable-card__content'>
-        <span className='selectable-card__title'>{title}</span>
-        <span className='selectable-card__description'>{description}</span>
+        <BodyText inline weight='medium' className='text-default'>
+          {title}
+        </BodyText>
+        <BodyText inline size='sm' muted>
+          {description}
+        </BodyText>
       </span>
     </span>
   </label>

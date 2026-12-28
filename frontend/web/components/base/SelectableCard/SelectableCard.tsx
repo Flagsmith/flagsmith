@@ -1,5 +1,6 @@
 import React, { FC, ReactNode } from 'react'
 import cn from 'classnames'
+import { BodyText } from 'components/base/typography'
 import BareButton from 'components/base/forms/BareButton'
 import './SelectableCard.scss'
 
@@ -54,8 +55,12 @@ const SelectableCard: FC<SelectableCardProps> = ({
       >
         <div className='selectable-card__content'>
           {icon && <div className='selectable-card__icon'>{icon}</div>}
-          <span className='selectable-card__title'>{title}</span>
-          <span className='selectable-card__description'>{description}</span>
+          <BodyText inline weight='medium' className='text-default'>
+            {title}
+          </BodyText>
+          <BodyText inline size='sm' muted>
+            {description}
+          </BodyText>
           {!!tags?.length && (
             <div className='selectable-card__tags'>
               {tags.map((tag) => (
