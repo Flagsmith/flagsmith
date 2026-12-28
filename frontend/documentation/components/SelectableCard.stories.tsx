@@ -1,8 +1,7 @@
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import type { Meta, StoryObj } from 'storybook'
 
 import SelectableCard, {
-  SelectableCardRadio,
   SelectableCardRadioGroup,
   SelectableCardRadioOption,
 } from 'components/base/SelectableCard'
@@ -39,37 +38,13 @@ export const Selected: Story = { args: { selected: true } }
 
 export const Disabled: Story = { args: { disabled: true } }
 
-export const RadioChecked: Story = {
-  render: () => (
-    <SelectableCardRadio
-      name='single'
-      value='team'
-      checked
-      onChange={() => {}}
-      title='Team'
-      description='For growing teams.'
-    />
-  ),
-}
-
-export const RadioUnchecked: Story = {
-  render: () => (
-    <SelectableCardRadio
-      name='single'
-      value='team'
-      checked={false}
-      onChange={() => {}}
-      title='Team'
-      description='For growing teams.'
-    />
-  ),
-}
-
 const PlanGroup = ({ initial }: { initial: Plan | null }) => {
   const [plan, setPlan] = useState<Plan | null>(initial)
+  // Each example its own group, so one never unchecks another on the docs page.
+  const name = useId()
   return (
     <SelectableCardRadioGroup
-      name='plan'
+      name={name}
       legend='Which plan fits?'
       options={PLANS}
       value={plan}

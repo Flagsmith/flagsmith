@@ -13,8 +13,7 @@ export type SelectableCardRadioProps<T extends string> = {
   className?: string
 }
 
-// A label around a hidden native radio, so arrow keys move between the cards
-// that share a name.
+// A hidden native radio, so arrow keys move between cards sharing a name.
 const SelectableCardRadio = <T extends string>({
   checked,
   className,
