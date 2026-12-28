@@ -1,27 +1,30 @@
 import { skipToken } from '@reduxjs/toolkit/query'
-import { getConnectFeatureName } from 'components/connect/connectSection'
+import {
+  getConnectFeatureName,
+  getConnectFeatureQuery,
+} from 'components/connect/connectSection'
 import { useGetFeatureListQuery } from 'common/services/useProjectFlag'
 
-// The project's oldest flag, usually the one setup created, so the snippets
-// don't change with the list's search, sort or page.
+export type ConnectFeatureName = {
+  featureName: string
+  isLoading: boolean
+  isError: boolean
+  retry: () => void
+}
+
 export const useConnectFeatureName = (
   projectId: number,
   environmentId: number | undefined,
-): { featureName: string; isLoading: boolean } => {
-  const { data, isLoading } = useGetFeatureListQuery(
+): ConnectFeatureName => {
+  const { data, isError, isLoading, refetch } = useGetFeatureListQuery(
     environmentId === undefined
       ? skipToken
-      : {
-          environmentId: String(environmentId),
-          is_archived: false,
-          page_size: 1,
-          projectId,
-          sort_direction: 'ASC',
-          sort_field: 'created_date',
-        },
+      : getConnectFeatureQuery(projectId, environmentId),
   )
   return {
     featureName: getConnectFeatureName(data?.results ?? []),
+    isError: isError && !data,
     isLoading: environmentId === undefined || isLoading,
+    retry: refetch,
   }
 }

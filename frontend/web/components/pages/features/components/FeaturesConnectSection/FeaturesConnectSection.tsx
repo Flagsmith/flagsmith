@@ -3,12 +3,13 @@ import ContentCard from 'components/base/grid/ContentCard'
 import ConnectPanel from 'components/connect/ConnectPanel'
 import EnvironmentDocumentCodeHelp from 'components/EnvironmentDocumentCodeHelp'
 import TryIt from 'components/TryIt'
+import Banner from 'components/base/Banner'
+import Button from 'components/base/forms/Button'
 import Utils from 'common/utils/utils'
-import { useGetEnvironmentOnboardingStatusQuery } from 'common/services/useEnvironmentOnboardingStatus'
 import McpRow from './McpRow'
-import { isEnvironmentConnected } from 'components/connect/connectSection'
 import type { Environment } from 'common/types/responses'
 import { useConnectFeatureName } from './useConnectFeatureName'
+import { useEnvironmentConnected } from './useEnvironmentConnected'
 
 type FeaturesConnectSectionProps = {
   projectId: number
@@ -26,10 +27,8 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
   projectId,
   totalFeatures,
 }) => {
-  const { data: status } = useGetEnvironmentOnboardingStatusQuery({
-    environmentKey: environmentId,
-  })
-  const { featureName, isLoading } = useConnectFeatureName(
+  const connected = useEnvironmentConnected(environmentId)
+  const { featureName, isError, isLoading, retry } = useConnectFeatureName(
     projectId,
     environment?.id,
   )
@@ -43,18 +42,31 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
           environment?.name || 'this environment'
         } only.`}
       >
-        <ConnectPanel
-          environmentKey={environmentId}
-          featureName={featureName}
-          loading={isLoading}
-        />
+        {isError ? (
+          <Banner
+            type='error'
+            action={
+              <Button size='small' theme='text' onClick={retry}>
+                Retry
+              </Button>
+            }
+          >
+            We couldn’t load your flags for the snippets.
+          </Banner>
+        ) : (
+          <ConnectPanel
+            environmentKey={environmentId}
+            featureName={featureName}
+            loading={isLoading}
+          />
+        )}
         <EnvironmentDocumentCodeHelp
           title='Optional: ship defaults so your app works offline'
           projectId={projectId}
           environmentId={environmentId}
         />
         {Utils.hasIntegration('mcp') && <McpRow projectId={projectId} />}
-        {isEnvironmentConnected(status) && (
+        {connected && (
           <TryIt
             title='Test what values are being returned from the API on this environment'
             environmentId={environmentId}

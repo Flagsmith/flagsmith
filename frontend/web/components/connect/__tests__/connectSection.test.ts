@@ -1,6 +1,7 @@
 import {
   FALLBACK_FEATURE_NAME,
   getConnectFeatureName,
+  getConnectFeatureQuery,
   isEnvironmentConnected,
 } from 'components/connect/connectSection'
 import type { ProjectFlag } from 'common/types/responses'
@@ -25,6 +26,19 @@ const flag = (name: string): ProjectFlag => ({
   tags: [],
   type: 'STANDARD',
   uuid: 'flag-uuid',
+})
+
+describe('getConnectFeatureQuery', () => {
+  it('asks for the oldest unarchived flag, with no search', () => {
+    expect(getConnectFeatureQuery(7, 42)).toEqual({
+      environmentId: '42',
+      is_archived: false,
+      page_size: 1,
+      projectId: 7,
+      sort_direction: 'ASC',
+      sort_field: 'created_date',
+    })
+  })
 })
 
 describe('getConnectFeatureName', () => {
