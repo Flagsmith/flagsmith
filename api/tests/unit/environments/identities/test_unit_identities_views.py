@@ -38,6 +38,7 @@ from organisations.models import Organisation
 from permissions.models import PermissionModel
 from projects.models import Project, UserProjectPermission
 from segments.models import Condition, Segment, SegmentRule
+from users.models import FFAdminUser
 
 
 def test_identity_detail__valid_identity__returns_identity_data(
@@ -115,6 +116,40 @@ def test_identity_featurestate_create__duplicate_feature__returns_400(
     assert second_response.status_code == status.HTTP_400_BAD_REQUEST
     identity_feature = identity.identity_features
     assert identity_feature.count() == 1
+
+
+def test_create_identity__duplicate_identifier__logs_create_failed(
+    admin_client: APIClient,
+    admin_user: FFAdminUser,
+    environment: Environment,
+    identity: Identity,
+    log: StructuredLogCapture,
+) -> None:
+    # Given / When
+    response = admin_client.post(
+        f"/api/v1/environments/{environment.api_key}/identities/",
+        data={"identifier": identity.identifier},
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "resource__type": "identity",
+            "reason": "identifier_exists",
+            "field": "identifier",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/identities/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_identity_featurestate_update__toggle_enabled__updates_state(

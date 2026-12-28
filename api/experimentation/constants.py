@@ -25,6 +25,8 @@ SRM_MIN_TOTAL_IDENTITIES = 100
 
 WAREHOUSE_CONNECTION_NAME_MAX_LENGTH = 255
 
+ACTIVE_EXPERIMENT_CONSTRAINT_NAME = "unique_active_experiment_per_feature_env"
+
 METRIC_STATS_DAYS_CHOICES = (7, 30, 90)
 
 # SDK event limits, matching the ingestion server's.

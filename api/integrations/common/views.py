@@ -20,11 +20,13 @@ from organisations.permissions.permissions import (
 )
 from projects.models import Project
 from projects.permissions import NestedProjectPermissions
+from telemetry.mixins import LogCreateFailureMixin
 
 logger = structlog.get_logger("integrations")
 
 
-class EnvironmentIntegrationCommonViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class EnvironmentIntegrationCommonViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "integration"
     serializer_class = None
     pagination_class = None  # set here to ensure documentation is correct
     model_class = None
@@ -61,7 +63,8 @@ class EnvironmentIntegrationCommonViewSet(viewsets.ModelViewSet):  # type: ignor
     def perform_create(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         if self.get_queryset().exists():
             raise ValidationError(
-                "This integration already exists for this environment."
+                "This integration already exists for this environment.",
+                code="integration_exists",
             )
         environment = self.request.environment
         integration = serializer.save(environment=environment)
@@ -77,7 +80,8 @@ class EnvironmentIntegrationCommonViewSet(viewsets.ModelViewSet):  # type: ignor
         serializer.save(environment=self.request.environment)
 
 
-class ProjectIntegrationBaseViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class ProjectIntegrationBaseViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "integration"
     serializer_class = None
     pagination_class = None
     model_class = None
@@ -105,7 +109,10 @@ class ProjectIntegrationBaseViewSet(viewsets.ModelViewSet):  # type: ignore[type
 
     def perform_create(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         if self.get_queryset().exists():
-            raise ValidationError("This integration already exists for this project.")
+            raise ValidationError(
+                "This integration already exists for this project.",
+                code="integration_exists",
+            )
         integration = serializer.save(project_id=self.kwargs["project_pk"])
         logger.info(
             "integration.created",
@@ -118,7 +125,8 @@ class ProjectIntegrationBaseViewSet(viewsets.ModelViewSet):  # type: ignore[type
         serializer.save(project_id=self.kwargs["project_pk"])
 
 
-class OrganisationIntegrationBaseViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class OrganisationIntegrationBaseViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "integration"
     serializer_class = None
     pagination_class = None
     model_class = None
@@ -141,7 +149,8 @@ class OrganisationIntegrationBaseViewSet(viewsets.ModelViewSet):  # type: ignore
     def perform_create(self, serializer: BaseSerializer) -> None:  # type: ignore[type-arg]
         if self.get_queryset().exists():
             raise ValidationError(
-                "This integration already exists for this organisation."
+                "This integration already exists for this organisation.",
+                code="integration_exists",
             )
         integration = serializer.save(organisation_id=self.kwargs["organisation_pk"])
         logger.info(

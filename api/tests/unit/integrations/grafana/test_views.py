@@ -75,6 +75,8 @@ def test_grafana_organisation_view__create_configuration_already_exists__returns
     admin_client_new: APIClient,
     organisation: Organisation,
     grafana_organisation_configuration: GrafanaOrganisationConfiguration,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     data = {
@@ -94,6 +96,20 @@ def test_grafana_organisation_view__create_configuration_already_exists__returns
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": organisation.id,
+            "resource__type": "integration",
+            "reason": "integration_exists",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/integrations/grafana/",
+            **admin_client_new_user_context,
+        }
+    ]
 
 
 def test_grafana_organisation_view__update_configuration__persist_expected(

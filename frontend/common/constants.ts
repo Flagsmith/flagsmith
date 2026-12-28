@@ -306,6 +306,10 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding flag toggle failed',
     },
+    'ONBOARDING_GO_TO_PROJECT': {
+      'category': 'Onboarding',
+      'event': 'Onboarding go to project',
+    },
     // The user finished onboarding. step: 'rollout' | 'experiment' | 'remote-config'.
     'ONBOARDING_NEXT_STEP_SELECTED': {
       'category': 'Onboarding',
@@ -394,7 +398,17 @@ const Constants = {
         'event': `Upgrade ${plan}`,
       }
     },
+    VIEW_EXPERIMENT_RESULTS: (experiment_id: number, feature_id: number) => ({
+      category: 'Experiments',
+      event: 'Experiment results viewed',
+      extra: { experiment_id, feature_id },
+    }),
     'VIEW_FEATURE': { 'category': 'Features', 'event': 'Feature viewed' },
+    VIEW_FEATURE_USAGE: (feature_id: number, environment_id: number) => ({
+      category: 'Features',
+      event: 'Feature usage viewed',
+      extra: { environment_id, feature_id },
+    }),
     VIEW_INTEGRATION: (integration: string) => {
       return {
         category: 'Integrations',

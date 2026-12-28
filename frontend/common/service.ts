@@ -6,6 +6,7 @@ import { StoreStateType } from './store'
 import Project from './project'
 import _data from './data/base/_data'
 import { getAmplitudeBaggage } from './utils/amplitudeBaggage'
+import { joinBaggage } from './utils/automaticBaggage'
 
 const baseApiOptions = (queryArgs?: Partial<FetchBaseQueryArgs>) => {
   const res: Pick<
@@ -38,7 +39,10 @@ const baseApiOptions = (queryArgs?: Partial<FetchBaseQueryArgs>) => {
           } catch (e) {}
         }
 
-        const baggage = getAmplitudeBaggage()
+        const baggage = joinBaggage(
+          getAmplitudeBaggage(),
+          headers.get('baggage'),
+        )
         if (baggage) {
           headers.set('baggage', baggage)
         }

@@ -46,11 +46,13 @@ class ChangeRequestCommitService:
         self.change_request.committed_by = committed_by
 
         if environment := self.change_request.environment:
+            live_from = self.change_request.live_from
             logger.info(
                 "change_request.committed",
                 organisation__id=environment.project.organisation_id,
                 environment__id=environment.id,
                 feature_states__count=self.change_request.feature_states.count(),
+                is_scheduled=live_from is not None and live_from > timezone.now(),
             )
 
         self.change_request.save()

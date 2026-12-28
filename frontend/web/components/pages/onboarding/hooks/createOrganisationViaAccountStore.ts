@@ -41,5 +41,6 @@ export const createOrganisationViaAccountStore = (
     AppActions.createOrganisation(
       name,
       getStoredOnboardingTargetingKey() ?? undefined,
+      true,
     )
   })

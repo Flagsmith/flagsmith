@@ -1,4 +1,4 @@
-from typing import TypedDict
+from typing import NamedTuple, TypedDict
 
 
 class ResolvedTelemetryAttributes(TypedDict, total=False):
@@ -9,3 +9,8 @@ class ResolvedTelemetryAttributes(TypedDict, total=False):
     feature__id: int
     environment__id: int
     environment__key: str
+
+
+class ApiErrorInfo(NamedTuple):
+    reason: str
+    field: str | None

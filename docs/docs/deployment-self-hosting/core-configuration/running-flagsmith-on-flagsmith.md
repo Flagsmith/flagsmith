@@ -96,7 +96,8 @@ example, to enable OAuth login or disable certain UI features.
 
 ### `oauth_github`
 
-Find instructions for GitHub Authentication [here](/administration-and-security/access-control/oauth#github).
+Find instructions for GitHub Authentication
+[here](/administration-and-security/access-control/oauth#configure-oauth-for-github).
 
 Create an OAuth application in the GitHub Developer Console and then provide the following as the flag value, replacing
 your `client_id` and `redirect_uri`:

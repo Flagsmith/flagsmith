@@ -129,6 +129,8 @@ def test_create_github_configuration__duplicate_installation_id__returns_400(
     admin_client_new: APIClient,
     organisation: Organisation,
     github_configuration: GithubConfiguration,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     data = {
@@ -148,11 +150,27 @@ def test_create_github_configuration__duplicate_installation_id__returns_400(
         in response.json()["detail"]
     )
 
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": organisation.id,
+            "resource__type": "integration",
+            "reason": "integration_exists",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/integrations/github/",
+            **admin_client_new_user_context,
+        }
+    ]
+
 
 def test_create_github_configuration__organisation_already_has_integration__returns_400(
     admin_client_new: APIClient,
     organisation: Organisation,
     github_configuration: GithubConfiguration,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     data = {
@@ -171,6 +189,20 @@ def test_create_github_configuration__organisation_already_has_integration__retu
         "Duplication error. The GitHub integration already created"
         in response.json()["detail"]
     )
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": organisation.id,
+            "resource__type": "integration",
+            "reason": "integration_exists",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/integrations/github/",
+            **admin_client_new_user_context,
+        }
+    ]
 
 
 @responses.activate

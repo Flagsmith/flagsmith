@@ -1,5 +1,6 @@
 import { Res } from 'common/types/responses'
 import { Req } from 'common/types/requests'
+import { AUTOMATIC_BAGGAGE_HEADERS } from 'common/utils/automaticBaggage'
 import { service } from 'common/service'
 import { sortBy } from 'lodash'
 
@@ -9,8 +10,9 @@ export const projectService = service
     endpoints: (builder) => ({
       createProject: builder.mutation<Res['project'], Req['createProject']>({
         invalidatesTags: [{ id: 'LIST', type: 'Project' }],
-        query: (body: Req['createProject']) => ({
+        query: ({ isAutomatic, ...body }: Req['createProject']) => ({
           body,
+          headers: isAutomatic ? AUTOMATIC_BAGGAGE_HEADERS : undefined,
           method: 'POST',
           url: `projects/`,
         }),

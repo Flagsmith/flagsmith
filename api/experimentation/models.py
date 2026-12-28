@@ -13,7 +13,10 @@ from django_lifecycle import (  # type: ignore[import-untyped]
 
 from core.models import SoftDeleteExportableModel
 from environments.models import Environment
-from experimentation.constants import WAREHOUSE_CONNECTION_NAME_MAX_LENGTH
+from experimentation.constants import (
+    ACTIVE_EXPERIMENT_CONSTRAINT_NAME,
+    WAREHOUSE_CONNECTION_NAME_MAX_LENGTH,
+)
 from experimentation.dataclasses import (
     ExposuresSummary,
     ResultsSummary,
@@ -214,7 +217,7 @@ class Experiment(LifecycleModelMixin, SoftDeleteExportableModel):  # type: ignor
             models.UniqueConstraint(
                 fields=["feature", "environment"],
                 condition=Q(deleted_at__isnull=True) & ~Q(status="completed"),
-                name="unique_active_experiment_per_feature_env",
+                name=ACTIVE_EXPERIMENT_CONSTRAINT_NAME,
             ),
         ]
 

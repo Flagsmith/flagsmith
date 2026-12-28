@@ -2,7 +2,7 @@
 ### `api_keys.master_api_key.created`
 
 Logged at `info` from:
- - `api/api_keys/views.py:55`
+ - `api/api_keys/views.py:58`
 
 Attributes:
  - `has_expiry`
@@ -272,7 +272,7 @@ Attributes:
 ### `code_references.cleanup_issues.created`
 
 Logged at `info` from:
- - `api/integrations/github/views.py:394`
+ - `api/integrations/github/views.py:397`
 
 Attributes:
  - `issues_created.count`
@@ -403,7 +403,7 @@ Attributes:
 ### `environments.server_side_key.created`
 
 Logged at `info` from:
- - `api/environments/views.py:388`
+ - `api/environments/views.py:393`
 
 Attributes:
  - `environment.id`
@@ -430,6 +430,19 @@ Attributes:
  - `rollout.decision`
  - `variant.id`
 
+### `experimentation.experiment.created`
+
+Logged at `info` from:
+ - `api/experimentation/views.py:476`
+
+Attributes:
+ - `environment.id`
+ - `experiment.id`
+ - `feature.id`
+ - `metrics.count`
+ - `organisation.id`
+ - `project.id`
+
 ### `experimentation.exposures.compute_failed`
 
 Logged at `error` from:
@@ -452,6 +465,18 @@ Attributes:
  - `experiment.id`
  - `organisation.id`
  - `warehouse.type`
+
+### `experimentation.metric.created`
+
+Logged at `info` from:
+ - `api/experimentation/views.py:843`
+
+Attributes:
+ - `environment.id`
+ - `metric.aggregation`
+ - `metric.id`
+ - `organisation.id`
+ - `project.id`
 
 ### `experimentation.results.compute_failed`
 
@@ -855,8 +880,8 @@ Attributes:
 ### `identities.identity.created`
 
 Logged at `info` from:
- - `api/edge_api/identities/views.py:162`
- - `api/environments/identities/views.py:97`
+ - `api/edge_api/identities/views.py:165`
+ - `api/environments/identities/views.py:99`
 
 Attributes:
  - `environment.id`
@@ -866,7 +891,7 @@ Attributes:
 ### `integrations.integration.created`
 
 Logged at `info` from:
- - `api/integrations/github/views.py:120`
+ - `api/integrations/github/views.py:122`
 
 Attributes:
  - `integration.type`
@@ -992,7 +1017,7 @@ Attributes:
 ### `organisations.organisation.created`
 
 Logged at `info` from:
- - `api/organisations/views.py:134`
+ - `api/organisations/views.py:136`
 
 Attributes:
  - `amplitude.group_properties.plan`
@@ -1092,7 +1117,7 @@ Attributes:
 ### `segments.delete_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:296`
+ - `api/segments/views.py:299`
 
 Attributes:
  - `organisation.id`
@@ -1112,7 +1137,7 @@ Attributes:
 ### `segments.update_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:268`
+ - `api/segments/views.py:271`
 
 Attributes:
  - `organisation.id`
@@ -1161,6 +1186,16 @@ Logged at `info` from:
 Attributes:
  - `feature_name`
  - `sentry_action`
+
+### `setup.resource.create_failed`
+
+Logged at `info` from:
+ - `api/telemetry/mixins.py:27`
+
+Attributes:
+ - `field`
+ - `reason`
+ - `resource.type`
 
 ### `trust_relationships.created`
 
@@ -1335,17 +1370,18 @@ Attributes:
 ### `workflows.change_request.committed`
 
 Logged at `info` from:
- - `api/core/workflows_services.py:49`
+ - `api/core/workflows_services.py:50`
 
 Attributes:
  - `environment.id`
  - `feature_states.count`
+ - `is_scheduled`
  - `organisation.id`
 
 ### `workflows.missing_live_segment`
 
 Logged at `warning` from:
- - `api/core/workflows_services.py:133`
+ - `api/core/workflows_services.py:135`
 
 Attributes:
  - `draft_segment`
@@ -1353,7 +1389,7 @@ Attributes:
 ### `workflows.segment_revision_created`
 
 Logged at `info` from:
- - `api/core/workflows_services.py:138`
+ - `api/core/workflows_services.py:140`
 
 Attributes:
  - `revision_id`

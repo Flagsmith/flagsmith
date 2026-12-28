@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useGetEnvironmentOnboardingStatusQuery } from 'common/services/useEnvironmentOnboardingStatus'
-import { readOnboardingStatus } from './readOnboardingStatus'
-
-export type OnboardingConnectionStatus = 'listening' | 'connected'
+import {
+  getConnectionStatus,
+  OnboardingConnectionStatus,
+  readOnboardingStatus,
+} from './readOnboardingStatus'
 
 export type OnboardingConnection = {
   status: OnboardingConnectionStatus
   sdkLabel: string | null // null until the signal lands, or if unidentified
   // True when a poll saw no evaluation first, so it happened on this page.
   connectedOnPage: boolean
+  retry: () => void
 }
 
 const POLL_INTERVAL_MS = 5000
@@ -18,6 +21,7 @@ const UNIDENTIFIED_SDK = 'unknown' // what Core sends for an unknown user agent
 // Polls onboarding-status/ until Core reports the first SDK evaluation.
 export const useOnboardingConnection = (
   environmentKey: string,
+  isNewOrganisation: boolean,
 ): OnboardingConnection => {
   // Kept in state, not read from `data`: the query is skipped once the signal
   // lands, and a skipped query has no data to read.
@@ -28,14 +32,15 @@ export const useOnboardingConnection = (
   const [sawListening, setSawListening] = useState(false)
   const [mountedAt] = useState(Date.now)
 
-  const { data, fulfilledTimeStamp } = useGetEnvironmentOnboardingStatusQuery(
-    { environmentKey },
-    {
-      pollingInterval: POLL_INTERVAL_MS,
-      skip: !!firstEvaluation || !environmentKey,
-      skipPollingIfUnfocused: true, // pauses when hidden; visibilitychange, not blur
-    },
-  )
+  const { data, fulfilledTimeStamp, isError, refetch } =
+    useGetEnvironmentOnboardingStatusQuery(
+      { environmentKey },
+      {
+        pollingInterval: POLL_INTERVAL_MS,
+        skip: !!firstEvaluation || !environmentKey,
+        skipPollingIfUnfocused: true, // pauses when hidden; visibilitychange, not blur
+      },
+    )
 
   useEffect(() => {
     const reading = readOnboardingStatus(data, fulfilledTimeStamp, mountedAt)
@@ -52,7 +57,13 @@ export const useOnboardingConnection = (
 
   return {
     connectedOnPage: firstEvaluation?.connectedOnPage ?? false,
+    retry: refetch,
     sdkLabel: firstEvaluation?.sdkLabel ?? null,
-    status: firstEvaluation ? 'connected' : 'listening',
+    status: getConnectionStatus({
+      connected: !!firstEvaluation,
+      failed: isError,
+      isNewOrganisation,
+      sawListening,
+    }),
   }
 }

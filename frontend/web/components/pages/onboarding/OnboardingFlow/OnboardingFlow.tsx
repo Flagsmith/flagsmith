@@ -1,14 +1,14 @@
-import React, { FC, useEffect, useMemo, useRef, useState } from 'react'
+import { FC, useEffect, useState } from 'react'
 import { useHistory } from 'react-router-dom'
+import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
-import Icon from 'components/icons/Icon'
+import { BodyText, HeadingText } from 'components/base/typography'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
-import ThemeToggle from 'components/ThemeToggle'
-import OnboardingConnectPanel, {
-  ConnectTab,
-} from 'components/pages/onboarding/OnboardingConnectPanel'
-import OnboardingTerminal from 'components/pages/onboarding/OnboardingTerminal'
-import OnboardingFlagsTable from 'components/pages/onboarding/OnboardingFlagsTable'
+import OnboardingAbout from 'components/pages/onboarding/OnboardingAbout'
+import ConnectPanel from 'components/connect/ConnectPanel'
+import OnboardingRail from 'components/pages/onboarding/OnboardingRail'
+import OnboardingStatusStrip from 'components/pages/onboarding/OnboardingStatusStrip'
+import { getOnboardingStep } from 'components/pages/onboarding/onboardingStep'
 import OnboardingNextSteps, {
   OnboardingNextStep,
 } from 'components/pages/onboarding/OnboardingNextSteps'
@@ -17,28 +17,29 @@ import { useEnsureOnboardingResources } from 'components/pages/onboarding/hooks/
 import { useOnboardingFlagRename } from 'components/pages/onboarding/hooks/useOnboardingFlagRename'
 import { useOnboardingFlag } from 'components/pages/onboarding/hooks/useOnboardingFlag'
 import { useOnboardingConnection } from 'components/pages/onboarding/hooks/useOnboardingConnection'
+import { useOnboardingTracking } from 'components/pages/onboarding/hooks/useOnboardingTracking'
 import { useUpdateOrganisationMutation } from 'common/services/useOrganisation'
 import { useUpdateProjectMutation } from 'common/services/useProject'
 import { useGetProfileQuery } from 'common/services/useProfile'
 import API from 'project/api'
-import Constants from 'common/constants'
 import { isPendingAuthorisation } from 'common/utils/pendingAuthorisation'
-import { skippedExtra } from 'components/pages/onboarding/hooks/onboardingEvents'
 import './OnboardingFlow.scss'
 import Loader from 'components/Loader'
 
-type OnboardingSnippet = 'install' | 'wire'
-type OnboardingEvent = { category: string; event: string }
-type TrackExtra = Record<string, string | number | boolean | null>
+// The onboarding flow, rendered at /getting-started for the new_flow arm of
+// onboarding_new_flow (see GettingStartedGate).
+type OnboardingFlowProps = {
+  // Ask the role and goal questions even for an existing organisation.
+  askQuestions?: boolean
+}
 
-// The single-page onboarding flow, rendered at /getting-started when
-// onboarding_quickstart_flow is on (see GettingStartedGate).
-const OnboardingFlow: FC = () => {
+const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
   const {
     caseSensitive,
     environment,
     environmentKey,
     featureName: bootstrappedFeatureName,
+    isNewOrganisation,
     organisationId,
     organisationName,
     projectId,
@@ -87,19 +88,37 @@ const OnboardingFlow: FC = () => {
 
   // Real first-evaluation signal: polls the environment's onboarding
   // status until Edge reports its first SDK evaluation.
-  const connection = useOnboardingConnection(environmentKey)
-  // Session-only: a reload resets the checklist. Fine for onboarding.
-  const [installCopied, setInstallCopied] = useState(false)
-  const [snippetCopied, setSnippetCopied] = useState(false)
-  const [promptCopied, setPromptCopied] = useState(false)
+  const connection = useOnboardingConnection(
+    environmentKey,
+    isNewOrganisation === true,
+  )
+  // Only a new organisation, or the preview, is asked. A reload or a return
+  // visit already has one, so the questions don't come back.
+  const [questionsDone, setQuestionsDone] = useState(false)
+  const askingQuestions =
+    !questionsDone && (isNewOrganisation === true || askQuestions)
+  const connected = connection.status === 'connected'
+  const step = getOnboardingStep({
+    aboutAnswered: !askingQuestions,
+    connection: connection.status,
+  })
+  const [showCode, setShowCode] = useState(false)
   const {
     enabled: flagEnabled,
     flagId,
+    isError: flagFailed,
     isToggling,
     ready: flagStateReady,
-    tags: flagTags,
+    retry: retryFlag,
     toggle: toggleFlag,
   } = useOnboardingFlag(environment, projectId, featureName)
+  const tracking = useOnboardingTracking({
+    connection,
+    environmentId: environment?.id,
+    organisationId,
+    projectId,
+    ready: status === 'ready',
+  })
 
   // Single-field PATCHes; the shell adopts the new names on its next load.
   const renameOrganisation = async (name: string) => {
@@ -166,111 +185,52 @@ const OnboardingFlow: FC = () => {
     history.push(`${base}/features?feature=${flagId}&tab=${tab}`)
   }
 
-  const environmentId = environment?.id
-  // Memoised so the connection effect below doesn't re-run every render.
-  const diagnosticIds = useMemo(
-    () => ({
-      environment_id: environmentId,
-      organisation_id: organisationId,
-      project_id: projectId,
-    }),
-    [environmentId, organisationId, projectId],
-  )
-
   // Off, rollout deep-links to the overrides tab like every other next step.
   // Read on click rather than on render: hasFeature counts an evaluation, and
   // this page re-renders on every connection poll.
-  const track = (event: OnboardingEvent, extra: TrackExtra = {}) =>
-    API.trackEvent({ ...event, extra: { ...diagnosticIds, ...extra } })
   const goToNextStep = (step: OnboardingNextStep) => {
-    track(Constants.events.ONBOARDING_NEXT_STEP_SELECTED, { step })
+    tracking.trackNextStep(step)
     return step === 'rollout' &&
       Utils.getFlagsmithHasFeature('onboarding_rollout_quest')
       ? openRolloutQuest({
-          diagnosticIds,
+          diagnosticIds: tracking.diagnosticIds,
           featureName,
           onContinue: () => goToFlagConfig('rollout'),
           who: { email: profile?.email, organisation: organisationDisplayName },
         })
       : goToFlagConfig(step)
   }
-  // Skip timing counts from when the page is usable, not from mount.
-  const readyAt = useRef<number | null>(null)
-  useEffect(() => {
-    if (status === 'ready' && readyAt.current === null) {
-      readyAt.current = performance.now()
+  const goToApp = () => {
+    if (projectId !== null && environmentKey) {
+      history.push(
+        `/project/${projectId}/environment/${environmentKey}/features`,
+      )
+      return
     }
-  }, [status])
-  // Chromeless flow, so it owns its only exit.
-  const skipToApp = () => {
-    track(
-      Constants.events.ONBOARDING_SKIPPED,
-      skippedExtra(
-        {
-          connected: connection.status === 'connected',
-          installCopied,
-          promptCopied,
-          snippetCopied,
-        },
-        readyAt.current,
-        performance.now(),
-      ),
-    )
     history.push(
       organisationId !== null
         ? `/organisation/${organisationId}/projects`
         : '/',
     )
   }
-  const trackSnippetCopied = (snippet: OnboardingSnippet, sdk: string) =>
-    track(Constants.events.ONBOARDING_SNIPPET_COPIED, { sdk, snippet })
-  const handleCopyInstall = (sdk: string) => {
-    trackSnippetCopied('install', sdk)
-    setInstallCopied(true)
+  // Chromeless flow, so it owns its only exits: later and finish.
+  const skipToApp = () => {
+    tracking.trackSkipped()
+    goToApp()
   }
-  const handleCopyWire = (sdk: string) => {
-    trackSnippetCopied('wire', sdk)
-    setSnippetCopied(true)
+  const finishOnboarding = () => {
+    tracking.trackFinished()
+    goToApp()
   }
-  const handleCopyPrompt = () => {
-    track(Constants.events.ONBOARDING_AI_CONNECT)
-    setPromptCopied(true)
-  }
-  const handleSelectSdk = (sdk: string) =>
-    track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk })
-  const handleSelectTab = (tab: ConnectTab) =>
-    track(Constants.events.ONBOARDING_CONNECT_TAB_SELECTED, { tab })
-  const trackedConnection = useRef(false)
-  useEffect(() => {
-    if (connection.status !== 'connected' || trackedConnection.current) return
-    trackedConnection.current = true
-    API.trackEvent({
-      ...Constants.events.ONBOARDING_SDK_CONNECTED,
-      extra: {
-        ...diagnosticIds,
-        connected_on_page: connection.connectedOnPage,
-        sdk: connection.sdkLabel,
-      },
-    })
-  }, [connection, diagnosticIds])
-
-  const handleToggleFlag = async (enabled: boolean) => {
-    const result = await toggleFlag(enabled)
-    if (result === 'skipped') return
-    track(
-      result === 'toggled'
-        ? Constants.events.ONBOARDING_FLAG_TOGGLED
-        : Constants.events.ONBOARDING_FLAG_TOGGLE_FAILED,
-      { enabled },
-    )
-  }
+  const handleToggleFlag = async (enabled: boolean) =>
+    tracking.trackToggle(await toggleFlag(enabled), enabled)
 
   // The page shows while setup runs; only the key and flag wait for it.
   const loading = status === 'creating'
 
   if (leavingForConsent) {
     return (
-      <div className='onboarding-flow mx-auto text-center'>
+      <div className='onboarding-flow__message mx-auto text-center py-5 px-4'>
         <Loader />
       </div>
     )
@@ -279,7 +239,7 @@ const OnboardingFlow: FC = () => {
   // Bootstrap failed (e.g. a plan org cap). Recoverable; a reload re-runs it.
   if (status === 'error') {
     return (
-      <div className='onboarding-flow mx-auto text-center'>
+      <div className='onboarding-flow__message mx-auto text-center py-5 px-4'>
         <h2 className='mb-2'>We couldn’t set up your workspace</h2>
         <p className='text-muted mb-3'>
           Something went wrong creating your starter project. Please try again.
@@ -289,65 +249,115 @@ const OnboardingFlow: FC = () => {
     )
   }
 
+  // A failed check shows over every step, the questions included, so Retry is
+  // always on offer.
+  if (connection.status === 'error') {
+    return (
+      <div className='onboarding-flow__message mx-auto py-5 px-4'>
+        <Banner
+          type='error'
+          title='We couldn’t check your app’s connection'
+          action={
+            <Button size='small' theme='text' onClick={connection.retry}>
+              Retry
+            </Button>
+          }
+        >
+          Retry, or come back to setup later.
+        </Banner>
+      </div>
+    )
+  }
+
+  // Checking whether the app already connected, so the wrong step never flashes.
+  if (step === null) {
+    return (
+      <div className='onboarding-flow__message mx-auto text-center py-5 px-4'>
+        <Loader />
+      </div>
+    )
+  }
+
   return (
-    <div className='onboarding-flow mx-auto d-flex flex-column gap-4'>
-      <div className='d-flex justify-content-end'>
-        <ThemeToggle />
-      </div>
-      <OnboardingHeader
-        loading={loading}
-        organisationName={organisationDisplayName}
-        projectName={projectDisplayName}
-        featureName={featureName}
-        caseSensitive={caseSensitive}
-        onRenameOrganisation={renameOrganisation}
-        onRenameProject={renameProject}
-        onRenameFeature={renameFeature}
-      />
-      <OnboardingConnectPanel
-        loading={loading}
-        environmentKey={environmentKey}
-        featureName={featureName}
-        onCopyInstall={handleCopyInstall}
-        onCopyWire={handleCopyWire}
-        onCopyPrompt={handleCopyPrompt}
-        onSelectSdk={handleSelectSdk}
-        onSelectTab={handleSelectTab}
-      />
-      <OnboardingTerminal
-        featureName={featureName}
-        installCopied={installCopied}
-        snippetCopied={snippetCopied}
-        connected={connection.status === 'connected'}
-        sdkLabel={connection.sdkLabel}
-      />
-      <OnboardingFlagsTable
-        loading={loading}
-        status={connection.status === 'connected' ? 'connected' : 'waiting'}
-        flags={[
-          {
-            description: 'Controls the demo button shown to your users',
-            enabled: flagEnabled,
-            name: featureName,
-            tags: flagTags,
-          },
-        ]}
-        onToggle={(_flag, next) => handleToggleFlag(next)}
-        togglingFlag={isToggling ? featureName : null}
-        togglesReady={flagStateReady}
-      />
-      <OnboardingNextSteps
-        locked={connection.status !== 'connected'}
-        onSelect={goToNextStep}
-      />
-      <div className='d-flex justify-content-end'>
-        <Button theme='text' disabled={loading} onClick={skipToApp}>
-          <span className='d-inline-flex align-items-center gap-1'>
-            Skip onboarding, I’m a pro
-            <Icon name='arrow-right' width={14} />
-          </span>
-        </Button>
-      </div>
+    <div className='onboarding-flow d-flex flex-column mx-0 flex-xl-row min-vh-100'>
+      <OnboardingRail step={step} onFinish={finishOnboarding} />
+      <main className='onboarding-flow__content flex-fill d-flex flex-column mx-0 gap-4 px-3 pt-4 pb-5 p-md-5'>
+        {step === 'about' ? (
+          <OnboardingAbout
+            firstName={profile?.first_name}
+            onContinue={() => setQuestionsDone(true)}
+          />
+        ) : (
+          <>
+            {step === 'install' ? (
+              <OnboardingHeader
+                loading={loading}
+                organisationName={organisationDisplayName}
+                projectName={projectDisplayName}
+                featureName={featureName}
+                caseSensitive={caseSensitive}
+                onRenameOrganisation={renameOrganisation}
+                onRenameProject={renameProject}
+                onRenameFeature={renameFeature}
+              />
+            ) : (
+              <>
+                <header className='d-flex flex-column mx-0 gap-2'>
+                  <HeadingText level={1}>
+                    Now flip it and watch your app change
+                  </HeadingText>
+                  <BodyText muted>
+                    {connection.sdkLabel
+                      ? `Your app is connected with ${connection.sdkLabel}.`
+                      : 'Your app is connected.'}
+                  </BodyText>
+                </header>
+                <div>
+                  <Button
+                    theme='text'
+                    aria-expanded={showCode}
+                    aria-controls='onboarding-code'
+                    onClick={() => setShowCode(!showCode)}
+                  >
+                    {showCode ? 'Hide code' : 'View code'}
+                  </Button>
+                </div>
+              </>
+            )}
+            {/* One place for both steps, so the chosen SDK survives connecting. */}
+            <div id='onboarding-code' hidden={step === 'flip' && !showCode}>
+              <ConnectPanel
+                loading={loading}
+                environmentKey={environmentKey}
+                featureName={featureName}
+                onCopyInstall={tracking.onCopyInstall}
+                onCopyWire={tracking.onCopyWire}
+                onCopyPrompt={tracking.onCopyPrompt}
+                onSelectSdk={tracking.onSelectSdk}
+                onSelectTab={tracking.onSelectTab}
+              />
+            </div>
+            {/* Nothing to listen for until setup has made the key. */}
+            {!loading && (
+              <OnboardingStatusStrip
+                connected={connected}
+                justConnected={connection.connectedOnPage}
+                featureName={featureName}
+                enabled={flagEnabled}
+                toggleBusy={!flagStateReady || isToggling}
+                flagError={flagFailed}
+                onToggle={handleToggleFlag}
+                onRetryFlag={retryFlag}
+                onLater={skipToApp}
+              />
+            )}
+            {/* The cards open the flag's config, so they wait for it. */}
+            {connected && flagId !== null && (
+              <OnboardingNextSteps onSelect={goToNextStep} />
+            )}
+          </>
+        )}
+      </main>
     </div>
   )
 }
