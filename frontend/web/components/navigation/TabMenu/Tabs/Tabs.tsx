@@ -12,6 +12,7 @@ import Utils from 'common/utils/utils'
 import { useHistory } from 'react-router-dom'
 import TabButton from 'components/navigation/TabMenu/TabButton'
 import { TabItemProps } from 'components/navigation/TabMenu/TabItem'
+import TabSelectedContext from 'components/navigation/TabMenu/TabSelectedContext'
 import TabLabel from 'components/navigation/TabMenu/TabLabel'
 
 import classNames from 'classnames'
@@ -213,7 +214,9 @@ const Tabs: React.FC<TabsProps> = ({
                 isRoles && 'p-0'
               } ${child.props.className || ''}`}
             >
-              {child}
+              <TabSelectedContext.Provider value={isSelected}>
+                {child}
+              </TabSelectedContext.Provider>
             </div>
           )
         })}

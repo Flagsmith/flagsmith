@@ -1,5 +1,6 @@
 import Project from 'common/project'
 import { getAmplitudeBaggage } from 'common/utils/amplitudeBaggage'
+import { joinBaggage } from 'common/utils/automaticBaggage'
 const getQueryString = (params) => {
   const esc = encodeURIComponent
   return Object.keys(params)
@@ -32,7 +33,7 @@ export default {
     }
 
     if (!isExternal) {
-      const baggage = getAmplitudeBaggage()
+      const baggage = joinBaggage(getAmplitudeBaggage(), headers.baggage)
       if (baggage) {
         options.headers.baggage = baggage
       }

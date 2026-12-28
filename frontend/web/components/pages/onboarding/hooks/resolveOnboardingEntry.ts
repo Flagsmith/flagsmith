@@ -6,12 +6,20 @@ import { OnboardingVariant } from 'common/types/responses'
 import {
   decideOnboardingEntry,
   getStoredOnboardingVariant,
+  ONBOARDING_EXPERIMENT_FLAG,
   OnboardingEntryDecision,
   persistOnboardingEntry,
   shouldDecideOnboardingEntry,
 } from 'common/utils/onboardingEntry'
 
 const DECISION_TIMEOUT_MS = 2000
+
+// Names the experiment too, so its control arm isn't read as experiment 134's.
+const trackArm = (variant: OnboardingVariant) =>
+  API.trackTraits({
+    onboarding_experiment: ONBOARDING_EXPERIMENT_FLAG,
+    onboarding_variant: variant,
+  })
 
 const decide = async (): Promise<OnboardingEntryDecision | null | 'error'> => {
   const { data: user } = await getProfile(getStore(), {})
@@ -32,7 +40,7 @@ export const resolveOnboardingEntry = async (): Promise<OnboardingVariant> => {
   try {
     const storedVariant = getStoredOnboardingVariant()
     if (storedVariant) {
-      API.trackTraits({ onboarding_variant: storedVariant })
+      trackArm(storedVariant)
       return storedVariant
     }
 
@@ -54,7 +62,7 @@ export const resolveOnboardingEntry = async (): Promise<OnboardingVariant> => {
     const variant = decision ? persistOnboardingEntry(decision) : 'control'
     // Label both arms at the decision, before control's /create step.
     if (decision) {
-      API.trackTraits({ onboarding_variant: variant })
+      trackArm(variant)
     }
     return variant
   } finally {

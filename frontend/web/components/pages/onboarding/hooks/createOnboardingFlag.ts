@@ -57,6 +57,7 @@ export async function createOnboardingFlag(
           tags,
           type: 'MULTIVARIATE',
         } as Req['createProjectFlag']['body'],
+        isAutomatic: true,
         project_id: projectId,
       }),
     )

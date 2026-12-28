@@ -412,6 +412,19 @@ Attributes:
  - `rollout.decision`
  - `variant.id`
 
+### `experimentation.experiment.created`
+
+Logged at `info` from:
+ - `api/experimentation/views.py:469`
+
+Attributes:
+ - `environment.id`
+ - `experiment.id`
+ - `feature.id`
+ - `metrics.count`
+ - `organisation.id`
+ - `project.id`
+
 ### `experimentation.experiment.first_exposed`
 
 Logged at `info` from:
@@ -483,6 +496,18 @@ Attributes:
  - `experiment.id`
  - `organisation.id`
  - `warehouse.type`
+
+### `experimentation.metric.created`
+
+Logged at `info` from:
+ - `api/experimentation/views.py:834`
+
+Attributes:
+ - `environment.id`
+ - `metric.aggregation`
+ - `metric.id`
+ - `organisation.id`
+ - `project.id`
 
 ### `experimentation.results.compute_failed`
 
@@ -1346,17 +1371,18 @@ Attributes:
 ### `workflows.change_request.committed`
 
 Logged at `info` from:
- - `api/core/workflows_services.py:49`
+ - `api/core/workflows_services.py:50`
 
 Attributes:
  - `environment.id`
  - `feature_states.count`
+ - `is_scheduled`
  - `organisation.id`
 
 ### `workflows.missing_live_segment`
 
 Logged at `warning` from:
- - `api/core/workflows_services.py:133`
+ - `api/core/workflows_services.py:135`
 
 Attributes:
  - `draft_segment`
@@ -1364,7 +1390,7 @@ Attributes:
 ### `workflows.segment_revision_created`
 
 Logged at `info` from:
- - `api/core/workflows_services.py:138`
+ - `api/core/workflows_services.py:140`
 
 Attributes:
  - `revision_id`

@@ -394,7 +394,17 @@ const Constants = {
         'event': `Upgrade ${plan}`,
       }
     },
+    VIEW_EXPERIMENT_RESULTS: (experiment_id: number, feature_id: number) => ({
+      category: 'Experiments',
+      event: 'Experiment results viewed',
+      extra: { experiment_id, feature_id },
+    }),
     'VIEW_FEATURE': { 'category': 'Features', 'event': 'Feature viewed' },
+    VIEW_FEATURE_USAGE: (feature_id: number, environment_id: number) => ({
+      category: 'Features',
+      event: 'Feature usage viewed',
+      extra: { environment_id, feature_id },
+    }),
     VIEW_INTEGRATION: (integration: string) => {
       return {
         category: 'Integrations',

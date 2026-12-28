@@ -12,6 +12,7 @@ import { environmentService } from 'common/services/useEnvironment'
 
 import Dispatcher from 'common/dispatcher/dispatcher'
 import BaseStore from './base/_store'
+import { AUTOMATIC_BAGGAGE_HEADERS } from 'common/utils/automaticBaggage'
 import data from 'common/data/base/_data'
 
 const controller = {
@@ -57,6 +58,7 @@ const controller = {
                   environment: res.api_key,
                   identifier: `${name.toLowerCase()}_user_123456`,
                 },
+                AUTOMATIC_BAGGAGE_HEADERS,
               )
               .then(() => {
                 store.savedEnv = res
