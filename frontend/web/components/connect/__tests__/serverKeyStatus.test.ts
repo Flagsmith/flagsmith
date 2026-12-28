@@ -1,10 +1,6 @@
-import {
-  getServerKeyStatus,
-  shouldAutoCreate,
-} from 'components/connect/serverKeyStatus'
+import { getServerKeyStatus } from 'components/connect/serverKeyStatus'
 
 const base = {
-  autoCreating: false,
   checkingPermission: false,
   createFailed: false,
   creating: false,
@@ -22,7 +18,6 @@ describe('getServerKeyStatus', () => {
     ${{ checkingPermission: true }}         | ${'loading'}
     ${{ listing: true }}                    | ${'loading'}
     ${{ creating: true }}                   | ${'loading'}
-    ${{ autoCreating: true }}               | ${'loading'}
     ${{ permissionFailed: true }}           | ${'error'}
     ${{ listFailed: true }}                 | ${'error'}
     ${{ createFailed: true }}               | ${'error'}
@@ -32,18 +27,4 @@ describe('getServerKeyStatus', () => {
   `('$inputs → $expected', ({ expected, inputs }) => {
     expect(getServerKeyStatus({ ...base, ...inputs })).toBe(expected)
   })
-})
-
-describe('shouldAutoCreate', () => {
-  it.each`
-    listEmpty | createTried | expected
-    ${true}   | ${false}    | ${true}
-    ${true}   | ${true}     | ${false}
-    ${false}  | ${false}    | ${false}
-  `(
-    'empty $listEmpty, tried $createTried → $expected',
-    ({ createTried, expected, listEmpty }) => {
-      expect(shouldAutoCreate({ createTried, listEmpty })).toBe(expected)
-    },
-  )
 })

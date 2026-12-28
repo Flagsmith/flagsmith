@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useHasPermission } from 'common/providers/Permission'
 import { EnvironmentPermission } from 'common/types/permissions.types'
 import { useGetPermissionQuery } from 'common/services/usePermission'
@@ -9,7 +9,6 @@ import {
 import {
   getServerKeyStatus,
   ServerKeyStatus,
-  shouldAutoCreate,
 } from 'components/connect/serverKeyStatus'
 
 export type ServerSideKey = {
@@ -26,7 +25,7 @@ export type ServerSideKey = {
 const KEY_NAME = 'Server-side key'
 
 // A server-side SDK needs a server-side key, not the client environment key.
-// A new environment gets one the first time it's needed.
+// Nothing is created without the user asking: admins get Create key.
 export const useServerSideKey = (environmentKey: string): ServerSideKey => {
   const [wanted, setWanted] = useState(false)
   // Nothing is fetched until a server-side SDK is picked.
@@ -46,22 +45,12 @@ export const useServerSideKey = (environmentKey: string): ServerSideKey => {
     { skip: !wanted || !environmentKey || !canCreate },
   )
   const [createKey, created] = useCreateServersideEnvironmentKeysMutation()
-  const autoCreate = shouldAutoCreate({
-    createTried: !created.isUninitialized,
-    listEmpty: keys.isSuccess && !keys.data?.length,
-  })
-
   const create = useCallback(() => {
     createKey({ data: { name: KEY_NAME }, environmentId: environmentKey })
   }, [createKey, environmentKey])
 
-  useEffect(() => {
-    if (autoCreate) create()
-  }, [autoCreate, create])
-
   const key = keys.data?.[0]?.key ?? null
   const status = getServerKeyStatus({
-    autoCreating: autoCreate,
     // No environment yet means setup is still creating it.
     checkingPermission: !environmentKey || admin.isLoading,
     createFailed: created.isError,
