@@ -35,6 +35,7 @@ from environments.authentication import EnvironmentKeyAuthentication
 from environments.permissions.permissions import EnvironmentKeyPermissions
 from environments.views import NestedEnvironmentViewSet
 from experimentation.constants import (
+    ACTIVE_EXPERIMENT_CONSTRAINT_NAME,
     BODY_LIMIT_ERROR,
     EMPTY_BATCH_ERROR,
     EXPOSURES_REFRESH_MIN_INTERVAL,
@@ -98,6 +99,7 @@ from experimentation.tasks import (
 from experimentation.types import SDKEventBatchResult
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from experimentation.warehouses.postgres import is_flagsmith_database_config
+from telemetry.mixins import LogCreateFailureMixin
 from users.models import FFAdminUser
 
 logger = logging.getLogger(__name__)
@@ -372,6 +374,7 @@ class WarehouseConnectionViewSet(
     ),
 )
 class ExperimentViewSet(
+    LogCreateFailureMixin,
     NestedEnvironmentViewSet[Experiment],
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
@@ -381,6 +384,7 @@ class ExperimentViewSet(
 ):
     """Manage experiments for an environment."""
 
+    resource_type = "experiment"
     serializer_class = ExperimentSerializer
     pagination_class = CustomPagination
     permission_classes = [IsAuthenticated, ExperimentationPermission]
@@ -447,6 +451,7 @@ class ExperimentViewSet(
             .exclude(status=ExperimentStatus.COMPLETED)
             .exists()
         ):
+            self.log_create_failed("active_experiment_exists", "feature")
             return Response(
                 {"detail": "An active experiment already exists for this feature."},
                 status=status.HTTP_409_CONFLICT,
@@ -454,7 +459,9 @@ class ExperimentViewSet(
 
         try:
             self.perform_create(serializer)
-        except IntegrityError:
+        except IntegrityError as error:
+            if ACTIVE_EXPERIMENT_CONSTRAINT_NAME in str(error):
+                self.log_create_failed("active_experiment_exists", "feature")
             return Response(
                 {"detail": "An active experiment already exists for this feature."},
                 status=status.HTTP_409_CONFLICT,
@@ -787,6 +794,7 @@ class ExperimentMetricViewSet(
     ),
 )
 class MetricViewSet(
+    LogCreateFailureMixin,
     NestedEnvironmentViewSet[Metric],
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
@@ -796,6 +804,7 @@ class MetricViewSet(
 ):
     """Manage experiment metrics for an environment."""
 
+    resource_type = "metric"
     serializer_class = MetricSerializer
     pagination_class = CustomPagination
     permission_classes = [IsAuthenticated, ExperimentationPermission]

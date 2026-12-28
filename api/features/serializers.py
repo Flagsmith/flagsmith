@@ -305,7 +305,8 @@ class CreateFeatureSerializer(DeleteBeforeUpdateWritableNestedModelSerializer):
             raise serializers.ValidationError(
                 {
                     "project": "The Project has reached the maximum allowed features limit."
-                }
+                },
+                code="feature_limit_reached",
             )
 
     def update(self, instance: Feature, validated_data: dict[str, Any]) -> Feature:
@@ -435,7 +436,8 @@ class CreateFeatureSerializer(DeleteBeforeUpdateWritableNestedModelSerializer):
             raise serializers.ValidationError(
                 "Feature with that name already exists for this "
                 "project. Note that feature names are case "
-                "insensitive."
+                "insensitive.",
+                code="name_exists",
             )
 
         return name

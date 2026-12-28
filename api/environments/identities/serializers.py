@@ -33,7 +33,8 @@ class IdentitySerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
                 {
                     "identifier": "Identity with identifier '%s' already exists in this environment"
                     % identifier
-                }
+                },
+                code="identifier_exists",
             )
         return super(IdentitySerializer, self).save(**kwargs)
 

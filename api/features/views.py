@@ -99,6 +99,7 @@ from projects.code_references.services import (
 )
 from projects.models import Project
 from segments.services import check_segment_is_not_system
+from telemetry.mixins import LogCreateFailureMixin
 from users.models import FFAdminUser, UserPermissionGroup
 
 from .constants import INTERSECTION, UNION
@@ -211,7 +212,8 @@ def get_feature_by_uuid(request, uuid):  # type: ignore[no-untyped-def]
         },
     )
 )
-class FeatureViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class FeatureViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "feature"
     permission_classes = [FeaturePermissions]
     pagination_class = CustomPagination
 

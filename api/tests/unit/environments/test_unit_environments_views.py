@@ -12,6 +12,7 @@ from flag_engine.segments.constants import EQUAL
 from pytest_django import DjangoAssertNumQueries
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -151,6 +152,64 @@ def test_clone_environment__user_with_create_permission__returns_200(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
+
+
+def test_clone_environment__no_name_provided__logs_create_failed(
+    admin_client: APIClient,
+    admin_user: FFAdminUser,
+    environment: Environment,
+    log: StructuredLogCapture,
+) -> None:
+    # Given / When
+    response = admin_client.post(f"/api/v1/environments/{environment.api_key}/clone/")
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "resource__type": "environment",
+            "reason": "required",
+            "field": "name",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{api_key}/clone/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
+
+
+def test_create_server_side_key__no_name_provided__logs_create_failed(
+    admin_client: APIClient,
+    admin_user: FFAdminUser,
+    environment: Environment,
+    log: StructuredLogCapture,
+) -> None:
+    # Given / When
+    response = admin_client.post(
+        f"/api/v1/environments/{environment.api_key}/api-keys/"
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "resource__type": "server_side_key",
+            "reason": "required",
+            "field": "name",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/api-keys/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_list_identities__multiple_identities_exist__returns_all_identities(
@@ -681,6 +740,8 @@ def test_create_environment__valid_data__returns_201_with_defaults(  # type: ign
 def test_create_environment__duplicate_name__returns_400(
     project: Project,
     admin_client: APIClient,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse("api-v1:environments:environment-list")
@@ -703,6 +764,19 @@ def test_create_environment__duplicate_name__returns_400(
     assert response.json() == {
         "non_field_errors": ["An environment with this name already exists."]
     }
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "resource__type": "environment",
+            "reason": "unique",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_create_environment__missing_required_metadata__returns_400(  # type: ignore[no-untyped-def]

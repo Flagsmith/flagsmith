@@ -187,6 +187,8 @@ def test_post__active_experiment_exists__returns_409(
     environment: Environment,
     experiment: Experiment,
     multivariate_feature: Feature,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given / When
     response = admin_client_new.post(
@@ -202,6 +204,23 @@ def test_post__active_experiment_exists__returns_409(
 
     # Then
     assert response.status_code == status.HTTP_409_CONFLICT
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "resource__type": "experiment",
+            "reason": "active_experiment_exists",
+            "field": "feature",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/experiments/",
+            **admin_client_new_user_context,
+        }
+    ]
 
 
 def test_post__completed_experiment_exists__returns_201(
@@ -1569,11 +1588,16 @@ def test_post__concurrent_create_race__returns_409(
     environment: Environment,
     multivariate_feature: Feature,
     mocker: MockerFixture,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     mocker.patch(
         "experimentation.views.ExperimentViewSet.perform_create",
-        side_effect=IntegrityError(),
+        side_effect=IntegrityError(
+            "duplicate key value violates unique constraint "
+            '"unique_active_experiment_per_feature_env"'
+        ),
     )
 
     # When
@@ -1590,6 +1614,56 @@ def test_post__concurrent_create_race__returns_409(
 
     # Then
     assert response.status_code == status.HTTP_409_CONFLICT
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "resource__type": "experiment",
+            "reason": "active_experiment_exists",
+            "field": "feature",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/experiments/",
+            **admin_client_new_user_context,
+        }
+    ]
+
+
+def test_post__other_integrity_error__logs_no_active_experiment(
+    admin_client_new: APIClient,
+    environment: Environment,
+    multivariate_feature: Feature,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    mocker.patch(
+        "experimentation.views.ExperimentViewSet.perform_create",
+        side_effect=IntegrityError(
+            "duplicate key value violates unique constraint "
+            '"metric_attached_once_per_experiment"'
+        ),
+    )
+
+    # When
+    response = admin_client_new.post(
+        _list_url(environment),
+        data={
+            "feature": multivariate_feature.id,
+            "experiment_rollout": _rollout(multivariate_feature),
+            "name": "Race",
+            "hypothesis": "Should 409",
+        },
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_409_CONFLICT
+    assert log.events == []
 
 
 def test_results__computed_row__returns_row(

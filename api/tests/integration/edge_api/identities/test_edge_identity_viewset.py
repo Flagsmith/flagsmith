@@ -122,6 +122,7 @@ def test_create_identity__already_exists__returns_400(  # type: ignore[no-untype
     environment_api_key,
     identity_document,
     edge_identity_dynamo_wrapper_mock,
+    log,
 ):
     # Given
     identifier = identity_document["identifier"]
@@ -137,6 +138,11 @@ def test_create_identity__already_exists__returns_400(  # type: ignore[no-untype
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    assert [
+        (event["event"], event["resource__type"], event["reason"])
+        for event in log.events
+    ] == [("resource.create_failed", "identity", "identifier_exists")]
 
 
 def test_delete_identity__existing_identity__removes_from_dynamo(
