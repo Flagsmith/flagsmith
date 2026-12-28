@@ -1,6 +1,7 @@
 import React, { ChangeEvent, FC, FormEvent, useState } from 'react'
 import API from 'project/api'
 import { useCreateSamlLoginRequestMutation } from 'common/services/useSamlLogin'
+import { getSamlRedirect } from 'common/utils/samlRedirect'
 import Banner from './base/Banner'
 import Button from './base/forms/Button'
 import Checkbox from './base/forms/Checkbox'
@@ -25,7 +26,7 @@ const SamlForm: FC = () => {
         if (remember) {
           API.setCookie('saml', organisation)
         }
-        const location = res.headers?.Location
+        const location = getSamlRedirect(res)
         if (location) {
           document.location.href = location
         } else {
