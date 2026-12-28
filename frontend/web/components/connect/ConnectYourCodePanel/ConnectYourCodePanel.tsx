@@ -7,6 +7,7 @@ import { BodyText } from 'components/base/typography'
 import CodeCard from 'components/connect/CodeCard'
 import SdkPicker from 'components/connect/SdkPicker'
 import StepHeading from 'components/connect/StepHeading'
+import { getConnectSteps } from 'components/connect/connectSteps'
 import { getSdkSnippet } from 'components/connect/sdkSnippets'
 import { SDK_LANGS, SdkLang } from 'components/connect/sdkLangs'
 import { getSnippetKey } from 'components/connect/snippetKey'
@@ -52,7 +53,7 @@ export type ConnectYourCodePanelProps = {
 
 // "Connect your code" tab: pick an SDK, then copy the install and wire
 // snippets. Client snippets carry the environment key, server ones a
-// placeholder. The copy actions feed the verify checklist.
+// placeholder.
 const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   environmentKey,
   featureName,
@@ -64,7 +65,6 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   const [sdkLang, setSdkLang] = useState<SdkLang>(SDK_LANGS[0])
   const [installPm, setInstallPm] = useState<PackageManager>('npm')
 
-  const directApi = !!sdkLang.directApi
   const sdkSnippet = getSdkSnippet(
     sdkLang,
     getSnippetKey({ environmentKey, keyType: sdkLang.keyType }),
@@ -81,67 +81,65 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
     onSelectSdk?.(lang)
   }
 
+  const installCard = (
+    <CodeCard
+      code={installCode}
+      language='bash'
+      onCopy={() => onCopyInstall?.(sdkLang.label)}
+      copyLabel='Copy install command'
+      headerLeft={
+        sdkSnippet.installYarn ? (
+          <div className='d-inline-flex rounded-md overflow-hidden border'>
+            {PACKAGE_MANAGERS.map((pm) => (
+              <button
+                key={pm}
+                type='button'
+                aria-pressed={installPm === pm}
+                className={classNames(
+                  'connect-your-code__pm-opt cursor-pointer',
+                  {
+                    'connect-your-code__pm-opt--active': installPm === pm,
+                  },
+                )}
+                onClick={() => setInstallPm(pm)}
+              >
+                <BodyText inline size='xs' weight='semibold'>
+                  {pm}
+                </BodyText>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <SdkBadge lang={sdkLang} />
+        )
+      }
+    />
+  )
+  const wireCard = (
+    <>
+      <CodeCard
+        code={sdkSnippet.wire}
+        language={sdkSnippet.language}
+        onCopy={() => onCopyWire?.(sdkLang.label)}
+        loading={loading}
+        copyLabel='Copy code snippet'
+      />
+      <KeyNote keyType={sdkLang.keyType} />
+    </>
+  )
+
   return (
     <>
       <SdkPicker selected={sdkLang} onSelect={selectSdk} />
-      {!directApi && (
-        <div>
+      {getConnectSteps(sdkLang).map(({ key, title }, index) => (
+        <div key={key}>
           <div className='mb-2 d-flex align-items-center justify-content-between gap-2'>
-            <StepHeading step={1}>Install the SDK</StepHeading>
-            <SdkDocsLink lang={sdkLang} />
+            <StepHeading step={index + 1}>{title}</StepHeading>
+            {index === 0 && <SdkDocsLink lang={sdkLang} />}
           </div>
-          <CodeCard
-            code={installCode}
-            language='bash'
-            onCopy={() => onCopyInstall?.(sdkLang.label)}
-            copyLabel='Copy install command'
-            headerLeft={
-              sdkSnippet.installYarn ? (
-                <div className='d-inline-flex rounded-md overflow-hidden border'>
-                  {PACKAGE_MANAGERS.map((pm) => (
-                    <button
-                      key={pm}
-                      type='button'
-                      aria-pressed={installPm === pm}
-                      className={classNames(
-                        'connect-your-code__pm-opt cursor-pointer',
-                        {
-                          'connect-your-code__pm-opt--active': installPm === pm,
-                        },
-                      )}
-                      onClick={() => setInstallPm(pm)}
-                    >
-                      <BodyText inline size='xs' weight='semibold'>
-                        {pm}
-                      </BodyText>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <SdkBadge lang={sdkLang} />
-              )
-            }
-          />
+          {key === 'install' ? installCard : wireCard}
         </div>
-      )}
-      <div>
-        <div className='mb-2 d-flex align-items-center justify-content-between gap-2'>
-          <StepHeading step={directApi ? 1 : 2}>
-            {directApi
-              ? 'Request your flags'
-              : 'Wire it in & take instant control of what users see'}
-          </StepHeading>
-          {directApi && <SdkDocsLink lang={sdkLang} />}
-        </div>
-        <CodeCard
-          code={sdkSnippet.wire}
-          language={sdkSnippet.language}
-          onCopy={() => onCopyWire?.(sdkLang.label)}
-          loading={loading}
-          copyLabel='Copy code snippet'
-        />
-        <KeyNote keyType={sdkLang.keyType} />
-      </div>
+      ))}
     </>
   )
 }
