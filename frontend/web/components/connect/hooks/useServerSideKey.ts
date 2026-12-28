@@ -8,6 +8,7 @@ import {
 } from 'common/services/useServersideEnvironmentKey'
 import {
   getServerKeyStatus,
+  getVisibleServerKey,
   ServerKeyStatus,
 } from 'components/connect/serverKeyStatus'
 
@@ -49,13 +50,13 @@ export const useServerSideKey = (environmentKey: string): ServerSideKey => {
     createKey({ data: { name: KEY_NAME }, environmentId: environmentKey })
   }, [createKey, environmentKey])
 
-  const key = keys.data?.[0]?.key ?? null
+  const loadedKey = keys.data?.[0]?.key ?? null
   const status = getServerKeyStatus({
     // No environment yet means setup is still creating it.
     checkingPermission: !environmentKey || admin.isLoading,
     createFailed: created.isError,
     creating: created.isLoading,
-    key,
+    key: loadedKey,
     listFailed: keys.isError,
     listing: keys.isFetching,
     permissionFailed: permissionCheck.isError && !canCreate,
@@ -65,7 +66,7 @@ export const useServerSideKey = (environmentKey: string): ServerSideKey => {
   return {
     canCreate,
     create,
-    key,
+    key: getVisibleServerKey(status, loadedKey),
     request: () => setWanted(true),
     retry: () => {
       if (permissionCheck.isError) {

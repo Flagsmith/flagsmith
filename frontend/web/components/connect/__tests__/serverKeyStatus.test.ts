@@ -1,4 +1,7 @@
-import { getServerKeyStatus } from 'components/connect/serverKeyStatus'
+import {
+  getServerKeyStatus,
+  getVisibleServerKey,
+} from 'components/connect/serverKeyStatus'
 
 const base = {
   checkingPermission: false,
@@ -27,5 +30,18 @@ describe('getServerKeyStatus', () => {
     ${{}}                                         | ${'missing'}
   `('$inputs → $expected', ({ expected, inputs }) => {
     expect(getServerKeyStatus({ ...base, ...inputs })).toBe(expected)
+  })
+})
+
+describe('getVisibleServerKey', () => {
+  it.each`
+    status       | expected
+    ${'ready'}   | ${'ser.abc'}
+    ${'error'}   | ${null}
+    ${'loading'} | ${null}
+    ${'missing'} | ${null}
+    ${'idle'}    | ${null}
+  `('$status: $expected', ({ expected, status }) => {
+    expect(getVisibleServerKey(status, 'ser.abc')).toBe(expected)
   })
 })

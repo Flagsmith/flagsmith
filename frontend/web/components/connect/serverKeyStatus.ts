@@ -33,3 +33,9 @@ export const getServerKeyStatus = ({
   if (listFailed || createFailed) return 'error'
   return 'missing'
 }
+
+// Only while ready, so a failed check or lost access never shows a key.
+export const getVisibleServerKey = (
+  status: ServerKeyStatus,
+  key: string | null,
+): string | null => (status === 'ready' ? key : null)
