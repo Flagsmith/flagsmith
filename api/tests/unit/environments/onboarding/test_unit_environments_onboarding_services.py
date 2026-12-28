@@ -1,14 +1,15 @@
 import threading
+import time
 from datetime import timedelta
 from unittest.mock import MagicMock, Mock
 
 import pytest
-from django.db import connections, transaction
+from django.db import connection, connections, transaction
 from django.utils import timezone
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
 
-from environments.models import Environment
+from environments.models import Environment, environment_cache
 from environments.onboarding.services import record_environment_first_evaluation
 from projects.models import Project
 
@@ -166,6 +167,7 @@ def test_record_environment_first_evaluation__recorded_since_loaded__logs_alread
     # Given
     stale_environment = Environment.objects.get(id=environment.id)
     record_environment_first_evaluation(environment, "flagsmith-python-sdk")
+    environment_cache.set(environment.api_key, stale_environment)
 
     # When
     record_environment_first_evaluation(stale_environment, "flagsmith-js-sdk")
@@ -177,6 +179,7 @@ def test_record_environment_first_evaluation__recorded_since_loaded__logs_alread
     ]
     environment.refresh_from_db()
     assert environment.first_evaluated_sdk_label == "flagsmith-python-sdk"
+    assert environment_cache.get(environment.api_key) is None
 
 
 @pytest.mark.django_db(transaction=True)
@@ -202,8 +205,7 @@ def test_record_environment_first_evaluation__concurrent_environments__logs_one_
     with transaction.atomic():
         record_environment_first_evaluation(environment, "flagsmith-python-sdk")
         other_evaluation.start()
-        other_evaluation.join(timeout=1)
-        is_other_evaluation_waiting = other_evaluation.is_alive()
+        is_other_evaluation_waiting = _is_blocking_another_transaction()
     other_evaluation.join(timeout=10)
 
     # Then
@@ -212,3 +214,17 @@ def test_record_environment_first_evaluation__concurrent_environments__logs_one_
         (event["environment__id"], event["is_first_in_organisation"])
         for event in log.events
     ] == [(environment.id, True), (other_environment.id, False)]
+
+
+def _is_blocking_another_transaction(timeout: float = 5) -> bool:
+    deadline = time.monotonic() + timeout
+    is_blocking = False
+    with connection.cursor() as cursor:
+        while not is_blocking and time.monotonic() < deadline:
+            time.sleep(0.01)
+            cursor.execute(
+                "SELECT EXISTS (SELECT 1 FROM pg_locks"
+                " WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))"
+            )
+            is_blocking = cursor.fetchone()[0]
+    return is_blocking

@@ -31,6 +31,8 @@ def record_environment_first_evaluation(
             .filter(pk=environment.pk, first_evaluated_at__isnull=True)
             .values("pk")
         ):
+            # Otherwise requests keep getting here until the cache expires.
+            environment.clear_environment_cache()
             log.info("environment.already_evaluated")
             return
 
@@ -55,8 +57,6 @@ def record_environment_first_evaluation(
             update_fields=["first_evaluated_at", "first_evaluated_sdk_label"]
         )
 
-    # Requests made before the commit can have cached the environment again.
-    environment.clear_environment_cache()
     Environment.write_environment_documents(environment_id=environment.id)
 
     get_openfeature_client().track(
