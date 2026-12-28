@@ -1,16 +1,20 @@
+from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
 import pytest
 
 from environments.identities.models import Identity
 from util.mappers.engine import map_identity_to_engine
-from util.mappers.sdk import map_environment_to_sdk_document
+from util.mappers.sdk import (
+    map_environment_to_sdk_document,
+    map_sdk_document_to_json,
+)
 
 if TYPE_CHECKING:  # pragma: no cover
     from pytest_mock import MockerFixture
 
     from environments.models import Environment
-    from features.models import FeatureState
+    from features.models import Feature, FeatureState
 
 
 @pytest.fixture()
@@ -200,3 +204,62 @@ def test_map_environment_to_sdk_document__system_traits_set__excluded_from_docum
     assert result["identity_overrides"] == [
         engine_identity.model_dump(exclude={"system_traits"})
     ]
+
+
+def test_map_sdk_document_to_json__identity_overridden__renders_dates_and_ids_as_text(
+    mocker: "MockerFixture",
+    environment: "Environment",
+    feature: "Feature",
+    feature_state: "FeatureState",
+    identity: Identity,
+    identity_featurestate: "FeatureState",
+) -> None:
+    # Given
+    environment.updated_at = datetime(2026, 1, 2, 3, 4, 5, 123456, tzinfo=timezone.utc)
+    identity.created_date = datetime(2026, 1, 2, 3, 4, 5, 654321, tzinfo=timezone.utc)
+    identity.save()
+    document = map_environment_to_sdk_document(environment)
+    expected_feature = {"id": feature.pk, "name": feature.name, "type": feature.type}
+
+    # When
+    result = map_sdk_document_to_json(document)
+
+    # Then
+    assert result == {
+        **document,
+        "updated_at": "2026-01-02T03:04:05.123456+00:00",
+        "feature_states": [
+            {
+                "django_id": feature_state.pk,
+                "enabled": False,
+                "feature": expected_feature,
+                "feature_segment": None,
+                "feature_state_value": None,
+                "featurestate_uuid": str(feature_state.uuid),
+                "multivariate_feature_state_values": [],
+            }
+        ],
+        "identity_overrides": [
+            {
+                "composite_key": identity.composite_key,
+                "created_date": "2026-01-02T03:04:05.654321+00:00",
+                "dashboard_alias": None,
+                "django_id": identity.pk,
+                "environment_api_key": environment.api_key,
+                "identifier": identity.identifier,
+                "identity_features": [
+                    {
+                        "django_id": identity_featurestate.pk,
+                        "enabled": False,
+                        "feature": expected_feature,
+                        "feature_segment": None,
+                        "feature_state_value": None,
+                        "featurestate_uuid": str(identity_featurestate.uuid),
+                        "multivariate_feature_state_values": [],
+                    }
+                ],
+                "identity_traits": [],
+                "identity_uuid": mocker.ANY,
+            }
+        ],
+    }

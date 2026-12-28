@@ -1,3 +1,4 @@
+import json
 from typing import TYPE_CHECKING, TypeAlias
 
 from environments.constants import IDENTITY_INTEGRATIONS_RELATION_NAMES
@@ -5,6 +6,7 @@ from util.mappers.engine import (
     map_environment_to_engine,
     map_identity_to_engine,
 )
+from util.renderers import PydanticJSONEncoder
 
 if TYPE_CHECKING:  # pragma: no cover
     from environments.models import Environment
@@ -45,3 +47,11 @@ def map_environment_to_sdk_document(environment: "Environment") -> SDKDocument:
         ]
 
     return engine_environment.model_dump(exclude=SDK_DOCUMENT_EXCLUDE)
+
+
+def map_sdk_document_to_json(document: SDKDocument) -> SDKDocument:
+    """Map an SDK document to the JSON served by the API, with dates and ids as text."""
+    document_json: SDKDocument = json.loads(
+        json.dumps(document, cls=PydanticJSONEncoder)
+    )
+    return document_json
