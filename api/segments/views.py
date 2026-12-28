@@ -96,14 +96,7 @@ class SegmentViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
     pagination_class = CustomPagination
 
     def perform_create(self, serializer: BaseSerializer[Segment]) -> None:
-        segment = serializer.save()
-        logger.info(
-            "segment.created",
-            organisation__id=segment.project.organisation_id,
-            project__id=segment.project_id,
-            segment__id=segment.id,
-            is_feature_specific=segment.feature_id is not None,
-        )
+        self._log_created(serializer.save(), is_clone=False)
 
     def get_project(self) -> Project:
         user: "FFAdminUser" = self.request.user  # type: ignore[assignment]
@@ -336,7 +329,18 @@ class SegmentViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
         serializer.is_valid(raise_exception=True)
         clone = source_segment.clone(name=serializer.validated_data["name"])
         enqueue_membership_refresh(clone.project)
+        self._log_created(clone, is_clone=True)
         return Response(SegmentSerializer(clone).data, status=status.HTTP_201_CREATED)
+
+    def _log_created(self, segment: Segment, *, is_clone: bool) -> None:
+        logger.info(
+            "segment.created",
+            organisation__id=segment.project.organisation_id,
+            project__id=segment.project_id,
+            segment__id=segment.id,
+            is_feature_specific=segment.feature_id is not None,
+            is_clone=is_clone,
+        )
 
 
 @extend_schema(responses={200: SegmentSerializer})

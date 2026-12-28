@@ -119,6 +119,7 @@ def test_create_segment__valid_rules__creates_segment_with_rules(
             "project__id": project.id,
             "segment__id": created_segment.id,
             "is_feature_specific": False,
+            "is_clone": False,
             "http__request__method": "POST",
             "http__route": "/api/v1/projects/{project_pk}/segments/",
             "user__id": str(admin_user.uuid),
@@ -2277,8 +2278,10 @@ def test_list_segments__include_feature_specific_false__excludes_feature_specifi
 def test_clone_segment__valid_name__returns_cloned_segment(
     project: Project,
     admin_client: APIClient,
+    admin_user: FFAdminUser,
     segment: Segment,
     mocker: MockerFixture,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse(
@@ -2327,6 +2330,20 @@ def test_clone_segment__valid_name__returns_cloned_segment(
             "rules": [],  # TODO: Should contain rules as per https://github.com/Flagsmith/flagsmith/issues/7818
         }
     )
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "segment.created",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "segment__id": cloned_segment.id,
+            "is_feature_specific": False,
+            "is_clone": True,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/segments/{id}/clone/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_clone_segment__no_name_provided__returns_400(

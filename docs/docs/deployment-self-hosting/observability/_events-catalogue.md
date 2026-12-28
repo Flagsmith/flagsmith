@@ -1083,7 +1083,7 @@ Attributes:
 ### `segments.delete_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:307`
+ - `api/segments/views.py:300`
 
 Attributes:
  - `organisation.id`
@@ -1094,9 +1094,10 @@ Attributes:
 ### `segments.segment.created`
 
 Logged at `info` from:
- - `api/segments/views.py:100`
+ - `api/segments/views.py:336`
 
 Attributes:
+ - `is_clone`
  - `is_feature_specific`
  - `organisation.id`
  - `project.id`
@@ -1114,7 +1115,7 @@ Attributes:
 ### `segments.update_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:279`
+ - `api/segments/views.py:272`
 
 Attributes:
  - `organisation.id`
