@@ -24,10 +24,12 @@ export const getServerKeyStatus = ({
 }: ServerKeyInputs): ServerKeyStatus => {
   if (!wanted) return 'idle'
   if (checkingPermission || listing || creating) return 'loading'
+  // A failed permission check never shows a key, even one loaded earlier.
+  if (permissionFailed) return 'error'
   // A key already loaded stays usable even if a later refresh fails.
   if (key) return 'ready'
   // A failed request never reads as "no key", or an admin could create a
-  // second one. A failed permission check would tell an admin to ask an admin.
-  if (permissionFailed || listFailed || createFailed) return 'error'
+  // second one.
+  if (listFailed || createFailed) return 'error'
   return 'missing'
 }

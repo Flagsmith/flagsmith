@@ -13,17 +13,18 @@ const base = {
 
 describe('getServerKeyStatus', () => {
   it.each`
-    inputs                                  | expected
-    ${{ listing: true, wanted: false }}     | ${'idle'}
-    ${{ checkingPermission: true }}         | ${'loading'}
-    ${{ listing: true }}                    | ${'loading'}
-    ${{ creating: true }}                   | ${'loading'}
-    ${{ permissionFailed: true }}           | ${'error'}
-    ${{ listFailed: true }}                 | ${'error'}
-    ${{ createFailed: true }}               | ${'error'}
-    ${{ key: 'ser.abc', listFailed: true }} | ${'ready'}
-    ${{ key: 'ser.abc' }}                   | ${'ready'}
-    ${{}}                                   | ${'missing'}
+    inputs                                        | expected
+    ${{ listing: true, wanted: false }}           | ${'idle'}
+    ${{ checkingPermission: true }}               | ${'loading'}
+    ${{ listing: true }}                          | ${'loading'}
+    ${{ creating: true }}                         | ${'loading'}
+    ${{ permissionFailed: true }}                 | ${'error'}
+    ${{ listFailed: true }}                       | ${'error'}
+    ${{ createFailed: true }}                     | ${'error'}
+    ${{ key: 'ser.abc', listFailed: true }}       | ${'ready'}
+    ${{ key: 'ser.abc', permissionFailed: true }} | ${'error'}
+    ${{ key: 'ser.abc' }}                         | ${'ready'}
+    ${{}}                                         | ${'missing'}
   `('$inputs → $expected', ({ expected, inputs }) => {
     expect(getServerKeyStatus({ ...base, ...inputs })).toBe(expected)
   })
