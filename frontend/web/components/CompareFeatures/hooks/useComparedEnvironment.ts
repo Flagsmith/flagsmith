@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { useHistory } from 'react-router-dom'
 import { getStore } from 'common/store'
-import { useGetEnvironmentsQuery } from 'common/services/useEnvironment'
+import { useGetAllEnvironmentsQuery } from 'common/services/useEnvironment'
 import { featureStateService } from 'common/services/useFeatureState'
 import { getComparedEnvironment } from 'components/CompareFeatures/utils/comparedEnvironment'
 
 export const useComparedEnvironment = (projectId: number) => {
   const history = useHistory()
-  const environments = useGetEnvironmentsQuery({ projectId })
+  const environments = useGetAllEnvironmentsQuery({ projectId })
   const [compareKey, setCompareKey] = useState<string>()
-  const list = environments.data?.results
+  const list = environments.data
 
   const onCloseEditModal = () => {
     history.replace({

@@ -27,7 +27,7 @@ const CompareFeatureValues: FC<CompareFeatureValuesProps> = ({
     setCompareKey,
   } = useComparedEnvironment(projectId)
 
-  if (isError) {
+  if (isError && !environments) {
     return (
       <EmptyState
         status='error'
