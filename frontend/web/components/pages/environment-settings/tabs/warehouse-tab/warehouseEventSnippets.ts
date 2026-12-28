@@ -171,7 +171,7 @@ flagsmith.trackEvent('purchase', {
 
 // Sends buffered events before your application exits
 await flagsmith.close();`,
-    'Python': `# Requires flagsmith 6.3.0+
+    'Python': `# Requires flagsmith 6.6.0+
 from flagsmith import ${selfHosted ? 'EventProcessorConfig, ' : ''}Flagsmith
 
 flagsmith = Flagsmith(
@@ -186,10 +186,6 @@ flagsmith = Flagsmith(
     )}
 )
 
-# Buffered events are dropped when the interpreter exits. In short-lived scripts
-# and jobs, pass max_buffer_items=1 to EventProcessorConfig so each event is sent
-# as it is tracked.
-
 # Evaluates the flag and records an exposure
 flag = flagsmith.get_experiment_flag("checkout_button", identifier="user_42")
 
@@ -200,7 +196,11 @@ flagsmith.track_event(
     value=99.5,  # optional
     traits={"plan": "premium"},  # optional
     metadata={"source": "api"},  # optional
-)`,
+)
+
+# Sends buffered events before your application exits
+flagsmith.flush_events()
+flagsmith.close()`,
     'React': `// Requires @flagsmith/flagsmith 12.4.0+
 import flagsmith from '@flagsmith/flagsmith';
 import {

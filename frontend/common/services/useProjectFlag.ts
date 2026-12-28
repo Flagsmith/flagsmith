@@ -1,5 +1,6 @@
 import { ProjectFlag, Res } from 'common/types/responses'
 import { Req } from 'common/types/requests'
+import { AUTOMATIC_BAGGAGE_HEADERS } from 'common/utils/automaticBaggage'
 import { service } from 'common/service'
 import Utils from 'common/utils/utils'
 import { sortMultivariateOptions } from 'common/utils/multivariate'
@@ -54,6 +55,7 @@ export const projectFlagService = service
         ],
         query: (query: Req['createProjectFlag']) => ({
           body: query.body,
+          headers: query.isAutomatic ? AUTOMATIC_BAGGAGE_HEADERS : undefined,
           method: 'POST',
           url: `projects/${query.project_id}/features/`,
         }),

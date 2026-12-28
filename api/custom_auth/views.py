@@ -20,7 +20,6 @@ from rest_framework.status import HTTP_204_NO_CONTENT
 from rest_framework.throttling import ScopedRateThrottle
 
 from custom_auth.jwt_cookie.services import authorise_response, blacklist_user_tokens
-from custom_auth.mappers import map_signup_error_to_reason
 from custom_auth.mfa.backends.application import CustomApplicationBackend
 from custom_auth.mfa.trench.command.authenticate_second_factor import (
     authenticate_second_step_command,
@@ -40,6 +39,7 @@ from integrations.lead_tracking.hubspot.client import HubspotClient
 from integrations.lead_tracking.hubspot.services import (
     register_hubspot_tracker_and_track_user,
 )
+from telemetry.mappers import map_api_error_to_error_info
 from users.auth_type import AuthType
 from users.constants import DEFAULT_DELETE_ORPHAN_ORGANISATIONS_VALUE
 from users.models import FFAdminUser
@@ -161,7 +161,7 @@ class FFAdminUserViewSet(UserViewSet):  # type: ignore[misc]
         try:
             response = super().create(request, *args, **kwargs)
         except (PermissionDenied, ValidationError) as error:
-            error_info = map_signup_error_to_reason(error)
+            error_info = map_api_error_to_error_info(error)
             logger.info(
                 "signup.failed",
                 auth_type=AuthType.EMAIL.value,

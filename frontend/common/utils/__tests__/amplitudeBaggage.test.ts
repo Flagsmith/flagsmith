@@ -8,6 +8,10 @@ jest.mock('@amplitude/analytics-browser', () => ({
 }))
 
 describe('getAmplitudeBaggage', () => {
+  beforeEach(() => {
+    Object.assign(globalThis, { E2E: false })
+  })
+
   it('identifies the signed-in user, device and session', () => {
     // Given
     jest.mocked(amplitude.getDeviceId).mockReturnValue('device-1')
@@ -64,5 +68,16 @@ describe('getAmplitudeBaggage', () => {
 
     // Then
     expect(baggage).toBeUndefined()
+  })
+
+  it('marks E2E test activity so it can be kept out of product analytics', () => {
+    // Given
+    Object.assign(globalThis, { E2E: true })
+
+    // When
+    const baggage = getAmplitudeBaggage()
+
+    // Then
+    expect(baggage).toBe('flagsmith.e2e=true')
   })
 })

@@ -49,6 +49,7 @@ from projects.serializers import (
     ProjectRetrieveSerializer,
     ProjectUpdateSerializer,
 )
+from telemetry.mixins import LogCreateFailureMixin
 from users.models import FFAdminUser
 
 logger = structlog.get_logger("projects")
@@ -70,7 +71,8 @@ logger = structlog.get_logger("projects")
         description="Updates project configuration settings such as the project name and feature visibility.",
     ),
 )
-class ProjectViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class ProjectViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "project"
     permission_classes = [ProjectPermissions]
 
     def get_serializer_class(self):  # type: ignore[no-untyped-def]

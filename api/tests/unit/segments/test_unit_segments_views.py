@@ -275,6 +275,7 @@ def test_create_segment__invalid_rules__returns_400(
     invalid_rules_case: InvalidSegmentRulesCase,
     project: Project,
     segment_rules: list[SegmentRuleType],
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     rules_breaker, expected_error = invalid_rules_case
@@ -295,13 +296,18 @@ def test_create_segment__invalid_rules__returns_400(
     assert response.json() == expected_error
     assert not Segment.objects.exists()
 
+    assert [
+        (event["event"], event["resource__type"], event["field"])
+        for event in log.events
+    ] == [("resource.create_failed", "segment", next(iter(expected_error)))]
+
 
 @pytest.mark.parametrize(
     "client",
     [lazy_fixture("admin_master_api_key_client"), lazy_fixture("admin_client")],
 )
 def test_create_segment__max_segments_limit_reached__returns_400(  # type: ignore[no-untyped-def]
-    project, client, settings
+    project, client, settings, log
 ):
     # Given
     settings.EDGE_ENABLED = True
@@ -336,6 +342,11 @@ def test_create_segment__max_segments_limit_reached__returns_400(  # type: ignor
         "The project has reached the maximum allowed segments limit."
     ]
     assert project.segments.count() == 1
+    assert [
+        (event["resource__type"], event["reason"], event["field"])
+        for event in log.events
+        if event["event"] == "resource.create_failed"
+    ] == [("segment", "segment_limit_reached", "project")]
 
 
 def test_create_segment__edge_disabled_max_limit_reached__returns_201(
@@ -2350,6 +2361,8 @@ def test_clone_segment__no_name_provided__returns_400(
     project: Project,
     admin_client: APIClient,
     segment: Segment,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse(
@@ -2365,6 +2378,21 @@ def test_clone_segment__no_name_provided__returns_400(
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "resource__type": "segment",
+            "reason": "required",
+            "field": "name",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/segments/{id}/clone/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_create_segment__required_metadata_on_other_project__returns_201(
@@ -2502,6 +2530,8 @@ def test_clone_segment__cohort_managed__returns_403(
     project: Project,
     segment: Segment,
     environment: Environment,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     Cohort.objects.create(environment=environment, segment=segment)
@@ -2517,6 +2547,21 @@ def test_clone_segment__cohort_managed__returns_403(
     # Then
     assert response.status_code == status.HTTP_403_FORBIDDEN
     assert Segment.objects.count() == 1
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "resource__type": "segment",
+            "reason": "permission_denied",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/segments/{id}/clone/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_list_segments__cohort_managed__returns_cohort_summary(

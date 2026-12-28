@@ -22,13 +22,14 @@ similarly to Pull Requests in GitHub.
 ### Create a Feature Change Request
 
 Once an environment is configured with Feature Change Requests enabled, a Change Request will be required when updating
-an environment default for a feature flag, or when creating or updating a segment override. **Identity overrides are
-applied immediately**.
+an environment default for a feature flag. In environments using
+[Feature Versioning](/managing-flags/feature-versioning), it will also be required when creating or updating a segment
+override. Without Feature Versioning, segment overrides are applied immediately. **Identity overrides are always applied
+immediately**.
 
-In environments using [Feature Versioning](/managing-flags/feature-versioning), this applies to the API as well as the
-dashboard: publishing a feature version directly, either with `publish_immediately` or through the version's `publish`
-action, is rejected with a `409 Conflict` and a `change_requests_enabled` error code. Unpublished versions can still be
-created.
+In environments using Feature Versioning, this applies to the API as well as the dashboard: publishing a feature version
+directly, either with `publish_immediately` or through the version's `publish` action, is rejected with a `409 Conflict`
+and a `change_requests_enabled` error code. Unpublished versions can still be created.
 
 When creating a Feature Change Request, you will need to provide it a **title** and, optionally, a **description**.
 
@@ -103,7 +104,7 @@ rejected with a `409 Conflict` and a `change_requests_enabled` error code.
 **Deleting a segment that has feature overrides** is also refused while Segment Change Requests are enabled.
 That includes live overrides, or scheduled to go live.
 
-To delete such a segment, remove its feature overrides first. Note that removing an override is governed by
+To delete such a segment, remove its feature overrides first. Note that removing an override can be gated by
 [Feature Change Requests](#feature-change-requests), which are enabled per environment and are separate from Segment
 Change Requests.
 
