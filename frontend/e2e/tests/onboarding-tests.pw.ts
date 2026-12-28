@@ -108,6 +108,14 @@ test.describe('Onboarding', () => {
     await page.reload();
     await flowReady();
     expect(new URL(page.url()).pathname).toBe('/getting-started');
+
+    log('Answer the role question and skip the goal');
+    await page.getByText('Developer', { exact: true }).click();
+    await expect(page.getByRole('radio', { name: /Developer/ })).toBeChecked();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page
+      .getByRole('heading', { name: /get you live/ })
+      .waitFor({ state: 'visible' });
     await visualSnapshot(page, 'onboarding-flow', testInfo);
 
     await expect(page.getByText('LISTENING')).toBeVisible();

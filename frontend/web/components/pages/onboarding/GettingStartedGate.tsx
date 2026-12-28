@@ -21,9 +21,12 @@ const GettingStartedGate: FC = () => {
     history.replace(pathname)
   }, [isPreview, history, pathname])
 
+  // Nothing until the preview state is reset, so the flow mounts fresh after it.
+  if (isPreview) return null
+
   // The entry decision made at routing time decides the flow; users without
   // one get the legacy page.
-  const variant = isPreview ? 'new_flow' : getStoredOnboardingVariant()
+  const variant = getStoredOnboardingVariant()
 
   return variant === 'new_flow' ? <OnboardingFlow /> : <GettingStartedPage />
 }
