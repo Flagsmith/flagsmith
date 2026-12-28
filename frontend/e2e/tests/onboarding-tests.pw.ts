@@ -86,13 +86,23 @@ test.describe('Onboarding', () => {
       }
     };
 
+    // The first attempt gives this user an organisation, and teardown only
+    // removes the base user, so each retry signs up a unique one.
+    const email =
+      testInfo.retry === 0
+        ? E2E_ONBOARDING_RELOAD_USER
+        : E2E_ONBOARDING_RELOAD_USER.replace(
+            '@',
+            `+retry${testInfo.retry}-${Date.now()}@`,
+          );
+
     log('Sign up');
     await page.goto('/');
     await click(byId('jsSignup'));
     await waitForElementVisible(byId('firstName'));
     await setText(byId('firstName'), 'Bullet');
     await setText(byId('lastName'), 'Train');
-    await setText(byId('email'), E2E_ONBOARDING_RELOAD_USER);
+    await setText(byId('email'), email);
     await setText(byId('password'), PASSWORD);
     const createAborted = page.waitForEvent('requestfailed', {
       predicate: (request) =>
