@@ -66,17 +66,6 @@
     }
   }
 
-  &__title {
-    font-size: var(--font-body-size);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-default);
-  }
-
-  &__description {
-    font-size: var(--font-caption-size);
-    color: var(--color-text-secondary);
-  }
-
   &__tags {
     display: flex;
     gap: 6px;
