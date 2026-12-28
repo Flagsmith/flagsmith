@@ -22,7 +22,6 @@ export type OnboardingRailProps = {
   onFinish: () => void
 }
 
-// A left rail from xl up, a top bar below it. Only one shows at a time.
 const OnboardingRail: FC<OnboardingRailProps> = ({ onFinish, step }) => {
   const currentIndex = getOnboardingStepIndex(step)
   const finished = step === 'flip'

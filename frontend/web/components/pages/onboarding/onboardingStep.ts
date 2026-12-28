@@ -26,6 +26,5 @@ export const getOnboardingStep = ({
 export const getOnboardingStepIndex = (step: OnboardingStep): number =>
   ONBOARDING_STEPS.findIndex(({ key }) => key === step)
 
-// Every step before the current one is done.
 export const getCompletedSteps = (currentIndex: number): Set<number> =>
   new Set(Array.from({ length: currentIndex }, (_, index) => index))

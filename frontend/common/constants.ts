@@ -306,7 +306,6 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding flag toggle failed',
     },
-    // Left setup from "Go to my project" after connecting.
     'ONBOARDING_GO_TO_PROJECT': {
       'category': 'Onboarding',
       'event': 'Onboarding go to project',

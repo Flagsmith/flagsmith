@@ -61,7 +61,6 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
   // normalisation the create-feature modal applies (see the header).
   const [caseSensitive, setCaseSensitive] = useState(false)
   const [error, setError] = useState<unknown>(null)
-  // Null until the organisations load. A new organisation can't be connected yet.
   const [isNewOrganisation, setIsNewOrganisation] = useState<boolean | null>(
     null,
   )

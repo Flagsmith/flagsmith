@@ -102,7 +102,6 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
     aboutAnswered: !askingQuestions,
     connection: connection.status,
   })
-  // Once connected, the code is tucked away behind "View code".
   const [showCode, setShowCode] = useState(false)
   const {
     enabled: flagEnabled,
@@ -201,7 +200,6 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
         })
       : goToFlagConfig(step)
   }
-  // Lands on the features page, or the projects list if setup didn't finish.
   const goToApp = () => {
     if (projectId !== null && environmentKey) {
       history.push(

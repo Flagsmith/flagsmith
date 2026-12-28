@@ -90,7 +90,6 @@ export const useOnboardingFlag = (
     enabled: !!displayEnabled,
     // The flag's id, so the next-step cards can deep-link to its config.
     flagId: flag?.id ?? null,
-    // The flag or its state couldn't load, so it can't be toggled.
     isError: flagsFailed || statesFailed,
     isToggling: isLoading || versionState.isLoading,
     ready: !!state,

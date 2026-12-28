@@ -12,7 +12,6 @@ export type OnboardingStatusStripProps = {
   enabled: boolean
   // Flag state still loading, or a toggle in flight.
   toggleBusy?: boolean
-  // The flag couldn't load, so it can't be toggled.
   flagError?: boolean
   onToggle: (enabled: boolean) => void
   onRetryFlag?: () => void
@@ -20,7 +19,6 @@ export type OnboardingStatusStripProps = {
   onLater?: () => void
 }
 
-// Listens while setup is open, then hands over the flag once the app connects.
 // Waiting is expected here, so it reads as info rather than a warning.
 const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
   connected,
