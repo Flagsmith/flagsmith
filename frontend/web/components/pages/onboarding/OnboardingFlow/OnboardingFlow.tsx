@@ -3,10 +3,7 @@ import { useHistory } from 'react-router-dom'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
-import OnboardingAbout, {
-  getAboutTraits,
-  OnboardingAboutAnswers,
-} from 'components/pages/onboarding/OnboardingAbout'
+import OnboardingAbout from 'components/pages/onboarding/OnboardingAbout'
 import ThemeToggle from 'components/ThemeToggle'
 import ConnectPanel, { ConnectTab } from 'components/connect/ConnectPanel'
 import type { SdkLang } from 'components/connect/sdkLangs'
@@ -227,11 +224,6 @@ const OnboardingFlow: FC = () => {
         : '/',
     )
   }
-  const answerAbout = (answers: OnboardingAboutAnswers) => {
-    API.trackTraits(getAboutTraits(answers))
-    track(Constants.events.ONBOARDING_ABOUT_ANSWERED, answers)
-    markAboutAnswered()
-  }
   const trackSnippetCopied = (snippet: OnboardingSnippet, sdk: string) =>
     track(Constants.events.ONBOARDING_SNIPPET_COPIED, { sdk, snippet })
   const handleCopyInstall = (sdk: string) => {
@@ -307,7 +299,7 @@ const OnboardingFlow: FC = () => {
         </div>
         <OnboardingAbout
           firstName={profile?.first_name}
-          onContinue={answerAbout}
+          onContinue={markAboutAnswered}
         />
       </div>
     )
