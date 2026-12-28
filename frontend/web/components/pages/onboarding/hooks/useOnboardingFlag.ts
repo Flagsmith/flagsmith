@@ -7,6 +7,7 @@ import { useCreateAndSetFeatureVersionMutation } from 'common/services/useFeatur
 import { Environment } from 'common/types/responses'
 import Utils from 'common/utils/utils'
 import { useFeatureRowState } from 'components/pages/features/hooks/useFeatureRowState'
+import { getFlagLoadState } from './flagLoadState'
 
 // skipped: nothing was sent (a toggle is already saving, or the flag hasn't loaded).
 export type OnboardingToggleResult = 'toggled' | 'failed' | 'skipped'
@@ -34,6 +35,8 @@ export const useOnboardingFlag = (
     { skip: !environment || !flag },
   )
   const state = states?.results?.[0]
+
+  const load = getFlagLoadState(flagsFailed, statesFailed)
 
   const [updateFeatureState] = useUpdateFeatureStateMutation()
   const [createAndSetFeatureVersion, versionState] =
@@ -90,11 +93,10 @@ export const useOnboardingFlag = (
     enabled: !!displayEnabled,
     // The flag's id, so the next-step cards can deep-link to its config.
     flagId: flag?.id ?? null,
-    isError: flagsFailed || statesFailed,
+    isError: load.isError,
     isToggling: isLoading || versionState.isLoading,
     ready: !!state,
-    // The states query only runs once the flag is found.
-    retry: () => (flagsFailed ? refetchFlags() : refetchStates()),
+    retry: () => (load.retry === 'flags' ? refetchFlags() : refetchStates()),
     toggle,
   }
 }
