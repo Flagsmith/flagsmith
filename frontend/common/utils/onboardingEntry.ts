@@ -7,8 +7,6 @@ export const ONBOARDING_EXPERIMENT_FLAG = 'onboarding_new_flow'
 
 const TARGETING_KEY_STORAGE_KEY = 'onboarding_targeting_key'
 const VARIANT_STORAGE_KEY = 'onboarding_flow_variant'
-// Set once the user has seen the role and goal questions, answered or not.
-export const ABOUT_ANSWERED_STORAGE_KEY = 'onboarding_about_answered'
 
 // Invited users are left out through sign_up_type, since the invite cookie is
 // missing on another device.
@@ -76,7 +74,6 @@ export const clearOnboardingTargetingKey = (): void =>
 export const clearOnboardingEntry = (): void => {
   storageRemove(TARGETING_KEY_STORAGE_KEY)
   storageRemove(VARIANT_STORAGE_KEY)
-  storageRemove(ABOUT_ANSWERED_STORAGE_KEY)
 }
 
 // Staging and local only, so production users and the experiment never see it.
@@ -89,7 +86,5 @@ export const isOnboardingPreviewRequest = (
 
 // Puts this browser in the new flow from the start, so /getting-started shows
 // it with the questions again.
-export const startOnboardingPreview = (): void => {
+export const startOnboardingPreview = (): void =>
   storageSet(VARIANT_STORAGE_KEY, 'new_flow')
-  storageRemove(ABOUT_ANSWERED_STORAGE_KEY)
-}

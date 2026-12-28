@@ -1,4 +1,7 @@
-import { readOnboardingStatus } from 'components/pages/onboarding/hooks/readOnboardingStatus'
+import {
+  getConnectionStatus,
+  readOnboardingStatus,
+} from 'components/pages/onboarding/hooks/readOnboardingStatus'
 
 const MOUNTED_AT = 1000
 const notEvaluated = {
@@ -23,6 +26,23 @@ describe('readOnboardingStatus', () => {
     'reads $expected when fetched at $fetchedAt',
     ({ data, expected, fetchedAt }) => {
       expect(readOnboardingStatus(data, fetchedAt, MOUNTED_AT)).toBe(expected)
+    },
+  )
+})
+
+describe('getConnectionStatus', () => {
+  it.each`
+    connected | sawListening | isNewOrganisation | expected
+    ${true}   | ${false}     | ${false}          | ${'connected'}
+    ${false}  | ${true}      | ${false}          | ${'listening'}
+    ${false}  | ${false}     | ${true}           | ${'listening'}
+    ${false}  | ${false}     | ${false}          | ${'checking'}
+  `(
+    'connected $connected, saw listening $sawListening, new organisation $isNewOrganisation: $expected',
+    ({ connected, expected, isNewOrganisation, sawListening }) => {
+      expect(
+        getConnectionStatus({ connected, isNewOrganisation, sawListening }),
+      ).toBe(expected)
     },
   )
 })

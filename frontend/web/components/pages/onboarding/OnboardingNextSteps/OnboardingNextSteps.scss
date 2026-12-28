@@ -1,6 +1,5 @@
 // "Choose your next quest" section. Layout comes from utilities in the markup;
-// this file holds the type sizes, secondary text colour, the dimmed locked
-// state, and the small per-card preview shapes (rollout track, A/B segmented,
+// this file holds the type sizes, secondary text colour, and the small per-card preview shapes (rollout track, A/B segmented,
 // value pill). Secondary text isn't a utility: Bootstrap's .text-secondary
 // (gold, !important) would win over our token utility, so it's set here.
 .onboarding-next-steps {
@@ -14,22 +13,9 @@
     color: var(--color-text-secondary);
   }
 
-  // Locked affordance: intentionally faint (disabled look). The lock icon
-  // inherits this via currentColor.
-  &__lock {
-    font-size: 12px;
-    color: var(--color-text-tertiary);
-  }
-
   &__caption {
     font-size: 12px;
     color: var(--color-text-secondary);
-  }
-
-  // Dimmed until the app connects (the design's 0.4 locked state). The `inert`
-  // attribute on the same element blocks pointer + keyboard interaction.
-  &__body--locked {
-    opacity: 0.4;
   }
 
   // Equal-width cards regardless of their copy length.

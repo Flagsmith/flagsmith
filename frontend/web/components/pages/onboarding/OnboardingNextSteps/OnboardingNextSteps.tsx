@@ -1,15 +1,10 @@
 import React, { FC, ReactNode } from 'react'
-import cn from 'classnames'
-import Icon from 'components/icons/Icon'
 import SelectableCard from 'components/base/SelectableCard/SelectableCard'
 import './OnboardingNextSteps.scss'
 
 export type OnboardingNextStep = 'rollout' | 'experiment' | 'remote-config'
 
 export type OnboardingNextStepsProps = {
-  // Locked (dimmed, non-interactive) until the app connects, like the flags
-  // table - the steps only make sense once the flag is live.
-  locked: boolean
   onSelect: (step: OnboardingNextStep) => void
 }
 
@@ -66,25 +61,10 @@ const STEPS: {
 ]
 
 // "Choose your next quest": the three ways the demo flag can level up, each
-// linking to its real config (the page owns where). Locked until the app
-// connects.
-const OnboardingNextSteps: FC<OnboardingNextStepsProps> = ({
-  locked,
-  onSelect,
-}) => (
+// linking to its real config (the page owns where).
+const OnboardingNextSteps: FC<OnboardingNextStepsProps> = ({ onSelect }) => (
   <section className='onboarding-next-steps d-flex flex-column gap-2'>
-    {locked && (
-      <span className='onboarding-next-steps__lock d-flex align-items-center gap-1'>
-        <Icon name='lock' width={13} />
-        Unlocks after your first evaluation
-      </span>
-    )}
-    <div
-      className={cn('d-flex flex-column gap-3', {
-        'onboarding-next-steps__body--locked': locked,
-      })}
-      inert={locked || undefined}
-    >
+    <div className='d-flex flex-column gap-3'>
       <div className='d-flex flex-column gap-1'>
         <h3 className='onboarding-next-steps__title m-0 fw-bold text-default'>
           Choose your next quest
@@ -94,7 +74,7 @@ const OnboardingNextSteps: FC<OnboardingNextStepsProps> = ({
           evolve into any of these, no new code, just configuration.
         </p>
       </div>
-      <div className='onboarding-next-steps__row d-flex gap-3'>
+      <div className='onboarding-next-steps__row d-flex flex-column flex-md-row gap-3'>
         {STEPS.map((step) => (
           <SelectableCard
             key={step.key}
