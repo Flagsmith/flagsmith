@@ -1,4 +1,5 @@
-// Room for the inline inputs inside the sentence.
+// Room for the inline inputs inside the sentence, and 12px below the title.
 .onboarding-header__subtitle {
+  margin-top: 12px;
   line-height: 2;
 }
