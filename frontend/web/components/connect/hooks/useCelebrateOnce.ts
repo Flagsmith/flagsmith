@@ -3,26 +3,31 @@ import { storageGet, storageSet } from 'common/safeLocalStorage'
 import { celebratedStorageKey, isCelebrating } from './celebration'
 
 // The first evaluation is celebrated once per environment, wherever it's seen
-// first. The key can arrive after the evaluation, so it waits for both.
-export const useCelebrateOnce = (environmentKey: string, landed: boolean) => {
-  const [startedFor, setStartedFor] = useState<string | null>(null)
-  const [done, setDone] = useState(false)
+// first. The environment can arrive after the evaluation, so it waits for both.
+export const useCelebrateOnce = (
+  environmentId: number | null,
+  landed: boolean,
+) => {
+  const [startedFor, setStartedFor] = useState<number | null>(null)
+  const [doneFor, setDoneFor] = useState<number | null>(null)
   const seenBefore =
-    !!environmentKey &&
-    storageGet(celebratedStorageKey(environmentKey)) === 'true'
+    environmentId !== null &&
+    storageGet(celebratedStorageKey(environmentId)) === 'true'
   const celebrating = isCelebrating({
-    done,
-    environmentKey,
+    doneFor,
+    environmentId,
     landed,
     seenBefore,
     startedFor,
   })
 
   useEffect(() => {
-    if (!celebrating || startedFor === environmentKey) return
-    storageSet(celebratedStorageKey(environmentKey), 'true')
-    setStartedFor(environmentKey)
-  }, [celebrating, environmentKey, startedFor])
+    if (!celebrating || environmentId === null || startedFor === environmentId)
+      return
+    storageSet(celebratedStorageKey(environmentId), 'true')
+    setStartedFor(environmentId)
+  }, [celebrating, environmentId, startedFor])
 
-  return { celebrating, stop: useCallback(() => setDone(true), []) }
+  const stop = useCallback(() => setDoneFor(environmentId), [environmentId])
+  return { celebrating, stop }
 }

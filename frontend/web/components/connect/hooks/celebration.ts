@@ -1,22 +1,23 @@
-export const celebratedStorageKey = (environmentKey: string): string =>
-  `first_evaluation_celebrated_${environmentKey}`
+// Keyed by the environment id, which stays the same if its key is rotated.
+export const celebratedStorageKey = (environmentId: number): string =>
+  `first_evaluation_celebrated_${environmentId}`
 
 // Once per environment. Keeps going for the environment this visit started
 // on, so marking it as seen doesn't cut the confetti short.
 export const isCelebrating = ({
-  done,
-  environmentKey,
+  doneFor,
+  environmentId,
   landed,
   seenBefore,
   startedFor,
 }: {
-  done: boolean
-  environmentKey: string
+  doneFor: number | null
+  environmentId: number | null
   landed: boolean
   seenBefore: boolean
-  startedFor: string | null
+  startedFor: number | null
 }): boolean =>
   landed &&
-  !!environmentKey &&
-  !done &&
-  (startedFor === environmentKey || !seenBefore)
+  environmentId !== null &&
+  doneFor !== environmentId &&
+  (startedFor === environmentId || !seenBefore)

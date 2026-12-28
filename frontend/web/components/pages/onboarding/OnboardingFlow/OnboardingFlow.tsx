@@ -106,7 +106,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
   })
   const [showCode, setShowCode] = useState(false)
   // Even if it landed while they were away, but not over the role questions.
-  const party = useCelebrateOnce(environmentKey, step === 'flip')
+  const party = useCelebrateOnce(environment?.id ?? null, step === 'flip')
   const [roleCheer, setRoleCheer] = useState(false)
   const stopRoleCheer = useCallback(() => setRoleCheer(false), [])
   const {
@@ -291,7 +291,8 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
   return (
     <div className='onboarding-flow d-flex flex-column mx-0 flex-xl-row min-vh-100'>
       {party.celebrating && <Confetti onDone={party.stop} />}
-      {roleCheer && !party.celebrating && (
+      {/* Already connected: the big burst says it, so no second one after. */}
+      {roleCheer && step !== 'flip' && (
         <Confetti size='small' onDone={stopRoleCheer} />
       )}
       <OnboardingRail step={step} onFinish={finishOnboarding} />
@@ -356,6 +357,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
               <OnboardingStatusStrip
                 connected={connected}
                 justConnected={connection.connectedOnPage}
+                celebrating={party.celebrating}
                 featureName={featureName}
                 enabled={flagEnabled}
                 toggleBusy={!flagStateReady || isToggling}

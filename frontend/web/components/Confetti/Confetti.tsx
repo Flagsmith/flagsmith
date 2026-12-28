@@ -1,33 +1,40 @@
-import React, { FC, useEffect } from 'react'
-import './Confetti.scss'
+import { FC, useEffect } from 'react'
+import confetti, { Options } from 'canvas-confetti'
 
 // burst: the first evaluation. small: a quick nod, e.g. after a step.
 export type ConfettiSize = 'burst' | 'small'
 
-const PIECE_COUNT: Record<ConfettiSize, number> = { burst: 48, small: 16 }
-// Longest delay (1.2s) plus the fall (3.4s), so no piece is cut off.
-const DURATION_MS = 4700
+const OPTIONS: Record<ConfettiSize, Options> = {
+  burst: { origin: { y: 0.35 }, particleCount: 160, spread: 100 },
+  small: { origin: { y: 0.4 }, particleCount: 50, spread: 60 },
+}
+// Long enough for the last pieces to fall out of view.
+const DURATION_MS = 3500
+// Above every modal and overlay, until the z-index scale lands (ENG-1415).
+const Z_INDEX = 2000000000002
 
 type ConfettiProps = {
   size?: ConfettiSize
   onDone: () => void
 }
 
-// Decorative. Positions and colours come from the stylesheet, and reduced
-// motion hides it, so any message it goes with has to stand on its own.
+// Decorative, and off under reduced motion, so any message it goes with has
+// to stand on its own.
 const Confetti: FC<ConfettiProps> = ({ onDone, size = 'burst' }) => {
   useEffect(() => {
+    confetti({
+      ...OPTIONS[size],
+      disableForReducedMotion: true,
+      zIndex: Z_INDEX,
+    })
     const timer = window.setTimeout(onDone, DURATION_MS)
-    return () => window.clearTimeout(timer)
-  }, [onDone])
+    return () => {
+      window.clearTimeout(timer)
+      confetti.reset()
+    }
+  }, [onDone, size])
 
-  return (
-    <div className='confetti' aria-hidden>
-      {Array.from({ length: PIECE_COUNT[size] }, (_, index) => (
-        <span key={index} className='confetti__piece' />
-      ))}
-    </div>
-  )
+  return null
 }
 
 export default Confetti
