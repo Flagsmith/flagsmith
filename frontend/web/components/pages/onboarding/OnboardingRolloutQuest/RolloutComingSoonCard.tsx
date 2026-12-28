@@ -32,7 +32,7 @@ const RolloutComingSoonCard: FC<RolloutComingSoonCardProps> = ({
     onNotifyMe()
   }
   return (
-    <section className='bg-surface-action-subtle rounded-xl p-4 d-flex flex-column gap-2'>
+    <section className='bg-surface-action-subtle rounded-xl p-4 d-flex flex-column mx-0 gap-2'>
       {/* Accent rather than the design's solid purple: there is no inverse
           text token, and white on the dark-mode action surface is ~3.2:1. */}
       <Chip variant='accent' size='xs' className='align-self-start'>

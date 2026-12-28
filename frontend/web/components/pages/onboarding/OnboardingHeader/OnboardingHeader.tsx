@@ -28,7 +28,7 @@ const OnboardingHeader: FC<OnboardingHeaderProps> = ({
   organisationName,
   projectName,
 }) => (
-  <header className='d-flex flex-column'>
+  <header className='d-flex flex-column mx-0'>
     <BodyText size='xs' muted>
       Onboarding / Connect your app
     </BodyText>
