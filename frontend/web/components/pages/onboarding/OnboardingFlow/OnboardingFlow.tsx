@@ -350,7 +350,10 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
                 onLater={skipToApp}
               />
             )}
-            {connected && <OnboardingNextSteps onSelect={goToNextStep} />}
+            {/* The cards open the flag's config, so they wait for it. */}
+            {connected && flagId !== null && (
+              <OnboardingNextSteps onSelect={goToNextStep} />
+            )}
           </>
         )}
       </main>
