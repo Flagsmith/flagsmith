@@ -937,7 +937,7 @@ def test_create_project__duplicate_name__returns_400(
     assert [
         (event["resource__type"], event["reason"], event["field"])
         for event in log.events
-    ] == [("project", "unique", "non_field_errors")]
+    ] == [("project", "unique", None)]
 
 
 def test_create_project__duplicate_name_different_organisation__returns_201(

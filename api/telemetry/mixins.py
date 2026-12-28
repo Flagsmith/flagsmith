@@ -8,9 +8,9 @@ from telemetry.mappers import map_api_error_to_error_info
 logger = structlog.get_logger("setup")
 
 
+# Logs creates rejected by a validation or permission error. This is not a docstring
+# because the API docs would show one as the description of every viewset using it.
 class LogCreateFailureMixin(APIView):
-    """Log creates rejected by a validation or permission error."""
-
     action: str
     resource_type: str
     create_actions: tuple[str, ...] = ("create",)

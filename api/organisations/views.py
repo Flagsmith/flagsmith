@@ -130,20 +130,18 @@ class OrganisationViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type
 
         user = request.user
         serializer = OrganisationSerializerFull(data=request.data)
-        if serializer.is_valid():
-            org = serializer.save()
-            user.add_organisation(org, OrganisationRole.ADMIN)
-            organisations_logger.info(
-                "organisation.created",
-                organisation__id=org.id,
-                amplitude__user_id=str(user.uuid),
-                user__organisations__count=user.get_active_organisations().count(),
-                amplitude__group_properties__plan=org.subscription.plan,
-            )
+        serializer.is_valid(raise_exception=True)
+        org = serializer.save()
+        user.add_organisation(org, OrganisationRole.ADMIN)
+        organisations_logger.info(
+            "organisation.created",
+            organisation__id=org.id,
+            amplitude__user_id=str(user.uuid),
+            user__organisations__count=user.get_active_organisations().count(),
+            amplitude__group_properties__plan=org.subscription.plan,
+        )
 
-            return Response(serializer.data, status.HTTP_201_CREATED)
-        else:
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response(serializer.data, status.HTTP_201_CREATED)
 
     @action(
         detail=False,

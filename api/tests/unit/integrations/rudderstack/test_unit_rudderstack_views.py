@@ -1,11 +1,13 @@
 import json
 
 from django.urls import reverse
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from environments.models import Environment
 from integrations.rudderstack.models import RudderstackConfiguration
+from users.models import FFAdminUser
 
 
 def test_create_rudderstack_config__valid_data__returns_201(
@@ -35,6 +37,8 @@ def test_create_rudderstack_config__valid_data__returns_201(
 def test_create_rudderstack_config__duplicate_config__returns_400(
     admin_client: APIClient,
     environment: Environment,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     config = RudderstackConfiguration.objects.create(
@@ -57,6 +61,23 @@ def test_create_rudderstack_config__duplicate_config__returns_400(
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert RudderstackConfiguration.objects.filter(environment=environment).count() == 1
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "resource__type": "integration",
+            "reason": "invalid",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/integrations/rudderstack/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_update_rudderstack_config__valid_data__returns_200(

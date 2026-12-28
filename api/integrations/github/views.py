@@ -132,6 +132,7 @@ class GithubConfigurationViewSet(LogCreateFailureMixin, viewsets.ModelViewSet): 
             return super().create(request, *args, **kwargs)
         except IntegrityError as e:
             if re.search(r"Key \(organisation_id\)=\(\d+\) already exists", str(e)):
+                self.log_create_failed("integration_exists")
                 raise DuplicateGitHubIntegration
 
     @github_api_call_error_handler(error="Failed to delete GitHub Installation.")

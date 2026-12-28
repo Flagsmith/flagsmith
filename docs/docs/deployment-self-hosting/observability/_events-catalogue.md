@@ -262,7 +262,7 @@ Attributes:
 ### `code_references.cleanup_issues.created`
 
 Logged at `info` from:
- - `api/integrations/github/views.py:390`
+ - `api/integrations/github/views.py:391`
 
 Attributes:
  - `issues_created.count`
@@ -1052,7 +1052,7 @@ Attributes:
 ### `segments.delete_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:298`
+ - `api/segments/views.py:299`
 
 Attributes:
  - `organisation.id`
@@ -1072,7 +1072,7 @@ Attributes:
 ### `segments.update_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:270`
+ - `api/segments/views.py:271`
 
 Attributes:
  - `organisation.id`

@@ -1,6 +1,7 @@
 import typing
 
 from rest_framework.exceptions import APIException
+from rest_framework.settings import api_settings
 
 from telemetry.types import ApiErrorInfo, ResolvedTelemetryAttributes
 
@@ -33,6 +34,8 @@ def map_api_error_to_error_info(error: APIException) -> ApiErrorInfo:
     field = None
     if isinstance(codes, dict):
         field, codes = next(iter(codes.items()))
+        if field == api_settings.NON_FIELD_ERRORS_KEY:
+            field = None
     while isinstance(codes, (dict, list)):
         nested_codes = codes.values() if isinstance(codes, dict) else codes
         codes = next(filter(None, nested_codes), str(error.default_code))

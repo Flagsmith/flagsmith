@@ -1790,7 +1790,6 @@ paths:
         - mcp
     post:
       operationId: api_v1_environments_create
-      description: Log creates rejected by a validation or permission error.
       requestBody:
         required: true
         content:
@@ -1818,7 +1817,6 @@ paths:
   '/api/v1/environments/{api_key}/':
     get:
       operationId: api_v1_environments_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -1839,7 +1837,6 @@ paths:
         - Environments
     put:
       operationId: api_v1_environments_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -1872,7 +1869,6 @@ paths:
         - Environments
     patch:
       operationId: api_v1_environments_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -1904,7 +1900,6 @@ paths:
         - Environments
     delete:
       operationId: api_v1_environments_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -1922,7 +1917,6 @@ paths:
   '/api/v1/environments/{api_key}/clone/':
     post:
       operationId: api_v1_environments_clone_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -1956,7 +1950,6 @@ paths:
   '/api/v1/environments/{api_key}/delete-traits/':
     post:
       operationId: api_v1_environments_delete_traits_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -1990,7 +1983,6 @@ paths:
   '/api/v1/environments/{api_key}/disable-v2-versioning/':
     post:
       operationId: api_v1_environments_disable_v2_versioning_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -2008,7 +2000,6 @@ paths:
   '/api/v1/environments/{api_key}/document/':
     get:
       operationId: api_v1_environments_document_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -2030,7 +2021,6 @@ paths:
   '/api/v1/environments/{api_key}/enable-v2-versioning/':
     post:
       operationId: api_v1_environments_enable_v2_versioning_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -2048,7 +2038,6 @@ paths:
   '/api/v1/environments/{api_key}/my-permissions/':
     get:
       operationId: api_v1_environments_my_permissions_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -2070,7 +2059,6 @@ paths:
   '/api/v1/environments/{api_key}/trait-keys/':
     get:
       operationId: api_v1_environments_trait_keys_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -2092,7 +2080,6 @@ paths:
   '/api/v1/environments/{api_key}/user-detailed-permissions/{user_id}/':
     get:
       operationId: api_v1_environments_user_detailed_permissions_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: api_key
           in: path
@@ -2598,7 +2585,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/edge-identities/':
     get:
       operationId: api_v1_environments_edge_identities_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -2631,7 +2617,6 @@ paths:
         - Identities
     post:
       operationId: api_v1_environments_edge_identities_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -2903,7 +2888,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/edge-identities/{identity_uuid}/':
     get:
       operationId: api_v1_environments_edge_identities_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -2929,7 +2913,6 @@ paths:
         - Identities
     put:
       operationId: api_v1_environments_edge_identities_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -2966,7 +2949,6 @@ paths:
         - Identities
     patch:
       operationId: api_v1_environments_edge_identities_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -3003,7 +2985,6 @@ paths:
         - Identities
     delete:
       operationId: api_v1_environments_edge_identities_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -3026,7 +3007,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/edge-identities/{identity_uuid}/list-traits/':
     get:
       operationId: api_v1_environments_edge_identities_list_traits_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -3065,7 +3045,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/edge-identities/{identity_uuid}/update-traits/':
     put:
       operationId: api_v1_environments_edge_identities_update_traits_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -4534,7 +4513,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/identities/':
     get:
       operationId: api_v1_environments_identities_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -4567,7 +4545,6 @@ paths:
         - Identities
     post:
       operationId: api_v1_environments_identities_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5153,7 +5130,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/identities/{id}/':
     get:
       operationId: api_v1_environments_identities_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5180,7 +5156,6 @@ paths:
         - Identities
     put:
       operationId: api_v1_environments_identities_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5219,7 +5194,6 @@ paths:
         - Identities
     patch:
       operationId: api_v1_environments_identities_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5257,7 +5231,6 @@ paths:
         - Identities
     delete:
       operationId: api_v1_environments_identities_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5281,7 +5254,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/amplitude/':
     get:
       operationId: api_v1_environments_integrations_amplitude_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5304,7 +5276,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_amplitude_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5338,7 +5309,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/amplitude/{id}/':
     get:
       operationId: api_v1_environments_integrations_amplitude_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5365,7 +5335,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_amplitude_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5404,7 +5373,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_amplitude_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5442,7 +5410,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_amplitude_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5466,7 +5433,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/dynatrace/':
     get:
       operationId: api_v1_environments_integrations_dynatrace_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5489,7 +5455,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_dynatrace_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5523,7 +5488,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/dynatrace/{id}/':
     get:
       operationId: api_v1_environments_integrations_dynatrace_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5550,7 +5514,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_dynatrace_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5589,7 +5552,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_dynatrace_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5627,7 +5589,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_dynatrace_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5651,7 +5612,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/grafana/':
     get:
       operationId: api_v1_environments_integrations_grafana_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5674,7 +5634,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_grafana_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5708,7 +5667,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/grafana/{id}/':
     get:
       operationId: api_v1_environments_integrations_grafana_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5735,7 +5693,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_grafana_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5774,7 +5731,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_grafana_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5812,7 +5768,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_grafana_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5836,7 +5791,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/heap/':
     get:
       operationId: api_v1_environments_integrations_heap_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5859,7 +5813,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_heap_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5893,7 +5846,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/heap/{id}/':
     get:
       operationId: api_v1_environments_integrations_heap_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5920,7 +5872,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_heap_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5959,7 +5910,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_heap_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -5997,7 +5947,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_heap_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6021,7 +5970,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/mixpanel/':
     get:
       operationId: api_v1_environments_integrations_mixpanel_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6044,7 +5992,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_mixpanel_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6078,7 +6025,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/mixpanel/{id}/':
     get:
       operationId: api_v1_environments_integrations_mixpanel_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6105,7 +6051,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_mixpanel_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6144,7 +6089,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_mixpanel_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6182,7 +6126,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_mixpanel_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6206,7 +6149,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/rudderstack/':
     get:
       operationId: api_v1_environments_integrations_rudderstack_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6229,7 +6171,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_rudderstack_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6263,7 +6204,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/rudderstack/{id}/':
     get:
       operationId: api_v1_environments_integrations_rudderstack_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6290,7 +6230,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_rudderstack_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6329,7 +6268,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_rudderstack_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6367,7 +6305,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_rudderstack_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6391,7 +6328,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/segment/':
     get:
       operationId: api_v1_environments_integrations_segment_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6414,7 +6350,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_segment_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6448,7 +6383,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/segment/{id}/':
     get:
       operationId: api_v1_environments_integrations_segment_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6475,7 +6409,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_segment_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6514,7 +6447,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_segment_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6552,7 +6484,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_segment_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6576,7 +6507,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/sentry/':
     get:
       operationId: api_v1_environments_integrations_sentry_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6599,7 +6529,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_sentry_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6633,7 +6562,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/sentry/{id}/':
     get:
       operationId: api_v1_environments_integrations_sentry_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6660,7 +6588,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_sentry_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6699,7 +6626,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_sentry_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6737,7 +6663,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_sentry_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6761,7 +6686,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/slack/':
     get:
       operationId: api_v1_environments_integrations_slack_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6784,7 +6708,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_slack_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6841,7 +6764,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/slack/{id}/':
     get:
       operationId: api_v1_environments_integrations_slack_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6868,7 +6790,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_slack_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6907,7 +6828,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_slack_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6945,7 +6865,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_slack_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6969,7 +6888,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/slack/callback/':
     get:
       operationId: api_v1_environments_integrations_slack_callback_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -6991,7 +6909,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/slack/oauth/':
     get:
       operationId: api_v1_environments_integrations_slack_oauth_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -7010,7 +6927,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/slack/signature/':
     get:
       operationId: api_v1_environments_integrations_slack_signature_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -7032,7 +6948,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/webhook/':
     get:
       operationId: api_v1_environments_integrations_webhook_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -7055,7 +6970,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_environments_integrations_webhook_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -7089,7 +7003,6 @@ paths:
   '/api/v1/environments/{environment_api_key}/integrations/webhook/{id}/':
     get:
       operationId: api_v1_environments_integrations_webhook_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -7116,7 +7029,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_environments_integrations_webhook_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -7155,7 +7067,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_environments_integrations_webhook_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -7193,7 +7104,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_environments_integrations_webhook_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment_api_key
           in: path
@@ -8584,7 +8494,6 @@ paths:
   '/api/v1/environments/get-by-uuid/{uuid}/':
     get:
       operationId: api_v1_environments_get_by_uuid_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: uuid
           in: path
@@ -8607,7 +8516,6 @@ paths:
   /api/v1/environments/permissions/:
     get:
       operationId: api_v1_environments_permissions_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: page
           in: query
@@ -10694,7 +10602,6 @@ paths:
   '/api/v1/organisations/{organisation_pk}/integrations/github/':
     get:
       operationId: api_v1_organisations_integrations_github_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -10721,7 +10628,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_organisations_integrations_github_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -10968,7 +10874,6 @@ paths:
   '/api/v1/organisations/{organisation_pk}/integrations/github/{id}/':
     get:
       operationId: api_v1_organisations_integrations_github_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -10995,7 +10900,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_organisations_integrations_github_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -11034,7 +10938,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_organisations_integrations_github_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -11072,7 +10975,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_organisations_integrations_github_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -11096,7 +10998,6 @@ paths:
   '/api/v1/organisations/{organisation_pk}/integrations/grafana/':
     get:
       operationId: api_v1_organisations_integrations_grafana_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -11119,7 +11020,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_organisations_integrations_grafana_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -11153,7 +11053,6 @@ paths:
   '/api/v1/organisations/{organisation_pk}/integrations/grafana/{id}/':
     get:
       operationId: api_v1_organisations_integrations_grafana_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -11180,7 +11079,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_organisations_integrations_grafana_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -11219,7 +11117,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_organisations_integrations_grafana_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -11257,7 +11154,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_organisations_integrations_grafana_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -11507,7 +11403,6 @@ paths:
   '/api/v1/organisations/{organisation_pk}/master-api-keys/':
     get:
       operationId: api_v1_organisations_master_api_keys_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -11533,7 +11428,6 @@ paths:
         - Organisations
     post:
       operationId: api_v1_organisations_master_api_keys_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -11624,7 +11518,6 @@ paths:
   '/api/v1/organisations/{organisation_pk}/master-api-keys/{prefix}/':
     get:
       operationId: api_v1_organisations_master_api_keys_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -11649,7 +11542,6 @@ paths:
         - Organisations
     put:
       operationId: api_v1_organisations_master_api_keys_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -11685,7 +11577,6 @@ paths:
         - Organisations
     patch:
       operationId: api_v1_organisations_master_api_keys_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -11721,7 +11612,6 @@ paths:
         - Organisations
     delete:
       operationId: api_v1_organisations_master_api_keys_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: organisation_pk
           in: path
@@ -14388,7 +14278,6 @@ paths:
   '/api/v1/organisations/{id}/':
     get:
       operationId: api_v1_organisations_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14410,7 +14299,6 @@ paths:
         - Organisations
     put:
       operationId: api_v1_organisations_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14444,7 +14332,6 @@ paths:
         - Organisations
     patch:
       operationId: api_v1_organisations_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14477,7 +14364,6 @@ paths:
         - Organisations
     delete:
       operationId: api_v1_organisations_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14496,7 +14382,6 @@ paths:
   '/api/v1/organisations/{id}/get-hosted-page-url-for-subscription-upgrade/':
     post:
       operationId: api_v1_organisations_get_hosted_page_url_for_subscription_upgrade_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14531,7 +14416,6 @@ paths:
   '/api/v1/organisations/{id}/get-subscription-metadata/':
     get:
       operationId: api_v1_organisations_get_subscription_metadata_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14586,7 +14470,6 @@ paths:
   '/api/v1/organisations/{id}/invite/':
     post:
       operationId: api_v1_organisations_invite_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14620,7 +14503,6 @@ paths:
   '/api/v1/organisations/{id}/my-permissions/':
     get:
       operationId: api_v1_organisations_my_permissions_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14643,7 +14525,6 @@ paths:
   '/api/v1/organisations/{id}/portal-url/':
     get:
       operationId: api_v1_organisations_portal_url_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14724,7 +14605,6 @@ paths:
   '/api/v1/organisations/{id}/update-subscription/':
     post:
       operationId: api_v1_organisations_update_subscription_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14783,7 +14663,6 @@ paths:
   '/api/v1/organisations/{id}/user-detailed-permissions/{user_id}/':
     get:
       operationId: api_v1_organisations_user_detailed_permissions_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14812,7 +14691,6 @@ paths:
   '/api/v1/organisations/get-by-uuid/{uuid}/':
     get:
       operationId: api_v1_organisations_get_by_uuid_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: uuid
           in: path
@@ -14835,7 +14713,6 @@ paths:
   /api/v1/organisations/permissions/:
     get:
       operationId: api_v1_organisations_permissions_retrieve
-      description: Log creates rejected by a validation or permission error.
       responses:
         '200':
           description: ''
@@ -14851,7 +14728,6 @@ paths:
   /api/v1/projects/:
     get:
       operationId: api_v1_projects_list
-      description: Log creates rejected by a validation or permission error.
       responses:
         '200':
           description: ''
@@ -14868,7 +14744,6 @@ paths:
         - Projects
     post:
       operationId: api_v1_projects_create
-      description: Log creates rejected by a validation or permission error.
       requestBody:
         required: true
         content:
@@ -14952,7 +14827,6 @@ paths:
         - mcp
     patch:
       operationId: api_v1_projects_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -14985,7 +14859,6 @@ paths:
         - Projects
     delete:
       operationId: api_v1_projects_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -15027,7 +14900,6 @@ paths:
   '/api/v1/projects/{id}/migrate-to-edge/':
     post:
       operationId: api_v1_projects_migrate_to_edge_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -15046,7 +14918,6 @@ paths:
   '/api/v1/projects/{id}/my-permissions/':
     get:
       operationId: api_v1_projects_my_permissions_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -15069,7 +14940,6 @@ paths:
   '/api/v1/projects/{id}/user-detailed-permissions/{user_id}/':
     get:
       operationId: api_v1_projects_user_detailed_permissions_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -16462,7 +16332,6 @@ paths:
         - mcp
     patch:
       operationId: api_v1_projects_features_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -16501,7 +16370,6 @@ paths:
         - Features
     delete:
       operationId: api_v1_projects_features_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -16532,7 +16400,6 @@ paths:
   '/api/v1/projects/{project_pk}/features/{id}/add-group-owners/':
     post:
       operationId: api_v1_projects_features_add_group_owners_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -16573,7 +16440,6 @@ paths:
   '/api/v1/projects/{project_pk}/features/{id}/add-owners/':
     post:
       operationId: api_v1_projects_features_add_owners_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -16721,7 +16587,6 @@ paths:
   '/api/v1/projects/{project_pk}/features/{id}/remove-group-owners/':
     post:
       operationId: api_v1_projects_features_remove_group_owners_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -16762,7 +16627,6 @@ paths:
   '/api/v1/projects/{project_pk}/features/{id}/remove-owners/':
     post:
       operationId: api_v1_projects_features_remove_owners_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -16966,7 +16830,6 @@ paths:
   '/api/v1/projects/{project_pk}/integrations/datadog/':
     get:
       operationId: api_v1_projects_integrations_datadog_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: project_pk
           in: path
@@ -16989,7 +16852,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_projects_integrations_datadog_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: project_pk
           in: path
@@ -17023,7 +16885,6 @@ paths:
   '/api/v1/projects/{project_pk}/integrations/datadog/{id}/':
     get:
       operationId: api_v1_projects_integrations_datadog_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17050,7 +16911,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_projects_integrations_datadog_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17089,7 +16949,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_projects_integrations_datadog_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17127,7 +16986,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_projects_integrations_datadog_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17151,7 +17009,6 @@ paths:
   '/api/v1/projects/{project_pk}/integrations/gitlab/':
     get:
       operationId: api_v1_projects_integrations_gitlab_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: project_pk
           in: path
@@ -17174,7 +17031,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_projects_integrations_gitlab_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: project_pk
           in: path
@@ -17208,7 +17064,6 @@ paths:
   '/api/v1/projects/{project_pk}/integrations/gitlab/{id}/':
     get:
       operationId: api_v1_projects_integrations_gitlab_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17235,7 +17090,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_projects_integrations_gitlab_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17274,7 +17128,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_projects_integrations_gitlab_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17312,7 +17165,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_projects_integrations_gitlab_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17336,7 +17188,6 @@ paths:
   '/api/v1/projects/{project_pk}/integrations/grafana/':
     get:
       operationId: api_v1_projects_integrations_grafana_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: project_pk
           in: path
@@ -17359,7 +17210,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_projects_integrations_grafana_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: project_pk
           in: path
@@ -17393,7 +17243,6 @@ paths:
   '/api/v1/projects/{project_pk}/integrations/grafana/{id}/':
     get:
       operationId: api_v1_projects_integrations_grafana_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17420,7 +17269,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_projects_integrations_grafana_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17459,7 +17307,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_projects_integrations_grafana_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17497,7 +17344,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_projects_integrations_grafana_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17521,7 +17367,6 @@ paths:
   '/api/v1/projects/{project_pk}/integrations/new-relic/':
     get:
       operationId: api_v1_projects_integrations_new_relic_list
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: project_pk
           in: path
@@ -17544,7 +17389,6 @@ paths:
         - Integrations
     post:
       operationId: api_v1_projects_integrations_new_relic_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: project_pk
           in: path
@@ -17578,7 +17422,6 @@ paths:
   '/api/v1/projects/{project_pk}/integrations/new-relic/{id}/':
     get:
       operationId: api_v1_projects_integrations_new_relic_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17605,7 +17448,6 @@ paths:
         - Integrations
     put:
       operationId: api_v1_projects_integrations_new_relic_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17644,7 +17486,6 @@ paths:
         - Integrations
     patch:
       operationId: api_v1_projects_integrations_new_relic_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -17682,7 +17523,6 @@ paths:
         - Integrations
     delete:
       operationId: api_v1_projects_integrations_new_relic_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -18325,7 +18165,6 @@ paths:
         - mcp
     patch:
       operationId: api_v1_projects_segments_partial_update
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -18363,7 +18202,6 @@ paths:
         - Segments
     delete:
       operationId: api_v1_projects_segments_destroy
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -18387,7 +18225,6 @@ paths:
   '/api/v1/projects/{project_pk}/segments/{id}/associated-features/':
     get:
       operationId: api_v1_projects_segments_associated_features_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: environment
           in: query
@@ -18419,7 +18256,6 @@ paths:
   '/api/v1/projects/{project_pk}/segments/{id}/clone/':
     post:
       operationId: api_v1_projects_segments_clone_create
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: id
           in: path
@@ -18459,7 +18295,6 @@ paths:
   '/api/v1/projects/{project_pk}/segments/{id}/members/':
     get:
       operationId: api_v1_projects_segments_members_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: cursor
           in: query
@@ -19082,7 +18917,6 @@ paths:
   '/api/v1/projects/get-by-uuid/{uuid}/':
     get:
       operationId: api_v1_projects_get_by_uuid_retrieve
-      description: Log creates rejected by a validation or permission error.
       parameters:
         - name: uuid
           in: path
@@ -19105,7 +18939,6 @@ paths:
   /api/v1/projects/permissions/:
     get:
       operationId: api_v1_projects_permissions_list
-      description: Log creates rejected by a validation or permission error.
       responses:
         '200':
           description: ''

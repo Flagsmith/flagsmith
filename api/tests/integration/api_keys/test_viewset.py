@@ -27,7 +27,11 @@ def test_create_master_api_key__valid_data__returns_key_in_response(
 
 
 def test_create_master_api_key__non_admin_without_rbac__returns_400(  # type: ignore[no-untyped-def]
-    admin_client, organisation, settings
+    admin_client,
+    organisation,
+    settings,
+    admin_user,
+    log,
 ):
     # Given
     settings.IS_RBAC_INSTALLED = False
@@ -45,6 +49,20 @@ def test_create_master_api_key__non_admin_without_rbac__returns_400(  # type: ig
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert response.json()["is_admin"] == [
         "RBAC is not installed, cannot create non-admin key"
+    ]
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": organisation,
+            "resource__type": "master_api_key",
+            "reason": "invalid",
+            "field": "is_admin",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/master-api-keys/",
+            "user__id": str(admin_user.uuid),
+        }
     ]
 
 

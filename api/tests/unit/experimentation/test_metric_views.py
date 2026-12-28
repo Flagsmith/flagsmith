@@ -10,6 +10,7 @@ from django.urls import reverse
 from freezegun import freeze_time
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
@@ -169,6 +170,8 @@ def test_create_metric__invalid_definition__returns_400(
     admin_client_new: APIClient,
     environment: Environment,
     definition: object,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     payload = {"name": "Bad", "aggregation": "count", "definition": definition}
@@ -181,6 +184,23 @@ def test_create_metric__invalid_definition__returns_400(
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert "definition" in response.json()
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "resource__type": "metric",
+            "reason": "invalid",
+            "field": "definition",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/experiment-metrics/",
+            **admin_client_new_user_context,
+        }
+    ]
 
 
 def test_create_metric__with_direction__persists_direction(

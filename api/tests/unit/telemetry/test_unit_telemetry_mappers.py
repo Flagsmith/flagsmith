@@ -74,6 +74,10 @@ def test_map_view_kwargs_to_telemetry_attributes__view_kwargs__returns_expected_
             ),
             ApiErrorInfo(reason="nested", field="rules"),
         ),
+        (
+            ValidationError({"non_field_errors": ["Already exists."]}, code="unique"),
+            ApiErrorInfo(reason="unique", field=None),
+        ),
         (ValidationError([]), ApiErrorInfo(reason="invalid", field=None)),
         (ValidationError({}), ApiErrorInfo(reason="invalid", field=None)),
     ],

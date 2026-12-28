@@ -92,6 +92,7 @@ logger = structlog.get_logger("segments")
 )
 class SegmentViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
     resource_type = "segment"
+    create_actions = ("create", "clone")
     serializer_class = SegmentSerializer
     permission_classes = [SegmentPermissions]
     pagination_class = CustomPagination

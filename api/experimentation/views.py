@@ -34,6 +34,7 @@ from environments.authentication import EnvironmentKeyAuthentication
 from environments.permissions.permissions import EnvironmentKeyPermissions
 from environments.views import NestedEnvironmentViewSet
 from experimentation.constants import (
+    ACTIVE_EXPERIMENT_CONSTRAINT_NAME,
     BODY_LIMIT_ERROR,
     EMPTY_BATCH_ERROR,
     EXPOSURES_REFRESH_MIN_INTERVAL,
@@ -456,8 +457,9 @@ class ExperimentViewSet(
 
         try:
             self.perform_create(serializer)
-        except IntegrityError:
-            self.log_create_failed("active_experiment_exists", "feature")
+        except IntegrityError as error:
+            if ACTIVE_EXPERIMENT_CONSTRAINT_NAME in str(error):
+                self.log_create_failed("active_experiment_exists", "feature")
             return Response(
                 {"detail": "An active experiment already exists for this feature."},
                 status=status.HTTP_409_CONFLICT,

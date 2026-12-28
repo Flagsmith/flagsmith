@@ -22,6 +22,7 @@ from pytest_django import DjangoAssertNumQueries
 from pytest_django.fixtures import SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -257,6 +258,7 @@ def test_create_segment__invalid_rules__returns_400(
     invalid_rules_case: InvalidSegmentRulesCase,
     project: Project,
     segment_rules: list[SegmentRuleType],
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     rules_breaker, expected_error = invalid_rules_case
@@ -276,6 +278,11 @@ def test_create_segment__invalid_rules__returns_400(
     assert response.status_code == 400
     assert response.json() == expected_error
     assert not Segment.objects.exists()
+
+    assert [
+        (event["event"], event["resource__type"], event["field"])
+        for event in log.events
+    ] == [("resource.create_failed", "segment", next(iter(expected_error)))]
 
 
 @pytest.mark.parametrize(
@@ -2312,6 +2319,8 @@ def test_clone_segment__no_name_provided__returns_400(
     project: Project,
     admin_client: APIClient,
     segment: Segment,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse(
@@ -2327,6 +2336,21 @@ def test_clone_segment__no_name_provided__returns_400(
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "resource__type": "segment",
+            "reason": "required",
+            "field": "name",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/segments/{id}/clone/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_create_segment__required_metadata_on_other_project__returns_201(
@@ -2464,6 +2488,8 @@ def test_clone_segment__cohort_managed__returns_403(
     project: Project,
     segment: Segment,
     environment: Environment,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     Cohort.objects.create(environment=environment, segment=segment)
@@ -2479,6 +2505,21 @@ def test_clone_segment__cohort_managed__returns_403(
     # Then
     assert response.status_code == status.HTTP_403_FORBIDDEN
     assert Segment.objects.count() == 1
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "resource__type": "segment",
+            "reason": "permission_denied",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/segments/{id}/clone/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_list_segments__cohort_managed__returns_cohort_summary(
