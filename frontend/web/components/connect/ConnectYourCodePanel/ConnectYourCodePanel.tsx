@@ -51,8 +51,8 @@ export type ConnectYourCodePanelProps = {
 }
 
 // "Connect your code" tab: pick an SDK, then copy the install and wire
-// snippets, pre-filled with the real env key and flag passed in. The copy
-// actions feed the verify checklist.
+// snippets. Client snippets carry the environment key, server ones a
+// placeholder. The copy actions feed the verify checklist.
 const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   environmentKey,
   featureName,
