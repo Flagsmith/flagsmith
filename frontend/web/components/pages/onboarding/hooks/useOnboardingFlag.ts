@@ -18,13 +18,18 @@ export const useOnboardingFlag = (
   projectId: number | null,
   featureName: string,
 ) => {
-  const { data: flags } = useGetProjectFlagsQuery(
-    { project: `${projectId}` },
-    { skip: !projectId },
-  )
+  const {
+    data: flags,
+    isError: flagsFailed,
+    refetch: refetchFlags,
+  } = useGetProjectFlagsQuery({ project: `${projectId}` }, { skip: !projectId })
   const flag = flags?.results?.find((f) => f.name === featureName)
 
-  const { data: states } = useGetFeatureStatesQuery(
+  const {
+    data: states,
+    isError: statesFailed,
+    refetch: refetchStates,
+  } = useGetFeatureStatesQuery(
     { environment: environment?.id, feature: flag?.id },
     { skip: !environment || !flag },
   )
@@ -85,8 +90,12 @@ export const useOnboardingFlag = (
     enabled: !!displayEnabled,
     // The flag's id, so the next-step cards can deep-link to its config.
     flagId: flag?.id ?? null,
+    // The flag or its state couldn't load, so it can't be toggled.
+    isError: flagsFailed || statesFailed,
     isToggling: isLoading || versionState.isLoading,
     ready: !!state,
+    // The states query only runs once the flag is found.
+    retry: () => (flagsFailed ? refetchFlags() : refetchStates()),
     toggle,
   }
 }

@@ -2,7 +2,12 @@ import { Res } from 'common/types/responses'
 
 export type OnboardingStatusReading = 'connected' | 'listening' | 'unknown'
 // checking: the first poll of this visit hasn't answered yet.
-export type OnboardingConnectionStatus = 'checking' | 'listening' | 'connected'
+// error: it failed, so there's no way to tell which step to show.
+export type OnboardingConnectionStatus =
+  | 'checking'
+  | 'error'
+  | 'listening'
+  | 'connected'
 
 // A "not evaluated yet" counts only when fetched during this visit: RTK Query
 // can serve a cached one from an earlier visit on remount.
@@ -22,13 +27,16 @@ export const readOnboardingStatus = (
 // for while setup creates it.
 export const getConnectionStatus = ({
   connected,
+  failed,
   isNewOrganisation,
   sawListening,
 }: {
   connected: boolean
+  failed: boolean
   isNewOrganisation: boolean
   sawListening: boolean
 }): OnboardingConnectionStatus => {
   if (connected) return 'connected'
-  return sawListening || isNewOrganisation ? 'listening' : 'checking'
+  if (sawListening || isNewOrganisation) return 'listening'
+  return failed ? 'error' : 'checking'
 }

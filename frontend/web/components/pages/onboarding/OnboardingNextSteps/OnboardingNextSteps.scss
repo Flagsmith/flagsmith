@@ -1,7 +1,6 @@
 // "Choose your next quest" section. Layout comes from utilities in the markup;
-// this file holds the type sizes, secondary text colour, and the small per-card preview shapes (rollout track, A/B segmented,
-// value pill). Secondary text isn't a utility: Bootstrap's .text-secondary
-// (gold, !important) would win over our token utility, so it's set here.
+// this file holds the type sizes, secondary text colour, and the small
+// per-card preview shapes (rollout track, A/B segmented, value pill).
 .onboarding-next-steps {
   &__title {
     font-size: 16px;

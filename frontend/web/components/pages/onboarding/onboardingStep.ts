@@ -9,8 +9,8 @@ export const ONBOARDING_STEPS: (WizardStep & { key: OnboardingStep })[] = [
   { key: 'flip', subtitle: 'Watch your app change', title: 'Flip it' },
 ]
 
-// Null while the connection is still being checked, so a connected
-// environment never shows the install step first.
+// Null until the connection is known, so a connected environment never shows
+// the install step first.
 export const getOnboardingStep = ({
   aboutAnswered,
   connection,
@@ -19,7 +19,7 @@ export const getOnboardingStep = ({
   connection: OnboardingConnectionStatus
 }): OnboardingStep | null => {
   if (!aboutAnswered) return 'about'
-  if (connection === 'checking') return null
+  if (connection === 'checking' || connection === 'error') return null
   return connection === 'connected' ? 'flip' : 'install'
 }
 

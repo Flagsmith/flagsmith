@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import Button from 'components/base/forms/Button'
 import Link from 'components/base/link'
 import ProgressBar from 'components/base/ProgressBar'

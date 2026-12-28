@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
 import Switch from 'components/Switch'
@@ -6,11 +6,16 @@ import './OnboardingStatusStrip.scss'
 
 export type OnboardingStatusStripProps = {
   connected: boolean
+  // The first evaluation happened while this page was open.
+  justConnected: boolean
   featureName: string
   enabled: boolean
   // Flag state still loading, or a toggle in flight.
   toggleBusy?: boolean
+  // The flag couldn't load, so it can't be toggled.
+  flagError?: boolean
   onToggle: (enabled: boolean) => void
+  onRetryFlag?: () => void
   // Leaves setup before connecting. Only offered while waiting.
   onLater?: () => void
 }
@@ -21,7 +26,10 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
   connected,
   enabled,
   featureName,
+  flagError,
+  justConnected,
   onLater,
+  onRetryFlag,
   onToggle,
   toggleBusy,
 }) => {
@@ -50,20 +58,32 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
     <Banner
       className='onboarding-status-strip position-sticky'
       type='success'
-      title={`You’re live. Your app just read ${flagLabel}`}
+      title={
+        justConnected
+          ? `You’re live. Your app just read ${flagLabel}`
+          : `You’re live. Your app reads ${flagLabel}`
+      }
       action={
-        <span className='d-flex align-items-center gap-2'>
-          <code className='d-none d-md-inline'>{flagLabel}</code>
-          <Switch
-            checked={enabled}
-            disabled={toggleBusy}
-            onChange={onToggle}
-            aria-label={`Toggle ${flagLabel}`}
-          />
-        </span>
+        flagError ? (
+          <Button size='small' theme='text' onClick={onRetryFlag}>
+            Retry
+          </Button>
+        ) : (
+          <span className='d-flex align-items-center gap-2'>
+            <code className='d-none d-md-inline'>{flagLabel}</code>
+            <Switch
+              checked={enabled}
+              disabled={toggleBusy}
+              onChange={onToggle}
+              aria-label={`Toggle ${flagLabel}`}
+            />
+          </span>
+        )
       }
     >
-      Turn it on here, then reload your app to see the change.
+      {flagError
+        ? 'Couldn’t load your flag. Retry to turn it on here.'
+        : 'Turn it on here, then reload your app to see the change.'}
     </Banner>
   )
 }

@@ -32,16 +32,24 @@ describe('readOnboardingStatus', () => {
 
 describe('getConnectionStatus', () => {
   it.each`
-    connected | sawListening | isNewOrganisation | expected
-    ${true}   | ${false}     | ${false}          | ${'connected'}
-    ${false}  | ${true}      | ${false}          | ${'listening'}
-    ${false}  | ${false}     | ${true}           | ${'listening'}
-    ${false}  | ${false}     | ${false}          | ${'checking'}
+    connected | failed   | sawListening | isNewOrganisation | expected
+    ${true}   | ${false} | ${false}     | ${false}          | ${'connected'}
+    ${false}  | ${false} | ${true}      | ${false}          | ${'listening'}
+    ${false}  | ${false} | ${false}     | ${true}           | ${'listening'}
+    ${false}  | ${false} | ${false}     | ${false}          | ${'checking'}
+    ${false}  | ${true}  | ${false}     | ${false}          | ${'error'}
+    ${false}  | ${true}  | ${true}      | ${false}          | ${'listening'}
+    ${false}  | ${true}  | ${false}     | ${true}           | ${'listening'}
   `(
-    'connected $connected, saw listening $sawListening, new organisation $isNewOrganisation: $expected',
-    ({ connected, expected, isNewOrganisation, sawListening }) => {
+    'connected $connected, failed $failed, saw listening $sawListening, new organisation $isNewOrganisation: $expected',
+    ({ connected, expected, failed, isNewOrganisation, sawListening }) => {
       expect(
-        getConnectionStatus({ connected, isNewOrganisation, sawListening }),
+        getConnectionStatus({
+          connected,
+          failed,
+          isNewOrganisation,
+          sawListening,
+        }),
       ).toBe(expected)
     },
   )

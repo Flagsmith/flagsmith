@@ -10,6 +10,7 @@ describe('getOnboardingStep', () => {
     ${false}      | ${'checking'}  | ${'about'}
     ${false}      | ${'connected'} | ${'about'}
     ${true}       | ${'checking'}  | ${null}
+    ${true}       | ${'error'}     | ${null}
     ${true}       | ${'listening'} | ${'install'}
     ${true}       | ${'connected'} | ${'flip'}
   `(

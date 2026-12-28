@@ -11,6 +11,7 @@ export type OnboardingConnection = {
   sdkLabel: string | null // null until the signal lands, or if unidentified
   // True when a poll saw no evaluation first, so it happened on this page.
   connectedOnPage: boolean
+  retry: () => void
 }
 
 const POLL_INTERVAL_MS = 5000
@@ -31,14 +32,15 @@ export const useOnboardingConnection = (
   const [sawListening, setSawListening] = useState(false)
   const [mountedAt] = useState(Date.now)
 
-  const { data, fulfilledTimeStamp } = useGetEnvironmentOnboardingStatusQuery(
-    { environmentKey },
-    {
-      pollingInterval: POLL_INTERVAL_MS,
-      skip: !!firstEvaluation || !environmentKey,
-      skipPollingIfUnfocused: true, // pauses when hidden; visibilitychange, not blur
-    },
-  )
+  const { data, fulfilledTimeStamp, isError, refetch } =
+    useGetEnvironmentOnboardingStatusQuery(
+      { environmentKey },
+      {
+        pollingInterval: POLL_INTERVAL_MS,
+        skip: !!firstEvaluation || !environmentKey,
+        skipPollingIfUnfocused: true, // pauses when hidden; visibilitychange, not blur
+      },
+    )
 
   useEffect(() => {
     const reading = readOnboardingStatus(data, fulfilledTimeStamp, mountedAt)
@@ -55,9 +57,11 @@ export const useOnboardingConnection = (
 
   return {
     connectedOnPage: firstEvaluation?.connectedOnPage ?? false,
+    retry: refetch,
     sdkLabel: firstEvaluation?.sdkLabel ?? null,
     status: getConnectionStatus({
       connected: !!firstEvaluation,
+      failed: isError,
       isNewOrganisation,
       sawListening,
     }),
