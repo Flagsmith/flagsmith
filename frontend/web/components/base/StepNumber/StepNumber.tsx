@@ -34,7 +34,9 @@ const StepNumber: FC<StepNumberProps> = ({
   >
     {variant === 'done' ? (
       <>
-        <Icon name='checkmark-circle' width={16} aria-hidden />
+        <span aria-hidden className='d-inline-flex'>
+          <Icon name='checkmark-circle' width={16} />
+        </span>
         <span className='visually-hidden'>Step {step}</span>
       </>
     ) : (
