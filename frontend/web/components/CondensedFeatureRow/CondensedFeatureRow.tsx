@@ -85,7 +85,7 @@ const CondensedFeatureRow: React.FC<CondensedFeatureRowProps> = ({
             aria-label={`Enable ${projectFlag.name}${where}`}
             disabled={!permission || readOnly}
             data-test={`feature-switch-${index}${
-              environmentFlags?.[id].enabled ? '-on' : '-off'
+              environmentFlags?.[id]?.enabled ? '-on' : '-off'
             }`}
             checked={environmentFlags?.[id]?.enabled}
             onChange={onChange}

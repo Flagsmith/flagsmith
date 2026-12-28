@@ -376,6 +376,9 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
   )
   const toggle = (
     <Switch
+      aria-label={`Enable ${projectFlag.name}${
+        environment?.name ? ` in ${environment.name}` : ''
+      }`}
       disabled={!permission || isReadOnly || isLoading}
       data-test={`feature-switch-${index}${displayEnabled ? '-on' : '-off'}`}
       checked={displayEnabled}
