@@ -28,5 +28,7 @@ export const useCelebrateOnce = (
   }, [celebrating, environmentId, startedFor])
 
   const stop = useCallback(() => setDoneFor(environmentId), [environmentId])
-  return { celebrating, stop }
+  // Stays true after the confetti, so text that goes with it doesn't change.
+  const celebrated = environmentId !== null && startedFor === environmentId
+  return { celebrated, celebrating, stop }
 }

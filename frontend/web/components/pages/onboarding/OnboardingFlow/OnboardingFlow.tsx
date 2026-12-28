@@ -357,7 +357,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
               <OnboardingStatusStrip
                 connected={connected}
                 justConnected={connection.connectedOnPage}
-                celebrating={party.celebrating}
+                celebrated={party.celebrated}
                 featureName={featureName}
                 enabled={flagEnabled}
                 toggleBusy={!flagStateReady || isToggling}
