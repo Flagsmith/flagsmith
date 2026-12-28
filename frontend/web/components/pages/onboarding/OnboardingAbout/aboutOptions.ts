@@ -1,4 +1,4 @@
-import type { SelectableCardRadioOption } from 'components/base/SelectableCard'
+import type { RadioCardOption } from 'components/base/RadioCard'
 
 export type OnboardingRole = 'developer' | 'product_manager' | 'other'
 export type OnboardingGoal =
@@ -7,7 +7,7 @@ export type OnboardingGoal =
   | 'remote_config'
   | 'exploring'
 
-export const ROLE_OPTIONS: SelectableCardRadioOption<OnboardingRole>[] = [
+export const ROLE_OPTIONS: RadioCardOption<OnboardingRole>[] = [
   {
     description: 'I’ll add Flagsmith to the code myself.',
     title: 'Developer',
@@ -25,7 +25,7 @@ export const ROLE_OPTIONS: SelectableCardRadioOption<OnboardingRole>[] = [
   },
 ]
 
-export const GOAL_OPTIONS: SelectableCardRadioOption<OnboardingGoal>[] = [
+export const GOAL_OPTIONS: RadioCardOption<OnboardingGoal>[] = [
   {
     description: 'Ship safely, turn things on and off.',
     title: 'Feature flags',

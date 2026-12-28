@@ -9,37 +9,26 @@
   display: flex;
   gap: 20px;
 
+  &--clickable {
+    width: 100%;
+    text-align: left;
+    // BareButton centres its content; the connector needs the full height.
+    align-items: stretch;
+  }
+
   &--done {
-    cursor: pointer;
-
-    .wizard-step__circle {
-      background: var(--color-surface-success);
-      border: 2px solid var(--color-border-success);
-      color: var(--color-text-success);
-    }
-
     .wizard-step__title {
       color: var(--color-text-default);
     }
   }
 
   &--active {
-    .wizard-step__circle {
-      border: 2px solid var(--color-border-action);
-      color: var(--color-text-action);
-    }
-
     .wizard-step__title {
       color: var(--color-text-default);
     }
   }
 
   &--upcoming {
-    .wizard-step__circle {
-      border: 2px solid var(--color-border-default);
-      color: var(--color-text-disabled);
-    }
-
     .wizard-step__title {
       color: var(--color-text-disabled);
     }
@@ -51,21 +40,6 @@
     align-items: center;
     width: 32px;
     flex-shrink: 0;
-  }
-
-  &__circle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-full);
-    flex-shrink: 0;
-  }
-
-  &__number {
-    font-size: var(--font-body-sm-size);
-    font-weight: var(--font-weight-semibold);
   }
 
   &__connector {
