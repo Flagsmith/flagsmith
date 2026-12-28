@@ -16,7 +16,6 @@ import { useEnsureOnboardingResources } from 'components/pages/onboarding/hooks/
 import { useOnboardingFlagRename } from 'components/pages/onboarding/hooks/useOnboardingFlagRename'
 import { useOnboardingFlag } from 'components/pages/onboarding/hooks/useOnboardingFlag'
 import { useOnboardingConnection } from 'components/pages/onboarding/hooks/useOnboardingConnection'
-import { useServerSideKey } from 'components/connect/hooks/useServerSideKey'
 import { useUpdateOrganisationMutation } from 'common/services/useOrganisation'
 import { useUpdateProjectMutation } from 'common/services/useProject'
 import { useGetProfileQuery } from 'common/services/useProfile'
@@ -88,7 +87,6 @@ const OnboardingFlow: FC = () => {
   // Real first-evaluation signal: polls the environment's onboarding
   // status until Edge reports its first SDK evaluation.
   const connection = useOnboardingConnection(environmentKey)
-  const serverSideKey = useServerSideKey(environmentKey)
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)
   const [snippetCopied, setSnippetCopied] = useState(false)
@@ -314,7 +312,6 @@ const OnboardingFlow: FC = () => {
         onCopyPrompt={handleCopyPrompt}
         onSelectSdk={handleSelectSdk}
         onSelectTab={handleSelectTab}
-        serverSideKey={serverSideKey}
       />
       <OnboardingTerminal
         featureName={featureName}

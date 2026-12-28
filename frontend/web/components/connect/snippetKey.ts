@@ -7,14 +7,10 @@ export const SERVER_KEY_PLACEHOLDER = '<YOUR_SERVER_SIDE_KEY>'
 type SnippetKeyArgs = {
   keyType: SdkKeyType
   environmentKey: string
-  serverKey?: string | null
 }
 
 export const getSnippetKey = ({
   environmentKey,
   keyType,
-  serverKey,
-}: SnippetKeyArgs): string => {
-  if (keyType === 'client') return environmentKey
-  return serverKey || SERVER_KEY_PLACEHOLDER
-}
+}: SnippetKeyArgs): string =>
+  keyType === 'client' ? environmentKey : SERVER_KEY_PLACEHOLDER

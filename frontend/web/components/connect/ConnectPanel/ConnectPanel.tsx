@@ -6,7 +6,6 @@ import ConnectTabs, {
 import ConnectWithAiPanel from 'components/connect/ConnectWithAiPanel'
 import ConnectYourCodePanel from 'components/connect/ConnectYourCodePanel'
 import type { SdkLang } from 'components/connect/sdkLangs'
-import { ServerSideKey } from 'components/connect/hooks/useServerSideKey'
 
 export type ConnectTab = 'manual' | 'ai'
 
@@ -36,7 +35,6 @@ export type ConnectPanelProps = {
   onSelectTab?: (tab: ConnectTab) => void
   // Setup still running: no environment key or flag yet.
   loading?: boolean
-  serverSideKey?: ServerSideKey
 }
 
 // Two ways to connect an app: an AI prompt, or SDK snippets.
@@ -49,7 +47,6 @@ const ConnectPanel: FC<ConnectPanelProps> = ({
   onCopyWire,
   onSelectSdk,
   onSelectTab,
-  serverSideKey,
 }) => {
   const [tab, setTab] = useState<ConnectTab>('manual')
 
@@ -91,7 +88,6 @@ const ConnectPanel: FC<ConnectPanelProps> = ({
           onCopyInstall={onCopyInstall}
           onCopyWire={onCopyWire}
           onSelectSdk={onSelectSdk}
-          serverSideKey={serverSideKey}
         />
       </ConnectTabPanel>
     </div>

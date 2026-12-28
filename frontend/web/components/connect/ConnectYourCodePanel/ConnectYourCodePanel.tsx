@@ -10,9 +10,7 @@ import StepHeading from 'components/connect/StepHeading'
 import { getSdkSnippet } from 'components/connect/sdkSnippets'
 import { SDK_LANGS, SdkLang } from 'components/connect/sdkLangs'
 import { getSnippetKey } from 'components/connect/snippetKey'
-import { ServerSideKey } from 'components/connect/hooks/useServerSideKey'
 import KeyNote from './KeyNote'
-import ServerKeyBanner from './ServerKeyBanner'
 import './ConnectYourCodePanel.scss'
 
 type PackageManager = 'npm' | 'yarn'
@@ -50,8 +48,6 @@ export type ConnectYourCodePanelProps = {
   onCopyInstall?: (sdk: string) => void
   onCopyWire?: (sdk: string) => void
   onSelectSdk?: (lang: SdkLang) => void
-  // Fills server SDK snippets; without it they show a placeholder.
-  serverSideKey?: ServerSideKey
 }
 
 // "Connect your code" tab: pick an SDK, then copy the install and wire
@@ -64,21 +60,15 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   onCopyInstall,
   onCopyWire,
   onSelectSdk,
-  serverSideKey,
 }) => {
   const [sdkLang, setSdkLang] = useState<SdkLang>(SDK_LANGS[0])
   const [installPm, setInstallPm] = useState<PackageManager>('npm')
 
-  const serverSide = sdkLang.keyType === 'server'
-  const serverKey = serverSide ? serverSideKey?.key : null
-  const keyStatus = serverSide ? serverSideKey?.status ?? 'missing' : 'idle'
-  const serverKeyMissing = keyStatus === 'missing' || keyStatus === 'error'
   const sdkSnippet = getSdkSnippet(
     sdkLang,
-    getSnippetKey({ environmentKey, keyType: sdkLang.keyType, serverKey }),
+    getSnippetKey({ environmentKey, keyType: sdkLang.keyType }),
     featureName,
   )
-  const wireLoading = loading || keyStatus === 'loading'
   const installCode =
     sdkSnippet.installYarn && installPm === 'yarn'
       ? sdkSnippet.installYarn
@@ -87,7 +77,6 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   const selectSdk = (lang: SdkLang) => {
     if (lang.label === sdkLang.label) return
     setSdkLang(lang)
-    if (lang.keyType === 'server') serverSideKey?.request()
     onSelectSdk?.(lang)
   }
 
@@ -138,19 +127,14 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
             Wire it in & take instant control of what users see
           </StepHeading>
         </div>
-        {serverKeyMissing && serverSideKey && (
-          <ServerKeyBanner serverSideKey={serverSideKey} />
-        )}
         <CodeCard
           code={sdkSnippet.wire}
           language={sdkSnippet.language}
           onCopy={() => onCopyWire?.(sdkLang.label)}
-          loading={wireLoading}
+          loading={loading}
           copyLabel='Copy code snippet'
         />
-        {keyStatus !== 'loading' && !serverKeyMissing && (
-          <KeyNote keyType={sdkLang.keyType} />
-        )}
+        <KeyNote keyType={sdkLang.keyType} />
       </div>
     </>
   )
