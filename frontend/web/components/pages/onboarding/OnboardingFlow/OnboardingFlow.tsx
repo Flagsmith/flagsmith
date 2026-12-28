@@ -26,6 +26,7 @@ import { useOnboardingFlagRename } from 'components/pages/onboarding/hooks/useOn
 import { useOnboardingFlag } from 'components/pages/onboarding/hooks/useOnboardingFlag'
 import { useOnboardingConnection } from 'components/pages/onboarding/hooks/useOnboardingConnection'
 import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
+import { useServerSideKey } from 'components/connect/hooks/useServerSideKey'
 import { useUpdateOrganisationMutation } from 'common/services/useOrganisation'
 import { useUpdateProjectMutation } from 'common/services/useProject'
 import { useGetProfileQuery } from 'common/services/useProfile'
@@ -106,6 +107,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
     environmentKey,
     isNewOrganisation === true,
   )
+  const serverSideKey = useServerSideKey(environmentKey)
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)
   const [snippetCopied, setSnippetCopied] = useState(false)
@@ -410,6 +412,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
                 onCopyPrompt={handleCopyPrompt}
                 onSelectSdk={handleSelectSdk}
                 onSelectTab={handleSelectTab}
+                serverSideKey={serverSideKey}
               />
             </div>
             <OnboardingStatusStrip
