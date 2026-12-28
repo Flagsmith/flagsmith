@@ -4,6 +4,7 @@ from dataclasses import asdict
 from datetime import timedelta
 from typing import Any
 
+import structlog
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Prefetch, Q, QuerySet
 from django.http import HttpResponse
@@ -34,6 +35,7 @@ from environments.authentication import EnvironmentKeyAuthentication
 from environments.permissions.permissions import EnvironmentKeyPermissions
 from environments.views import NestedEnvironmentViewSet
 from experimentation.constants import (
+    ACTIVE_EXPERIMENT_CONSTRAINT_NAME,
     BODY_LIMIT_ERROR,
     EMPTY_BATCH_ERROR,
     EXPOSURES_REFRESH_MIN_INTERVAL,
@@ -97,9 +99,11 @@ from experimentation.tasks import (
 from experimentation.types import SDKEventBatchResult
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from experimentation.warehouses.postgres import is_flagsmith_database_config
+from telemetry.mixins import LogCreateFailureMixin
 from users.models import FFAdminUser
 
 logger = logging.getLogger(__name__)
+experimentation_logger = structlog.get_logger("experimentation")
 
 
 class WarehouseConnectionViewSet(
@@ -370,6 +374,7 @@ class WarehouseConnectionViewSet(
     ),
 )
 class ExperimentViewSet(
+    LogCreateFailureMixin,
     NestedEnvironmentViewSet[Experiment],
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
@@ -379,6 +384,7 @@ class ExperimentViewSet(
 ):
     """Manage experiments for an environment."""
 
+    resource_type = "experiment"
     serializer_class = ExperimentSerializer
     pagination_class = CustomPagination
     permission_classes = [IsAuthenticated, ExperimentationPermission]
@@ -445,6 +451,7 @@ class ExperimentViewSet(
             .exclude(status=ExperimentStatus.COMPLETED)
             .exists()
         ):
+            self.log_create_failed("active_experiment_exists", "feature")
             return Response(
                 {"detail": "An active experiment already exists for this feature."},
                 status=status.HTTP_409_CONFLICT,
@@ -452,7 +459,9 @@ class ExperimentViewSet(
 
         try:
             self.perform_create(serializer)
-        except IntegrityError:
+        except IntegrityError as error:
+            if ACTIVE_EXPERIMENT_CONSTRAINT_NAME in str(error):
+                self.log_create_failed("active_experiment_exists", "feature")
             return Response(
                 {"detail": "An active experiment already exists for this feature."},
                 status=status.HTTP_409_CONFLICT,
@@ -463,6 +472,15 @@ class ExperimentViewSet(
         experiment: Experiment = serializer.save(environment=self._get_environment())
         create_experiment_audit_log(
             experiment, self._get_user(self.request), action="created"
+        )
+        experimentation_logger.info(
+            "experiment.created",
+            organisation__id=experiment.environment.project.organisation_id,
+            project__id=experiment.environment.project_id,
+            environment__id=experiment.environment_id,
+            experiment__id=experiment.id,
+            feature__id=experiment.feature_id,
+            metrics__count=experiment.experiment_metrics.count(),
         )
 
     def perform_update(self, serializer: BaseSerializer[Experiment]) -> None:
@@ -776,6 +794,7 @@ class ExperimentMetricViewSet(
     ),
 )
 class MetricViewSet(
+    LogCreateFailureMixin,
     NestedEnvironmentViewSet[Metric],
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
@@ -785,6 +804,7 @@ class MetricViewSet(
 ):
     """Manage experiment metrics for an environment."""
 
+    resource_type = "metric"
     serializer_class = MetricSerializer
     pagination_class = CustomPagination
     permission_classes = [IsAuthenticated, ExperimentationPermission]
@@ -820,6 +840,14 @@ class MetricViewSet(
     def perform_create(self, serializer: BaseSerializer[Metric]) -> None:
         metric: Metric = serializer.save(environment=self._get_environment())
         create_metric_audit_log(metric, self._get_user(self.request), action="created")
+        experimentation_logger.info(
+            "metric.created",
+            organisation__id=metric.environment.project.organisation_id,
+            project__id=metric.environment.project_id,
+            environment__id=metric.environment_id,
+            metric__id=metric.id,
+            metric__aggregation=metric.aggregation,
+        )
 
     def perform_update(self, serializer: BaseSerializer[Metric]) -> None:
         changed_fields = {

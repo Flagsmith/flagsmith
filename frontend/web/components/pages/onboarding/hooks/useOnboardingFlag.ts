@@ -4,40 +4,39 @@ import {
   useUpdateFeatureStateMutation,
 } from 'common/services/useFeatureState'
 import { useCreateAndSetFeatureVersionMutation } from 'common/services/useFeatureVersion'
-import { useGetTagsQuery } from 'common/services/useTag'
-import { Environment, Tag } from 'common/types/responses'
+import { Environment } from 'common/types/responses'
 import Utils from 'common/utils/utils'
 import { useFeatureRowState } from 'components/pages/features/hooks/useFeatureRowState'
+import { getFlagLoadState } from './flagLoadState'
 
 // skipped: nothing was sent (a toggle is already saving, or the flag hasn't loaded).
 export type OnboardingToggleResult = 'toggled' | 'failed' | 'skipped'
 
 // Resolves the demo flag (by name, since bootstrap returns the name) and its
-// Dev feature state, exposing a persisted toggle and the flag's tags.
+// Dev feature state, exposing a persisted toggle.
 export const useOnboardingFlag = (
   environment: Environment | null,
   projectId: number | null,
   featureName: string,
 ) => {
-  const { data: flags } = useGetProjectFlagsQuery(
-    { project: `${projectId}` },
-    { skip: !projectId },
-  )
+  const {
+    data: flags,
+    isError: flagsFailed,
+    refetch: refetchFlags,
+  } = useGetProjectFlagsQuery({ project: `${projectId}` }, { skip: !projectId })
   const flag = flags?.results?.find((f) => f.name === featureName)
 
-  const { data: projectTags } = useGetTagsQuery(
-    { projectId: projectId ?? 0 },
-    { skip: !projectId },
-  )
-  const tags = (flag?.tags ?? [])
-    .map((id) => projectTags?.find((tag) => tag.id === id))
-    .filter((tag): tag is Tag => !!tag)
-
-  const { data: states } = useGetFeatureStatesQuery(
+  const {
+    data: states,
+    isError: statesFailed,
+    refetch: refetchStates,
+  } = useGetFeatureStatesQuery(
     { environment: environment?.id, feature: flag?.id },
     { skip: !environment || !flag },
   )
   const state = states?.results?.[0]
+
+  const load = getFlagLoadState(flagsFailed, statesFailed)
 
   const [updateFeatureState] = useUpdateFeatureStateMutation()
   const [createAndSetFeatureVersion, versionState] =
@@ -94,9 +93,10 @@ export const useOnboardingFlag = (
     enabled: !!displayEnabled,
     // The flag's id, so the next-step cards can deep-link to its config.
     flagId: flag?.id ?? null,
+    isError: load.isError,
     isToggling: isLoading || versionState.isLoading,
     ready: !!state,
-    tags,
+    retry: () => (load.retry === 'flags' ? refetchFlags() : refetchStates()),
     toggle,
   }
 }

@@ -1,0 +1,24 @@
+// One-off connect tablist: see ConnectTabs.tsx for why it isn't the shared
+// navigation Tabs. Layout (flex / gap / ms-auto) is Bootstrap utilities;
+// this file owns the tab row's underline and the tab treatment.
+.connect-tabs {
+  border-bottom: 1px solid var(--color-border-default);
+  margin-bottom: 20px;
+
+  &__tab {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 0 0 12px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--easing-standard),
+      border-color var(--duration-fast) var(--easing-standard);
+
+    &--active {
+      color: var(--color-text-action);
+      border-bottom-color: var(--color-icon-action);
+    }
+  }
+}

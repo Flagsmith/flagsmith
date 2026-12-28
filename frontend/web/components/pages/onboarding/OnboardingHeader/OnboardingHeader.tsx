@@ -1,6 +1,7 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import Constants from 'common/constants'
 import { sanitizeFeatureName } from 'common/utils/sanitizeFeatureName'
+import { BodyText, HeadingText } from 'components/base/typography'
 import InlineInput from 'components/pages/onboarding/InlineInput'
 import './OnboardingHeader.scss'
 
@@ -15,10 +16,13 @@ export type OnboardingHeaderProps = {
   onRenameFeature?: (name: string) => void
   // Setup still running: the names don't exist yet.
   loading?: boolean
+  // A rename needs the feature loaded first.
+  featureLoading?: boolean
 }
 
 const OnboardingHeader: FC<OnboardingHeaderProps> = ({
   caseSensitive,
+  featureLoading,
   featureName,
   loading,
   onRenameFeature,
@@ -27,14 +31,12 @@ const OnboardingHeader: FC<OnboardingHeaderProps> = ({
   organisationName,
   projectName,
 }) => (
-  <header className='onboarding-header'>
-    <div className='onboarding-header__crumb text-muted'>
+  <header className='d-flex flex-column mx-0'>
+    <BodyText size='xs' muted>
       Onboarding / Connect your app
-    </div>
-    <h1 className='onboarding-header__title mb-0'>
-      Welcome, let’s get you live 👋
-    </h1>
-    <p className='onboarding-header__subtitle text-muted mb-0'>
+    </BodyText>
+    <HeadingText level={1}>Welcome, let’s get you live 👋</HeadingText>
+    <BodyText muted className='onboarding-header__subtitle'>
       {loading
         ? 'We’re setting up your organisation'
         : 'We created your organisation'}{' '}
@@ -53,7 +55,7 @@ const OnboardingHeader: FC<OnboardingHeaderProps> = ({
       />{' '}
       and your flag{' '}
       <InlineInput
-        loading={loading}
+        loading={loading || featureLoading}
         label='Flag'
         value={featureName}
         variant='accent'
@@ -61,7 +63,7 @@ const OnboardingHeader: FC<OnboardingHeaderProps> = ({
         transform={(raw) => sanitizeFeatureName(raw, caseSensitive)}
         onCommit={(name) => onRenameFeature?.(name)}
       />
-    </p>
+    </BodyText>
   </header>
 )
 

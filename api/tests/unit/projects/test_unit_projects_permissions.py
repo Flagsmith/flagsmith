@@ -404,7 +404,7 @@ def test_is_project_admin_has_object_permission__regular_user_deletes__returns_f
 
 
 @pytest.mark.django_db
-def test_project_permissions_has_permission__free_plan_exceeds_limit__returns_false() -> (
+def test_project_permissions_has_permission__free_plan_exceeds_limit__raises_permission_denied() -> (
     None
 ):
     # Given
@@ -427,7 +427,9 @@ def test_project_permissions_has_permission__free_plan_exceeds_limit__returns_fa
         Project.objects.create(name=f"Test project{i}", organisation=organisation)
 
     # Then
-    assert not project_permissions.has_permission(mock_request, mock_view)  # type: ignore[no-untyped-call]
+    with pytest.raises(PermissionDenied) as exc_info:
+        project_permissions.has_permission(mock_request, mock_view)  # type: ignore[no-untyped-call]
+    assert exc_info.value.get_codes() == "project_limit_reached"
 
 
 def test_is_project_admin_has_permission__project_not_found__raises_permission_denied(  # type: ignore[no-untyped-def]

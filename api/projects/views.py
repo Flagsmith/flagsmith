@@ -51,6 +51,7 @@ from projects.serializers import (
     ProjectUpdateSerializer,
 )
 from projects.signals import project_created, project_deleted
+from telemetry.mixins import LogCreateFailureMixin
 from users.models import FFAdminUser
 
 
@@ -70,7 +71,8 @@ from users.models import FFAdminUser
         description="Updates project configuration settings such as the project name and feature visibility.",
     ),
 )
-class ProjectViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class ProjectViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "project"
     permission_classes = [ProjectPermissions]
 
     def get_serializer_class(self):  # type: ignore[no-untyped-def]

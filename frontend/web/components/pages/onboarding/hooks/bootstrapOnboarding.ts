@@ -101,6 +101,7 @@ function createEnvironment(
   return store
     .dispatch(
       environmentService.endpoints.createEnvironment.initiate({
+        isAutomatic: true,
         name,
         project: projectId,
       }),
@@ -142,6 +143,7 @@ async function setUpNewProject(
   const project = await store
     .dispatch(
       projectService.endpoints.createProject.initiate({
+        isAutomatic: true,
         name: defaults.projectName || DEFAULT_PROJECT_NAME,
         organisation: organisationId,
       }),
@@ -183,6 +185,7 @@ async function ensureEnvironments(
   return store
     .dispatch(
       environmentService.endpoints.createEnvironment.initiate({
+        isAutomatic: true,
         name: DEV_ENVIRONMENT_NAME,
         project: project.id,
       }),

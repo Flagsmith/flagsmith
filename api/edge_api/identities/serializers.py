@@ -73,7 +73,8 @@ class EdgeIdentitySerializer(serializers.Serializer):  # type: ignore[type-arg]
         )
         if EdgeIdentity.dynamo_wrapper.get_item(self.instance.composite_key):
             raise ValidationError(
-                f"Identity with identifier: {identifier} already exists"
+                f"Identity with identifier: {identifier} already exists",
+                code="identifier_exists",
             )
         EdgeIdentity.dynamo_wrapper.put_item(
             map_engine_identity_to_identity_document(self.instance)

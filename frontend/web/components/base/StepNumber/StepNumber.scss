@@ -1,0 +1,33 @@
+.ds-step-number {
+  &--sm {
+    width: 22px;
+    height: 22px;
+  }
+
+  &--lg {
+    width: 32px;
+    height: 32px;
+  }
+
+  &--filled {
+    background-color: var(--color-surface-action);
+    // The page surface reads on the action colour in both themes.
+    color: var(--color-surface-default);
+  }
+
+  &--active {
+    border: 2px solid var(--color-border-action);
+    color: var(--color-text-action);
+  }
+
+  &--done {
+    background-color: var(--color-surface-success);
+    border: 2px solid var(--color-border-success);
+    color: var(--color-text-success);
+  }
+
+  &--upcoming {
+    border: 2px solid var(--color-border-default);
+    color: var(--color-text-disabled);
+  }
+}

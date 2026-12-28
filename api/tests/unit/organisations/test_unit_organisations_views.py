@@ -245,6 +245,32 @@ def test_create_organisation__restrict_to_superusers_enabled__returns_403(
     )
 
 
+def test_create_organisation__no_name_provided__logs_create_failed(
+    admin_client: APIClient,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
+) -> None:
+    # Given / When
+    response = admin_client.post("/api/v1/organisations/", data={})
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {"name": ["This field is required."]}
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "resource__type": "organisation",
+            "reason": "required",
+            "field": "name",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
+
+
 def test_create_organisation__saml_user__returns_403(
     mocker: MockerFixture,
     staff_client: APIClient,

@@ -56,6 +56,7 @@ from permissions.serializers import (
     UserObjectPermissionsSerializer,
 )
 from projects.serializers import ProjectListSerializer
+from telemetry.mixins import LogCreateFailureMixin
 from users.models import FFAdminUser
 from users.serializers import UserIdSerializer
 from webhooks.webhooks import WebhookType
@@ -73,7 +74,8 @@ organisations_logger = structlog.get_logger("organisations")
         description="Lists all organisations accessible with the provided user API key.",
     ),
 )
-class OrganisationViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
+class OrganisationViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ignore[type-arg]
+    resource_type = "organisation"
     permission_classes = (IsAuthenticated, OrganisationPermission)
 
     def get_serializer_class(self):  # type: ignore[no-untyped-def]
@@ -128,20 +130,18 @@ class OrganisationViewSet(viewsets.ModelViewSet):  # type: ignore[type-arg]
 
         user = request.user
         serializer = OrganisationSerializerFull(data=request.data)
-        if serializer.is_valid():
-            org = serializer.save()
-            user.add_organisation(org, OrganisationRole.ADMIN)
-            organisations_logger.info(
-                "organisation.created",
-                organisation__id=org.id,
-                amplitude__user_id=str(user.uuid),
-                user__organisations__count=user.get_active_organisations().count(),
-                amplitude__group_properties__plan=org.subscription.plan,
-            )
+        serializer.is_valid(raise_exception=True)
+        org = serializer.save()
+        user.add_organisation(org, OrganisationRole.ADMIN)
+        organisations_logger.info(
+            "organisation.created",
+            organisation__id=org.id,
+            amplitude__user_id=str(user.uuid),
+            user__organisations__count=user.get_active_organisations().count(),
+            amplitude__group_properties__plan=org.subscription.plan,
+        )
 
-            return Response(serializer.data, status.HTTP_201_CREATED)
-        else:
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response(serializer.data, status.HTTP_201_CREATED)
 
     @action(
         detail=False,

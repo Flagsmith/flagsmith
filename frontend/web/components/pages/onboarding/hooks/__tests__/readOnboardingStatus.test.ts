@@ -1,4 +1,7 @@
-import { readOnboardingStatus } from 'components/pages/onboarding/hooks/readOnboardingStatus'
+import {
+  getConnectionStatus,
+  readOnboardingStatus,
+} from 'components/pages/onboarding/hooks/readOnboardingStatus'
 
 const MOUNTED_AT = 1000
 const notEvaluated = {
@@ -23,6 +26,31 @@ describe('readOnboardingStatus', () => {
     'reads $expected when fetched at $fetchedAt',
     ({ data, expected, fetchedAt }) => {
       expect(readOnboardingStatus(data, fetchedAt, MOUNTED_AT)).toBe(expected)
+    },
+  )
+})
+
+describe('getConnectionStatus', () => {
+  it.each`
+    connected | failed   | sawListening | isNewOrganisation | expected
+    ${true}   | ${false} | ${false}     | ${false}          | ${'connected'}
+    ${false}  | ${false} | ${true}      | ${false}          | ${'listening'}
+    ${false}  | ${false} | ${false}     | ${true}           | ${'listening'}
+    ${false}  | ${false} | ${false}     | ${false}          | ${'checking'}
+    ${false}  | ${true}  | ${false}     | ${false}          | ${'error'}
+    ${false}  | ${true}  | ${true}      | ${false}          | ${'listening'}
+    ${false}  | ${true}  | ${false}     | ${true}           | ${'error'}
+  `(
+    'connected $connected, failed $failed, saw listening $sawListening, new organisation $isNewOrganisation: $expected',
+    ({ connected, expected, failed, isNewOrganisation, sawListening }) => {
+      expect(
+        getConnectionStatus({
+          connected,
+          failed,
+          isNewOrganisation,
+          sawListening,
+        }),
+      ).toBe(expected)
     },
   )
 })

@@ -11,7 +11,11 @@ import AppLoader from './AppLoader'
 import ButterBar from './ButterBar'
 import AccountSettingsPage from './pages/AccountSettingsPage'
 import ProjectStore from 'common/stores/project-store'
-import { getStoredOnboardingVariant } from 'common/utils/onboardingEntry'
+import {
+  getStoredOnboardingVariant,
+  isOnboardingPreviewRequest,
+} from 'common/utils/onboardingEntry'
+import Project from 'common/project'
 import { resolveOnboardingEntry } from './pages/onboarding/hooks/resolveOnboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
 import { Provider } from 'react-redux'
@@ -153,12 +157,20 @@ const App = class extends Component {
     // through the branch below: onboarding provisions the organisation the
     // client needs, then answers the request itself.
     if (!AccountStore.getOrganisation() && !invite) {
-      // New users with no organisation go through the single-page onboarding
-      // flow when it's enabled - it creates the organisation itself, so it
-      // replaces the legacy /create page. Everyone else still gets /create.
+      // The preview link shows onboarding whatever the experiment says.
+      const { pathname, search } = this.props.location
+      if (
+        pathname === '/getting-started' &&
+        isOnboardingPreviewRequest(search, Project.env)
+      ) {
+        return
+      }
+      // New users with no organisation in the new_flow arm go through
+      // onboarding, which creates the organisation itself. Everyone else still
+      // gets /create.
       resolveOnboardingEntry().then((variant) => {
         this.props.history.replace(
-          variant === 'single_page' ? '/getting-started' : `/create${query}`,
+          variant === 'new_flow' ? '/getting-started' : `/create${query}`,
         )
       })
       return
@@ -244,9 +256,11 @@ const App = class extends Component {
   render() {
     const { location } = this.props
     const pathname = location.pathname
+    // The preview link counts before the gate stores it, so the nav never shows.
     const isOnboardingFlow =
       pathname === '/getting-started' &&
-      getStoredOnboardingVariant() === 'single_page'
+      (getStoredOnboardingVariant() === 'new_flow' ||
+        isOnboardingPreviewRequest(location.search, Project.env))
 
     // The usage dashboard says the same thing in its own banner, with the
     // detail this one cannot reach.
@@ -311,21 +325,25 @@ const App = class extends Component {
           {({ isSaving, user }, { twoFactorLogin }) => {
             if (user && user.twoFactorPrompt) {
               return (
-                <div className='col-md-6 push-md-3 mt-5'>
-                  <TwoFactorPrompt
-                    pin={this.state.pin}
-                    error={this.state.error}
-                    onSubmit={() => {
-                      this.setState({ error: false })
-                      twoFactorLogin(this.state.pin, () => {
-                        this.setState({ error: true })
-                      })
-                    }}
-                    isLoading={isSaving}
-                    onChange={(e) =>
-                      this.setState({ pin: Utils.safeParseEventValue(e) })
-                    }
-                  />
+                <div className='container py-5'>
+                  <div className='row justify-content-center'>
+                    <div className='col-12 col-sm-8 col-md-6 col-lg-4'>
+                      <TwoFactorPrompt
+                        pin={this.state.pin}
+                        error={this.state.error}
+                        onSubmit={() => {
+                          this.setState({ error: false })
+                          twoFactorLogin(this.state.pin, () => {
+                            this.setState({ error: true })
+                          })
+                        }}
+                        isLoading={isSaving}
+                        onChange={(e) =>
+                          this.setState({ pin: Utils.safeParseEventValue(e) })
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
               )
             }

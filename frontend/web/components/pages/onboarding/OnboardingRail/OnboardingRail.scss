@@ -1,0 +1,9 @@
+.onboarding-rail {
+  flex: 0 0 280px;
+  height: 100vh;
+}
+
+// Bootstrap 5.2 has no z-index utility. Above the sticky status strip.
+.onboarding-topbar {
+  z-index: 2;
+}

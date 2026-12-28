@@ -832,7 +832,11 @@ export type Req = {
     id: string
   }
   getProject: { id: number }
-  createProject: { name: string; organisation: number }
+  createProject: {
+    name: string
+    organisation: number
+    isAutomatic?: boolean
+  }
   updateProject: { id: number; body: UpdateProjectBody }
   deleteProject: { id: number }
   migrateProject: { id: number }
@@ -867,6 +871,7 @@ export type Req = {
   }
   createProjectFlag: {
     project_id: number
+    isAutomatic?: boolean
     body: ProjectFlag & {
       owners?: number[]
       group_owners?: number[]
@@ -896,7 +901,7 @@ export type Req = {
     feature_id: number
     group_ids: number[]
   }
-  createEnvironment: { name: string; project: number }
+  createEnvironment: { name: string; project: number; isAutomatic?: boolean }
   updateEnvironment: { id: number; body: Environment }
   createCloneIdentityFeatureStates: {
     environment_id: string

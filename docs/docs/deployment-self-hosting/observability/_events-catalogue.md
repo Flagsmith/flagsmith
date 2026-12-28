@@ -145,6 +145,69 @@ Attributes:
  - `organisation.id`
  - `project.id`
 
+### `auth.login.failed`
+
+Logged at `info` from:
+ - `api/custom_auth/oauth/views.py:48`
+ - `api/custom_auth/oauth/views.py:81`
+ - `api/custom_auth/serializers.py:53`
+ - `api/custom_auth/serializers.py:69`
+ - `api/custom_auth/serializers.py:73`
+ - `api/custom_auth/signals.py:63`
+ - `api/custom_auth/signals.py:89`
+ - `api/custom_auth/views.py:113`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `error.message`
+ - `reason`
+
+### `auth.login.succeeded`
+
+Logged at `info` from:
+ - `api/custom_auth/signals.py:50`
+ - `api/custom_auth/signals.py:76`
+ - `api/custom_auth/signals.py:115`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `mfa_used`
+
+### `auth.signup.failed`
+
+Logged at `info` from:
+ - `api/custom_auth/oauth/serializers.py:116`
+ - `api/custom_auth/views.py:165`
+
+Attributes:
+ - `auth_type`
+ - `field`
+ - `reason`
+
+### `auth.user.activated`
+
+Logged at `info` from:
+ - `api/custom_auth/signals.py:35`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `seconds_since_signup`
+
+### `auth.user.signed_up`
+
+Logged at `info` from:
+ - `api/custom_auth/signals.py:109`
+ - `api/custom_auth/views.py:172`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `email_verification_required`
+ - `sign_up_type`
+
 ### `billing.checkout.completed`
 
 Logged at `info` from:
@@ -199,7 +262,7 @@ Attributes:
 ### `code_references.cleanup_issues.created`
 
 Logged at `info` from:
- - `api/integrations/github/views.py:388`
+ - `api/integrations/github/views.py:391`
 
 Attributes:
  - `issues_created.count`
@@ -347,6 +410,19 @@ Attributes:
  - `rollout.decision`
  - `variant.id`
 
+### `experimentation.experiment.created`
+
+Logged at `info` from:
+ - `api/experimentation/views.py:476`
+
+Attributes:
+ - `environment.id`
+ - `experiment.id`
+ - `feature.id`
+ - `metrics.count`
+ - `organisation.id`
+ - `project.id`
+
 ### `experimentation.exposures.compute_failed`
 
 Logged at `error` from:
@@ -369,6 +445,18 @@ Attributes:
  - `experiment.id`
  - `organisation.id`
  - `warehouse.type`
+
+### `experimentation.metric.created`
+
+Logged at `info` from:
+ - `api/experimentation/views.py:843`
+
+Attributes:
+ - `environment.id`
+ - `metric.aggregation`
+ - `metric.id`
+ - `organisation.id`
+ - `project.id`
 
 ### `experimentation.results.compute_failed`
 
@@ -889,7 +977,7 @@ Attributes:
 ### `organisations.organisation.created`
 
 Logged at `info` from:
- - `api/organisations/views.py:134`
+ - `api/organisations/views.py:136`
 
 Attributes:
  - `amplitude.group_properties.plan`
@@ -989,7 +1077,7 @@ Attributes:
 ### `segments.delete_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:296`
+ - `api/segments/views.py:299`
 
 Attributes:
  - `organisation.id`
@@ -1009,7 +1097,7 @@ Attributes:
 ### `segments.update_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:268`
+ - `api/segments/views.py:271`
 
 Attributes:
  - `organisation.id`
@@ -1058,6 +1146,16 @@ Logged at `info` from:
 Attributes:
  - `feature_name`
  - `sentry_action`
+
+### `setup.resource.create_failed`
+
+Logged at `info` from:
+ - `api/telemetry/mixins.py:27`
+
+Attributes:
+ - `field`
+ - `reason`
+ - `resource.type`
 
 ### `trust_relationships.created`
 
@@ -1232,17 +1330,18 @@ Attributes:
 ### `workflows.change_request.committed`
 
 Logged at `info` from:
- - `api/core/workflows_services.py:49`
+ - `api/core/workflows_services.py:50`
 
 Attributes:
  - `environment.id`
  - `feature_states.count`
+ - `is_scheduled`
  - `organisation.id`
 
 ### `workflows.missing_live_segment`
 
 Logged at `warning` from:
- - `api/core/workflows_services.py:133`
+ - `api/core/workflows_services.py:135`
 
 Attributes:
  - `draft_segment`
@@ -1250,7 +1349,7 @@ Attributes:
 ### `workflows.segment_revision_created`
 
 Logged at `info` from:
- - `api/core/workflows_services.py:138`
+ - `api/core/workflows_services.py:140`
 
 Attributes:
  - `revision_id`

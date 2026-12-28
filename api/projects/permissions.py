@@ -36,7 +36,7 @@ class ProjectPermissions(IsAuthenticated):
                 and total_projects_created >= subscription_metadata.projects
                 and getattr(request, "is_e2e", False) is not True
             ):
-                return False
+                raise PermissionDenied(code="project_limit_reached")
             if organisation.restrict_project_create_to_admin:
                 return request.user.is_organisation_admin(organisation.pk)
             return request.user.has_organisation_permission(

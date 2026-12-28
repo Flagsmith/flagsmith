@@ -1,11 +1,13 @@
 import json
 
 from django.urls import reverse
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from integrations.datadog.models import DataDogConfiguration
 from projects.models import Project
+from users.models import FFAdminUser
 
 
 def test_datadog_config__post_valid_data__creates_configuration(
@@ -34,6 +36,37 @@ def test_datadog_config__post_valid_data__creates_configuration(
     assert created_config.base_url == data["base_url"]
     assert created_config.api_key == data["api_key"]
     assert created_config.use_custom_source == data["use_custom_source"]
+
+
+def test_create_datadog_configuration__no_api_key__logs_create_failed(
+    admin_client: APIClient,
+    admin_user: FFAdminUser,
+    project: Project,
+    log: StructuredLogCapture,
+) -> None:
+    # Given / When
+    response = admin_client.post(
+        f"/api/v1/projects/{project.id}/integrations/datadog/",
+        data={"base_url": "http://test.com"},
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "resource__type": "integration",
+            "reason": "required",
+            "field": "api_key",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/integrations/datadog/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_datadog_config__post_duplicate__returns_bad_request(
