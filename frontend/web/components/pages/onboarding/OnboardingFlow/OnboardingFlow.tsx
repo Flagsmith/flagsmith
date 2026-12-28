@@ -5,7 +5,7 @@ import Icon from 'components/icons/Icon'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
 import ThemeToggle from 'components/ThemeToggle'
 import ConnectPanel, { ConnectTab } from 'components/connect/ConnectPanel'
-import { SDK_LANGS } from 'components/connect/sdkLangs'
+import type { SdkLang } from 'components/connect/sdkLangs'
 import OnboardingTerminal from 'components/pages/onboarding/OnboardingTerminal'
 import OnboardingFlagsTable from 'components/pages/onboarding/OnboardingFlagsTable'
 import OnboardingNextSteps, {
@@ -236,9 +236,9 @@ const OnboardingFlow: FC = () => {
     track(Constants.events.ONBOARDING_AI_CONNECT)
     setPromptCopied(true)
   }
-  const handleSelectSdk = (sdk: string) => {
-    setNoInstall(!!SDK_LANGS.find((lang) => lang.label === sdk)?.directApi)
-    track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk })
+  const handleSelectSdk = (lang: SdkLang) => {
+    setNoInstall(!!lang.directApi)
+    track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk: lang.label })
   }
   const handleSelectTab = (tab: ConnectTab) =>
     track(Constants.events.ONBOARDING_CONNECT_TAB_SELECTED, { tab })

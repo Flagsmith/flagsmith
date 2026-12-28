@@ -42,10 +42,10 @@ export type ConnectYourCodePanelProps = {
   // Setup still running: no environment key or flag yet.
   loading?: boolean
   featureName: string
-  // Each callback gets the chosen SDK's label.
+  // The copy callbacks get the chosen SDK's label.
   onCopyInstall?: (sdk: string) => void
   onCopyWire?: (sdk: string) => void
-  onSelectSdk?: (sdk: string) => void
+  onSelectSdk?: (lang: SdkLang) => void
 }
 
 // "Connect your code" tab: pick an SDK, then copy the install and wire
@@ -72,7 +72,7 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
   const selectSdk = (lang: SdkLang) => {
     if (lang.label === sdkLang.label) return
     setSdkLang(lang)
-    onSelectSdk?.(lang.label)
+    onSelectSdk?.(lang)
   }
 
   return (

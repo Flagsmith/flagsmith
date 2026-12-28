@@ -1,5 +1,6 @@
 import React, { FC } from 'react'
 import classNames from 'classnames'
+import { getTerminalSteps } from './terminalSteps'
 import './OnboardingTerminal.scss'
 
 export type OnboardingTerminalProps = {
@@ -24,18 +25,13 @@ const OnboardingTerminal: FC<OnboardingTerminalProps> = ({
   sdkLabel,
   snippetCopied,
 }) => {
-  const steps = [
-    ...(noInstall
-      ? []
-      : [{ done: installCopied, label: 'Copy install command' }]),
-    { done: snippetCopied, label: 'Copy code snippet' },
-    {
-      done: connected,
-      label: featureName
-        ? `First evaluation of '${featureName}'`
-        : 'First evaluation of your flag',
-    },
-  ]
+  const steps = getTerminalSteps({
+    connected,
+    featureName,
+    installCopied,
+    noInstall,
+    snippetCopied,
+  })
   // The first unfinished step is the active one (amber).
   const currentIndex = steps.findIndex((step) => !step.done)
 
