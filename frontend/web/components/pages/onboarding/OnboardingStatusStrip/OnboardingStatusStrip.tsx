@@ -6,6 +6,8 @@ import './OnboardingStatusStrip.scss'
 
 export type OnboardingStatusStripProps = {
   connected: boolean
+  // The first evaluation landed while this page was open.
+  justConnected?: boolean
   featureName: string
   enabled: boolean
   // Flag state still loading, or a toggle in flight.
@@ -21,6 +23,7 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
   connected,
   enabled,
   featureName,
+  justConnected,
   onLater,
   onToggle,
   toggleBusy,
@@ -50,7 +53,7 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
     <Banner
       className='onboarding-status-strip position-sticky'
       type='success'
-      title={`You’re live. Your app just read ${flagLabel}`}
+      title={`You’re live 🎉 Your app just read ${flagLabel}`}
       action={
         <span className='d-flex align-items-center gap-2'>
           <code className='d-none d-md-inline'>{flagLabel}</code>
@@ -63,7 +66,8 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
         </span>
       }
     >
-      Turn it on here, then reload your app to see the change.
+      {justConnected ? 'First evaluation, just now. ' : ''}Turn it on here, then
+      reload your app to see the change.
     </Banner>
   )
 }

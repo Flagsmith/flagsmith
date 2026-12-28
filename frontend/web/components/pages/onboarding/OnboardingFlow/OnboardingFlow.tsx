@@ -1,4 +1,11 @@
-import React, { FC, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useHistory } from 'react-router-dom'
 import Button from 'components/base/forms/Button'
 import { BodyText, HeadingText } from 'components/base/typography'
@@ -6,6 +13,7 @@ import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
 import OnboardingAbout from 'components/pages/onboarding/OnboardingAbout'
 import ConnectPanel, { ConnectTab } from 'components/connect/ConnectPanel'
 import type { SdkLang } from 'components/connect/sdkLangs'
+import Confetti from 'components/Confetti'
 import OnboardingRail from 'components/pages/onboarding/OnboardingRail'
 import OnboardingStatusStrip from 'components/pages/onboarding/OnboardingStatusStrip'
 import { getOnboardingStep } from 'components/pages/onboarding/onboardingStep'
@@ -17,6 +25,7 @@ import { useEnsureOnboardingResources } from 'components/pages/onboarding/hooks/
 import { useOnboardingFlagRename } from 'components/pages/onboarding/hooks/useOnboardingFlagRename'
 import { useOnboardingFlag } from 'components/pages/onboarding/hooks/useOnboardingFlag'
 import { useOnboardingConnection } from 'components/pages/onboarding/hooks/useOnboardingConnection'
+import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
 import { useUpdateOrganisationMutation } from 'common/services/useOrganisation'
 import { useUpdateProjectMutation } from 'common/services/useProject'
 import { useGetProfileQuery } from 'common/services/useProfile'
@@ -113,6 +122,10 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
   })
   // Once connected, the code is tucked away behind "View code".
   const [showCode, setShowCode] = useState(false)
+  // Even if it landed while they were away, but not over the role questions.
+  const party = useCelebrateOnce(environmentKey, step === 'flip')
+  const [roleCheer, setRoleCheer] = useState(false)
+  const stopRoleCheer = useCallback(() => setRoleCheer(false), [])
   const {
     enabled: flagEnabled,
     flagId,
@@ -256,6 +269,10 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
     track(Constants.events.ONBOARDING_GO_TO_PROJECT)
     goToApp()
   }
+  const answerAbout = () => {
+    setQuestionsDone(true)
+    setRoleCheer(true)
+  }
   const trackSnippetCopied = (snippet: OnboardingSnippet, sdk: string) =>
     track(Constants.events.ONBOARDING_SNIPPET_COPIED, { sdk, snippet })
   const handleCopyInstall = (sdk: string) => {
@@ -334,12 +351,16 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
 
   return (
     <div className='onboarding-flow d-flex flex-column flex-xl-row min-vh-100'>
+      {party.celebrating && <Confetti onDone={party.stop} />}
+      {roleCheer && !party.celebrating && (
+        <Confetti size='small' onDone={stopRoleCheer} />
+      )}
       <OnboardingRail step={step} onFinish={finishOnboarding} />
       <main className='onboarding-flow__content flex-fill d-flex flex-column gap-4 px-3 pt-4 pb-5 p-md-5'>
         {step === 'about' ? (
           <OnboardingAbout
             firstName={profile?.first_name}
-            onContinue={() => setQuestionsDone(true)}
+            onContinue={answerAbout}
           />
         ) : (
           <>
@@ -393,6 +414,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
             </div>
             <OnboardingStatusStrip
               connected={connected}
+              justConnected={connection.connectedOnPage}
               featureName={featureName}
               enabled={flagEnabled}
               toggleBusy={!flagStateReady || isToggling}
