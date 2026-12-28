@@ -16,11 +16,14 @@ export type OnboardingHeaderProps = {
   onRenameFeature?: (name: string) => void
   // Setup still running: the names don't exist yet.
   loading?: boolean
+  // The flag hasn't loaded, so a rename would have nothing to rename.
+  flagLoading?: boolean
 }
 
 const OnboardingHeader: FC<OnboardingHeaderProps> = ({
   caseSensitive,
   featureName,
+  flagLoading,
   loading,
   onRenameFeature,
   onRenameOrganisation,
@@ -52,7 +55,7 @@ const OnboardingHeader: FC<OnboardingHeaderProps> = ({
       />{' '}
       and your flag{' '}
       <InlineInput
-        loading={loading}
+        loading={loading || flagLoading}
         label='Flag'
         value={featureName}
         variant='accent'
