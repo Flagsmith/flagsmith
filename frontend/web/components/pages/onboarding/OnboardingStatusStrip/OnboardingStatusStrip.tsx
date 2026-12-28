@@ -73,7 +73,7 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
       type='success'
       title={
         justConnected
-          ? `You’re live. Your app just read ${flagLabel}`
+          ? `You’re live 🎉 Your app just read ${flagLabel}`
           : `You’re live. Your app reads ${flagLabel}`
       }
       action={

@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from 'react'
+import { FC, useCallback, useEffect, useState } from 'react'
 import { useHistory } from 'react-router-dom'
 import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
@@ -6,6 +6,7 @@ import { BodyText, HeadingText } from 'components/base/typography'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
 import OnboardingAbout from 'components/pages/onboarding/OnboardingAbout'
 import ConnectPanel from 'components/connect/ConnectPanel'
+import Confetti from 'components/Confetti'
 import OnboardingRail from 'components/pages/onboarding/OnboardingRail'
 import OnboardingStatusStrip from 'components/pages/onboarding/OnboardingStatusStrip'
 import { getOnboardingStep } from 'components/pages/onboarding/onboardingStep'
@@ -18,6 +19,7 @@ import { useOnboardingFlagRename } from 'components/pages/onboarding/hooks/useOn
 import { useOnboardingFlag } from 'components/pages/onboarding/hooks/useOnboardingFlag'
 import { useOnboardingConnection } from 'components/pages/onboarding/hooks/useOnboardingConnection'
 import { useOnboardingTracking } from 'components/pages/onboarding/hooks/useOnboardingTracking'
+import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
 import { useUpdateOrganisationMutation } from 'common/services/useOrganisation'
 import { useUpdateProjectMutation } from 'common/services/useProject'
 import { useGetProfileQuery } from 'common/services/useProfile'
@@ -103,6 +105,10 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
     connection: connection.status,
   })
   const [showCode, setShowCode] = useState(false)
+  // Even if it landed while they were away, but not over the role questions.
+  const party = useCelebrateOnce(environmentKey, step === 'flip')
+  const [roleCheer, setRoleCheer] = useState(false)
+  const stopRoleCheer = useCallback(() => setRoleCheer(false), [])
   const {
     enabled: flagEnabled,
     flagId,
@@ -222,6 +228,10 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
     tracking.trackFinished()
     goToApp()
   }
+  const answerAbout = () => {
+    setQuestionsDone(true)
+    setRoleCheer(true)
+  }
   const handleToggleFlag = async (enabled: boolean) =>
     tracking.trackToggle(await toggleFlag(enabled), enabled)
 
@@ -280,12 +290,16 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
 
   return (
     <div className='onboarding-flow d-flex flex-column mx-0 flex-xl-row min-vh-100'>
+      {party.celebrating && <Confetti onDone={party.stop} />}
+      {roleCheer && !party.celebrating && (
+        <Confetti size='small' onDone={stopRoleCheer} />
+      )}
       <OnboardingRail step={step} onFinish={finishOnboarding} />
       <main className='onboarding-flow__content flex-fill d-flex flex-column mx-0 gap-4 px-3 pt-4 pb-5 p-md-5'>
         {step === 'about' ? (
           <OnboardingAbout
             firstName={profile?.first_name}
-            onContinue={() => setQuestionsDone(true)}
+            onContinue={answerAbout}
           />
         ) : (
           <>
