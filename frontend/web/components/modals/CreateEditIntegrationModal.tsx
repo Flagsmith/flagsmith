@@ -102,7 +102,9 @@ const CreateEditIntegration: FC<CreateEditIntegrationProps> = (props) => {
     readOnly,
     requiresProjectSelection,
   } = props
-  useTrackCreateFormOpened('integration', !!modal && !data?.id && id !== 'mcp')
+  // MCP only shows setup instructions, so there is nothing to create.
+  const isCreating = !!modal && !data?.id && id !== 'mcp'
+  useTrackCreateFormOpened('integration', isCreating)
   const [fields, setFields] = useState(cloneDeep(integration.fields || []))
 
   const buildDefaultFormData = (): Record<string, any> => {
