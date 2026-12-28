@@ -52,7 +52,7 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
             widths={PROMPT_PLACEHOLDER_WIDTHS}
           />
         ) : (
-          <code className='connect-with-ai__prompt-text flex-fill'>
+          <code className='connect-with-ai__prompt-text font-monospace flex-fill'>
             {aiPrompt}
           </code>
         )}
@@ -79,10 +79,14 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
         <BodyText weight='semibold' className='text-default'>
           What happens next
         </BodyText>
-        <ul className='connect-with-ai__steps text-muted mt-2 mb-0'>
-          <li>Detects your stack: language, framework and package manager.</li>
-          <li>Installs the Flagsmith SDK and wires it into your code.</li>
-          <li>
+        <ul className='text-muted mt-2 mb-0 ps-3'>
+          <li className='mb-1'>
+            Detects your stack: language, framework and package manager.
+          </li>
+          <li className='mb-1'>
+            Installs the Flagsmith SDK and wires it into your code.
+          </li>
+          <li className='mb-1'>
             Uses your flag{featureName && ` ${featureName}`} and verifies it’s
             working.
           </li>

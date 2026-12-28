@@ -6,7 +6,6 @@ import ConnectTabs, {
 import ConnectWithAiPanel from 'components/connect/ConnectWithAiPanel'
 import ConnectYourCodePanel from 'components/connect/ConnectYourCodePanel'
 import type { SdkLang } from 'components/connect/sdkLangs'
-import './ConnectPanel.scss'
 
 export type ConnectTab = 'manual' | 'ai'
 
@@ -52,7 +51,7 @@ const ConnectPanel: FC<ConnectPanelProps> = ({
   const [tab, setTab] = useState<ConnectTab>('manual')
 
   return (
-    <div className='connect-panel rounded-lg shadow-md bg-surface-subtle'>
+    <div className='p-4 rounded-lg shadow-md bg-surface-subtle'>
       <ConnectTabs
         aria-label='Connect your app'
         tabs={CONNECT_TABS}

@@ -91,15 +91,18 @@ const ConnectYourCodePanel: FC<ConnectYourCodePanelProps> = ({
             copyLabel='Copy install command'
             headerLeft={
               sdkSnippet.installYarn ? (
-                <div className='connect-your-code__pm d-inline-flex'>
+                <div className='d-inline-flex rounded-md overflow-hidden border'>
                   {PACKAGE_MANAGERS.map((pm) => (
                     <button
                       key={pm}
                       type='button'
                       aria-pressed={installPm === pm}
-                      className={classNames('connect-your-code__pm-opt', {
-                        'connect-your-code__pm-opt--active': installPm === pm,
-                      })}
+                      className={classNames(
+                        'connect-your-code__pm-opt cursor-pointer',
+                        {
+                          'connect-your-code__pm-opt--active': installPm === pm,
+                        },
+                      )}
                       onClick={() => setInstallPm(pm)}
                     >
                       <BodyText inline size='xs' weight='semibold'>
