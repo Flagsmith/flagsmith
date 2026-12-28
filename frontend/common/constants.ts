@@ -306,6 +306,10 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding flag toggle failed',
     },
+    'ONBOARDING_GO_TO_PROJECT': {
+      'category': 'Onboarding',
+      'event': 'Onboarding go to project',
+    },
     // The user finished onboarding. step: 'rollout' | 'experiment' | 'remote-config'.
     'ONBOARDING_NEXT_STEP_SELECTED': {
       'category': 'Onboarding',
