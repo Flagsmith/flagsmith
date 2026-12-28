@@ -1,15 +1,31 @@
-import React, { FC } from 'react'
+import React, { FC, useEffect } from 'react'
+import { useHistory, useLocation } from 'react-router-dom'
 import ConfigProvider from 'common/providers/ConfigProvider'
-import { getStoredOnboardingVariant } from 'common/utils/onboardingEntry'
+import Project from 'common/project'
+import {
+  getStoredOnboardingVariant,
+  isOnboardingPreviewRequest,
+  startOnboardingPreview,
+} from 'common/utils/onboardingEntry'
 import GettingStartedPage from 'components/pages/GettingStartedPage'
 import OnboardingFlow from './OnboardingFlow'
 
 const GettingStartedGate: FC = () => {
+  const history = useHistory()
+  const { pathname, search } = useLocation()
+  // ?preview=onboarding puts this browser in the new flow, whenever it's added.
+  const isPreview = isOnboardingPreviewRequest(search, Project.env)
+  useEffect(() => {
+    if (!isPreview) return
+    startOnboardingPreview()
+    history.replace(pathname)
+  }, [isPreview, history, pathname])
+
   // The entry decision made at routing time decides the flow; users without
   // one get the legacy page.
-  const variant = getStoredOnboardingVariant()
+  const variant = isPreview ? 'new_flow' : getStoredOnboardingVariant()
 
-  return variant === 'single_page' ? <OnboardingFlow /> : <GettingStartedPage />
+  return variant === 'new_flow' ? <OnboardingFlow /> : <GettingStartedPage />
 }
 
 export default ConfigProvider(GettingStartedGate)
