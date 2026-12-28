@@ -10,7 +10,7 @@ from django_lifecycle import (  # type: ignore[import-untyped]
     LifecycleModelMixin,
     hook,
 )
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
 from core.models import SoftDeleteExportableModel
 from environments.models import Environment
@@ -285,7 +285,10 @@ class ExperimentExposures(ExperimentComputation[ExposuresSummary]):
         adapter: TypeAdapter[ExposuresSummary | None] = TypeAdapter(
             ExposuresSummary | None
         )
-        summary = adapter.validate_python(self.payload)
+        try:
+            summary = adapter.validate_python(self.payload)
+        except ValidationError:
+            return False
         return summary is not None and bool(summary.timeseries.points)
 
 

@@ -415,7 +415,7 @@ Attributes:
 ### `experimentation.experiment.first_exposed`
 
 Logged at `info` from:
- - `api/experimentation/tasks.py:78`
+ - `api/experimentation/tasks.py:83`
 
 Attributes:
  - `environment.id`
@@ -464,7 +464,7 @@ Attributes:
 ### `experimentation.exposures.compute_failed`
 
 Logged at `error` from:
- - `api/experimentation/tasks.py:63`
+ - `api/experimentation/tasks.py:64`
 
 Attributes:
  - `environment.id`
@@ -476,7 +476,7 @@ Attributes:
 ### `experimentation.exposures.compute_unsupported`
 
 Logged at `warning` from:
- - `api/experimentation/tasks.py:53`
+ - `api/experimentation/tasks.py:54`
 
 Attributes:
  - `environment.id`
@@ -487,7 +487,7 @@ Attributes:
 ### `experimentation.results.compute_failed`
 
 Logged at `error` from:
- - `api/experimentation/tasks.py:122`
+ - `api/experimentation/tasks.py:127`
 
 Attributes:
  - `environment.id`
@@ -498,7 +498,7 @@ Attributes:
 ### `experimentation.results.compute_unsupported`
 
 Logged at `warning` from:
- - `api/experimentation/tasks.py:112`
+ - `api/experimentation/tasks.py:117`
 
 Attributes:
  - `environment.id`

@@ -90,7 +90,9 @@ def test_compute_experiment_exposures__running_experiment__stores_summary(
             "excluded_identities": 0,
             "timeseries": {"granularity": "hour", "points": []},
         },
+        {"excluded_identities": 0},
     ],
+    ids=["never_computed", "no_users_yet", "incomplete_payload"],
 )
 def test_compute_experiment_exposures__first_users_exposed__logs_first_exposure(
     experiment: Experiment,
@@ -155,6 +157,34 @@ def test_compute_experiment_exposures__no_newly_exposed_experiment__logs_nothing
     mocker.patch(
         "experimentation.tasks.compute_exposures_summary",
         return_value=summary,
+    )
+
+    # When
+    compute_experiment_exposures(experiment_id=experiment.id)
+
+    # Then
+    assert log.events == []
+
+
+def test_compute_experiment_exposures__first_users_stored_by_overlapping_task__logs_nothing(
+    experiment: Experiment,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    experiment.status = ExperimentStatus.RUNNING
+    experiment.started_at = datetime(2026, 6, 1, tzinfo=dt_timezone.utc)
+    experiment.save()
+
+    def store_overlapping_summary(*args: Any, **kwargs: Any) -> ExposuresSummary:
+        ExperimentExposures.objects.filter(experiment=experiment).update(
+            payload=asdict(_summary())
+        )
+        return _summary()
+
+    mocker.patch(
+        "experimentation.tasks.compute_exposures_summary",
+        side_effect=store_overlapping_summary,
     )
 
     # When
