@@ -79,8 +79,8 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
       return
     }
     // A failed list isn't an empty one: carrying on would create a second
-    // organisation.
-    if (orgsFailed) {
+    // organisation. A failed refetch still has the cached list.
+    if (orgsFailed && !organisations) {
       setStatus('error')
       return
     }

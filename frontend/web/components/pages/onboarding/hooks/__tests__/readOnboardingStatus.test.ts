@@ -39,7 +39,7 @@ describe('getConnectionStatus', () => {
     ${false}  | ${false} | ${false}     | ${false}          | ${'checking'}
     ${false}  | ${true}  | ${false}     | ${false}          | ${'error'}
     ${false}  | ${true}  | ${true}      | ${false}          | ${'listening'}
-    ${false}  | ${true}  | ${false}     | ${true}           | ${'listening'}
+    ${false}  | ${true}  | ${false}     | ${true}           | ${'error'}
   `(
     'connected $connected, failed $failed, saw listening $sawListening, new organisation $isNewOrganisation: $expected',
     ({ connected, expected, failed, isNewOrganisation, sawListening }) => {

@@ -37,6 +37,8 @@ export const getConnectionStatus = ({
   sawListening: boolean
 }): OnboardingConnectionStatus => {
   if (connected) return 'connected'
-  if (sawListening || isNewOrganisation) return 'listening'
-  return failed ? 'error' : 'checking'
+  if (sawListening) return 'listening'
+  // Until a poll has worked, a failure wins, even for a new organisation.
+  if (failed) return 'error'
+  return isNewOrganisation ? 'listening' : 'checking'
 }
