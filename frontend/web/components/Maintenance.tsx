@@ -3,7 +3,7 @@ import { BodyText, HeadingText } from './base/typography'
 import Link from './base/link'
 
 const Maintenance: FC = () => (
-  <div className='fullscreen-container maintenance justify-content-center'>
+  <div className='fullscreen-container dark bg-surface-default justify-content-center'>
     <div className='col-md-6 mt-5' id='sign-up'>
       <HeadingText className='mb-3' level={1}>
         Maintenance
@@ -16,7 +16,7 @@ const Maintenance: FC = () => (
         </Link>{' '}
         for updates.
       </BodyText>
-      <BodyText className='small'>
+      <BodyText className='mt-5' size='sm'>
         Sorry for the inconvenience, we will be back up and running shortly.
       </BodyText>
     </div>
