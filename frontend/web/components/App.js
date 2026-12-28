@@ -157,6 +157,14 @@ const App = class extends Component {
     // through the branch below: onboarding provisions the organisation the
     // client needs, then answers the request itself.
     if (!AccountStore.getOrganisation() && !invite) {
+      // The preview link shows onboarding whatever the experiment says.
+      const { pathname, search } = this.props.location
+      if (
+        pathname === '/getting-started' &&
+        isOnboardingPreviewRequest(search, Project.env)
+      ) {
+        return
+      }
       // New users with no organisation in the new_flow arm go through
       // onboarding, which creates the organisation itself. Everyone else still
       // gets /create.
