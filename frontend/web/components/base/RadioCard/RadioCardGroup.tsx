@@ -1,41 +1,42 @@
 import React, { ReactElement, ReactNode } from 'react'
 import cn from 'classnames'
 import { BodyText } from 'components/base/typography'
-import SelectableCardRadio from './SelectableCardRadio'
+import RadioCard from './RadioCard'
+import './RadioCard.scss'
 
-export type SelectableCardRadioOption<T extends string> = {
+export type RadioCardOption<T extends string> = {
   value: T
   title: ReactNode
   description: ReactNode
 }
 
-export type SelectableCardRadioGroupProps<T extends string> = {
+export type RadioCardGroupProps<T extends string> = {
   name: string
   legend: ReactNode
-  options: SelectableCardRadioOption<T>[]
+  options: RadioCardOption<T>[]
   // Null while nothing is picked.
   value: T | null
   onChange: (value: T) => void
   className?: string
 }
 
-const SelectableCardRadioGroup = <T extends string>({
+const RadioCardGroup = <T extends string>({
   className,
   legend,
   name,
   onChange,
   options,
   value,
-}: SelectableCardRadioGroupProps<T>): ReactElement => (
+}: RadioCardGroupProps<T>): ReactElement => (
   <fieldset className={cn('m-0 p-0 border-0', className)}>
     <legend className='mb-3'>
       <BodyText inline weight='semibold'>
         {legend}
       </BodyText>
     </legend>
-    <div className='selectable-card-radio-group'>
+    <div className='radio-card-group'>
       {options.map((option) => (
-        <SelectableCardRadio
+        <RadioCard
           key={option.value}
           name={name}
           value={option.value}
@@ -49,4 +50,4 @@ const SelectableCardRadioGroup = <T extends string>({
   </fieldset>
 )
 
-export default SelectableCardRadioGroup
+export default RadioCardGroup

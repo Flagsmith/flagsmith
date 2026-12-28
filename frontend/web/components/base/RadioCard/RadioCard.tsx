@@ -1,9 +1,9 @@
 import React, { ReactElement, ReactNode } from 'react'
 import cn from 'classnames'
 import { BodyText } from 'components/base/typography'
-import './SelectableCard.scss'
+import 'components/base/SelectableCard/SelectableCard.scss'
 
-export type SelectableCardRadioProps<T extends string> = {
+export type RadioCardProps<T extends string> = {
   name: string
   value: T
   checked: boolean
@@ -15,7 +15,7 @@ export type SelectableCardRadioProps<T extends string> = {
 }
 
 // A hidden native radio, so arrow keys move between cards sharing a name.
-const SelectableCardRadio = <T extends string>({
+const RadioCard = <T extends string>({
   checked,
   className,
   description,
@@ -24,7 +24,7 @@ const SelectableCardRadio = <T extends string>({
   onChange,
   title,
   value,
-}: SelectableCardRadioProps<T>): ReactElement => (
+}: RadioCardProps<T>): ReactElement => (
   <label
     className={cn(
       'selectable-card selectable-card--radio m-0 cursor-pointer',
@@ -54,4 +54,4 @@ const SelectableCardRadio = <T extends string>({
   </label>
 )
 
-export default SelectableCardRadio
+export default RadioCard

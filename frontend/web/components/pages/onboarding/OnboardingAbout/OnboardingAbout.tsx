@@ -1,7 +1,7 @@
 import React, { FC, useState } from 'react'
 import Button from 'components/base/forms/Button'
 import { BodyText, HeadingText } from 'components/base/typography'
-import { SelectableCardRadioGroup } from 'components/base/SelectableCard'
+import { RadioCardGroup } from 'components/base/RadioCard'
 import {
   GOAL_OPTIONS,
   OnboardingGoal,
@@ -33,14 +33,14 @@ const OnboardingAbout: FC<OnboardingAboutProps> = ({
           Two quick questions so we can learn what helps.
         </BodyText>
       </header>
-      <SelectableCardRadioGroup
+      <RadioCardGroup
         name='onboarding-role'
         legend='What best describes you?'
         options={ROLE_OPTIONS}
         value={role}
         onChange={setRole}
       />
-      <SelectableCardRadioGroup
+      <RadioCardGroup
         name='onboarding-goal'
         legend='What brings you to Flagsmith?'
         options={GOAL_OPTIONS}
