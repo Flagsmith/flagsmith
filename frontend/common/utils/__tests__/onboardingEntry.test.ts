@@ -1,5 +1,6 @@
 import flagsmith from '@flagsmith/flagsmith'
 import {
+  ABOUT_ANSWERED_STORAGE_KEY,
   clearOnboardingEntry,
   decideOnboardingEntry,
   getStoredOnboardingTargetingKey,
@@ -125,6 +126,12 @@ describe('clearOnboardingEntry', () => {
     expect(getStoredOnboardingVariant()).toBeNull()
     expect(getStoredOnboardingTargetingKey()).toBeNull()
   })
+
+  it('forgets that the questions were answered', () => {
+    storage.set(ABOUT_ANSWERED_STORAGE_KEY, 'true')
+    clearOnboardingEntry()
+    expect(storage.has(ABOUT_ANSWERED_STORAGE_KEY)).toBe(false)
+  })
 })
 
 describe('experiment 134 browsers', () => {
@@ -156,5 +163,10 @@ describe('startOnboardingPreview', () => {
   it('puts the browser in the new flow', () => {
     startOnboardingPreview()
     expect(getStoredOnboardingVariant()).toBe('new_flow')
+  })
+  it('asks the questions again', () => {
+    storage.set(ABOUT_ANSWERED_STORAGE_KEY, 'true')
+    startOnboardingPreview()
+    expect(storage.has(ABOUT_ANSWERED_STORAGE_KEY)).toBe(false)
   })
 })

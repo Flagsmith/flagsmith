@@ -282,6 +282,11 @@ const Constants = {
       'category': 'User',
       'event': `User oauth ${type}`,
     }),
+    // role and goal: the picked answer, or null when skipped.
+    'ONBOARDING_ABOUT_ANSWERED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding about answered',
+    },
     'ONBOARDING_AI_CONNECT': {
       'category': 'Onboarding',
       'event': 'Onboarding AI connect used',

@@ -3,6 +3,10 @@ import { useHistory } from 'react-router-dom'
 import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
+import OnboardingAbout, {
+  getAboutTraits,
+  OnboardingAboutAnswers,
+} from 'components/pages/onboarding/OnboardingAbout'
 import ThemeToggle from 'components/ThemeToggle'
 import ConnectPanel, { ConnectTab } from 'components/connect/ConnectPanel'
 import type { SdkLang } from 'components/connect/sdkLangs'
@@ -16,6 +20,7 @@ import { useEnsureOnboardingResources } from 'components/pages/onboarding/hooks/
 import { useOnboardingFlagRename } from 'components/pages/onboarding/hooks/useOnboardingFlagRename'
 import { useOnboardingFlag } from 'components/pages/onboarding/hooks/useOnboardingFlag'
 import { useOnboardingConnection } from 'components/pages/onboarding/hooks/useOnboardingConnection'
+import { useAboutAnswered } from 'components/pages/onboarding/hooks/useAboutAnswered'
 import { useUpdateOrganisationMutation } from 'common/services/useOrganisation'
 import { useUpdateProjectMutation } from 'common/services/useProject'
 import { useGetProfileQuery } from 'common/services/useProfile'
@@ -91,6 +96,7 @@ const OnboardingFlow: FC = () => {
   const [installCopied, setInstallCopied] = useState(false)
   const [snippetCopied, setSnippetCopied] = useState(false)
   const [promptCopied, setPromptCopied] = useState(false)
+  const [aboutAnswered, markAboutAnswered] = useAboutAnswered()
   const {
     enabled: flagEnabled,
     flagId,
@@ -221,6 +227,11 @@ const OnboardingFlow: FC = () => {
         : '/',
     )
   }
+  const answerAbout = (answers: OnboardingAboutAnswers) => {
+    API.trackTraits(getAboutTraits(answers))
+    track(Constants.events.ONBOARDING_ABOUT_ANSWERED, answers)
+    markAboutAnswered()
+  }
   const trackSnippetCopied = (snippet: OnboardingSnippet, sdk: string) =>
     track(Constants.events.ONBOARDING_SNIPPET_COPIED, { sdk, snippet })
   const handleCopyInstall = (sdk: string) => {
@@ -284,6 +295,20 @@ const OnboardingFlow: FC = () => {
           Something went wrong creating your starter project. Please try again.
         </p>
         <Button onClick={() => window.location.reload()}>Try again</Button>
+      </div>
+    )
+  }
+
+  if (!aboutAnswered) {
+    return (
+      <div className='onboarding-flow mx-auto d-flex flex-column gap-4'>
+        <div className='d-flex justify-content-end'>
+          <ThemeToggle />
+        </div>
+        <OnboardingAbout
+          firstName={profile?.first_name}
+          onContinue={answerAbout}
+        />
       </div>
     )
   }

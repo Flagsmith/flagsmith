@@ -16,12 +16,14 @@
     box-shadow: inset 0 0 0 1px var(--color-border-strong);
   }
 
-  &:has(.selectable-card__body:focus-visible) {
+  &:has(.selectable-card__body:focus-visible),
+  &--radio:has(> input:focus-visible) {
     outline: 2px solid var(--color-border-action);
     outline-offset: 2px;
   }
 
-  &--selected {
+  &--selected,
+  &--radio:has(> input:checked) {
     border-color: var(--color-border-action);
     box-shadow: none;
     background: var(--color-surface-action-subtle);
@@ -115,4 +117,11 @@
       color: var(--color-text-secondary);
     }
   }
+}
+
+// Fills the row with cards at least 220px wide.
+.selectable-card-radio-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
 }
