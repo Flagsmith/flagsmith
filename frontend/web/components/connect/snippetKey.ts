@@ -7,7 +7,6 @@ export const SERVER_KEY_PLACEHOLDER = '<YOUR_SERVER_SIDE_KEY>'
 type SnippetKeyArgs = {
   keyType: SdkKeyType
   environmentKey: string
-  // Undefined when the caller has no server-side key to offer.
   serverKey?: string | null
 }
 

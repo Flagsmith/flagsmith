@@ -20,17 +20,15 @@ export type ServerSideKey = {
   canCreate: boolean
   create: () => void
   retry: () => void
-  // Call when a server-side SDK is picked; nothing is fetched before that.
+  // Call when a server-side SDK is picked. Nothing is fetched before.
   request: () => void
 }
 
 const KEY_NAME = 'Server-side key'
 
-// A server-side SDK needs a server-side key, not the client environment key.
-// Nothing is created without the user asking: admins get Create key.
+// A key is created only when an admin asks.
 export const useServerSideKey = (environmentKey: string): ServerSideKey => {
   const [wanted, setWanted] = useState(false)
-  // Nothing is fetched until a server-side SDK is picked.
   const admin = useHasPermission({
     id: wanted ? environmentKey : '',
     level: 'environment',
@@ -75,7 +73,6 @@ export const useServerSideKey = (environmentKey: string): ServerSideKey => {
         return
       }
       // After a failed create, check the list first: the key may exist anyway.
-      // An empty list then creates it again.
       if (created.isError) created.reset()
       // A skipped list has never run, and RTK throws on its refetch.
       if (!keys.isUninitialized) keys.refetch()

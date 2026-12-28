@@ -50,7 +50,7 @@ export type ConnectYourCodePanelProps = {
   onCopyInstall?: (sdk: string) => void
   onCopyWire?: (sdk: string) => void
   onSelectSdk?: (lang: SdkLang) => void
-  // Server SDKs are wired with its key. Without it they show a placeholder.
+  // Fills server SDK snippets; without it they show a placeholder.
   serverSideKey?: ServerSideKey
 }
 
