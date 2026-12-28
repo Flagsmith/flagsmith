@@ -431,7 +431,7 @@ def test_update_feature__live_experiment__unchanged_keyed_options_preserved(
     keyed_option.key = "stable-option"
     keyed_option.save()
     url = f"/api/v1/projects/{project.id}/features/{multivariate_feature.id}/"
-    stored_option_ids = list(
+    stored_option_ids = set(
         multivariate_feature.multivariate_options.values_list("id", flat=True)
     )
     unchanged = [
@@ -458,7 +458,7 @@ def test_update_feature__live_experiment__unchanged_keyed_options_preserved(
     keyed_option.refresh_from_db()
     assert keyed_option.key == "stable-option"
     assert (
-        list(multivariate_feature.multivariate_options.values_list("id", flat=True))
+        set(multivariate_feature.multivariate_options.values_list("id", flat=True))
         == stored_option_ids
     )
 
