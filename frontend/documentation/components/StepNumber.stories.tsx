@@ -1,4 +1,3 @@
-import React from 'react'
 import type { Meta, StoryObj } from 'storybook'
 
 import StepNumber from 'components/base/StepNumber'
@@ -23,6 +22,16 @@ export const Sequence: Story = {
       <StepNumber step={1} />
       <StepNumber step={2} />
       <StepNumber step={3} />
+    </div>
+  ),
+}
+
+export const StepperStates: Story = {
+  render: () => (
+    <div className='d-flex gap-2'>
+      <StepNumber step={1} variant='done' size='lg' />
+      <StepNumber step={2} variant='active' size='lg' />
+      <StepNumber step={3} variant='upcoming' size='lg' />
     </div>
   ),
 }

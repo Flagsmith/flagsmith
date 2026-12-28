@@ -1,0 +1,41 @@
+// The continuous bar is a native <progress>, so its track and fill are
+// styled through the vendor pseudo-elements.
+.ds-progress-bar {
+  background: var(--color-border-default);
+  appearance: none;
+
+  // The element already paints the track. The border token is translucent,
+  // so painting it here too would double it.
+  &::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  &::-webkit-progress-value {
+    border-radius: var(--radius-full);
+    background: var(--color-surface-action);
+    transition: width var(--duration-slow) var(--easing-standard);
+  }
+
+  &::-moz-progress-bar {
+    border-radius: var(--radius-full);
+    background: var(--color-surface-action);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::-webkit-progress-value {
+      transition: none;
+    }
+  }
+
+  &--md {
+    height: 8px;
+  }
+
+  &--sm {
+    height: 4px;
+  }
+
+  &__segment--empty {
+    background: var(--color-border-default);
+  }
+}
