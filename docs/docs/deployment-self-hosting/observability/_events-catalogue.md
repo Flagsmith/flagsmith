@@ -920,7 +920,7 @@ Attributes:
 ### `onboarding.environment.already_evaluated`
 
 Logged at `info` from:
- - `api/environments/onboarding/services.py:26`
+ - `api/environments/onboarding/services.py:34`
 
 Attributes:
  - `environment.id`
@@ -931,7 +931,7 @@ Attributes:
 ### `onboarding.environment.first_evaluated`
 
 Logged at `info` from:
- - `api/environments/onboarding/services.py:54`
+ - `api/environments/onboarding/services.py:72`
 
 Attributes:
  - `environment.age_days`

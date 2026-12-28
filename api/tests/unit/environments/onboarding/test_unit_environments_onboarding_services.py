@@ -1,7 +1,9 @@
+import threading
 from datetime import timedelta
 from unittest.mock import MagicMock, Mock
 
 import pytest
+from django.db import connections, transaction
 from django.utils import timezone
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
@@ -155,3 +157,58 @@ def test_record_environment_first_evaluation__other_organisation_evaluating__log
         environment__id=environment.id,
         is_first_in_organisation=True,
     )
+
+
+def test_record_environment_first_evaluation__recorded_since_loaded__logs_already_evaluated(
+    environment: Environment,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    stale_environment = Environment.objects.get(id=environment.id)
+    record_environment_first_evaluation(environment, "flagsmith-python-sdk")
+
+    # When
+    record_environment_first_evaluation(stale_environment, "flagsmith-js-sdk")
+
+    # Then
+    assert [event["event"] for event in log.events] == [
+        "environment.first_evaluated",
+        "environment.already_evaluated",
+    ]
+    environment.refresh_from_db()
+    assert environment.first_evaluated_sdk_label == "flagsmith-python-sdk"
+
+
+@pytest.mark.django_db(transaction=True)
+def test_record_environment_first_evaluation__concurrent_environments__logs_one_first(
+    environment: Environment,
+    project: Project,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    other_environment = Environment.objects.create(name="Other", project=project)
+
+    def evaluate_other_environment() -> None:
+        try:
+            record_environment_first_evaluation(
+                other_environment, "flagsmith-python-sdk"
+            )
+        finally:
+            connections.close_all()
+
+    other_evaluation = threading.Thread(target=evaluate_other_environment)
+
+    # When
+    with transaction.atomic():
+        record_environment_first_evaluation(environment, "flagsmith-python-sdk")
+        other_evaluation.start()
+        other_evaluation.join(timeout=1)
+        is_other_evaluation_waiting = other_evaluation.is_alive()
+    other_evaluation.join(timeout=10)
+
+    # Then
+    assert is_other_evaluation_waiting
+    assert [
+        (event["environment__id"], event["is_first_in_organisation"])
+        for event in log.events
+    ] == [(environment.id, True), (other_environment.id, False)]
