@@ -8,6 +8,7 @@ export type OnboardingStatusStripProps = {
   connected: boolean
   // The first evaluation happened while this page was open.
   justConnected: boolean
+  celebrated?: boolean
   featureName: string
   enabled: boolean
   // Flag state still loading, or a toggle in flight.
@@ -21,6 +22,7 @@ export type OnboardingStatusStripProps = {
 
 // Waiting is expected here, so it reads as info rather than a warning.
 const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
+  celebrated,
   connected,
   enabled,
   featureName,
@@ -71,11 +73,9 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
     <Banner
       className='onboarding-status-strip position-sticky'
       type='success'
-      title={
-        justConnected
-          ? `You’re live. Your app just read ${flagLabel}`
-          : `You’re live. Your app reads ${flagLabel}`
-      }
+      title={`${
+        justConnected || celebrated ? 'You’re live 🎉' : 'You’re live.'
+      } Your app ${justConnected ? 'just read' : 'reads'} ${flagLabel}`}
       action={
         <span className='d-flex align-items-center gap-2'>
           <code className='d-none d-md-inline'>{flagLabel}</code>
