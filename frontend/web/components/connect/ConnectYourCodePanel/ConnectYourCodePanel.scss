@@ -6,7 +6,7 @@
     color: var(--color-text-secondary);
 
     &--active {
-      background-color: var(--color-icon-action);
+      background-color: var(--color-surface-action);
       // The page surface reads on the action colour in both themes.
       color: var(--color-surface-default);
     }
