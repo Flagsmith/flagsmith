@@ -86,7 +86,8 @@ export const useServerSideKey = (environmentKey: string): ServerSideKey => {
       // After a failed create, check the list first: the key may exist anyway.
       // An empty list then creates it again.
       if (created.isError) created.reset()
-      keys.refetch()
+      // A skipped list has never run, and RTK throws on its refetch.
+      if (!keys.isUninitialized) keys.refetch()
     },
     status,
   }
