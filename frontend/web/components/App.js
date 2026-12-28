@@ -11,7 +11,11 @@ import AppLoader from './AppLoader'
 import ButterBar from './ButterBar'
 import AccountSettingsPage from './pages/AccountSettingsPage'
 import ProjectStore from 'common/stores/project-store'
-import { getStoredOnboardingVariant } from 'common/utils/onboardingEntry'
+import {
+  getStoredOnboardingVariant,
+  isOnboardingPreviewRequest,
+} from 'common/utils/onboardingEntry'
+import Project from 'common/project'
 import { resolveOnboardingEntry } from './pages/onboarding/hooks/resolveOnboardingEntry'
 import { AUTHORISE_PATH } from 'common/utils/pendingAuthorisation'
 import { Provider } from 'react-redux'
@@ -244,9 +248,11 @@ const App = class extends Component {
   render() {
     const { location } = this.props
     const pathname = location.pathname
+    // The preview link counts before the gate stores it, so the nav never shows.
     const isOnboardingFlow =
       pathname === '/getting-started' &&
-      getStoredOnboardingVariant() === 'new_flow'
+      (getStoredOnboardingVariant() === 'new_flow' ||
+        isOnboardingPreviewRequest(location.search, Project.env))
 
     // The usage dashboard says the same thing in its own banner, with the
     // detail this one cannot reach.

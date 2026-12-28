@@ -75,6 +75,9 @@ describe('resolveOnboardingEntry', () => {
 
     // Then
     expect(variant).toBe('new_flow')
+    expect(mockFlagsmith.getExperimentFlag).toHaveBeenCalledWith(
+      'onboarding_new_flow',
+    )
     expect(storage.get('onboarding_flow_variant')).toBe('new_flow')
     expect(storage.get('onboarding_targeting_key')).toBe('onboarding.42')
     expect(mockApi.trackTraits).toHaveBeenCalledWith({
