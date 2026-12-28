@@ -26,3 +26,13 @@ export const Sequence: Story = {
     </div>
   ),
 }
+
+export const StepperStates: Story = {
+  render: () => (
+    <div className='d-flex gap-2'>
+      <StepNumber step={1} variant='done' size='lg' />
+      <StepNumber step={2} variant='active' size='lg' />
+      <StepNumber step={3} variant='upcoming' size='lg' />
+    </div>
+  ),
+}

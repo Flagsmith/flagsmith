@@ -1,0 +1,52 @@
+// Track and fill colours for both modes. The continuous bar is a native
+// <progress>, so its fill is styled through the vendor pseudo-elements.
+.ds-progress-bar {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--color-border-default);
+  appearance: none;
+
+  &--sm {
+    height: 4px;
+  }
+
+  &::-webkit-progress-bar {
+    background: var(--color-border-default);
+  }
+
+  &::-webkit-progress-value {
+    border-radius: var(--radius-full);
+    background: var(--color-surface-action);
+    transition: width var(--duration-slow) var(--easing-standard);
+  }
+
+  &::-moz-progress-bar {
+    border-radius: var(--radius-full);
+    background: var(--color-surface-action);
+  }
+
+  &--segmented {
+    overflow: visible;
+    background: none;
+  }
+
+  &__segment {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--color-border-default);
+
+    &--filled {
+      background: var(--color-surface-action);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::-webkit-progress-value {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,10 @@
+// Brand colours, fixed in both themes like the mark itself.
+.ds-logo {
+  &__bg {
+    fill: var(--purple-500);
+  }
+
+  &__mark {
+    fill: var(--always-white);
+  }
+}

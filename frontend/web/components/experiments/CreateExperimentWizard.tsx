@@ -13,7 +13,7 @@ import {
   ENABLE_EXPERIMENT_LIFECYCLE,
   METRIC_DIRECTION_TO_EXPECTED_DIRECTION,
 } from './constants'
-import WizardStepper from './WizardStepper'
+import WizardStepper, { WizardStep } from 'components/base/WizardStepper'
 import WizardNavButtons from './WizardNavButtons'
 import LivePreviewPanel from './LivePreviewPanel'
 import SetupStep from './steps/SetupStep'
@@ -33,7 +33,25 @@ import isValidPercentage from 'common/utils/isValidPercentage'
 import MeasurementStep from './steps/MeasurementStep'
 import ReviewStep from './steps/ReviewStep'
 
-const TOTAL_STEPS = 4
+const STEPS: WizardStep[] = [
+  {
+    subtitle: 'Name, hypothesis, and the flag to experiment on',
+    title: 'Setup',
+  },
+  {
+    subtitle: "Choose the audience, how much traffic enters and how it's split",
+    title: 'Rollout configuration',
+  },
+  {
+    subtitle: 'Pick the metrics that determine success',
+    title: 'Measurement',
+  },
+  {
+    subtitle: 'Review your configuration and launch',
+    title: 'Review & Launch',
+  },
+]
+const TOTAL_STEPS = STEPS.length
 const MEASUREMENT_STEP = 2
 const SHOW_LIVE_PREVIEW = false
 
@@ -294,6 +312,7 @@ const CreateExperimentWizard: FC<CreateExperimentWizardProps> = ({
   return (
     <div className='d-flex gap-4'>
       <WizardStepper
+        steps={STEPS}
         currentStep={currentStep}
         completedSteps={completedSteps}
         onStepClick={handleStepClick}
