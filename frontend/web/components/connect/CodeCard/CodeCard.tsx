@@ -4,7 +4,6 @@ import Icon from 'components/icons/Icon'
 import Highlight from 'components/Highlight'
 import CodePlaceholder from 'components/connect/CodePlaceholder'
 import { useCopyFeedback } from 'components/connect/hooks/useCopyFeedback'
-import './CodeCard.scss'
 
 export type CodeCardProps = {
   code: string
@@ -32,8 +31,8 @@ const CodeCard: FC<CodeCardProps> = ({
   const { copied, copy } = useCopyFeedback()
 
   return (
-    <div className='code-card bg-surface-muted'>
-      <div className='code-card__head d-flex align-items-center'>
+    <div className='bg-surface-muted rounded-xl overflow-hidden'>
+      <div className='d-flex align-items-center py-2 px-3 border-bottom'>
         <div className='d-flex align-items-center gap-2'>{headerLeft}</div>
         <Button
           theme='primary'
