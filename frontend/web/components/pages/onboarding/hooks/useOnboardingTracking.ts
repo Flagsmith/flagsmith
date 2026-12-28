@@ -4,6 +4,10 @@ import Constants from 'common/constants'
 import type { ConnectTab } from 'components/connect/ConnectPanel'
 import type { SdkLang } from 'components/connect/sdkLangs'
 import type { OnboardingNextStep } from 'components/pages/onboarding/OnboardingNextSteps'
+import {
+  getAboutTraits,
+  OnboardingAboutAnswers,
+} from 'components/pages/onboarding/OnboardingAbout'
 import { skippedExtra } from './onboardingEvents'
 import type { OnboardingConnection } from './useOnboardingConnection'
 import type { OnboardingToggleResult } from './useOnboardingFlag'
@@ -89,6 +93,11 @@ export const useOnboardingTracking = ({
       track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk: lang.label }),
     onSelectTab: (tab: ConnectTab) =>
       track(Constants.events.ONBOARDING_CONNECT_TAB_SELECTED, { tab }),
+    // A skipped question records no trait.
+    trackAboutAnswered: (answers: OnboardingAboutAnswers) => {
+      API.trackTraits(getAboutTraits(answers))
+      track(Constants.events.ONBOARDING_ABOUT_ANSWERED, answers)
+    },
     trackFinished: () => track(Constants.events.ONBOARDING_GO_TO_PROJECT),
     trackNextStep: (step: OnboardingNextStep) =>
       track(Constants.events.ONBOARDING_NEXT_STEP_SELECTED, { step }),
