@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import API from 'project/api'
-import { useTrackFeatureUsageViewed } from 'common/hooks/useTrackFeatureUsageViewed'
+import { useTrackFeatureUsageViewed } from 'components/hooks/useTrackFeatureUsageViewed'
 
 jest.mock('react', () => ({
   createContext: jest.fn(),
