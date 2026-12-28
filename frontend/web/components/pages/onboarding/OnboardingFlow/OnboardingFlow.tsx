@@ -296,7 +296,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
             {step === 'install' ? (
               <OnboardingHeader
                 loading={loading}
-                flagLoading={flagListLoading}
+                featureLoading={flagListLoading}
                 organisationName={organisationDisplayName}
                 projectName={projectDisplayName}
                 featureName={featureName}
