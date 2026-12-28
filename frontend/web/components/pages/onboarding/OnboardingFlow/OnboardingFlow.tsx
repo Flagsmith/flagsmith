@@ -4,9 +4,8 @@ import Button from 'components/base/forms/Button'
 import Icon from 'components/icons/Icon'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
 import ThemeToggle from 'components/ThemeToggle'
-import OnboardingConnectPanel, {
-  ConnectTab,
-} from 'components/pages/onboarding/OnboardingConnectPanel'
+import ConnectPanel, { ConnectTab } from 'components/connect/ConnectPanel'
+import type { SdkLang } from 'components/connect/sdkLangs'
 import OnboardingTerminal from 'components/pages/onboarding/OnboardingTerminal'
 import OnboardingFlagsTable from 'components/pages/onboarding/OnboardingFlagsTable'
 import OnboardingNextSteps, {
@@ -236,8 +235,8 @@ const OnboardingFlow: FC = () => {
     track(Constants.events.ONBOARDING_AI_CONNECT)
     setPromptCopied(true)
   }
-  const handleSelectSdk = (sdk: string) =>
-    track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk })
+  const handleSelectSdk = (lang: SdkLang) =>
+    track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk: lang.label })
   const handleSelectTab = (tab: ConnectTab) =>
     track(Constants.events.ONBOARDING_CONNECT_TAB_SELECTED, { tab })
   const trackedConnection = useRef(false)
@@ -304,7 +303,7 @@ const OnboardingFlow: FC = () => {
         onRenameProject={renameProject}
         onRenameFeature={renameFeature}
       />
-      <OnboardingConnectPanel
+      <ConnectPanel
         loading={loading}
         environmentKey={environmentKey}
         featureName={featureName}
