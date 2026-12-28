@@ -27,8 +27,8 @@ const OnboardingRail: FC<OnboardingRailProps> = ({ onFinish, step }) => {
   const finished = step === 'flip'
   return (
     <>
-      <aside className='onboarding-rail d-none d-xl-flex flex-column justify-content-between position-sticky top-0 p-4 bg-surface-subtle border-end'>
-        <div className='d-flex flex-column gap-5'>
+      <aside className='onboarding-rail d-none d-xl-flex flex-column mx-0 justify-content-between position-sticky top-0 p-4 bg-surface-subtle border-end'>
+        <div className='d-flex flex-column mx-0 gap-5'>
           <div className='d-flex align-items-center gap-2'>
             <Logo size={28} />
             <BodyText size='lg' weight='semibold'>
@@ -42,9 +42,9 @@ const OnboardingRail: FC<OnboardingRailProps> = ({ onFinish, step }) => {
             completedSteps={getCompletedSteps(currentIndex)}
           />
         </div>
-        <div className='d-flex flex-column gap-4'>
+        <div className='d-flex flex-column mx-0 gap-4'>
           {finished && (
-            <div className='d-flex flex-column align-items-start gap-2 p-3 rounded-lg bg-surface-action-subtle'>
+            <div className='d-flex flex-column mx-0 align-items-start gap-2 p-3 rounded-lg bg-surface-action-subtle'>
               <BodyText weight='semibold'>You’re all set</BodyText>
               <BodyText size='sm' muted>
                 Your flag is live. Take it from here.
@@ -65,7 +65,7 @@ const OnboardingRail: FC<OnboardingRailProps> = ({ onFinish, step }) => {
         </div>
       </aside>
       <header className='onboarding-topbar d-flex d-xl-none align-items-center gap-3 position-sticky top-0 p-3 bg-surface-subtle border-bottom'>
-        <div className='d-flex flex-column gap-2 flex-fill'>
+        <div className='d-flex flex-column mx-0 gap-2 flex-fill'>
           <BodyText size='sm' weight='semibold'>
             Step {currentIndex + 1} of {ONBOARDING_STEPS.length} ·{' '}
             {ONBOARDING_STEPS[currentIndex].title}

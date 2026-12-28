@@ -278,9 +278,9 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
   }
 
   return (
-    <div className='onboarding-flow d-flex flex-column flex-xl-row min-vh-100'>
+    <div className='onboarding-flow d-flex flex-column mx-0 flex-xl-row min-vh-100'>
       <OnboardingRail step={step} onFinish={finishOnboarding} />
-      <main className='onboarding-flow__content flex-fill d-flex flex-column gap-4 px-3 pt-4 pb-5 p-md-5'>
+      <main className='onboarding-flow__content flex-fill d-flex flex-column mx-0 gap-4 px-3 pt-4 pb-5 p-md-5'>
         {step === 'about' ? (
           <OnboardingAbout
             firstName={profile?.first_name}
@@ -301,7 +301,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
               />
             ) : (
               <>
-                <header className='d-flex flex-column gap-2'>
+                <header className='d-flex flex-column mx-0 gap-2'>
                   <HeadingText level={1}>
                     Now flip it and watch your app change
                   </HeadingText>

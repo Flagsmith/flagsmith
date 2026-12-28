@@ -71,8 +71,8 @@ const STEPS: {
 // "Choose your next quest": the three ways the demo flag can level up, each
 // linking to its real config (the page owns where).
 const OnboardingNextSteps: FC<OnboardingNextStepsProps> = ({ onSelect }) => (
-  <section className='onboarding-next-steps d-flex flex-column gap-3'>
-    <div className='d-flex flex-column gap-1'>
+  <section className='onboarding-next-steps d-flex flex-column mx-0 gap-3'>
+    <div className='d-flex flex-column mx-0 gap-1'>
       <HeadingText level={3} size='sm'>
         Choose your next quest
       </HeadingText>
@@ -89,7 +89,7 @@ const OnboardingNextSteps: FC<OnboardingNextStepsProps> = ({ onSelect }) => (
           description={step.description}
           onClick={() => onSelect(step.key)}
         >
-          <span className='d-flex flex-column gap-2 mt-2'>
+          <span className='d-flex flex-column mx-0 gap-2 mt-2'>
             {step.preview}
             {step.caption && (
               <BodyText inline size='xs' muted>
