@@ -413,7 +413,7 @@ Attributes:
 ### `experimentation.experiment.created`
 
 Logged at `info` from:
- - `api/experimentation/views.py:469`
+ - `api/experimentation/views.py:476`
 
 Attributes:
  - `environment.id`
@@ -449,7 +449,7 @@ Attributes:
 ### `experimentation.metric.created`
 
 Logged at `info` from:
- - `api/experimentation/views.py:834`
+ - `api/experimentation/views.py:843`
 
 Attributes:
  - `environment.id`
