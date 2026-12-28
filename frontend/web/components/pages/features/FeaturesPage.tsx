@@ -19,9 +19,8 @@ import {
   FeaturesPageHeader,
   FeaturesTableFilters,
   FeaturesSDKIntegration,
+  FeaturesConnectSection,
 } from './components'
-import FeaturesConnectSection from './components/FeaturesConnectSection'
-import { getConnectFeatureName } from 'components/connect/connectSection'
 import { getStoredOnboardingVariant } from 'common/utils/onboardingEntry'
 import { useDeepLinkedFeature } from './hooks/useDeepLinkedFeature'
 import { useFeatureFilters } from './hooks/useFeatureFilters'
@@ -427,8 +426,7 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
               <FeaturesConnectSection
                 projectId={projectId}
                 environmentId={environmentId}
-                environmentName={currentEnvironment?.name}
-                featureName={getConnectFeatureName(projectFlags)}
+                environment={currentEnvironment}
                 totalFeatures={totalFeatures}
               />
             ) : (

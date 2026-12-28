@@ -7,27 +7,32 @@ import Utils from 'common/utils/utils'
 import { useGetEnvironmentOnboardingStatusQuery } from 'common/services/useEnvironmentOnboardingStatus'
 import McpRow from './McpRow'
 import { isEnvironmentConnected } from 'components/connect/connectSection'
+import type { Environment } from 'common/types/responses'
+import { useConnectFeatureName } from './useConnectFeatureName'
 
 type FeaturesConnectSectionProps = {
   projectId: number
+  // The environment's API key, as the rest of the page takes it.
   environmentId: string
-  environmentName?: string
-  featureName: string
+  environment?: Environment
   totalFeatures?: number
 }
 
 // The features page's code section for the new onboarding flow: the same
 // connect panel as setup.
 const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
+  environment,
   environmentId,
-  environmentName,
-  featureName,
   projectId,
   totalFeatures,
 }) => {
   const { data: status } = useGetEnvironmentOnboardingStatusQuery({
     environmentKey: environmentId,
   })
+  const { featureName, isLoading } = useConnectFeatureName(
+    projectId,
+    environment?.id,
+  )
 
   return (
     <div className='mt-5 pb-4'>
@@ -35,12 +40,13 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
         background='white'
         title='Use these flags in your code'
         description={`Snippets carry this environment’s key. Everything here works for ${
-          environmentName || 'this environment'
+          environment?.name || 'this environment'
         } only.`}
       >
         <ConnectPanel
           environmentKey={environmentId}
           featureName={featureName}
+          loading={isLoading}
         />
         <EnvironmentDocumentCodeHelp
           title='Optional: ship defaults so your app works offline'
