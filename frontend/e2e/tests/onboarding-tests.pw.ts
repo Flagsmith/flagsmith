@@ -86,9 +86,8 @@ test.describe('Onboarding', () => {
       }
     };
 
-    // A retry needs a user without an organisation, and the first attempt made
-    // one, so each retry signs up its own user. Teardown only removes the base
-    // user, so the retry address is unique per run.
+    // The first attempt gives this user an organisation, and teardown only
+    // removes the base user, so each retry signs up a unique one.
     const email =
       testInfo.retry === 0
         ? E2E_ONBOARDING_RELOAD_USER
