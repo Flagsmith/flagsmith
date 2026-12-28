@@ -80,7 +80,11 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
   const organisationDisplayName = renamedOrganisation ?? organisationName
   const projectDisplayName = renamedProject ?? projectName
   const featureName = renamedFeature ?? bootstrappedFeatureName
-  const { isReady: flagReady, rename: renameFlag } = useOnboardingFlagRename({
+  const {
+    isLoading: flagListLoading,
+    isReady: flagReady,
+    rename: renameFlag,
+  } = useOnboardingFlagRename({
     environment,
     featureName,
     projectId,
@@ -292,7 +296,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
             {step === 'install' ? (
               <OnboardingHeader
                 loading={loading}
-                flagLoading={!flagReady}
+                flagLoading={flagListLoading}
                 organisationName={organisationDisplayName}
                 projectName={projectDisplayName}
                 featureName={featureName}

@@ -22,7 +22,11 @@ export const useOnboardingFlagRename = ({
   featureName,
   projectId,
 }: UseOnboardingFlagRenameArgs) => {
-  const { data: projectFlags, refetch } = useGetProjectFlagsQuery(
+  const {
+    data: projectFlags,
+    isLoading,
+    refetch,
+  } = useGetProjectFlagsQuery(
     {
       environment: environment?.id,
       project: `${projectId}`,
@@ -56,5 +60,7 @@ export const useOnboardingFlagRename = ({
   }
 
   // isReady lets the caller tell a real failure from a rename fired pre-load.
-  return { isReady: !!flag, rename }
+  // isLoading is only the first load, so a refetch after a rename doesn't
+  // block the field.
+  return { isLoading, isReady: !!flag, rename }
 }

@@ -16,7 +16,7 @@ export type OnboardingHeaderProps = {
   onRenameFeature?: (name: string) => void
   // Setup still running: the names don't exist yet.
   loading?: boolean
-  // The flag hasn't loaded, so a rename would have nothing to rename.
+  // The flags haven't loaded, so a rename would have nothing to rename.
   flagLoading?: boolean
 }
 
