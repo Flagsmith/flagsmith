@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useGetEnvironmentOnboardingStatusQuery } from 'common/services/useEnvironmentOnboardingStatus'
-import { readOnboardingStatus } from './readOnboardingStatus'
-
-export type OnboardingConnectionStatus = 'listening' | 'connected'
+import {
+  getConnectionStatus,
+  OnboardingConnectionStatus,
+  readOnboardingStatus,
+} from './readOnboardingStatus'
 
 export type OnboardingConnection = {
   status: OnboardingConnectionStatus
@@ -18,6 +20,7 @@ const UNIDENTIFIED_SDK = 'unknown' // what Core sends for an unknown user agent
 // Polls onboarding-status/ until Core reports the first SDK evaluation.
 export const useOnboardingConnection = (
   environmentKey: string,
+  isNewOrganisation: boolean,
 ): OnboardingConnection => {
   // Kept in state, not read from `data`: the query is skipped once the signal
   // lands, and a skipped query has no data to read.
@@ -53,6 +56,10 @@ export const useOnboardingConnection = (
   return {
     connectedOnPage: firstEvaluation?.connectedOnPage ?? false,
     sdkLabel: firstEvaluation?.sdkLabel ?? null,
-    status: firstEvaluation ? 'connected' : 'listening',
+    status: getConnectionStatus({
+      connected: !!firstEvaluation,
+      isNewOrganisation,
+      sawListening,
+    }),
   }
 }

@@ -27,6 +27,8 @@ export type OnboardingResources = {
   environmentKey: string
   projectId: number | null
   error: unknown
+  // Null until the organisations load.
+  isNewOrganisation: boolean | null
 }
 
 /**
@@ -59,6 +61,10 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
   // normalisation the create-feature modal applies (see the header).
   const [caseSensitive, setCaseSensitive] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  // Null until the organisations load. A new organisation can't be connected yet.
+  const [isNewOrganisation, setIsNewOrganisation] = useState<boolean | null>(
+    null,
+  )
   const ranRef = useRef(false)
   // The wait the user sees starts on page load, before the profile and
   // organisations arrive, not when setup starts.
@@ -81,6 +87,7 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
 
     const durationMs = () => elapsedMs(openedAt.current, performance.now())
     const newOrganisation = !existingOrg
+    setIsNewOrganisation(newOrganisation)
     bootstrapOnboarding(getStore(), { defaults, existingOrg })
       .then((res) => {
         // A return visit to a project set up earlier isn't a new setup
@@ -124,6 +131,7 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
     environmentKey,
     error,
     featureName,
+    isNewOrganisation,
     organisationId,
     organisationName,
     projectId,

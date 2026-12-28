@@ -4,8 +4,7 @@ import {
   useUpdateFeatureStateMutation,
 } from 'common/services/useFeatureState'
 import { useCreateAndSetFeatureVersionMutation } from 'common/services/useFeatureVersion'
-import { useGetTagsQuery } from 'common/services/useTag'
-import { Environment, Tag } from 'common/types/responses'
+import { Environment } from 'common/types/responses'
 import Utils from 'common/utils/utils'
 import { useFeatureRowState } from 'components/pages/features/hooks/useFeatureRowState'
 
@@ -13,7 +12,7 @@ import { useFeatureRowState } from 'components/pages/features/hooks/useFeatureRo
 export type OnboardingToggleResult = 'toggled' | 'failed' | 'skipped'
 
 // Resolves the demo flag (by name, since bootstrap returns the name) and its
-// Dev feature state, exposing a persisted toggle and the flag's tags.
+// Dev feature state, exposing a persisted toggle.
 export const useOnboardingFlag = (
   environment: Environment | null,
   projectId: number | null,
@@ -24,14 +23,6 @@ export const useOnboardingFlag = (
     { skip: !projectId },
   )
   const flag = flags?.results?.find((f) => f.name === featureName)
-
-  const { data: projectTags } = useGetTagsQuery(
-    { projectId: projectId ?? 0 },
-    { skip: !projectId },
-  )
-  const tags = (flag?.tags ?? [])
-    .map((id) => projectTags?.find((tag) => tag.id === id))
-    .filter((tag): tag is Tag => !!tag)
 
   const { data: states } = useGetFeatureStatesQuery(
     { environment: environment?.id, feature: flag?.id },
@@ -96,7 +87,6 @@ export const useOnboardingFlag = (
     flagId: flag?.id ?? null,
     isToggling: isLoading || versionState.isLoading,
     ready: !!state,
-    tags,
     toggle,
   }
 }

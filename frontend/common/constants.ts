@@ -297,14 +297,22 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding entry fallback',
     },
+
     'ONBOARDING_FLAG_TOGGLED': {
       'category': 'Onboarding',
       'event': 'Onboarding flag toggled',
     },
+
     // enabled: the value the user tried to set.
     'ONBOARDING_FLAG_TOGGLE_FAILED': {
       'category': 'Onboarding',
       'event': 'Onboarding flag toggle failed',
+    },
+
+    // Left setup from "Go to my project" after connecting.
+    'ONBOARDING_GO_TO_PROJECT': {
+      'category': 'Onboarding',
+      'event': 'Onboarding go to project',
     },
     // The user finished onboarding. step: 'rollout' | 'experiment' | 'remote-config'.
     'ONBOARDING_NEXT_STEP_SELECTED': {
