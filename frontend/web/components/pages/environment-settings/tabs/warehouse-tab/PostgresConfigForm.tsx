@@ -94,7 +94,7 @@ const PostgresConfigForm: FC<PostgresConfigFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className='wh-config-form'>
-      <div className='wh-config-form__card'>
+      <div className='wh-config-form__card border'>
         <WarehouseConfigField
           id='warehouse-config-host'
           label='Host'

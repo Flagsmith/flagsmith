@@ -181,7 +181,7 @@ const CohortCsvSync: FC<CohortCsvSyncType> = ({
         />
       )}
       {!!extraction && !fileError && !isBlocked && (
-        <div className='cohort-segment-detail__review rounded-lg bg-surface-muted p-3 d-flex flex-column mx-0 gap-2 fs-small'>
+        <div className='border rounded-lg bg-surface-muted p-3 d-flex flex-column mx-0 gap-2 fs-small'>
           <div className='d-flex align-items-center gap-2'>
             <Icon name='checkmark-circle' width={16} fill={colorIconSuccess} />
             <span className='text-secondary'>

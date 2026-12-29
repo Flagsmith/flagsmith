@@ -30,7 +30,7 @@ const WarehouseSetupSkeleton: FC = () => (
       </div>
     </div>
 
-    <div className='warehouse-setup__flagsmith-card'>
+    <div className='warehouse-setup__flagsmith-card border'>
       <Skeleton width='60%' height={16} />
       <Skeleton variant='badge' width={88} height={32} />
     </div>

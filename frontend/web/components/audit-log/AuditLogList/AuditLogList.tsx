@@ -48,7 +48,7 @@ const AuditLogList: FC<AuditLogListProps> = ({
 
   return (
     <div
-      className='audit-log-list rounded-lg overflow-hidden'
+      className='audit-log-list border rounded-lg overflow-hidden'
       aria-busy={isLoading}
     >
       {view === 'loading' && <LoadingRows />}
