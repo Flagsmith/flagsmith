@@ -393,7 +393,7 @@ Attributes:
 ### `environments.document.build_failed`
 
 Logged at `error` from:
- - `api/environments/services.py:34`
+ - `api/environments/services.py:33`
 
 Attributes:
  - `environment.id`

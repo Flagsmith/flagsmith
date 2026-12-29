@@ -628,7 +628,6 @@ class Environment(
 
     @staticmethod
     def _get_identity_overrides_prefetches() -> list[Prefetch[typing.Any]]:
-        """Prefetches from a feature state to every override of its identity."""
         return [
             Prefetch(
                 "identity__identity_features",

@@ -25,7 +25,6 @@ def get_environment(environment_api_key: str) -> Environment:
 def build_valid_environment_documents(
     environments: Iterable[Environment],
 ) -> dict[str, SDKDocument]:
-    """Build the SDK document of each environment, leaving out those with invalid data."""
     document_by_api_key: dict[str, SDKDocument] = {}
     for environment in environments:
         try:
@@ -44,7 +43,6 @@ def build_valid_environment_documents(
 
 
 def store_environment_documents(document_by_api_key: dict[str, SDKDocument]) -> None:
-    """Create or overwrite the stored document of each environment."""
     EnvironmentDocument.objects.bulk_create(
         [
             EnvironmentDocument(
@@ -60,5 +58,4 @@ def store_environment_documents(document_by_api_key: dict[str, SDKDocument]) -> 
 
 
 def delete_environment_document(api_key: str) -> None:
-    """Delete the stored document of an environment, if there is one."""
     EnvironmentDocument.objects.filter(api_key=api_key).delete()

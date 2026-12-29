@@ -50,7 +50,6 @@ def map_environment_to_sdk_document(environment: "Environment") -> SDKDocument:
 
 
 def map_sdk_document_to_json(document: SDKDocument) -> SDKDocument:
-    """Map an SDK document to the JSON served by the API, with dates and ids as text."""
     document_json: SDKDocument = json.loads(
         json.dumps(document, cls=PydanticJSONEncoder)
     )
