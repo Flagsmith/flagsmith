@@ -52,7 +52,7 @@ const RolloutSummary: FC<RolloutSummaryProps> = ({
   ]
 
   return (
-    <div className='rollout-summary'>
+    <div className='rollout-summary border'>
       <div className='rollout-summary__header'>
         <span className='rollout-summary__title'>Rollout configuration</span>
         <span className='rollout-summary__not-released'>

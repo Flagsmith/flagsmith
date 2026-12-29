@@ -30,7 +30,7 @@ const AudienceSegmentList: FC<AudienceSegmentListProps> = ({
     {segments.map((segment) => (
       <div
         key={segment.id}
-        className='audience-segment-row d-flex align-items-center gap-3'
+        className='audience-segment-row border d-flex align-items-center gap-3'
       >
         <SegmentsIcon
           className='flex-shrink-0'

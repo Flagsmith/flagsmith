@@ -24,7 +24,7 @@ const MetricsComparisonTable: FC<MetricsComparisonTableProps> = ({
   metrics,
 }) => {
   return (
-    <div className='metrics-comparison-table'>
+    <div className='metrics-comparison-table border'>
       <div className='metrics-comparison-table__head'>
         <span className='metrics-comparison-table__th metrics-comparison-table__th--metric'>
           Metric
@@ -47,7 +47,7 @@ const MetricsComparisonTable: FC<MetricsComparisonTableProps> = ({
         return (
           <div
             key={metric.name}
-            className={`metrics-comparison-table__row${
+            className={`metrics-comparison-table__row border-top${
               metric.type === 'primary'
                 ? ' metrics-comparison-table__row--primary'
                 : ''

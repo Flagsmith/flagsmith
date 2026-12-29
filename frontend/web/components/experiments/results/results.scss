@@ -120,7 +120,6 @@
   }
 
   &__axis-card {
-    border: 1px solid var(--color-border-default);
     border-radius: var(--radius-lg);
     background: var(--color-surface-default);
     overflow: hidden;
@@ -258,7 +257,6 @@
   }
 
   &__scorecard {
-    border: 1px solid var(--color-border-default);
     border-radius: var(--radius-lg);
     background: var(--color-surface-default);
     overflow-x: auto;

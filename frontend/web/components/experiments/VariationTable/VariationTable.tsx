@@ -25,7 +25,7 @@ const VariationTable: FC<VariationTableProps> = ({
   variations,
 }) => {
   return (
-    <div className='variation-table'>
+    <div className='variation-table border'>
       <div className='variation-table__head'>
         <span className='variation-table__th variation-table__th--name'>
           Name
@@ -35,7 +35,7 @@ const VariationTable: FC<VariationTableProps> = ({
         </span>
       </div>
 
-      <div className='variation-table__row'>
+      <div className='variation-table__row border-top'>
         <div className='variation-table__cell variation-table__cell--name'>
           <ColorSwatch color={CONTROL_COLOUR} size='md' shape='circle' />
           <span className='variation-table__name-text'>Control</span>
@@ -53,7 +53,7 @@ const VariationTable: FC<VariationTableProps> = ({
       {variations.map((mv, index) => {
         const value = getVariationValue(mv)
         return (
-          <div key={mv.id} className='variation-table__row'>
+          <div key={mv.id} className='variation-table__row border-top'>
             <div className='variation-table__cell variation-table__cell--name'>
               <ColorSwatch
                 color={getVariationColour(index)}

@@ -25,7 +25,7 @@ const MetricsTable: FC<MetricsTableProps> = ({
 }) => {
   const history = useHistory()
   return (
-    <table className='metrics-table'>
+    <table className='metrics-table border'>
       <thead>
         <tr>
           <th>Name</th>
