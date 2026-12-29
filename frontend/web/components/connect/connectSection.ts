@@ -32,6 +32,9 @@ export const getConnectFeatureStatus = ({
 export const getConnectFeatureName = (flags: ProjectFlag[]): string =>
   flags[0]?.name || 'my_flag'
 
+// The features page's connect section, which the connect banner scrolls to.
+export const CONNECT_SECTION_ID = 'connect-your-app'
+
 // A Try it out call must never count as the app's first evaluation.
 export const isEnvironmentConnected = (
   status: Res['environmentOnboardingStatus'] | undefined,
