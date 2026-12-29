@@ -8,6 +8,7 @@ import Button from 'components/base/forms/Button'
 import Utils from 'common/utils/utils'
 import McpRow from './McpRow'
 import type { Environment } from 'common/types/responses'
+import { CONNECT_SECTION_ID } from 'components/connect/connectSection'
 import { useConnectFeatureName } from './useConnectFeatureName'
 import { useEnvironmentConnected } from 'components/connect/hooks/useEnvironmentConnected'
 
@@ -33,7 +34,13 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
   )
 
   return (
-    <div className='mt-5 pb-4'>
+    // Named and focusable, so the connect banner can move focus here.
+    <section
+      id={CONNECT_SECTION_ID}
+      tabIndex={-1}
+      aria-label='Use these flags in your code'
+      className='mt-5 pb-4'
+    >
       <ContentCard
         background='white'
         title='Use these flags in your code'
@@ -73,7 +80,7 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
           />
         )}
       </ContentCard>
-    </div>
+    </section>
   )
 }
 

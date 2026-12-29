@@ -20,6 +20,7 @@ import {
   FeaturesTableFilters,
   FeaturesSDKIntegration,
   FeaturesConnectSection,
+  ConnectBanner,
 } from './components'
 import { getStoredOnboardingVariant } from 'common/utils/onboardingEntry'
 import { useDeepLinkedFeature } from './hooks/useDeepLinkedFeature'
@@ -139,6 +140,7 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
   }, [refetch])
 
   const currentEnvironment = getEnvironment(environmentId)
+  const isNewFlow = getStoredOnboardingVariant() === 'new_flow'
   const minimumChangeRequestApprovals =
     currentEnvironment?.minimum_change_request_approvals
 
@@ -392,6 +394,9 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
           </div>
         ) : (
           <>
+            {isNewFlow && currentEnvironment && (
+              <ConnectBanner environment={currentEnvironment} />
+            )}
             <FeatureMetricsSection
               environmentId={environmentId}
               projectId={projectId}
@@ -422,7 +427,7 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
             )}
 
             {/* The new onboarding flow gets the same connect panel as setup. */}
-            {getStoredOnboardingVariant() === 'new_flow' ? (
+            {isNewFlow ? (
               <FeaturesConnectSection
                 projectId={projectId}
                 environmentId={environmentId}
