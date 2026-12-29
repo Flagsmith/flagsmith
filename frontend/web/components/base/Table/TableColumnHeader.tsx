@@ -11,7 +11,10 @@ const TableColumnHeader: FC<ThHTMLAttributes<HTMLTableCellElement>> = ({
   <th
     {...rest}
     scope={scope}
-    className={cn('text-start text-secondary font-weight-medium', className)}
+    className={cn(
+      'text-start text-secondary font-weight-medium border-bottom',
+      className,
+    )}
   >
     {children}
   </th>

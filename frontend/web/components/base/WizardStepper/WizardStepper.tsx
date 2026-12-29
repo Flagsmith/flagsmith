@@ -2,6 +2,8 @@ import { FC } from 'react'
 import cn from 'classnames'
 import BareButton from 'components/base/forms/BareButton'
 import StepNumber from 'components/base/StepNumber'
+import { BodyText } from 'components/base/typography'
+import { getStepStatus } from './wizardStepStatus'
 import './WizardStepper.scss'
 
 export type WizardStep = {
@@ -18,18 +20,6 @@ type WizardStepperProps = {
   'aria-label'?: string
 }
 
-type StepStatus = 'done' | 'active' | 'upcoming'
-
-const getStatus = (
-  index: number,
-  currentStep: number,
-  completedSteps: Set<number>,
-): StepStatus => {
-  if (completedSteps.has(index) && index !== currentStep) return 'done'
-  if (index === currentStep) return 'active'
-  return 'upcoming'
-}
-
 const WizardStepper: FC<WizardStepperProps> = ({
   'aria-label': ariaLabel,
   completedSteps,
@@ -40,13 +30,11 @@ const WizardStepper: FC<WizardStepperProps> = ({
   return (
     <nav className='wizard-sidebar' aria-label={ariaLabel}>
       {steps.map((step, index) => {
-        const status = getStatus(index, currentStep, completedSteps)
-        const isClickable = status === 'done' && !!onStepClick
+        const status = getStepStatus(index, currentStep, completedSteps)
+        const isActive = status === 'active'
+        const isUpcoming = status === 'upcoming'
         const showConnector = index < steps.length - 1
 
-        const className = cn(`wizard-step wizard-step--${status}`, {
-          'wizard-step--clickable': isClickable,
-        })
         const content = (
           <>
             <span className='wizard-step__left'>
@@ -54,30 +42,55 @@ const WizardStepper: FC<WizardStepperProps> = ({
               {showConnector && <span className='wizard-step__connector' />}
             </span>
             <span className='wizard-step__right'>
-              <span className='wizard-step__header'>
-                <span className='wizard-step__title'>{step.title}</span>
+              <span className='d-flex align-items-center justify-content-between gap-3'>
+                <BodyText
+                  inline
+                  weight='semibold'
+                  className={isUpcoming ? 'text-disabled' : 'text-default'}
+                >
+                  {step.title}
+                </BodyText>
                 {status === 'done' && (
-                  <span className='wizard-step__badge'>Complete</span>
+                  <BodyText
+                    inline
+                    size='xs'
+                    weight='semibold'
+                    className='wizard-step__badge bg-surface-success text-success rounded-full'
+                  >
+                    Complete
+                  </BodyText>
                 )}
               </span>
-              <span className='wizard-step__subtitle'>{step.subtitle}</span>
+              <BodyText
+                inline
+                size={isActive ? undefined : 'sm'}
+                muted={isActive}
+                className={cn({ 'text-disabled': !isActive })}
+              >
+                {step.subtitle}
+              </BodyText>
             </span>
           </>
         )
 
-        return isClickable ? (
-          <BareButton
-            key={index}
-            className={className}
-            onClick={() => onStepClick?.(index)}
-          >
-            {content}
-          </BareButton>
-        ) : (
+        // Only a completed step can be revisited, and only when the wizard allows it.
+        if (status === 'done' && onStepClick) {
+          return (
+            <BareButton
+              key={index}
+              className='wizard-step wizard-step--clickable'
+              onClick={() => onStepClick(index)}
+            >
+              {content}
+            </BareButton>
+          )
+        }
+
+        return (
           <div
             key={index}
-            className={className}
-            aria-current={status === 'active' ? 'step' : undefined}
+            className='wizard-step'
+            aria-current={isActive ? 'step' : undefined}
           >
             {content}
           </div>

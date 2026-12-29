@@ -945,7 +945,7 @@ Attributes:
 ### `onboarding.environment.already_evaluated`
 
 Logged at `info` from:
- - `api/environments/onboarding/services.py:26`
+ - `api/environments/onboarding/services.py:36`
 
 Attributes:
  - `environment.id`
@@ -956,10 +956,12 @@ Attributes:
 ### `onboarding.environment.first_evaluated`
 
 Logged at `info` from:
- - `api/environments/onboarding/services.py:45`
+ - `api/environments/onboarding/services.py:72`
 
 Attributes:
+ - `environment.age_days`
  - `environment.id`
+ - `is_first_in_organisation`
  - `organisation.id`
  - `project.id`
  - `sdk.label`
