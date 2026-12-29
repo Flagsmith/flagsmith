@@ -23,6 +23,14 @@ const ICON_COLOURS: Record<BannerType, string> = {
   warning: 'var(--color-icon-warning)',
 }
 
+// The border is the only thing carrying type, so it draws the type's token.
+const BORDERS: Record<BannerType, string> = {
+  error: 'border-danger',
+  info: 'border-info',
+  success: 'border-success',
+  warning: 'border-warning',
+}
+
 export type BannerProps = {
   type?: BannerType
   // Shown in the type's colour. Omit for a single line of body text.
@@ -43,7 +51,12 @@ const Banner: FC<BannerProps> = ({
   <div
     // An error is announced as soon as it lands; the rest wait their turn.
     role={type === 'error' ? 'alert' : 'status'}
-    className={cn('ds-banner', `ds-banner--${type}`, className)}
+    className={cn(
+      'ds-banner border',
+      `ds-banner--${type}`,
+      BORDERS[type],
+      className,
+    )}
   >
     <Icon
       name={ICONS[type]}

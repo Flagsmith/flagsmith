@@ -7,7 +7,6 @@
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-xl);
   background: var(--color-surface-default);
 
@@ -39,22 +38,18 @@
   }
 
   &--info {
-    border-color: var(--color-border-info);
     .ds-banner__title { color: var(--color-text-info); }
   }
 
   &--success {
-    border-color: var(--color-border-success);
     .ds-banner__title { color: var(--color-text-success); }
   }
 
   &--warning {
-    border-color: var(--color-border-warning);
     .ds-banner__title { color: var(--color-text-warning); }
   }
 
   &--error {
-    border-color: var(--color-border-danger);
     .ds-banner__title { color: var(--color-text-danger); }
   }
 }
