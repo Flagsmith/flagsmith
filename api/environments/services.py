@@ -4,7 +4,7 @@ import structlog
 from pydantic import ValidationError
 
 from environments.exceptions import EnvironmentNotFoundError
-from environments.models import Environment, EnvironmentDocument
+from environments.models import Environment, StoredEnvironmentDocument
 from util.mappers.sdk import (
     SDKDocument,
     map_environment_to_sdk_document,
@@ -43,9 +43,9 @@ def build_valid_environment_documents(
 
 
 def store_environment_documents(document_by_api_key: dict[str, SDKDocument]) -> None:
-    EnvironmentDocument.objects.bulk_create(
+    StoredEnvironmentDocument.objects.bulk_create(
         [
-            EnvironmentDocument(
+            StoredEnvironmentDocument(
                 api_key=api_key,
                 document=map_sdk_document_to_json(document),
             )
@@ -58,4 +58,4 @@ def store_environment_documents(document_by_api_key: dict[str, SDKDocument]) -> 
 
 
 def delete_environment_document(api_key: str) -> None:
-    EnvironmentDocument.objects.filter(api_key=api_key).delete()
+    StoredEnvironmentDocument.objects.filter(api_key=api_key).delete()

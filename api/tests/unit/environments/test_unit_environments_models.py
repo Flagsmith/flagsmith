@@ -29,7 +29,7 @@ from environments.metrics import CACHE_HIT, CACHE_MISS
 from environments.models import (
     Environment,
     EnvironmentAPIKey,
-    EnvironmentDocument,
+    StoredEnvironmentDocument,
     Webhook,
     environment_cache,
 )
@@ -1126,13 +1126,15 @@ def test_environment_delete__document_stored__removes_stored_document(
 ) -> None:
     # Given
     Environment.write_environment_documents(environment_id=environment.id)
-    assert EnvironmentDocument.objects.filter(api_key=environment.api_key).exists()
+    assert StoredEnvironmentDocument.objects.filter(
+        api_key=environment.api_key
+    ).exists()
 
     # When
     environment.delete()
 
     # Then
-    assert not EnvironmentDocument.objects.exists()
+    assert not StoredEnvironmentDocument.objects.exists()
 
 
 def test_environment_save__api_key_changed__replaces_stored_document(
@@ -1140,14 +1142,16 @@ def test_environment_save__api_key_changed__replaces_stored_document(
 ) -> None:
     # Given
     Environment.write_environment_documents(environment_id=environment.id)
-    assert EnvironmentDocument.objects.filter(api_key=environment.api_key).exists()
+    assert StoredEnvironmentDocument.objects.filter(
+        api_key=environment.api_key
+    ).exists()
 
     # When
     environment.api_key = "new-key"
     environment.save()
 
     # Then
-    stored_document = EnvironmentDocument.objects.get()
+    stored_document = StoredEnvironmentDocument.objects.get()
     assert stored_document.api_key == "new-key"
     assert stored_document.document["api_key"] == "new-key"
 
@@ -1167,7 +1171,7 @@ def test_write_environment_documents__environment_renamed__overwrites_stored_doc
     Environment.write_environment_documents(environment_id=environment.id)
 
     # Then
-    stored_document = EnvironmentDocument.objects.get()
+    stored_document = StoredEnvironmentDocument.objects.get()
     assert stored_document.document["name"] == "Renamed Environment"
     assert stored_document.updated_at == timezone.now()
 
@@ -1428,7 +1432,7 @@ def test_write_environment_documents__persistent_caching_enabled__stores_the_cac
     served_document = json.loads(
         PydanticJSONRenderer().render(cached_documents[api_key])
     )
-    stored_document = EnvironmentDocument.objects.get(api_key=api_key).document
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=api_key).document
     assert len(stored_document["identity_overrides"]) == 1
     assert stored_document == served_document
 
@@ -1440,7 +1444,7 @@ def test_write_environment_documents__variant_weights_over_100__keeps_last_valid
 ) -> None:
     # Given
     Environment.write_environment_documents(environment_id=environment.id)
-    last_valid_document = EnvironmentDocument.objects.get().document
+    last_valid_document = StoredEnvironmentDocument.objects.get().document
     MultivariateFeatureStateValue.objects.filter(
         feature_state__environment=environment
     ).update(percentage_allocation=100)
@@ -1450,7 +1454,7 @@ def test_write_environment_documents__variant_weights_over_100__keeps_last_valid
 
     # Then
     stored_documents = dict(
-        EnvironmentDocument.objects.values_list("api_key", "document")
+        StoredEnvironmentDocument.objects.values_list("api_key", "document")
     )
     assert stored_documents.keys() == {environment.api_key, environment_two.api_key}
     assert stored_documents[environment.api_key] == last_valid_document
@@ -1502,7 +1506,7 @@ def test_write_environment_documents__identities_overridden__uses_constant_queri
         Environment.write_environment_documents(environment_id=environment.id)
 
     # Then
-    stored_document = EnvironmentDocument.objects.get(api_key=environment.api_key)
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment.api_key)
     assert len(stored_document.document["identity_overrides"]) == overrides_count
 
 
@@ -1522,7 +1526,7 @@ def test_write_environment_documents__v2_versioning_enabled__uses_constant_queri
         Environment.write_environment_documents(environment_id=environment.id)
 
     # Then
-    stored_document = EnvironmentDocument.objects.get(api_key=environment.api_key)
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment.api_key)
     assert len(stored_document.document["feature_states"]) == features_count
 
 
@@ -1540,7 +1544,7 @@ def test_write_environment_documents__identity_overrides_disabled__loads_no_iden
         Environment.write_environment_documents(environment_id=environment.id)
 
     # Then
-    stored_document = EnvironmentDocument.objects.get(api_key=environment.api_key)
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment.api_key)
     assert stored_document.document["identity_overrides"] == []
 
 
@@ -1556,4 +1560,4 @@ def test_write_environment_documents__dynamo_enabled_project__stores_no_document
 
     # Then
     mock_dynamo_env_wrapper.write_environments.assert_called_with([environment])
-    assert not EnvironmentDocument.objects.exists()
+    assert not StoredEnvironmentDocument.objects.exists()

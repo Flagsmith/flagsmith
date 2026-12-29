@@ -8,7 +8,7 @@ from pytest_lazy_fixtures import lf as lazy_fixture
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from environments.models import EnvironmentDocument
+from environments.models import StoredEnvironmentDocument
 from tests.integration.helpers import (
     get_env_feature_states_list_with_api,
     get_feature_segement_list_with_api,
@@ -275,5 +275,5 @@ def test_get_environment_document__flags_overridden__matches_stored_document(
     expected_document = response.json()
     [identity_override] = expected_document["identity_overrides"]
     identity_override["identity_uuid"] = ANY
-    stored_document = EnvironmentDocument.objects.get(api_key=environment_api_key)
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment_api_key)
     assert stored_document.document == expected_document

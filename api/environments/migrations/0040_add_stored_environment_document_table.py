@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name="EnvironmentDocument",
+            name="StoredEnvironmentDocument",
             fields=[
                 (
                     "api_key",

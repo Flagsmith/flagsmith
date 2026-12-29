@@ -650,7 +650,7 @@ class Environment(
         return self.project
 
 
-class EnvironmentDocument(models.Model):
+class StoredEnvironmentDocument(models.Model):
     api_key = models.CharField(primary_key=True, max_length=100)
     document = models.JSONField()
     updated_at = models.DateTimeField(auto_now=True)
