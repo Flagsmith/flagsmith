@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { UserEvent } from '@testing-library/user-event'
 import Chip from './..'
 
 describe('Chip', () => {
@@ -11,16 +11,34 @@ describe('Chip', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('calls onClick from a click, Enter or Space', async () => {
+  it.each([
+    [
+      'a click',
+      (user: UserEvent) =>
+        user.click(screen.getByRole('button', { name: 'Production' })),
+    ],
+    [
+      'Enter',
+      async (user: UserEvent) => {
+        await user.tab()
+        await user.keyboard('{Enter}')
+      },
+    ],
+    [
+      'Space',
+      async (user: UserEvent) => {
+        await user.tab()
+        await user.keyboard(' ')
+      },
+    ],
+  ])('calls onClick once from %s', async (_, act) => {
     const user = userEvent.setup()
     const onClick = jest.fn()
     render(<Chip onClick={onClick}>Production</Chip>)
 
-    await user.click(screen.getByRole('button', { name: 'Production' }))
-    await user.keyboard('{Enter}')
-    await user.keyboard(' ')
+    await act(user)
 
-    expect(onClick).toHaveBeenCalledTimes(3)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   it('removes without also clicking the chip', async () => {
