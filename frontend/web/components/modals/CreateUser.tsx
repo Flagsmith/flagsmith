@@ -1,4 +1,5 @@
 import React, { FC, useEffect, useState } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import ChipInput from 'components/ChipInput'
 import ErrorMessage from 'components/ErrorMessage'
 import Button from 'components/base/forms/Button'
@@ -11,6 +12,7 @@ type CreateUserType = {
 }
 
 const CreateUser: FC<CreateUserType> = ({ environmentId }) => {
+  useTrackCreateFormOpened('identity')
   const [value, setValue] = useState<string[]>([])
   const [createIdentities, { isError, isSuccess }] =
     useCreateIdentitiesMutation()

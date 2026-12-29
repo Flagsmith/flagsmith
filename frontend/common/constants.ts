@@ -1,3 +1,8 @@
+import {
+  CopiedKeyType,
+  KeyCopyLocation,
+  SetupResource,
+} from './types/setupEvents'
 import { OAuthType } from './types/requests'
 import { SegmentCondition } from './types/responses'
 import Utils from './utils/utils'
@@ -244,6 +249,11 @@ const Constants = {
       'category': 'First',
       'event': 'First Segment created',
     },
+    CREATE_FORM_OPENED: (resource: SetupResource) => ({
+      category: 'Setup',
+      event: 'Create form opened',
+      extra: { resource },
+    }),
     'CREATE_GROUP': { 'category': 'Group', 'event': 'Group created' },
     'CREATE_ORGANISATION': {
       'category': 'Organisation',
@@ -277,6 +287,11 @@ const Constants = {
       'event': 'User feature edited',
     },
     'INVITE': { 'category': 'Invite', 'event': 'Invite sent' },
+    KEY_COPIED: (key_type: CopiedKeyType, location: KeyCopyLocation) => ({
+      category: 'Setup',
+      event: 'Key copied',
+      extra: { key_type, location },
+    }),
     'LOGIN': { 'category': 'User', 'event': 'User login' },
     'OAUTH': (type: OAuthType) => ({
       'category': 'User',

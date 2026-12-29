@@ -1,4 +1,5 @@
 import React, { FC, useActionState, useEffect, useRef } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import Button from 'components/base/forms/Button'
 import ModalHR from 'components/modals/ModalHR'
 import InputGroup from 'components/base/forms/InputGroup'
@@ -12,6 +13,7 @@ const CreateServerSideKeyModal: FC<CreateServerSideKeyModalProps> = ({
   environmentName,
   onSubmit,
 }) => {
+  useTrackCreateFormOpened('server_side_key')
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {

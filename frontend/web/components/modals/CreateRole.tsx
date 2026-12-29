@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import InputGroup from 'components/base/forms/InputGroup'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
@@ -66,6 +67,7 @@ const CreateRole: FC<CreateRoleType> = ({
   users,
 }) => {
   const buttonText = isEdit ? 'Update Role' : 'Create Role'
+  useTrackCreateFormOpened('role', !isEdit)
   const [tab, setTab] = useState<number>(0)
   const [userGroupTab, setUserGroupTab] = useState<number>(0)
   const [showUserSelect, setShowUserSelect] = useState<boolean>(false)

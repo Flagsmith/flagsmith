@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import CreatePipelineStage from './CreatePipelineStage'
 import Breadcrumb from 'components/Breadcrumb'
 import { Button } from 'components/base/forms/Button'
@@ -35,6 +36,7 @@ function CreateReleasePipeline() {
   const { projectId } = useRouteContext()
 
   const { id: pipelineId } = useParams<CreateReleasePipelineParams>()
+  useTrackCreateFormOpened('release_pipeline', !pipelineId)
   const { data: existingPipeline, isLoading: isLoadingExistingPipeline } =
     useGetReleasePipelineQuery(
       {
