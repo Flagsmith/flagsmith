@@ -4,7 +4,9 @@ import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
 import { BodyText, HeadingText } from 'components/base/typography'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
-import OnboardingAbout from 'components/pages/onboarding/OnboardingAbout'
+import OnboardingAbout, {
+  OnboardingAboutAnswers,
+} from 'components/pages/onboarding/OnboardingAbout'
 import ConnectPanel from 'components/connect/ConnectPanel'
 import Confetti from 'components/Confetti'
 import OnboardingRail from 'components/pages/onboarding/OnboardingRail'
@@ -232,7 +234,8 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
     tracking.trackFinished()
     goToApp()
   }
-  const answerAbout = () => {
+  const answerAbout = (answers: OnboardingAboutAnswers) => {
+    tracking.trackAboutAnswered(answers)
     setQuestionsDone(true)
     setRoleCheer(true)
   }
