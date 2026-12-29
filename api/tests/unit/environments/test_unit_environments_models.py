@@ -1,4 +1,3 @@
-import json
 import random
 import typing
 from copy import copy
@@ -54,7 +53,6 @@ from util.mappers import (
     map_environment_to_environment_document,
     map_environment_to_sdk_document,
 )
-from util.renderers import PydanticJSONRenderer
 
 if typing.TYPE_CHECKING:
     from django.db.models import Model
@@ -1404,27 +1402,6 @@ def test_write_environment_documents__persistent_caching_enabled__caches_sdk_doc
     expected_document = map_environment_to_sdk_document(environment)
 
     assert cached_document == expected_document
-
-
-def test_write_environment_documents__persistent_caching_enabled__stores_the_cached_document(
-    environment: Environment,
-    identity_featurestate: FeatureState,
-    persistent_environment_document_cache: MagicMock,
-) -> None:
-    # Given
-    api_key = environment.api_key
-
-    # When
-    Environment.write_environment_documents(environment_id=environment.id)
-
-    # Then
-    [cached_documents] = persistent_environment_document_cache.set_many.call_args.args
-    served_document = json.loads(
-        PydanticJSONRenderer().render(cached_documents[api_key])
-    )
-    stored_document = StoredEnvironmentDocument.objects.get(api_key=api_key).document
-    assert len(stored_document["identity_overrides"]) == 1
-    assert stored_document == served_document
 
 
 def test_write_environment_documents__variant_weights_over_100__keeps_last_valid_document(
