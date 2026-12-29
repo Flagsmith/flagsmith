@@ -204,7 +204,7 @@ def test_organisation_activity__sdk_request__logs_nothing(
     assert not any(event["event"] == "organisation.active" for event in log.events)
 
 
-def test_log_paid_organisations_usage__saas__logs_paid_organisations_only(
+def test_log_paid_organisations_usage__saas__logs_measured_paid_organisations_only(
     organisation: Organisation,
     mocker: MockerFixture,
     log: StructuredLogCapture,
@@ -225,6 +225,13 @@ def test_log_paid_organisations_usage__saas__logs_paid_organisations_only(
     OrganisationSubscriptionInformationCache.objects.update_or_create(
         organisation=free_organisation, defaults={"api_calls_7d": 5}
     )
+    unmeasured_organisation = Organisation.objects.create(name="Paying, unmeasured")
+    Subscription.objects.filter(organisation=unmeasured_organisation).update(
+        plan="enterprise"
+    )
+    OrganisationSubscriptionInformationCache.objects.filter(
+        organisation=unmeasured_organisation
+    ).delete()
 
     # When
     log_paid_organisations_usage()

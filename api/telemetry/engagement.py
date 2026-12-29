@@ -54,6 +54,7 @@ def log_paid_organisations_usage() -> None:
     Log how much each paying organisation's applications call the SDK API.
 
     Organisations without any calls are logged too, as they may be about to churn.
+    Organisations whose usage was never measured are left out, as that isn't zero.
     """
     if not is_saas():
         return

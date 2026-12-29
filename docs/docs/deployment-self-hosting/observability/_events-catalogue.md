@@ -404,7 +404,7 @@ Attributes:
 ### `engagement.organisation.usage_measured`
 
 Logged at `info` from:
- - `api/telemetry/engagement.py:68`
+ - `api/telemetry/engagement.py:69`
 
 Attributes:
  - `api_calls_30d`
