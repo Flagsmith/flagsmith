@@ -58,8 +58,7 @@ class ClientUsageLoggerMiddleware:
             return
         if self._get_status(response) == "error":
             return
-        # NOTE: Unlike client usage, only count requests known to act on an
-        # organisation, so signing in or listing organisations isn't activity.
+        # NOTE: Signing in or listing organisations isn't activity in any of them
         if not isinstance(
             organisation_id := get_request_context("organisation__id"), int
         ):

@@ -1,5 +1,4 @@
 import pytest
-from django.urls import reverse
 from freezegun import freeze_time
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
@@ -89,14 +88,10 @@ def test_organisation_activity__cli_updates_flag__logs_change(
     # Given
     # The user belongs to several organisations, so the flag identifies which
     admin_user.add_organisation(Organisation.objects.create(name="Other"))
-    url = reverse(
-        "api-future:flag",
-        args=[environment.api_key, feature.id],
-    )
 
     # When
     response = admin_client_original.patch(
-        url,
+        f"/api/__future__/environments/{environment.api_key}/features/{feature.id}/",
         data={"environment_default": {"enabled": True}},
         format="json",
         headers={"User-Agent": CLI_USER_AGENT},

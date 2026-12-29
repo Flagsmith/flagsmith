@@ -248,8 +248,8 @@ Attributes:
 ### `cli.request.made`
 
 Logged at `info` from:
- - `api/telemetry/middleware.py:110`
- - `api/telemetry/middleware.py:112`
+ - `api/telemetry/middleware.py:109`
+ - `api/telemetry/middleware.py:111`
 
 Attributes:
  - `amplitude.user_id`
@@ -945,8 +945,8 @@ Attributes:
 ### `mcp.tool.called`
 
 Logged at `info` from:
- - `api/telemetry/middleware.py:86`
- - `api/telemetry/middleware.py:88`
+ - `api/telemetry/middleware.py:85`
+ - `api/telemetry/middleware.py:87`
 
 Attributes:
  - `organisation.id`
