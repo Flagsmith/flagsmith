@@ -1460,6 +1460,27 @@ def test_write_environment_documents__variant_weights_over_100__keeps_last_valid
     assert stored_documents[environment.api_key] == last_valid_document
 
 
+def test_write_environment_documents__variant_weights_over_100__caches_only_valid_documents(
+    environment: Environment,
+    environment_two: Environment,
+    multivariate_feature: Feature,
+    persistent_environment_document_cache: MagicMock,
+) -> None:
+    # Given
+    MultivariateFeatureStateValue.objects.filter(
+        feature_state__environment=environment
+    ).update(percentage_allocation=100)
+
+    # When
+    Environment.write_environment_documents(project_id=environment.project_id)
+
+    # Then
+    [cached_documents] = persistent_environment_document_cache.set_many.call_args.args
+    assert cached_documents.keys() == {environment_two.api_key}
+    stored_document = StoredEnvironmentDocument.objects.get()
+    assert stored_document.api_key == environment_two.api_key
+
+
 def test_write_environment_documents__variant_weights_over_100__logs_error(
     environment: Environment,
     multivariate_feature: Feature,

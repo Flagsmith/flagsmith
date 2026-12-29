@@ -199,12 +199,14 @@ class Environment(
 
     @hook(AFTER_UPDATE, when="api_key", has_changed=True)  # type: ignore[misc]
     def update_environment_document_cache(self) -> None:
+        environment_document_cache.delete(self.initial_value("api_key"))
+        self.write_environment_documents(self.id)
+
+    @hook(AFTER_UPDATE, when="api_key", has_changed=True)  # type: ignore[misc]
+    def delete_stored_environment_document_for_previous_api_key(self) -> None:
         from environments.services import delete_environment_document
 
-        previous_api_key = self.initial_value("api_key")
-        environment_document_cache.delete(previous_api_key)
-        delete_environment_document(previous_api_key)
-        self.write_environment_documents(self.id)
+        delete_environment_document(self.initial_value("api_key"))
 
     @hook(AFTER_DELETE)  # type: ignore[misc]
     def delete_from_dynamo(self) -> None:
@@ -214,10 +216,13 @@ class Environment(
             delete_environment_from_dynamo.delay(args=(self.api_key, self.id))
 
     @hook(AFTER_DELETE)  # type: ignore[misc]
-    def delete_environment_document_from_cache(self) -> None:
+    def delete_stored_environment_document(self) -> None:
         from environments.services import delete_environment_document
 
         delete_environment_document(self.api_key)
+
+    @hook(AFTER_DELETE)  # type: ignore[misc]
+    def delete_environment_document_from_cache(self) -> None:
         if (
             settings.CACHE_ENVIRONMENT_DOCUMENT_MODE
             == EnvironmentDocumentCacheMode.PERSISTENT
@@ -392,18 +397,12 @@ class Environment(
             )
 
             cls._prefetch_identity_overrides(environments)
+            document_by_api_key = build_valid_environment_documents(environments)
             if (
                 settings.CACHE_ENVIRONMENT_DOCUMENT_MODE
                 == EnvironmentDocumentCacheMode.PERSISTENT
             ):
-                document_by_api_key = {
-                    # Use the SDK mapper so the cache perfectly matches the DB fallback
-                    e.api_key: map_environment_to_sdk_document(e)
-                    for e in environments
-                }
                 environment_document_cache.set_many(document_by_api_key)
-            else:
-                document_by_api_key = build_valid_environment_documents(environments)
             store_environment_documents(document_by_api_key)
 
     def get_feature_state(
