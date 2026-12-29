@@ -1,7 +1,5 @@
 // Semantic tokens throughout, so #8594 re-anchoring our ramps on the frame's
-// Supporting palette needs no change here. Success resolves darker than the
-// frame draws it, because the 500s do not clear 3:1 and the border is the only
-// thing carrying type.
+// Supporting palette needs no change here.
 .ds-banner {
   display: flex;
   align-items: center;
