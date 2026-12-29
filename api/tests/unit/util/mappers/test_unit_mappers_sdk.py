@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -207,7 +207,6 @@ def test_map_environment_to_sdk_document__system_traits_set__excluded_from_docum
 
 
 def test_map_sdk_document_to_json__identity_overridden__renders_dates_and_ids_as_text(
-    mocker: "MockerFixture",
     environment: "Environment",
     feature: "Feature",
     feature_state: "FeatureState",
@@ -218,7 +217,8 @@ def test_map_sdk_document_to_json__identity_overridden__renders_dates_and_ids_as
     environment.updated_at = datetime(2026, 1, 2, 3, 4, 5, 123456, tzinfo=timezone.utc)
     identity.created_date = datetime(2026, 1, 2, 3, 4, 5, 654321, tzinfo=timezone.utc)
     identity.save()
-    document = map_environment_to_sdk_document(environment)
+    document: dict[str, Any] = map_environment_to_sdk_document(environment)
+    [identity_override] = document["identity_overrides"]
     expected_feature = {"id": feature.pk, "name": feature.name, "type": feature.type}
 
     # When
@@ -259,7 +259,7 @@ def test_map_sdk_document_to_json__identity_overridden__renders_dates_and_ids_as
                     }
                 ],
                 "identity_traits": [],
-                "identity_uuid": mocker.ANY,
+                "identity_uuid": str(identity_override["identity_uuid"]),
             }
         ],
     }
