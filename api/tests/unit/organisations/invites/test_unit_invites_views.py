@@ -279,7 +279,18 @@ def test_create_invite__with_permission_groups__returns_created(
             "http__request__method": "POST",
             "http__route": "/api/v1/organisations/{organisation_pk}/invites/",
             "user__id": str(admin_user.uuid),
-        }
+        },
+        {
+            "level": "info",
+            "event": "organisation.active",
+            "organisation__id": organisation.id,
+            "client": "api",
+            "action": "change",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/invites/",
+            "user__id": str(admin_user.uuid),
+            "amplitude__user_id": str(admin_user.uuid),
+        },
     ]
 
 

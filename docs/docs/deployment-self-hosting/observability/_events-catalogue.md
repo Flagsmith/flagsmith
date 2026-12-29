@@ -248,8 +248,8 @@ Attributes:
 ### `cli.request.made`
 
 Logged at `info` from:
- - `api/telemetry/middleware.py:71`
- - `api/telemetry/middleware.py:73`
+ - `api/telemetry/middleware.py:110`
+ - `api/telemetry/middleware.py:112`
 
 Attributes:
  - `amplitude.user_id`
@@ -389,6 +389,28 @@ Logged at `info` from:
 Attributes:
  - `environment_api_key`
  - `environment_id`
+
+### `engagement.organisation.active`
+
+Logged at `info` from:
+ - `api/telemetry/engagement.py:49`
+
+Attributes:
+ - `action`
+ - `amplitude.user_id`
+ - `client`
+ - `organisation.id`
+
+### `engagement.organisation.usage_measured`
+
+Logged at `info` from:
+ - `api/telemetry/engagement.py:68`
+
+Attributes:
+ - `api_calls_30d`
+ - `api_calls_7d`
+ - `organisation.id`
+ - `subscription.plan`
 
 ### `experimentation.encrypted_field.decrypt_failed`
 
@@ -923,8 +945,8 @@ Attributes:
 ### `mcp.tool.called`
 
 Logged at `info` from:
- - `api/telemetry/middleware.py:47`
- - `api/telemetry/middleware.py:49`
+ - `api/telemetry/middleware.py:86`
+ - `api/telemetry/middleware.py:88`
 
 Attributes:
  - `organisation.id`

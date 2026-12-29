@@ -4,9 +4,14 @@ from typing import Literal
 
 import structlog
 from common.core.request_context import get_request_context
+from common.core.utils import is_saas
 from django.http.request import HttpRequest
 from django.http.response import HttpResponse
 from opentelemetry import baggage
+from rest_framework.permissions import SAFE_METHODS
+
+from telemetry.engagement import log_organisation_activity
+from telemetry.types import ClientName
 
 # e.g. `flagsmith-cli/2.0.0 (darwin/arm64)`
 CLI_USER_AGENT_PATTERN = re.compile(
@@ -26,12 +31,46 @@ class ClientUsageLoggerMiddleware:
     def __call__(self, request: HttpRequest) -> HttpResponse:
         response = self.get_response(request)
 
+        client: ClientName
         if baggage.get_baggage("flagsmith.client.name") == "flagsmith-mcp":
+            client = "mcp"
             self._log_mcp_usage(request, response)
         elif cli := CLI_USER_AGENT_PATTERN.match(request.headers.get("User-Agent", "")):
+            client = "cli"
             self._log_cli_usage(request, response, cli)
+        elif "Sec-Fetch-Site" in request.headers:  # Only browsers send it
+            client = "dashboard"
+        else:
+            client = "api"
+
+        if is_saas():
+            self._log_organisation_activity(request, response, client)
 
         return response
+
+    def _log_organisation_activity(
+        self,
+        request: HttpRequest,
+        response: HttpResponse,
+        client: ClientName,
+    ) -> None:
+        if not request.user or not request.user.is_authenticated:
+            return
+        if self._get_status(response) == "error":
+            return
+        # NOTE: Unlike client usage, only count requests known to act on an
+        # organisation, so signing in or listing organisations isn't activity.
+        if not isinstance(
+            organisation_id := get_request_context("organisation__id"), int
+        ):
+            return
+
+        log_organisation_activity(
+            organisation_id=organisation_id,
+            user=request.user,
+            client=client,
+            action="read" if request.method in SAFE_METHODS else "change",
+        )
 
     def _log_mcp_usage(self, request: HttpRequest, response: HttpResponse) -> None:
         if not request.user or not request.user.is_authenticated:
