@@ -75,7 +75,11 @@ const SelectableCard: FC<SelectableCardProps> = ({
         {badge && (
           <div className='selectable-card__aside'>
             <span
-              className={`selectable-card__badge selectable-card__badge--${badge.variant}`}
+              className={cn(
+                'selectable-card__badge',
+                `selectable-card__badge--${badge.variant}`,
+                { border: badge.variant === 'secondary' },
+              )}
             >
               {badge.label}
             </span>
