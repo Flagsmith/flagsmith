@@ -1123,14 +1123,9 @@ def test_environment_save__api_key_changed__updates_environment_document_cache(
 
 def test_environment__deleted__deletes_stored_environment_document(
     environment: Environment,
+    stored_environment_document: StoredEnvironmentDocument,
 ) -> None:
-    # Given
-    Environment.write_environment_documents(environment_id=environment.id)
-    assert StoredEnvironmentDocument.objects.filter(
-        api_key=environment.api_key
-    ).exists()
-
-    # When
+    # Given / When
     environment.delete()
 
     # Then
@@ -1139,14 +1134,9 @@ def test_environment__deleted__deletes_stored_environment_document(
 
 def test_environment_save__api_key_changed__replaces_stored_document(
     environment: Environment,
+    stored_environment_document: StoredEnvironmentDocument,
 ) -> None:
-    # Given
-    Environment.write_environment_documents(environment_id=environment.id)
-    assert StoredEnvironmentDocument.objects.filter(
-        api_key=environment.api_key
-    ).exists()
-
-    # When
+    # Given / When
     environment.api_key = "new-key"
     environment.save()
 
@@ -1441,10 +1431,9 @@ def test_write_environment_documents__variant_weights_over_100__keeps_last_valid
     environment: Environment,
     environment_two: Environment,
     multivariate_feature: Feature,
+    stored_environment_document: StoredEnvironmentDocument,
 ) -> None:
     # Given
-    Environment.write_environment_documents(environment_id=environment.id)
-    last_valid_document = StoredEnvironmentDocument.objects.get().document
     MultivariateFeatureStateValue.objects.filter(
         feature_state__environment=environment
     ).update(percentage_allocation=100)
@@ -1457,7 +1446,7 @@ def test_write_environment_documents__variant_weights_over_100__keeps_last_valid
         StoredEnvironmentDocument.objects.values_list("api_key", "document")
     )
     assert stored_documents.keys() == {environment.api_key, environment_two.api_key}
-    assert stored_documents[environment.api_key] == last_valid_document
+    assert stored_documents[environment.api_key] == stored_environment_document.document
 
 
 def test_write_environment_documents__variant_weights_over_100__caches_only_valid_documents(
