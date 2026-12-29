@@ -216,6 +216,7 @@ module.exports = {
       },
     },
     {
+      'env': { 'jest': true },
       // Component tests stay small and read top to bottom. See
       // .claude/context/component-tests.md.
       'extends': [
@@ -242,15 +243,28 @@ module.exports = {
           {
             'toMatchInlineSnapshot': 'Assert on what the user sees.',
             'toMatchSnapshot': 'Assert on what the user sees.',
+            'toThrowErrorMatchingInlineSnapshot':
+              'Assert on what the user sees.',
+            'toThrowErrorMatchingSnapshot': 'Assert on what the user sees.',
           },
         ],
         'max-lines': ['error', 150],
+        // Keeps the repo-wide patterns, as errors here.
         'no-restricted-syntax': [
           'error',
+          ...colourLiterals,
+          ...otherPatterns,
           {
             'message':
               'Find it by role and name. If you can’t, fix the component’s semantics.',
-            'selector': 'CallExpression[callee.property.name=/ByTestId$/]',
+            'selector':
+              'CallExpression:matches([callee.name=/ByTestId$/], [callee.property.name=/ByTestId$/])',
+          },
+          {
+            'message':
+              'No loops or try in a test. Write one test per case, or use it.each.',
+            'selector':
+              ':matches(ForStatement, ForInStatement, ForOfStatement, WhileStatement, DoWhileStatement, TryStatement)',
           },
         ],
         'testing-library/no-debugging-utils': 'error',

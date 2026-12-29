@@ -26,14 +26,14 @@ If a role query can't find an element, fix the component's semantics instead of 
 
 `*.test.tsx` files fail lint, and so CI on changed lines, when a test:
 
-- has an `if`, loop or `try` (`jest/no-conditional-in-test`)
+- has an `if` (`jest/no-conditional-in-test`), a loop or a `try`
 - hides setup in `beforeEach` or another hook (`jest/no-hooks`)
 - nests a `describe` (`jest/max-nested-describe`)
 - makes more than 3 assertions (`jest/max-expects`), or none (`jest/expect-expect`)
 - is left with `.only` or `.skip`
 - uses a snapshot, a test id, `container` or DOM node access
 - uses `fireEvent` instead of `userEvent`, or `screen.debug()`
-- uses a type assertion (`as X`) or `!`; build a full fixture instead
+- uses a type assertion (`as X`) or `!`; build a full fixture instead (`as const` is fine)
 - runs past 150 lines
 
 Logic tests (`*.test.ts`) only warn on type assertions until the existing ones are gone.
