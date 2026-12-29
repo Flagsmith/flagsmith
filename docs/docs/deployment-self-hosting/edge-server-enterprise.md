@@ -26,12 +26,20 @@ every request.
 | Runs identity integrations                | No          | [Not yet](#identity-integrations)                            |
 | Availability                              | Open source | Self-hosted Enterprise, in beta                              |
 
+### Which one should I use?
+
+- **Edge Server Enterprise:** if you want flags to use the traits stored in Flagsmith, or don't want to list every
+  environment yourself.
+- **Edge Proxy:** if your applications already send every trait with each request, or you would rather not run beta
+  software.
+
 ## Before you start
 
 You need:
 
 - Flagsmith Enterprise 2.301.0 or later.
-- Login details for the Edge Server Enterprise image on [Quay](https://quay.io). Contact Flagsmith support to get them.
+- Access to the Edge Server Enterprise image on [Quay](https://quay.io). Ask Flagsmith support to add it to your
+  account.
 - To use stored traits, a PostgreSQL Flagsmith database that Edge Server Enterprise can reach.
 
 ## Quick start
@@ -60,8 +68,7 @@ You can edit or revoke keys from the same tab. Servers using a revoked key stop 
 
 ### 2. Run the server
 
-Log in with the details from Flagsmith support, then pull the image. Always include a version, as there is no `latest`
-tag.
+Log in with your Quay account, then pull the image. Always include a version, as there is no `latest` tag.
 
 ```bash
 docker login quay.io
@@ -117,6 +124,15 @@ IDENTITY_DB='{"type":"postgres","read_url":"postgres://edge_reader:password@repl
 | `write_url`       | Where to save traits. This must be a writable database.                     | Not set  |
 | `max_connections` | Maximum connections per server, counted separately for reading and writing. | `10`     |
 
+`max_connections` also limits how many trait saves can run at once. Any above the limit are dropped, not queued, and the
+server logs this warning:
+
+```txt
+Too many trait writes in flight, dropping this one
+```
+
+Watch your logs for it. If you see it often, raise `max_connections`.
+
 ### Read-only mode
 
 To use stored traits without ever changing your database, leave out `write_url`:
@@ -135,6 +151,7 @@ Saving and deleting only happen when `write_url` is set.
 - Traits in the request are combined with the stored ones. If both have the same trait, the request wins.
 - New and changed traits are saved in the background, so a read straight afterwards may not include them.
 - Sending `null` for a trait deletes it.
+- A new identity is only saved if the request includes at least one trait to save.
 - [Transient traits and identities](/flagsmith-concepts/identities#transient-traits) are never saved.
 - Traits are not saved if your organisation has turned off storing trait data.
 - Traits sent with a client-side key are ignored if the environment doesn't allow clients to set traits.
@@ -142,8 +159,8 @@ Saving and deleting only happen when `write_url` is set.
 ### If the database is unavailable
 
 - **At startup:** the server does not start.
-- **While running:** flags are evaluated using only the traits in the request. Trait changes that can't be saved are
-  logged and lost, not retried.
+- **While running:** each identity request waits up to 3 seconds for a database connection. Flags are then evaluated
+  using only the traits in the request. Trait changes that can't be saved are logged and lost, not retried.
 
 ### Database permissions
 
@@ -217,6 +234,27 @@ JSON. An environment variable replaces the whole setting, including any nested f
 | `logging.log_level`                                    | `ERROR`, `WARNING`, `INFO`, `DEBUG` or `TRACE`.                                                            | `INFO`                                  |
 | `logging.log_format`                                   | `generic` or `json`.                                                                                       | `generic`                               |
 | `health_check.environment_update_grace_period_seconds` | How long the server stays healthy without a successful update. Keep it above `api_poll_frequency_seconds`. | `120`                                   |
+
+## Internal certificates
+
+If your certificates are signed by an internal certificate authority (CA), mount its certificate into the container as a
+PEM file. The API and the database are set up separately:
+
+- **Flagsmith API:** set the `SSL_CERT_FILE` environment variable to the file's path. This replaces the default list of
+  trusted CAs, so include any public ones you still need in the same file.
+- **Database:** add `sslmode=verify-full` and `sslrootcert` to `read_url` and `write_url`. Without
+  `sslmode=verify-full`, the database's certificate is not fully checked.
+
+```bash
+docker run \
+    -v ./internal-ca.pem:/certs/internal-ca.pem:ro \
+    -e SSL_CERT_FILE=/certs/internal-ca.pem \
+    -e API_URL=https://flagsmith.example.com/api/v1 \
+    -e 'PROXY_KEY=<your-edge-server-key>' \
+    -e IDENTITY_DB='{"type":"postgres","read_url":"postgres://edge_reader:password@replica:5432/flagsmith?sslmode=verify-full&sslrootcert=/certs/internal-ca.pem"}' \
+    -p 8000:8000 \
+    quay.io/flagsmithofficial/edge-server-enterprise:0.4.1
+```
 
 ## Health checks
 
