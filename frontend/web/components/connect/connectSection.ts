@@ -32,6 +32,11 @@ export const getConnectFeatureStatus = ({
 export const getConnectFeatureName = (flags: ProjectFlag[]): string =>
   flags[0]?.name || 'my_flag'
 
+// Known to have no evaluation yet. Loading or a failed request is not "pending".
+export const isSetupPending = (
+  status: Res['environmentOnboardingStatus'] | undefined,
+): boolean => status?.first_evaluated_at === null
+
 // A Try it out call must never count as the app's first evaluation.
 export const isEnvironmentConnected = (
   status: Res['environmentOnboardingStatus'] | undefined,

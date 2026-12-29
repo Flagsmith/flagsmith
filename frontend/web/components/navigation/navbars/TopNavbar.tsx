@@ -9,14 +9,23 @@ import { Project } from 'common/types/responses'
 import AccountDropdown from 'components/navigation/AccountDropdown'
 import ThemeToggle from 'components/ThemeToggle'
 import Row from 'components/base/grid/Row'
-import { colorIconSecondary } from 'common/theme/tokens'
+import { colorIconSecondary, colorIconWarning } from 'common/theme/tokens'
+import ColorSwatch from 'components/ColorSwatch'
+import { useSetupPending } from 'components/navigation/useSetupPending'
 
 type TopNavType = {
   activeProject: Project | undefined
   projectId?: number
+  // The environment in the URL, if any.
+  environmentKey?: string
 }
 
-const TopNavbar: FC<TopNavType> = ({ activeProject, projectId }) => {
+const TopNavbar: FC<TopNavType> = ({
+  activeProject,
+  environmentKey,
+  projectId,
+}) => {
+  const setupPending = useSetupPending(environmentKey)
   return (
     <React.Fragment>
       <nav className='mt-2 mb-1 space flex-row hidden-xs-down'>
@@ -38,10 +47,21 @@ const TopNavbar: FC<TopNavType> = ({ activeProject, projectId }) => {
             to={'/getting-started'}
             className='d-flex gap-1 d-none d-md-flex text-end lh-1 align-items-center'
           >
-            <span>
+            <span className='position-relative'>
               <Icon name='rocket' width={20} fill={colorIconSecondary} />
+              {setupPending && (
+                <ColorSwatch
+                  color={colorIconWarning}
+                  shape='circle'
+                  size='sm'
+                  className='position-absolute top-0 start-100 translate-middle'
+                />
+              )}
             </span>
             <span className='d-none d-md-block'>Getting Started</span>
+            {setupPending && (
+              <span className='visually-hidden'>, setup not finished</span>
+            )}
           </NavLink>
           <a
             className='d-flex gap-1 ps-3 text-end lh-1 align-items-center'

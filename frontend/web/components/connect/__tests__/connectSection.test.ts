@@ -3,6 +3,7 @@ import {
   getConnectFeatureQuery,
   getConnectFeatureStatus,
   isEnvironmentConnected,
+  isSetupPending,
 } from 'components/connect/connectSection'
 import type { ProjectFlag } from 'common/types/responses'
 
@@ -75,5 +76,16 @@ describe('isEnvironmentConnected', () => {
     ${{ first_evaluated_at: '2026-12-28T10:00:00Z', first_evaluated_sdk_label: null }} | ${true}
   `('$status → $expected', ({ expected, status }) => {
     expect(isEnvironmentConnected(status)).toBe(expected)
+  })
+})
+
+describe('isSetupPending', () => {
+  it.each`
+    status                                                                             | expected
+    ${undefined}                                                                       | ${false}
+    ${{ first_evaluated_at: null, first_evaluated_sdk_label: null }}                   | ${true}
+    ${{ first_evaluated_at: '2026-12-28T10:00:00Z', first_evaluated_sdk_label: null }} | ${false}
+  `('$status → $expected', ({ expected, status }) => {
+    expect(isSetupPending(status)).toBe(expected)
   })
 })
