@@ -16,15 +16,15 @@ export const useConnectFeatureName = (
   projectId: number,
   environmentId: number | undefined,
 ): ConnectFeatureName => {
-  const { data, isError, isLoading, refetch } = useGetFeatureListQuery(
+  const { currentData, isError, refetch } = useGetFeatureListQuery(
     environmentId === undefined
       ? skipToken
       : getConnectFeatureQuery(projectId, environmentId),
   )
   return {
-    featureName: getConnectFeatureName(data?.results ?? []),
-    isError: isError && !data,
-    isLoading: environmentId === undefined || isLoading,
+    featureName: getConnectFeatureName(currentData?.results ?? []),
+    isError: isError && !currentData,
+    isLoading: environmentId === undefined || (!currentData && !isError),
     retry: refetch,
   }
 }

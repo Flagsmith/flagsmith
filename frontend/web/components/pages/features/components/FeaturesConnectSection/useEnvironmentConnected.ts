@@ -4,10 +4,12 @@ import { isEnvironmentConnected } from 'components/connect/connectSection'
 
 const POLL_INTERVAL_MS = 5000
 
-// Polls until the app's first evaluation lands, then stops.
+// Polls until this environment's first evaluation lands, then stops.
 export const useEnvironmentConnected = (environmentKey: string): boolean => {
-  const [connected, setConnected] = useState(false)
-  const { data } = useGetEnvironmentOnboardingStatusQuery(
+  // Keyed by environment, so switching to one not yet evaluated polls again.
+  const [connectedKey, setConnectedKey] = useState<string | null>(null)
+  const connected = connectedKey === environmentKey
+  const { currentData } = useGetEnvironmentOnboardingStatusQuery(
     { environmentKey },
     {
       pollingInterval: connected ? 0 : POLL_INTERVAL_MS,
@@ -16,8 +18,8 @@ export const useEnvironmentConnected = (environmentKey: string): boolean => {
   )
 
   useEffect(() => {
-    if (isEnvironmentConnected(data)) setConnected(true)
-  }, [data])
+    if (isEnvironmentConnected(currentData)) setConnectedKey(environmentKey)
+  }, [currentData, environmentKey])
 
   return connected
 }
