@@ -23,9 +23,8 @@ const ICON_COLOURS: Record<BannerType, string> = {
   warning: 'var(--color-icon-warning)',
 }
 
-// The border is the only thing carrying type, so it draws the type's token.
-// Success resolves darker than the frame draws it, because the 500s do not
-// clear 3:1.
+// Each type draws its own border token. Success resolves darker than the frame
+// draws it, because the 500s do not clear 3:1.
 const BORDERS: Record<BannerType, string> = {
   error: 'border-danger',
   info: 'border-info',
