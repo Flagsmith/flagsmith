@@ -203,6 +203,60 @@ module.exports = {
         'no-restricted-globals': 'off',
       },
     },
+    {
+      // Logic tests: flag type assertions in new code. Errors once the
+      // existing ones are gone.
+      'files': ['**/*.test.ts'],
+      'rules': {
+        '@typescript-eslint/consistent-type-assertions': [
+          'warn',
+          { 'assertionStyle': 'never' },
+        ],
+        '@typescript-eslint/no-non-null-assertion': 'warn',
+      },
+    },
+    {
+      // Component tests stay small and read top to bottom. See
+      // .claude/context/component-tests.md.
+      'extends': [
+        'plugin:testing-library/react',
+        'plugin:jest-dom/recommended',
+      ],
+      'files': ['**/*.test.tsx'],
+      'plugins': ['jest'],
+      'rules': {
+        '@typescript-eslint/consistent-type-assertions': [
+          'error',
+          { 'assertionStyle': 'never' },
+        ],
+        '@typescript-eslint/no-non-null-assertion': 'error',
+        'jest/expect-expect': 'error',
+        'jest/max-expects': ['error', { 'max': 3 }],
+        'jest/max-nested-describe': ['error', { 'max': 1 }],
+        'jest/no-conditional-in-test': 'error',
+        'jest/no-disabled-tests': 'error',
+        'jest/no-focused-tests': 'error',
+        'jest/no-hooks': 'error',
+        'jest/no-restricted-matchers': [
+          'error',
+          {
+            'toMatchInlineSnapshot': 'Assert on what the user sees.',
+            'toMatchSnapshot': 'Assert on what the user sees.',
+          },
+        ],
+        'max-lines': ['error', 150],
+        'no-restricted-syntax': [
+          'error',
+          {
+            'message':
+              'Find it by role and name. If you can’t, fix the component’s semantics.',
+            'selector': 'CallExpression[callee.property.name=/ByTestId$/]',
+          },
+        ],
+        'testing-library/no-debugging-utils': 'error',
+        'testing-library/prefer-user-event': 'error',
+      },
+    },
   ],
   'parser': '@typescript-eslint/parser',
   'parserOptions': {
