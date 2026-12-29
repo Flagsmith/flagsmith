@@ -1,6 +1,10 @@
 import { FC } from 'react'
 import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
+import IconButton from 'components/base/IconButton'
+import Icon from 'components/icons/Icon'
+import Confetti from 'components/Confetti'
+import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
 import { CONNECT_SECTION_ID } from 'components/connect/connectSection'
 import type { Environment } from 'common/types/responses'
 import { useConnectBanner } from './useConnectBanner'
@@ -17,25 +21,61 @@ const showConnectSection = () => {
   section.focus({ preventScroll: true })
 }
 
-// Until the app's first evaluation, points to the connect section below.
+// Until the app's first evaluation, points to the connect section below. Then
+// "You're live" for a week, celebrated here only if setup didn't already.
 const ConnectBanner: FC<ConnectBannerProps> = ({ environment }) => {
-  const view = useConnectBanner(environment)
-  if (view !== 'waiting') return null
+  const { dismiss, snooze, view } = useConnectBanner(environment)
+  const party = useCelebrateOnce(environment.id, view === 'live')
 
-  return (
-    <Banner
-      type='warning'
-      title='Your app isn’t connected yet'
-      className='mb-4'
-      action={
-        <Button size='small' theme='outline' onClick={showConnectSection}>
-          Show me how
-        </Button>
-      }
-    >
-      Finish setup in about 2 minutes. The steps are at the bottom of this page.
-    </Banner>
-  )
+  if (view === 'waiting') {
+    return (
+      <Banner
+        type='warning'
+        title='Your app isn’t connected yet'
+        className='mb-4'
+        action={
+          <div className='d-flex align-items-center gap-2'>
+            <Button size='small' theme='text' onClick={snooze}>
+              I’ll connect later
+            </Button>
+            <Button size='small' theme='outline' onClick={showConnectSection}>
+              Show me how
+            </Button>
+          </div>
+        }
+      >
+        Finish setup in about 2 minutes. The steps are at the bottom of this
+        page.
+      </Banner>
+    )
+  }
+
+  if (view === 'live') {
+    return (
+      <>
+        {party.celebrating && <Confetti onDone={party.stop} />}
+        <Banner
+          type='success'
+          title='You’re live'
+          className='mb-4'
+          action={
+            <IconButton
+              aria-label='Dismiss'
+              variant='ghost'
+              size='small'
+              onClick={dismiss}
+            >
+              <Icon name='close' width={16} />
+            </IconButton>
+          }
+        >
+          Your app read its flags from this environment.
+        </Banner>
+      </>
+    )
+  }
+
+  return null
 }
 
 export default ConnectBanner

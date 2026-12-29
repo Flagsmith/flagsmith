@@ -395,7 +395,10 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
         ) : (
           <>
             {isNewFlow && currentEnvironment && (
-              <ConnectBanner environment={currentEnvironment} />
+              <ConnectBanner
+                key={currentEnvironment.id}
+                environment={currentEnvironment}
+              />
             )}
             <FeatureMetricsSection
               environmentId={environmentId}
