@@ -1,7 +1,7 @@
 import {
-  FALLBACK_FEATURE_NAME,
   getConnectFeatureName,
   getConnectFeatureQuery,
+  getConnectFeatureStatus,
   isEnvironmentConnected,
 } from 'components/connect/connectSection'
 import type { ProjectFlag } from 'common/types/responses'
@@ -41,10 +41,25 @@ describe('getConnectFeatureQuery', () => {
   })
 })
 
+describe('getConnectFeatureStatus', () => {
+  it.each`
+    hasData  | isError  | expected
+    ${false} | ${false} | ${'loading'}
+    ${false} | ${true}  | ${'error'}
+    ${true}  | ${false} | ${'ready'}
+    ${true}  | ${true}  | ${'ready'}
+  `(
+    'data $hasData, error $isError → $expected',
+    ({ expected, hasData, isError }) => {
+      expect(getConnectFeatureStatus(hasData, isError)).toBe(expected)
+    },
+  )
+})
+
 describe('getConnectFeatureName', () => {
   it.each`
     flags                              | expected
-    ${[]}                              | ${FALLBACK_FEATURE_NAME}
+    ${[]}                              | ${'my_flag'}
     ${[flag('show_demo_button')]}      | ${'show_demo_button'}
     ${[flag('first'), flag('second')]} | ${'first'}
   `('$expected', ({ expected, flags }) => {

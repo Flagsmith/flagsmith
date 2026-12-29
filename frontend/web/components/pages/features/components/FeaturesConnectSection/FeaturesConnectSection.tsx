@@ -9,7 +9,7 @@ import Utils from 'common/utils/utils'
 import McpRow from './McpRow'
 import type { Environment } from 'common/types/responses'
 import { useConnectFeatureName } from './useConnectFeatureName'
-import { useEnvironmentConnected } from './useEnvironmentConnected'
+import { useEnvironmentConnected } from 'components/connect/hooks/useEnvironmentConnected'
 
 type FeaturesConnectSectionProps = {
   projectId: number
@@ -19,8 +19,7 @@ type FeaturesConnectSectionProps = {
   totalFeatures?: number
 }
 
-// The features page's code section for the new onboarding flow: the same
-// connect panel as setup.
+// The new onboarding flow's code section, with the same connect panel as setup.
 const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
   environment,
   environmentId,
@@ -28,7 +27,7 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
   totalFeatures,
 }) => {
   const connected = useEnvironmentConnected(environmentId)
-  const { featureName, isError, isLoading, retry } = useConnectFeatureName(
+  const { featureName, retry, status } = useConnectFeatureName(
     projectId,
     environment?.id,
   )
@@ -42,7 +41,7 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
           environment?.name || 'this environment'
         } only.`}
       >
-        {isError ? (
+        {status === 'error' ? (
           <Banner
             type='error'
             action={
@@ -57,7 +56,7 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
           <ConnectPanel
             environmentKey={environmentId}
             featureName={featureName}
-            loading={isLoading}
+            loading={status === 'loading'}
           />
         )}
         <EnvironmentDocumentCodeHelp

@@ -1,14 +1,15 @@
 import { skipToken } from '@reduxjs/toolkit/query'
 import {
+  ConnectFeatureStatus,
   getConnectFeatureName,
   getConnectFeatureQuery,
+  getConnectFeatureStatus,
 } from 'components/connect/connectSection'
 import { useGetFeatureListQuery } from 'common/services/useProjectFlag'
 
 export type ConnectFeatureName = {
   featureName: string
-  isLoading: boolean
-  isError: boolean
+  status: ConnectFeatureStatus
   retry: () => void
 }
 
@@ -23,8 +24,7 @@ export const useConnectFeatureName = (
   )
   return {
     featureName: getConnectFeatureName(currentData?.results ?? []),
-    isError: isError && !currentData,
-    isLoading: environmentId === undefined || (!currentData && !isError),
     retry: refetch,
+    status: getConnectFeatureStatus(!!currentData, isError),
   }
 }
