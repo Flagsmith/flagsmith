@@ -1121,7 +1121,7 @@ def test_environment_save__api_key_changed__updates_environment_document_cache(
     assert cached_document == expected_document
 
 
-def test_environment_delete__document_stored__removes_stored_document(
+def test_environment__deleted__deletes_stored_environment_document(
     environment: Environment,
 ) -> None:
     # Given
