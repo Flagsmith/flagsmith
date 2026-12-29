@@ -25,6 +25,6 @@ export const useConnectFeatureName = (
   return {
     featureName: getConnectFeatureName(currentData?.results ?? []),
     retry: refetch,
-    status: getConnectFeatureStatus(!!currentData, isError),
+    status: getConnectFeatureStatus({ hasData: !!currentData, isError }),
   }
 }

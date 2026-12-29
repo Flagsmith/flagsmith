@@ -17,10 +17,13 @@ export const getConnectFeatureQuery = (
 })
 
 // Only a result for the current environment counts, so a failure always shows.
-export const getConnectFeatureStatus = (
-  hasData: boolean,
-  isError: boolean,
-): ConnectFeatureStatus => {
+export const getConnectFeatureStatus = ({
+  hasData,
+  isError,
+}: {
+  hasData: boolean
+  isError: boolean
+}): ConnectFeatureStatus => {
   if (hasData) return 'ready'
   return isError ? 'error' : 'loading'
 }

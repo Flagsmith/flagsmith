@@ -51,7 +51,7 @@ describe('getConnectFeatureStatus', () => {
   `(
     'data $hasData, error $isError → $expected',
     ({ expected, hasData, isError }) => {
-      expect(getConnectFeatureStatus(hasData, isError)).toBe(expected)
+      expect(getConnectFeatureStatus({ hasData, isError })).toBe(expected)
     },
   )
 })
