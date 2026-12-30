@@ -31,7 +31,7 @@ const ConnectBanner: FC<ConnectBannerProps> = ({ environment }) => {
     return (
       <Banner
         type='warning'
-        title='Your app isn’t connected yet'
+        title='This environment isn’t connected yet'
         className='mb-4'
         action={
           <div className='d-flex align-items-center gap-2'>
@@ -44,7 +44,7 @@ const ConnectBanner: FC<ConnectBannerProps> = ({ environment }) => {
           </div>
         }
       >
-        Finish setup in about 2 minutes. The steps are at the bottom of this
+        Add the SDK and run your app once. The steps are at the bottom of this
         page.
       </Banner>
     )

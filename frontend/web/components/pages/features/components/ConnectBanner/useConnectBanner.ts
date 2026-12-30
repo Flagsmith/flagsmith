@@ -1,20 +1,17 @@
 import { useState } from 'react'
 import { useGetEnvironmentOnboardingStatusQuery } from 'common/services/useEnvironmentOnboardingStatus'
-import { storageGet, storageSet } from 'common/safeLocalStorage'
+import {
+  dismissBanner,
+  readBannerDismissed,
+  readSnoozedUntil,
+  storeSnoozedUntil,
+} from 'components/connect/connectBannerStorage'
 import type { Environment } from 'common/types/responses'
 import {
   ConnectBannerView,
   getConnectBannerView,
   SNOOZE_MS,
 } from './connectBannerView'
-
-// Per environment, in localStorage, so they hold across reloads in this
-// browser. Keyed by the environment id, which stays the same if its key
-// is rotated. Renaming a key resets what users already chose.
-const snoozedKey = (environmentId: number) =>
-  `connect_banner_snoozed_until_${environmentId}`
-const dismissedKey = (environmentId: number) =>
-  `connect_banner_dismissed_${environmentId}`
 
 export type ConnectBanner = {
   view: ConnectBannerView
@@ -29,21 +26,21 @@ export const useConnectBanner = (environment: Environment): ConnectBanner => {
   const { currentData, isError } = useGetEnvironmentOnboardingStatusQuery({
     environmentKey: environment.api_key,
   })
-  const [snoozedUntil, setSnoozedUntil] = useState(
-    () => Number(storageGet(snoozedKey(environment.id))) || null,
+  const [snoozedUntil, setSnoozedUntil] = useState(() =>
+    readSnoozedUntil(environment.id),
   )
-  const [dismissed, setDismissed] = useState(
-    () => storageGet(dismissedKey(environment.id)) === 'true',
+  const [dismissed, setDismissed] = useState(() =>
+    readBannerDismissed(environment.id),
   )
 
   return {
     dismiss: () => {
-      storageSet(dismissedKey(environment.id), 'true')
+      dismissBanner(environment.id)
       setDismissed(true)
     },
     snooze: () => {
       const until = Date.now() + SNOOZE_MS
-      storageSet(snoozedKey(environment.id), String(until))
+      storeSnoozedUntil(environment.id, until)
       setSnoozedUntil(until)
     },
     view: getConnectBannerView({

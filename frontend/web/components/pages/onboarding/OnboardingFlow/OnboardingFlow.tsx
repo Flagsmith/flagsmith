@@ -22,6 +22,7 @@ import { useOnboardingFlag } from 'components/pages/onboarding/hooks/useOnboardi
 import { useOnboardingConnection } from 'components/pages/onboarding/hooks/useOnboardingConnection'
 import { useOnboardingTracking } from 'components/pages/onboarding/hooks/useOnboardingTracking'
 import { useCelebrateOnce } from 'components/connect/hooks/useCelebrateOnce'
+import { dismissBanner } from 'components/connect/connectBannerStorage'
 import { useUpdateOrganisationMutation } from 'common/services/useOrganisation'
 import { useUpdateProjectMutation } from 'common/services/useProject'
 import { useGetProfileQuery } from 'common/services/useProfile'
@@ -113,6 +114,10 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
   const [showCode, setShowCode] = useState(false)
   // Even if it landed while they were away, but not over the role questions.
   const party = useCelebrateOnce(environment?.id ?? null, step === 'flip')
+  // Setup already said "You're live", so the features page doesn't repeat it.
+  useEffect(() => {
+    if (step === 'flip' && environment) dismissBanner(environment.id)
+  }, [step, environment])
   const [roleCheer, setRoleCheer] = useState(false)
   const stopRoleCheer = useCallback(() => setRoleCheer(false), [])
   const {
