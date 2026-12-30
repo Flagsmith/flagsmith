@@ -7,7 +7,7 @@
 
   &__list {
     position: absolute;
-    z-index: 2000000000001;
+    z-index: var(--z-dropdown);
     margin-top: 6px;
     overflow: hidden;
 

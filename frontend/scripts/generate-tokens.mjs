@@ -39,8 +39,23 @@ const lightVal = (e) => e.light ?? e.value
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
 const TYPE_SCALE = ['font-weight', 'font-size', 'line-height']
-const NON_COLOUR = ['radius', 'shadow', 'duration', 'easing', ...TYPE_SCALE]
-const DESCRIBED = ['radius', 'shadow', 'duration', 'easing', ...TYPE_SCALE]
+const LAYERS = ['z-index']
+const NON_COLOUR = [
+  'radius',
+  'shadow',
+  'duration',
+  'easing',
+  ...TYPE_SCALE,
+  ...LAYERS,
+]
+const DESCRIBED = [
+  'radius',
+  'shadow',
+  'duration',
+  'easing',
+  ...TYPE_SCALE,
+  ...LAYERS,
+]
 // Chart colours are like colour tokens (light/dark) but not under "color"
 const CHART_CATEGORY = 'chart'
 const PRIMARY_CATEGORY = 'primary'

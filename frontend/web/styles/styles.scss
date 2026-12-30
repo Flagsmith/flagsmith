@@ -146,7 +146,7 @@ input:disabled {
 // behind every modal in _modals.scss. Only applies to selects that opt into
 // menuPortalTarget, which they do to escape a clipping container.
 .react-select__menu-portal {
-  z-index: 200000000001 !important;
+  z-index: var(--z-popover) !important;
 }
 
 

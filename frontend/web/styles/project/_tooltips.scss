@@ -12,7 +12,7 @@ $shadow-dark: 0 4px 4px 0 #00000029;
   --rt-opacity: 1;
   --rt-transition-show-delay: 0.2s;
   background-color: white !important;
-  z-index: 9999;
+  z-index: var(--z-tooltip);
 
   i {
     font-style: normal;

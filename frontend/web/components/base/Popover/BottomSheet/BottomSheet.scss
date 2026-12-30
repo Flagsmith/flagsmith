@@ -1,6 +1,6 @@
 .ds-bottom-sheet__overlay {
   // Same layer as .ds-popover: above every modal, so it works inside one.
-  z-index: 200000000001;
+  z-index: var(--z-popover);
   display: flex;
   align-items: flex-end;
   background: oklch(from var(--slate-1000) l c h / 0.5);

@@ -167,6 +167,45 @@ export const lineHeight: Record<string, TokenEntry> = {
     value: 'var(--line-height-heading, 1.3)',
   },
 }
+// Z-index
+export const zIndex: Record<string, TokenEntry> = {
+  'dropdown': {
+    description: 'Action menus.',
+    value: 'var(--z-dropdown, 2000000000001)',
+  },
+  'inline-modal': {
+    description: 'Inline modals and filter panels.',
+    value: 'var(--z-inline-modal, 200000000000)',
+  },
+  'modal': {
+    description: 'Modals.',
+    value: 'var(--z-modal, 100000)',
+  },
+  'modal-stacked': {
+    description: 'A modal opened from another modal.',
+    value: 'var(--z-modal-stacked, 20000000)',
+  },
+  'overlay': {
+    description: 'Full-screen overlay.',
+    value: 'var(--z-overlay, 9999)',
+  },
+  'popover': {
+    description: 'Popovers, bottom sheets and portalled select menus.',
+    value: 'var(--z-popover, 200000000001)',
+  },
+  'side-modal': {
+    description: 'Side modals from md up.',
+    value: 'var(--z-side-modal, 10000000)',
+  },
+  'toast': {
+    description: 'Toasts.',
+    value: 'var(--z-toast, 1000000000)',
+  },
+  'tooltip': {
+    description: 'Tooltips.',
+    value: 'var(--z-tooltip, 9999)',
+  },
+}
 
 // =============================================================================
 // Flat token constants — semantic tokens as CSS value strings.
@@ -361,3 +400,14 @@ export const fontSizeHeadingSm = 'var(--font-size-heading-sm, 16px)'
 // Line-height
 export const lineHeightBody = 'var(--line-height-body, 1.4)'
 export const lineHeightHeading = 'var(--line-height-heading, 1.3)'
+
+// Z-index
+export const zDropdown = 'var(--z-dropdown, 2000000000001)'
+export const zInlineModal = 'var(--z-inline-modal, 200000000000)'
+export const zModal = 'var(--z-modal, 100000)'
+export const zModalStacked = 'var(--z-modal-stacked, 20000000)'
+export const zOverlay = 'var(--z-overlay, 9999)'
+export const zPopover = 'var(--z-popover, 200000000001)'
+export const zSideModal = 'var(--z-side-modal, 10000000)'
+export const zToast = 'var(--z-toast, 1000000000)'
+export const zTooltip = 'var(--z-tooltip, 9999)'

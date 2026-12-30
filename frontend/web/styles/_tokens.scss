@@ -242,6 +242,17 @@
   --line-height-body: 1.4;
   --line-height-heading: 1.3;
 
+  // Z-index
+  --z-dropdown: 2000000000001;
+  --z-inline-modal: 200000000000;
+  --z-modal: 100000;
+  --z-modal-stacked: 20000000;
+  --z-overlay: 9999;
+  --z-popover: 200000000001;
+  --z-side-modal: 10000000;
+  --z-toast: 1000000000;
+  --z-tooltip: 9999;
+
 }
 
 .dark {

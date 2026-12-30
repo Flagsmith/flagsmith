@@ -2,13 +2,13 @@
 
 #modal2 {
   .modal {
-    z-index: 20000000;
+    z-index: var(--z-modal-stacked);
     background-color: rgba(0, 0, 0, 0.25);
   }
 }
 
 .modal {
-  z-index: 100000;
+  z-index: var(--z-modal);
   .modal-content {
     border-radius: $modal-border-radius;
     border: none;
@@ -65,7 +65,7 @@ $side-width: 800px;
   .side-modal {
     overflow-y: hidden !important;
     opacity: 1 !important;
-    z-index: 10000000;
+    z-index: var(--z-side-modal);
     left: 0;
     right: 0;
     top: 0;
@@ -162,7 +162,7 @@ $side-width: 800px;
   position: absolute;
   background: $body-bg;
   border-radius: $border-radius;
-  z-index: 200000000000;
+  z-index: var(--z-inline-modal);
   box-shadow: rgba(75, 75, 75, 0.11) 0px 1px 6px 0px,
     rgba(75, 75, 75, 0.11) 0px 1px 4px 0px;
   border: 1px solid $input-border-color;
@@ -213,7 +213,7 @@ $side-width: 800px;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 100000000000;
+    z-index: var(--z-inline-modal);
     margin: 0;
     width: 100vw;
     max-width: 100vw;

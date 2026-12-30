@@ -1256,6 +1256,99 @@ export const AllTokens: StoryObj = {
           </tr>
         </tbody>
       </table>
+      <h3>Z-index</h3>
+      <table className='docs-table'>
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Value</th>
+            <th>Usage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>--z-tooltip</code>
+            </td>
+            <td>
+              <code>9999</code>
+            </td>
+            <td>Tooltips.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>--z-overlay</code>
+            </td>
+            <td>
+              <code>9999</code>
+            </td>
+            <td>Full-screen overlay.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>--z-modal</code>
+            </td>
+            <td>
+              <code>100000</code>
+            </td>
+            <td>Modals.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>--z-side-modal</code>
+            </td>
+            <td>
+              <code>10000000</code>
+            </td>
+            <td>Side modals from md up.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>--z-modal-stacked</code>
+            </td>
+            <td>
+              <code>20000000</code>
+            </td>
+            <td>A modal opened from another modal.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>--z-toast</code>
+            </td>
+            <td>
+              <code>1000000000</code>
+            </td>
+            <td>Toasts.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>--z-inline-modal</code>
+            </td>
+            <td>
+              <code>200000000000</code>
+            </td>
+            <td>Inline modals and filter panels.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>--z-popover</code>
+            </td>
+            <td>
+              <code>200000000001</code>
+            </td>
+            <td>Popovers, bottom sheets and portalled select menus.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>--z-dropdown</code>
+            </td>
+            <td>
+              <code>2000000000001</code>
+            </td>
+            <td>Action menus.</td>
+          </tr>
+        </tbody>
+      </table>
     </DocPage>
   ),
 }
