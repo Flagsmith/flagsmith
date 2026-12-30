@@ -350,7 +350,7 @@
         },
         {
             "source": "/clients/overview",
-            "destination": "/integrating-with-flagsmith/"
+            "destination": "/integrating-with-flagsmith/sdks/"
         },
         {
             "source": "/deployment/migrating-from-self-hosted-to-cloud",
@@ -562,7 +562,7 @@
         },
         {
             "source": "/clients",
-            "destination": "/integrating-with-flagsmith/"
+            "destination": "/integrating-with-flagsmith/sdks/"
         },
         {
             "source": "/platform",
