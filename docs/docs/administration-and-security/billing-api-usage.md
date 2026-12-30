@@ -39,8 +39,8 @@ billable API requests that your application makes depend mainly on which [flag e
   - `/identities`: [Get identity flags](https://api.flagsmith.com/api/v1/docs/#/api/api_v1_environments_identities_create)
 
 **Local Evaluation** is optional, and only for server-side applications. Each individual application or
-[Edge Proxy](/performance/edge-proxy) instance polls the Flagsmith API at a configurable interval (60 seconds by
-default) to fetch the flags for the current environment and all users in one API request.
+[Edge Proxy](/performance/edge-proxy) instance polls the Flagsmith API at a configurable interval (by default, 60 seconds
+for SDKs and 10 seconds for the Edge Proxy) to fetch the flags for the current environment and all users in one API request.
   - `/environment-document`: [Get environment document](https://api.flagsmith.com/api/v1/docs/#/api/api_v1_environment-document_list)
 
 The following requests are not billable:
@@ -91,10 +91,12 @@ its lifecycle could look like this:
   enabled.
 - An [Edge Proxy](/performance/edge-proxy) container instance.
 
-Following the example above, if you used the default polling frequency of 60 seconds, you could estimate your monthly
-API usage as:
+Following the example above, you could estimate your monthly API usage as:
 
-> **Number of service instances** × **43,200 polls per month**
+> **Number of service instances** × (**2,592,000 seconds in 30 days** ÷ **polling interval in seconds**)
+
+With the default intervals, that's 43,200 requests a month for each SDK instance. An Edge Proxy instance polls once for
+each environment it serves, so that's 259,200 requests a month per environment.
 
 ## What happens if I exceed my API call limit?
 
