@@ -54,7 +54,8 @@ const Accordion: FC<AccordionProps> = ({
         'ds-accordion',
         `ds-accordion--${variant}`,
         {
-          'bg-surface-default rounded-lg overflow-hidden': isCard,
+          // Not in the spec: keeps the card visible on a surface of the same colour.
+          'bg-surface-default border rounded-lg overflow-hidden': isCard,
           'bg-surface-subtle': !isCard && isOpen,
           'ds-accordion--open': isOpen,
         },

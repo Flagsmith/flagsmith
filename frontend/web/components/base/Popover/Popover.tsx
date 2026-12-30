@@ -144,7 +144,7 @@ const Popover: FC<PopoverProps> = ({
                   '--ds-popover-x': `${x}px`,
                   '--ds-popover-y': `${y}px`,
                 }}
-                className={classNames('ds-popover', className)}
+                className={classNames('ds-popover border', className)}
                 data-placement={context.placement}
                 aria-label={ariaLabel}
                 // React bubbles portal clicks to a clickable row behind the trigger
