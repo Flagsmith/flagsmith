@@ -52,22 +52,13 @@ Read more about our Client-side SDKs for your language/platform:
 you have control over. Because of this, you should not share your Server-side Environment keys publicly; they should be
 treated as secret.
 
-:::tip
-
-The Server-side SDKs can operate in 2 different modes:
-
-1. Remote Evaluation
-2. Local Evaluation
-
-It's important to understand which mode is right for your use case, and what the pros and cons of each one are. This is
-detailed below.
-
-:::
+Your server can get its flags through Remote Evaluation or Local Evaluation. If you're not sure which one you need, read
+[Local vs Remote Evaluation](/integrating-with-flagsmith/local-vs-remote-evaluation).
 
 ### Remote Evaluation
 
-In this mode, every time the SDK needs to get Flags, it will make a request to the Flagsmith API to get the Flags for
-the particular request.
+In this mode, the SDK makes a request to the Flagsmith API every time your code fetches Flags. Reading several Flags from
+the same result does not trigger more requests.
 
 ![Remote Evaluation Diagram](/img/sdk-remote-evaluation.svg)
 
@@ -115,31 +106,20 @@ sensitive (for example, your Segment Rules), the SDK requires a specific
 
 :::
 
-The benefits to doing this are mainly one of latency and performance. Your server-side code does not need to hit the
-Flagsmith API each time a user requests their flags - the flags can be computed locally. Hence it does not need to block
-and wait for a response back from the Flagsmith API.
-
 In order to keep their Environment data up-to-date, SDKs running in Local Evaluation mode will poll the Flagsmith API
 regularly and update their local Environment data with any changes from the Flagsmith API. By default the SDK will poll
 the Flagsmith every 60 seconds; this rate is configurable within each SDK.
 
-It's important to understand the [pros and cons](#pros-cons-and-caveats) for running Local Evaluation.
+If you're moving from Remote Evaluation, check
+[what to do before you switch](/integrating-with-flagsmith/local-vs-remote-evaluation#before-you-switch-to-local-evaluation).
 
 All our Client-side SDKs run in Remote Evaluation mode only; they cannot run in Local Evaluation mode. The reason for
 this is down to data sensitivity. Because some of this data could be sensitive (for example, your Segment Rules), we
 only allow Client-side SDKs to run in Remote Evaluation mode.
 
-Because Clients are almost always operating remotely from your server infrastructure, there is little benefit to them
-running in Local Evaluation mode.
+## Client-side Network Model
 
-## Networking Model
-
-When are network requests made, and when do you need to consider network latency? It depends on your evaluation mode,
-and whether you are using Client-side or Server-side SDKs!
-
-### Remote Evaluation Network Model
-
-#### Client-side Network Model
+For server-side SDKs, see [Network Behaviour](/integrating-with-flagsmith/sdks/server-side#network-behaviour).
 
 - By default, client-side SDKs will initialise and retrieve all the Flags for an Environment and store them in local
   memory. Flag evaluations within the SDK are then a simple lookup in memory with no associated network call.
@@ -156,26 +136,6 @@ Exact Client-side specifics of initialisation and Flag retrieval depends on the 
 for the relevant language platform for details.
 
 :::
-
-#### Server-side Network Model
-
-- Flagsmith server-side SDKs do not store Flags in local memory. Every Flag evaluation in your code will trigger a
-  network request.
-
-If this approach does not work for you (generally for reasons of latency or overly chatty networking) you should
-consider Local Evaluation mode (explained below) or the [Edge Proxy](/deployment-self-hosting/edge-proxy).
-
-### Local Evaluation Network Model
-
-Local Evaluation mode is only available with Server-side SDKs.
-
-- When the SDK is initialised, it will make a network request to the Flagsmith API to receive all the Environment data
-  it needs to run Local Evaluations. The SDK receives a single JSON document with all this data.
-- Future evaluations are all computed locally within the SDK runtime. This means they are extremely fast as there is no
-  network latency to account for.
-- No further network calls take place for 60 seconds.
-- After 60 seconds have elapsed, the SDK will refresh the JSON Environment Document with a network call to the Flagsmith
-  API.
 
 ## The Environment Document
 
@@ -321,17 +281,12 @@ common pattern for networking implementation is:
 
 - Flagsmith always returns **all** Environment Flags during API calls. In fact, there is no way to request the state of
   a single flag via our API.
-- The 60 second polling time in Local Evaluation mode is configurable.
 - You can provide your own caching layer (with a short TTL) in front of Local Evaluation mode requests if you wish -
   this is not uncommon.
 
 ## Pros, Cons and Caveats
 
-### For Remote Evaluation
-
-- Identities are persisted within the Flagsmith Datastore.
-- Identity overrides specified within the Dashboard.
-- All Integrations work as designed.
+To compare the two modes, see [Local vs Remote Evaluation](/integrating-with-flagsmith/local-vs-remote-evaluation#what-do-you-need).
 
 ### For Local Evaluation
 
@@ -345,9 +300,6 @@ Our [Edge Proxy](/deployment-self-hosting/edge-proxy) is a good candidate if you
 serverless platforms.
 
 :::
-
-The benefit of running in Local Evaluation mode is that you can process flag evaluations much more efficiently as they
-are all computed locally.
 
 - Make sure **Environment Settings > SDK Settings > Use identity overrides in local evaluation** is toggled on. To keep
   evaluation consistent, it's off by default for projects created before January 2024.
