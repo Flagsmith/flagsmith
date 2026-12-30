@@ -30,7 +30,7 @@ const Table: FC<TableProps> = ({
       `ds-table--${layout}`,
       { 'ds-table--hover': highlightRowOnHover },
       // The surface variant clips its rows to its own corners.
-      { 'overflow-hidden rounded-lg': variant === 'surface' },
+      { 'border overflow-hidden rounded-lg': variant === 'surface' },
       className,
     )}
   >

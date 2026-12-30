@@ -1,5 +1,5 @@
 import json
-from unittest.mock import MagicMock
+from unittest.mock import ANY, MagicMock
 
 import pytest
 from django.urls import reverse
@@ -8,6 +8,7 @@ from pytest_lazy_fixtures import lf as lazy_fixture
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from environments.models import StoredEnvironmentDocument
 from tests.integration.helpers import (
     get_env_feature_states_list_with_api,
     get_feature_segement_list_with_api,
@@ -247,3 +248,32 @@ def test_get_environment_document__persistent_cache__returns_200_with_single_que
 
     # Then
     assert response.status_code == status.HTTP_200_OK
+
+
+def test_get_environment_document__flags_overridden__matches_stored_document(
+    admin_client: APIClient,
+    environment: int,
+    environment_api_key: str,
+    mv_option_50_percent: int,
+    segment_featurestate: int,
+    identity_featurestate: int,
+    server_side_sdk_client: APIClient,
+) -> None:
+    # Given
+    update_response = admin_client.patch(
+        reverse("api-v1:environments:environment-detail", args=[environment_api_key]),
+        data={"use_identity_overrides_in_local_eval": True},
+        format="json",
+    )
+    assert update_response.status_code == status.HTTP_200_OK
+
+    # When
+    response = server_side_sdk_client.get(reverse("api-v1:environment-document"))
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    expected_document = response.json()
+    [identity_override] = expected_document["identity_overrides"]
+    identity_override["identity_uuid"] = ANY
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment_api_key)
+    assert stored_document.document == expected_document

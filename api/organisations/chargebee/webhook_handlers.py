@@ -138,6 +138,8 @@ def process_subscription(request: Request) -> Response:
         subscription__status=subscription["status"],
         subscription__plan=existing_subscription.plan,
         subscription__previous_plan=previous_plan,
+        subscription__cancel_reason=subscription["cancel_reason"],
+        subscription__cancel_reason_code=subscription["cancel_reason_code"],
         amplitude__group_properties__plan=existing_subscription.plan,
         amplitude__group_properties__subscription_status=subscription["status"],
     )

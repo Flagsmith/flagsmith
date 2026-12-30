@@ -8,6 +8,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
 import type * as Plugin from '@docusaurus/types/src/plugin';
 import type * as OpenApiPlugin from 'docusaurus-plugin-openapi-docs';
+import { themes } from 'prism-react-renderer';
 
 const config: Config = {
     title: 'Flagsmith Docs',
@@ -214,6 +215,8 @@ const config: Config = {
             isCloseable: true,
         },
         prism: {
+            theme: themes.github,
+            darkTheme: themes.dracula,
             additionalLanguages: [
                 'java',
                 'scala',

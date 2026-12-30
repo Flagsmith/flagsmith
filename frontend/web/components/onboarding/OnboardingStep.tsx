@@ -32,8 +32,7 @@ const Step: FC<StepProps> = ({
     position: 'absolute',
     width: 33,
   }
-  const numberClassName =
-    'd-flex border-1 justify-content-center align-items-center'
+  const numberClassName = 'd-flex justify-content-center align-items-center'
 
   return (
     <Card
@@ -44,7 +43,7 @@ const Step: FC<StepProps> = ({
         'offset-2',
         'py-2',
         'position-relative',
-        'border-1',
+        'border',
         'px-4',
         {
           'bg-surface-default': isActive || isComplete,
@@ -56,12 +55,11 @@ const Step: FC<StepProps> = ({
         className={classNames(numberClassName, {
           'bg-surface-default text-action fw-semibold': !isComplete && isActive,
           'bg-surface-subtle': !isComplete && !isActive,
+          'border': !isComplete,
         })}
         style={{
           ...numberStyle,
-          ...(isComplete
-            ? { backgroundColor: 'transparent', border: 'none' }
-            : {}),
+          ...(isComplete ? { backgroundColor: 'transparent' } : {}),
         }}
       >
         {isComplete ? (

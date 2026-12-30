@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import cloneDeep from 'lodash/cloneDeep'
 import moment from 'moment'
 import { useProjectEnvironments } from 'common/hooks/useProjectEnvironments'
@@ -161,6 +162,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
   const [, setTabKey] = useState(0)
 
   const isEdit = !!props.projectFlag
+  useTrackCreateFormOpened('feature', !isEdit)
   // In the modal, so a change request from any tab includes them.
   const dependencyChanges = useStagedPrerequisites({
     environmentId,
