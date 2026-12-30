@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.303.0](https://github.com/Flagsmith/flagsmith/compare/v2.302.0...v2.303.0) (2026-12-30)
+
+
+### Features
+
+* **Environments:** Store environment documents in a database table ([#9432](https://github.com/Flagsmith/flagsmith/issues/9432)) ([331444a](https://github.com/Flagsmith/flagsmith/commit/331444af4dc90f7317a07b5f54fed9e1e340aae2))
+
 ## [2.302.0](https://github.com/Flagsmith/flagsmith/compare/v2.301.2...v2.302.0) (2026-12-30)
 
 
