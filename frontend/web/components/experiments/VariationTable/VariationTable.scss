@@ -1,5 +1,4 @@
 .variation-table {
-  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
@@ -28,7 +27,6 @@
     display: flex;
     padding: 16px 20px;
     gap: 16px;
-    border-top: 1px solid var(--color-border-default);
     align-items: center;
     transition: background var(--duration-fast) var(--easing-standard);
 

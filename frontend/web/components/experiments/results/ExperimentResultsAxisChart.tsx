@@ -51,7 +51,7 @@ const ExperimentResultsAxisChart: FC<ExperimentResultsAxisChartProps> = ({
   const ticks = useMemo(() => buildTicks(range), [range])
 
   return (
-    <div className='experiment-results__axis-card'>
+    <div className='experiment-results__axis-card border'>
       <div className='experiment-results__axis-metric-header'>
         <span className='selectable-card__badge selectable-card__badge--primary'>
           Primary

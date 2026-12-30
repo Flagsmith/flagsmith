@@ -50,7 +50,7 @@ const RolloutSplitEditor: FC<RolloutSplitEditorProps> = ({
       )}
 
       <div className='rollout-split__rows'>
-        <div className='rollout-split__row'>
+        <div className='rollout-split__row border'>
           <span className='rollout-split__name'>
             <ColorSwatch color={CONTROL_COLOUR} size='md' shape='circle' />
             <span className='rollout-split__name-text'>Control</span>
@@ -69,7 +69,7 @@ const RolloutSplitEditor: FC<RolloutSplitEditorProps> = ({
         </div>
 
         {multivariateOptions.map((option, index) => (
-          <div key={option.id} className='rollout-split__row'>
+          <div key={option.id} className='rollout-split__row border'>
             <span className='rollout-split__name'>
               <ColorSwatch
                 color={getVariationColour(index)}

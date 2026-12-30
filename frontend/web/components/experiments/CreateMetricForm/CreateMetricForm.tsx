@@ -144,7 +144,7 @@ const CreateMetricForm: FC<CreateMetricFormProps> = ({
           Where this metric is collected from. Reads from your connected
           warehouse.
         </span>
-        <div className='create-metric-form__source gap-3 p-3 rounded-md bg-surface-subtle'>
+        <div className='create-metric-form__source border gap-3 p-3 rounded-md bg-surface-subtle'>
           <div className='create-metric-form__source-col'>
             <label
               className='create-metric-form__sublabel'

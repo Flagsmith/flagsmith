@@ -140,7 +140,7 @@ const ExperimentResultsScorecardTable: FC<
     : null
   return (
     <div className='mb-4'>
-      <div className='experiment-results__scorecard'>
+      <div className='experiment-results__scorecard border'>
         <table className='experiment-results__scorecard-table'>
           <thead>
             <tr>

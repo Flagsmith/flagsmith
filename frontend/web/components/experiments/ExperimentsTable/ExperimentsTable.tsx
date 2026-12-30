@@ -20,7 +20,7 @@ const ExperimentsTable: FC<ExperimentsTableProps> = ({
 }) => {
   const history = useHistory()
   return (
-    <table className='experiments-table'>
+    <table className='experiments-table border'>
       <thead>
         <tr>
           <th>Experiment Name</th>
