@@ -1277,19 +1277,19 @@ export const AllTokens: StoryObj = {
           </tr>
           <tr>
             <td>
-              <code>--z-tooltip</code>
+              <code>--z-dropdown</code>
             </td>
             <td>
-              <code>9999</code>
+              <code>20</code>
             </td>
-            <td>Tooltips.</td>
+            <td>Menus anchored in the page.</td>
           </tr>
           <tr>
             <td>
               <code>--z-overlay</code>
             </td>
             <td>
-              <code>9999</code>
+              <code>30</code>
             </td>
             <td>Full-screen overlay.</td>
           </tr>
@@ -1298,7 +1298,7 @@ export const AllTokens: StoryObj = {
               <code>--z-modal</code>
             </td>
             <td>
-              <code>100000</code>
+              <code>40</code>
             </td>
             <td>Modals.</td>
           </tr>
@@ -1307,7 +1307,7 @@ export const AllTokens: StoryObj = {
               <code>--z-side-modal</code>
             </td>
             <td>
-              <code>10000000</code>
+              <code>41</code>
             </td>
             <td>Side modals from md up.</td>
           </tr>
@@ -1316,7 +1316,7 @@ export const AllTokens: StoryObj = {
               <code>--z-modal-stacked</code>
             </td>
             <td>
-              <code>20000000</code>
+              <code>42</code>
             </td>
             <td>A modal opened from another modal.</td>
           </tr>
@@ -1325,39 +1325,36 @@ export const AllTokens: StoryObj = {
               <code>--z-toast</code>
             </td>
             <td>
-              <code>1000000000</code>
+              <code>50</code>
             </td>
             <td>Toasts.</td>
-          </tr>
-          <tr>
-            <td>
-              <code>--z-inline-modal</code>
-            </td>
-            <td>
-              <code>2147483647</code>
-            </td>
-            <td>Inline modals and filter panels.</td>
           </tr>
           <tr>
             <td>
               <code>--z-popover</code>
             </td>
             <td>
-              <code>2147483647</code>
+              <code>60</code>
             </td>
             <td>Popovers, bottom sheets and portalled select menus.</td>
           </tr>
           <tr>
             <td>
-              <code>--z-dropdown</code>
+              <code>--z-inline-modal</code>
             </td>
             <td>
-              <code>2147483647</code>
+              <code>60</code>
+            </td>
+            <td>Inline modals and filter panels.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>--z-tooltip</code>
             </td>
             <td>
-              Action menus. Same layer as popover and inline modal: the browser
-              caps z-index at 2147483647.
+              <code>70</code>
             </td>
+            <td>Tooltips.</td>
           </tr>
         </tbody>
       </table>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useHistory } from 'react-router-dom'
 import { Modal, ModalHeader, ModalBody } from 'reactstrap'
+import { zModal } from 'common/theme/tokens'
 import Button from 'components/base/forms/Button'
 
 /**
@@ -93,7 +94,11 @@ const useFormNotSavedModal = (
   }, [isDirty, warningMessage])
 
   const DirtyFormModal = () => (
-    <Modal isOpen={isDirty && isNavigating} toggle={cancelNavigation}>
+    <Modal
+      isOpen={isDirty && isNavigating}
+      toggle={cancelNavigation}
+      zIndex={zModal}
+    >
       <ModalHeader>Unsaved Changes</ModalHeader>
       <ModalBody>{warningMessage}</ModalBody>
       <div className='modal-footer'>

@@ -1,4 +1,5 @@
 import { Modal, ModalBody } from 'reactstrap'
+import { zModal } from 'common/theme/tokens'
 import React, { FC, ReactNode, useState } from 'react'
 import ModalHeader from './ModalHeader'
 
@@ -55,6 +56,8 @@ const ModalDefault: FC<ModalDefault> = ({
       unmountOnClose
       isOpen={isOpen}
       toggle={onDismissClick}
+      // reactstrap sets 1050 inline on the wrapper otherwise.
+      zIndex={zModal}
     >
       <ModalHeader onDismissClick={onDismissClick}>{title}</ModalHeader>
       <ModalBody>{children}</ModalBody>

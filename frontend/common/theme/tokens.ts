@@ -170,33 +170,32 @@ export const lineHeight: Record<string, TokenEntry> = {
 // Z-index
 export const zIndex: Record<string, TokenEntry> = {
   'dropdown': {
-    description:
-      'Action menus. Same layer as popover and inline modal: the browser caps z-index at 2147483647.',
-    value: 'var(--z-dropdown, 2147483647)',
+    description: 'Menus anchored in the page.',
+    value: 'var(--z-dropdown, 20)',
   },
   'inline-modal': {
     description: 'Inline modals and filter panels.',
-    value: 'var(--z-inline-modal, 2147483647)',
+    value: 'var(--z-inline-modal, 60)',
   },
   'modal': {
     description: 'Modals.',
-    value: 'var(--z-modal, 100000)',
+    value: 'var(--z-modal, 40)',
   },
   'modal-stacked': {
     description: 'A modal opened from another modal.',
-    value: 'var(--z-modal-stacked, 20000000)',
+    value: 'var(--z-modal-stacked, 42)',
   },
   'overlay': {
     description: 'Full-screen overlay.',
-    value: 'var(--z-overlay, 9999)',
+    value: 'var(--z-overlay, 30)',
   },
   'popover': {
     description: 'Popovers, bottom sheets and portalled select menus.',
-    value: 'var(--z-popover, 2147483647)',
+    value: 'var(--z-popover, 60)',
   },
   'side-modal': {
     description: 'Side modals from md up.',
-    value: 'var(--z-side-modal, 10000000)',
+    value: 'var(--z-side-modal, 41)',
   },
   'sticky': {
     description: 'Sticky bars inside a page or panel.',
@@ -204,11 +203,11 @@ export const zIndex: Record<string, TokenEntry> = {
   },
   'toast': {
     description: 'Toasts.',
-    value: 'var(--z-toast, 1000000000)',
+    value: 'var(--z-toast, 50)',
   },
   'tooltip': {
     description: 'Tooltips.',
-    value: 'var(--z-tooltip, 9999)',
+    value: 'var(--z-tooltip, 70)',
   },
 }
 
@@ -407,13 +406,13 @@ export const lineHeightBody = 'var(--line-height-body, 1.4)'
 export const lineHeightHeading = 'var(--line-height-heading, 1.3)'
 
 // Z-index
-export const zDropdown = 'var(--z-dropdown, 2147483647)'
-export const zInlineModal = 'var(--z-inline-modal, 2147483647)'
-export const zModal = 'var(--z-modal, 100000)'
-export const zModalStacked = 'var(--z-modal-stacked, 20000000)'
-export const zOverlay = 'var(--z-overlay, 9999)'
-export const zPopover = 'var(--z-popover, 2147483647)'
-export const zSideModal = 'var(--z-side-modal, 10000000)'
+export const zDropdown = 'var(--z-dropdown, 20)'
+export const zInlineModal = 'var(--z-inline-modal, 60)'
+export const zModal = 'var(--z-modal, 40)'
+export const zModalStacked = 'var(--z-modal-stacked, 42)'
+export const zOverlay = 'var(--z-overlay, 30)'
+export const zPopover = 'var(--z-popover, 60)'
+export const zSideModal = 'var(--z-side-modal, 41)'
 export const zSticky = 'var(--z-sticky, 1)'
-export const zToast = 'var(--z-toast, 1000000000)'
-export const zTooltip = 'var(--z-tooltip, 9999)'
+export const zToast = 'var(--z-toast, 50)'
+export const zTooltip = 'var(--z-tooltip, 70)'

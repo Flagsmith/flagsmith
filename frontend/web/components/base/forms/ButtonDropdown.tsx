@@ -86,7 +86,7 @@ const ButtonDropdown: FC<ButtonDropdownType> = ({
             'placed-bottom': !isDropup,
             'placed-top': isDropup,
           })}
-          style={{ right: '0', zIndex: 1000 }}
+          style={{ right: '0' }}
         >
           {dropdownItems.map((item) => (
             <div

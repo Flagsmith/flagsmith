@@ -1,5 +1,4 @@
-// Stays in view below long snippets. Bootstrap 5.2 has no z-index utility, and
-// bottom-0 would sit flush with the edge.
+// Stays in view below long snippets. bottom-0 would sit flush with the edge.
 .onboarding-status-strip {
   bottom: 16px;
   z-index: var(--z-sticky);

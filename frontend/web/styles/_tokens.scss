@@ -243,16 +243,16 @@
   --line-height-heading: 1.3;
 
   // Z-index
-  --z-dropdown: 2147483647;
-  --z-inline-modal: 2147483647;
-  --z-modal: 100000;
-  --z-modal-stacked: 20000000;
-  --z-overlay: 9999;
-  --z-popover: 2147483647;
-  --z-side-modal: 10000000;
+  --z-dropdown: 20;
+  --z-inline-modal: 60;
+  --z-modal: 40;
+  --z-modal-stacked: 42;
+  --z-overlay: 30;
+  --z-popover: 60;
+  --z-side-modal: 41;
   --z-sticky: 1;
-  --z-toast: 1000000000;
-  --z-tooltip: 9999;
+  --z-toast: 50;
+  --z-tooltip: 70;
 
 }
 

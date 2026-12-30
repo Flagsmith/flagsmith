@@ -1,4 +1,5 @@
 import { Modal, ModalBody, ModalFooter } from 'reactstrap'
+import { zModal } from 'common/theme/tokens'
 import Button from 'components/base/forms/Button'
 import React, { FC, ReactNode } from 'react'
 import ModalHeader from './ModalHeader'
@@ -49,6 +50,7 @@ const Confirm: FC<Confirm> = ({
       isOpen={isOpen}
       toggle={no}
       onClosed={onClosed}
+      zIndex={zModal}
     >
       <ModalHeader onDismissClick={no}>{title}</ModalHeader>
       <ModalBody>{children}</ModalBody>

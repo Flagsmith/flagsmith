@@ -7,6 +7,19 @@
 
 // 2. Include any default variable overrides in styles/_variables.scss
 
+// Bootstrap's own layers follow the --z-* tokens, so its modal and backdrop
+// stack with ours.
+$zindex-dropdown: var(--z-dropdown);
+$zindex-sticky: var(--z-sticky);
+$zindex-fixed: var(--z-sticky);
+$zindex-offcanvas-backdrop: calc(var(--z-modal) - 1);
+$zindex-offcanvas: var(--z-modal);
+$zindex-modal-backdrop: calc(var(--z-modal) - 1);
+$zindex-modal: var(--z-modal);
+$zindex-popover: var(--z-popover);
+$zindex-tooltip: var(--z-tooltip);
+$zindex-toast: var(--z-toast);
+
 // 3. Include remainder of required Bootstrap stylesheets
 @import "~bootstrap/scss/variables"; // Required
 @import "~bootstrap/scss/root"; // Required
