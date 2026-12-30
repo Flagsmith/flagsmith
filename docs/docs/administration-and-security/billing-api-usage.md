@@ -31,7 +31,7 @@ The following screenshot shows an example usage graph from the Flagsmith dashboa
 
 When your application is integrated with Flagsmith, it makes requests to the Flagsmith API to perform actions such as
 retrieving the current state of its flags. Some of these actions count towards your limit of billable API requests. The
-billable API requests that your application makes depend mainly on which [flag evaluation mode](/integrating-with-flagsmith/integration-overview) it uses.
+billable API requests that your application makes depend mainly on which [flag evaluation mode](/integrating-with-flagsmith/local-vs-remote-evaluation) it uses.
 
 **Remote Evaluation** is the default for all applications. Applications using Remote Evaluation call the Flagsmith API
   when they need to fetch the flags for the current environment or user.

@@ -56,7 +56,7 @@ per flag check.
 :::tip Local or remote evaluation?
 
 This pattern assumes _local evaluation_. Unsure which mode fits your application?
-[Learn more here](/integrating-with-flagsmith/integration-overview#local-evaluation-mode).
+[Learn more here](/integrating-with-flagsmith/local-vs-remote-evaluation).
 
 :::
 

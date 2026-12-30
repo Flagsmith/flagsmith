@@ -56,7 +56,7 @@ The official [Javascript Client](/integrating-with-flagsmith/sdks/client-side-sd
 
 :::tip
 
-Note that you can also [evaluate flags locally](/integrating-with-flagsmith/integration-overview) in our Server Side SDKs.
+Note that you can also [evaluate flags locally](/integrating-with-flagsmith/local-vs-remote-evaluation) in our Server Side SDKs.
 
 :::
 
