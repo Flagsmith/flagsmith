@@ -20,7 +20,6 @@ Client-side SDKs are designed to run in browser environments, mobile application
 ## Key Features
 
 - **Real-time updates**: Client-side SDKs can receive real-time flag updates
-- **Local evaluation**: Some SDKs support local evaluation for better performance
 - **Trait management**: Ability to set and manage user traits
 - **Analytics integration**: Built-in support for flag analytics
 
