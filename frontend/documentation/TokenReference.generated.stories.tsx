@@ -1343,9 +1343,11 @@ export const AllTokens: StoryObj = {
               <code>--z-inline-modal</code>
             </td>
             <td>
-              <code>60</code>
+              <code>59</code>
             </td>
-            <td>Inline modals and filter panels.</td>
+            <td>
+              Inline modals and filter panels, below popovers opened from them.
+            </td>
           </tr>
           <tr>
             <td>

@@ -174,8 +174,9 @@ export const zIndex: Record<string, TokenEntry> = {
     value: 'var(--z-dropdown, 20)',
   },
   'inline-modal': {
-    description: 'Inline modals and filter panels.',
-    value: 'var(--z-inline-modal, 60)',
+    description:
+      'Inline modals and filter panels, below popovers opened from them.',
+    value: 'var(--z-inline-modal, 59)',
   },
   'modal': {
     description: 'Modals.',
@@ -407,7 +408,7 @@ export const lineHeightHeading = 'var(--line-height-heading, 1.3)'
 
 // Z-index
 export const zDropdown = 'var(--z-dropdown, 20)'
-export const zInlineModal = 'var(--z-inline-modal, 60)'
+export const zInlineModal = 'var(--z-inline-modal, 59)'
 export const zModal = 'var(--z-modal, 40)'
 export const zModalStacked = 'var(--z-modal-stacked, 42)'
 export const zOverlay = 'var(--z-overlay, 30)'
