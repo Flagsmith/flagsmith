@@ -39,7 +39,7 @@ That being said, there are use-cases for real time flags. Using our [real-time f
 
 ### Local Evaluation Mode
 
-The most efficient way of evaluating feature flags on the server is using [local evaluation mode](/integrating-with-flagsmith/sdks/#local-evaluation). There are [some caveats](/integrating-with-flagsmith/sdks/#for-local-evaluation), so please be aware of them!
+With [local evaluation mode](/integrating-with-flagsmith/sdks/#local-evaluation), your servers don't wait for the network each time they fetch flags. If they fetch flags often, it can also greatly reduce API usage, because each SDK instance only calls the API when it polls. A low-traffic service can end up making more calls, so [work out your break-even point](/integrating-with-flagsmith/local-vs-remote-evaluation#will-local-evaluation-reduce-my-api-calls) first.
 
 ### CDN Usage
 
