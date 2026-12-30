@@ -61,7 +61,7 @@ function ConnectTabs<Id extends string>({
     <div
       role='tablist'
       aria-label={ariaLabel}
-      className='connect-tabs d-flex align-items-center gap-2'
+      className='connect-tabs border-bottom d-flex align-items-center gap-2'
     >
       {tabs.map((tab, index) => (
         <ConnectTabButton

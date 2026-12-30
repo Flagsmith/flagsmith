@@ -7,7 +7,6 @@ import {
 } from 'components/pages/organisation-settings/tabs/trust-relationships/providers'
 import GithubTrustRelationshipForm from 'components/pages/organisation-settings/tabs/trust-relationships/GithubTrustRelationshipForm'
 import TrustRelationshipModal from 'components/pages/organisation-settings/tabs/trust-relationships/TrustRelationshipModal'
-import './NewTrustRelationshipModal.scss'
 
 const ICON_SIZE = 40
 
@@ -63,7 +62,7 @@ const NewTrustRelationshipModal: FC<NewTrustRelationshipModalProps> = ({
         <div className='fs-small text-secondary text-uppercase mb-2'>
           Provider
         </div>
-        <div className='new-trust-relationship__provider d-flex align-items-center gap-3 p-3 rounded-lg bg-surface-subtle'>
+        <div className='border d-flex align-items-center gap-3 p-3 rounded-lg bg-surface-subtle'>
           <span className='d-flex' aria-hidden>
             {provider.icon(ICON_SIZE - 12)}
           </span>

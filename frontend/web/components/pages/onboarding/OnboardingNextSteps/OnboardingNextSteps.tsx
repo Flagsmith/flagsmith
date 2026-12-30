@@ -15,7 +15,7 @@ const RolloutPreview: FC = () => <ProgressBar decorative value={0.25} />
 
 // An A/B segmented control, A selected.
 const ExperimentPreview: FC = () => (
-  <span className='onboarding-next-steps__segmented d-inline-flex'>
+  <span className='onboarding-next-steps__segmented border d-inline-flex'>
     <BodyText
       inline
       size='xs'
