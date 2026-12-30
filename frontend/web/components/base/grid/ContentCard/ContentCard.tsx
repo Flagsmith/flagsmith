@@ -24,7 +24,7 @@ const ContentCard: FC<ContentCardProps> = ({
   return (
     <div
       className={cn(
-        'content-card',
+        'content-card border',
         compact && 'content-card--compact',
         background === 'white' && 'content-card--white',
         className,

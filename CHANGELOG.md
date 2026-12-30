@@ -1,5 +1,65 @@
 # Changelog
 
+## [2.302.0](https://github.com/Flagsmith/flagsmith/compare/v2.301.2...v2.302.0) (2026-12-30)
+
+
+### Features
+
+* **Analytics:** Log experiment, metric and scheduled change creation ([#9407](https://github.com/Flagsmith/flagsmith/issues/9407)) ([b7bd3c9](https://github.com/Flagsmith/flagsmith/commit/b7bd3c9262e54de612346913bb7b93d5dde57147))
+* **Analytics:** Log rejected attempts to create resources ([#9409](https://github.com/Flagsmith/flagsmith/issues/9409)) ([e2fa76c](https://github.com/Flagsmith/flagsmith/commit/e2fa76c0ea4c6142a8fb28d2577fa7d368dc2d98))
+* **Analytics:** Log sign-up, activation and login events ([#9328](https://github.com/Flagsmith/flagsmith/issues/9328)) ([83ace25](https://github.com/Flagsmith/flagsmith/commit/83ace25491644adedf58d9278db76c1cb22996cd))
+* **Analytics:** Log upgrades, downgrades and churn ([#9447](https://github.com/Flagsmith/flagsmith/issues/9447)) ([e167ea0](https://github.com/Flagsmith/flagsmith/commit/e167ea099f95283cb9607e318c73966380a8e855))
+* **Analytics:** Tell automatic setup apart from what users create ([#9410](https://github.com/Flagsmith/flagsmith/issues/9410)) ([6f29a36](https://github.com/Flagsmith/flagsmith/commit/6f29a363543c7b0e33ed189867cdc78fa25021c4))
+* **Analytics:** Tell new customers' first evaluation from old environments ([#9422](https://github.com/Flagsmith/flagsmith/issues/9422)) ([942b051](https://github.com/Flagsmith/flagsmith/commit/942b0513d9b83f13b288c53f5fa79d9b765d72b2))
+* **Analytics:** Track flag usage and experiment results views ([#9424](https://github.com/Flagsmith/flagsmith/issues/9424)) ([ec835ef](https://github.com/Flagsmith/flagsmith/commit/ec835efd237e22fa989f099b6def444edc6068d4))
+* **Analytics:** Track opened create forms and copied keys ([#9411](https://github.com/Flagsmith/flagsmith/issues/9411)) ([2c8d710](https://github.com/Flagsmith/flagsmith/commit/2c8d710aaa35ea8f31224616e3ff67351990884d))
+* **Connect:** Add curl to the SDK picker ([#9431](https://github.com/Flagsmith/flagsmith/issues/9431)) ([c36c565](https://github.com/Flagsmith/flagsmith/commit/c36c565fe454a730ae6d3568a6638a7dd4efd6b1))
+* **DS:** Add ProgressBar and RadioCard, share WizardStepper ([#9438](https://github.com/Flagsmith/flagsmith/issues/9438)) ([2a4da48](https://github.com/Flagsmith/flagsmith/commit/2a4da48d3947f0163b0534a5f31b0bc550ca47dd))
+* **Features:** Add the connect panel ([#9446](https://github.com/Flagsmith/flagsmith/issues/9446)) ([c3a4272](https://github.com/Flagsmith/flagsmith/commit/c3a42725f88c5db78e8819566baafbc125c9ff4c))
+* **Features:** Add the connect reminder ([#9452](https://github.com/Flagsmith/flagsmith/issues/9452)) ([d5020eb](https://github.com/Flagsmith/flagsmith/commit/d5020ebf8aa5f0c402a1fd3a3aee451392c60f80))
+* **Onboarding:** Add the new onboarding flow flag ([#9420](https://github.com/Flagsmith/flagsmith/issues/9420)) ([8620fdb](https://github.com/Flagsmith/flagsmith/commit/8620fdbdd1d5dea7aa4f584f471be4bce82f898c))
+* **Onboarding:** Ask role and goal before setup ([#9428](https://github.com/Flagsmith/flagsmith/issues/9428)) ([fff1b41](https://github.com/Flagsmith/flagsmith/commit/fff1b412d92f7cdedab93edf8b5b5748e441e3eb))
+* **Onboarding:** Celebrate the first evaluation once per environment ([#9433](https://github.com/Flagsmith/flagsmith/issues/9433)) ([810283d](https://github.com/Flagsmith/flagsmith/commit/810283d24ac4c1476b8fc1d6a3ce2bd71215be18))
+* **Onboarding:** Never show the client key in a server SDK snippet ([#9399](https://github.com/Flagsmith/flagsmith/issues/9399)) ([45a4449](https://github.com/Flagsmith/flagsmith/commit/45a44494951285556574815d3b02233423bb9bc6))
+* **Onboarding:** Send the role and goal answers to Amplitude ([#9435](https://github.com/Flagsmith/flagsmith/issues/9435)) ([7531dfd](https://github.com/Flagsmith/flagsmith/commit/7531dfda5a70d2b1767b32fbad2ad4c4c4f226c5))
+* **Onboarding:** Share the connect panel, with a docs link per SDK ([#9398](https://github.com/Flagsmith/flagsmith/issues/9398)) ([0b4844c](https://github.com/Flagsmith/flagsmith/commit/0b4844c050da4ae258895bd354775d8413628ea9))
+* **Onboarding:** Show setup progress in a rail and the connection in one status strip ([#9441](https://github.com/Flagsmith/flagsmith/issues/9441)) ([bef32a8](https://github.com/Flagsmith/flagsmith/commit/bef32a801f1d3af15fee253a6f2e70ea95141440))
+
+
+### Bug Fixes
+
+* **Analytics:** E2E tests are logged as customer activity ([#9402](https://github.com/Flagsmith/flagsmith/issues/9402)) ([33549b5](https://github.com/Flagsmith/flagsmith/commit/33549b5afd29b3ce83aea74df7501f2d41e8f1b5))
+* **Audit logs:** Creating a feature shows duplicate audit logs ([#9374](https://github.com/Flagsmith/flagsmith/issues/9374)) ([5606a51](https://github.com/Flagsmith/flagsmith/commit/5606a5152ad25842d20ab4f4757c0869bdf887ed))
+* **Auth:** Let users retry a wrong two-factor code ([#9391](https://github.com/Flagsmith/flagsmith/issues/9391)) ([f0fd953](https://github.com/Flagsmith/flagsmith/commit/f0fd9537766c159c18b79a7adf9cd0b067f91de5))
+* **Docs:** Fix syntax color in code blocks ([#9436](https://github.com/Flagsmith/flagsmith/issues/9436)) ([8fff615](https://github.com/Flagsmith/flagsmith/commit/8fff615fd7450e2c5f58ba3361d1b9749d8997f8))
+* **ds:** Replace .border-1 so borders follow dark mode ([#9453](https://github.com/Flagsmith/flagsmith/issues/9453)) ([1062da8](https://github.com/Flagsmith/flagsmith/commit/1062da8fc01e0311dd905df251ecdcfdb46f50e4))
+* **DS:** Set SelectableCard text with BodyText, match the logo to the nav ([#9437](https://github.com/Flagsmith/flagsmith/issues/9437)) ([8399f3d](https://github.com/Flagsmith/flagsmith/commit/8399f3d9d349718df8d34afdc3da72df588eddd4))
+* **DS:** Set WizardStepper text with BodyText ([#9439](https://github.com/Flagsmith/flagsmith/issues/9439)) ([b75fc94](https://github.com/Flagsmith/flagsmith/commit/b75fc94765dd9a2a7eeafdb73bc6841b399dde18))
+* **E2E:** Skip the two-factor test until the API seeds its user ([#9397](https://github.com/Flagsmith/flagsmith/issues/9397)) ([5212c6c](https://github.com/Flagsmith/flagsmith/commit/5212c6c134391a459234dbaefbf61c2415ff7e2d))
+* **Loader:** Announce loading to screen readers ([#9413](https://github.com/Flagsmith/flagsmith/issues/9413)) ([f83b6cf](https://github.com/Flagsmith/flagsmith/commit/f83b6cf8ef8ff18643b4308b5bba055a6fc1a510))
+* **Logging:** Loading migrations raises every API worker's log level to INFO ([#9444](https://github.com/Flagsmith/flagsmith/issues/9444)) ([bff4787](https://github.com/Flagsmith/flagsmith/commit/bff4787e56a688ecda0acec3440c2dd4044181e3))
+* **Logging:** Log events from every Flagsmith logger, not only listed ones ([#9443](https://github.com/Flagsmith/flagsmith/issues/9443)) ([811e669](https://github.com/Flagsmith/flagsmith/commit/811e66965236fa218e57a210ff535fbf06da698c))
+* **Onboarding:** Wait for the flag before allowing a rename ([#9442](https://github.com/Flagsmith/flagsmith/issues/9442)) ([657d37a](https://github.com/Flagsmith/flagsmith/commit/657d37af1bd51993290e442e677bf0aa7edffab9))
+* **warehouse:** Update Python event snippet for SDK 6.6.0 ([#9412](https://github.com/Flagsmith/flagsmith/issues/9412)) ([50252db](https://github.com/Flagsmith/flagsmith/commit/50252db13cdb4138c377dc587e1416e47e91d866))
+
+
+### Docs
+
+* Clarify OAuth flags, change requests and Python event flushing ([#9403](https://github.com/Flagsmith/flagsmith/issues/9403)) ([3031c6f](https://github.com/Flagsmith/flagsmith/commit/3031c6fcacbc57dbdfabffd695076bdae06c2a23))
+* Rewrite the contributing guide ([#9364](https://github.com/Flagsmith/flagsmith/issues/9364)) ([765c23e](https://github.com/Flagsmith/flagsmith/commit/765c23ec9c17ddf441bc9062da0b36b9e09aa419))
+
+
+### Refactoring
+
+* **DS:** Move base component borders onto the token utilities ([#9454](https://github.com/Flagsmith/flagsmith/issues/9454)) ([a5b871d](https://github.com/Flagsmith/flagsmith/commit/a5b871d6748f770f632b833e9eb8ba5715f1843c))
+* **Onboarding:** Set the header and rollout quest text with typography ([#9440](https://github.com/Flagsmith/flagsmith/issues/9440)) ([59781d1](https://github.com/Flagsmith/flagsmith/commit/59781d1aa4b2c1ffd3cde5226321a3e15670f81c))
+* **TypeScript:** Convert Headway, Token and two-factor components ([#9387](https://github.com/Flagsmith/flagsmith/issues/9387)) ([ccde9a8](https://github.com/Flagsmith/flagsmith/commit/ccde9a8e97745fa63a51e317a04d44bf2c85c58a))
+
+
+### Tests
+
+* **E2E:** Cover two-factor setup and login ([#9390](https://github.com/Flagsmith/flagsmith/issues/9390)) ([2db3691](https://github.com/Flagsmith/flagsmith/commit/2db36910945e1ca058dea3758ef9bb043fa80ffe))
+
 ## [2.301.2](https://github.com/Flagsmith/flagsmith/compare/v2.301.1...v2.301.2) (2026-12-24)
 
 

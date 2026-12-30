@@ -1,10 +1,12 @@
 from datetime import datetime, timedelta
+from datetime import timezone as dt_timezone
 from unittest import mock
 from unittest.mock import MagicMock
 
 import pytest
 from django.conf import settings
 from django.utils import timezone
+from pytest_django import DjangoCaptureOnCommitCallbacks
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
@@ -1167,3 +1169,199 @@ def test_subscription_get_current_billing_period__no_cache__returns_none(
 
     # When / Then
     assert organisation.subscription.get_current_billing_period() is None
+
+
+@pytest.mark.parametrize(
+    "previous, current, expected_event",
+    [
+        pytest.param(
+            {"plan": FREE_PLAN_ID, "subscription_id": None},
+            {"plan": "startup-v2", "subscription_id": "sub-id"},
+            {
+                "event": "subscription.upgraded",
+                "enterprise_trial__started": False,
+                "enterprise_trial__converted": False,
+            },
+            id="free-to-start-up",
+        ),
+        pytest.param(
+            {"plan": "Scale-Up-v4-USD-Monthly", "subscription_id": "sub-id"},
+            {"plan": "enterprise-saas-annual-v2", "subscription_id": "sub-id"},
+            {
+                "event": "subscription.upgraded",
+                "enterprise_trial__started": False,
+                "enterprise_trial__converted": False,
+            },
+            id="scale-up-to-enterprise",
+        ),
+        pytest.param(
+            {"plan": "startup-v2", "subscription_id": "sub-id"},
+            {
+                "plan": "enterprise-saas-monthly-v2",
+                "subscription_id": TRIAL_SUBSCRIPTION_ID,
+            },
+            {
+                "event": "subscription.upgraded",
+                "enterprise_trial__started": True,
+                "enterprise_trial__converted": False,
+            },
+            id="start-up-to-enterprise-trial",
+        ),
+        pytest.param(
+            {
+                "plan": "enterprise-saas-monthly-v2",
+                "subscription_id": TRIAL_SUBSCRIPTION_ID,
+            },
+            {"plan": "enterprise-saas-monthly-v2", "subscription_id": "sub-id"},
+            {
+                "event": "subscription.upgraded",
+                "enterprise_trial__started": False,
+                "enterprise_trial__converted": True,
+            },
+            id="enterprise-trial-to-enterprise",
+        ),
+        pytest.param(
+            {
+                "plan": "enterprise-saas-monthly-v2",
+                "subscription_id": TRIAL_SUBSCRIPTION_ID,
+            },
+            {"plan": "scale-up-v2", "subscription_id": "sub-id"},
+            {
+                "event": "subscription.upgraded",
+                "enterprise_trial__started": False,
+                "enterprise_trial__converted": True,
+            },
+            id="enterprise-trial-to-scale-up",
+        ),
+        pytest.param(
+            {"plan": "scale-up-v2", "subscription_id": "sub-id"},
+            {"plan": "startup-v2", "subscription_id": "sub-id"},
+            {"event": "subscription.downgraded"},
+            id="scale-up-to-start-up",
+        ),
+        pytest.param(
+            {"plan": "scale-up-v2", "subscription_id": "sub-id"},
+            {"plan": FREE_PLAN_ID, "subscription_id": None},
+            {"event": "subscription.churned", "subscription__was_trial": False},
+            id="scale-up-to-free",
+        ),
+        pytest.param(
+            {
+                "plan": "enterprise-saas-monthly-v2",
+                "subscription_id": TRIAL_SUBSCRIPTION_ID,
+            },
+            {"plan": FREE_PLAN_ID, "subscription_id": ""},
+            {"event": "subscription.churned", "subscription__was_trial": True},
+            id="enterprise-trial-to-free",
+        ),
+    ],
+)
+def test_subscription_save__plan_changed__logs_plan_change(
+    organisation: Organisation,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+    log: StructuredLogCapture,
+    previous: dict[str, str | None],
+    current: dict[str, str | None],
+    expected_event: dict[str, object],
+) -> None:
+    # Given
+    Subscription.objects.filter(organisation=organisation).update(**previous)
+    subscription = Subscription.objects.get(organisation=organisation)
+
+    # When
+    with django_capture_on_commit_callbacks(execute=True):
+        for field, value in current.items():
+            setattr(subscription, field, value)
+        # Saving twice in one transaction logs once
+        subscription.save()
+        subscription.save()
+
+    # Then
+    assert log.events == [
+        {
+            "level": "info",
+            "organisation__id": organisation.id,
+            "subscription__plan": current["plan"],
+            "subscription__previous_plan": previous["plan"],
+            "amplitude__group_properties__plan": current["plan"],
+            **expected_event,
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    "current",
+    [
+        pytest.param({"plan": "scale-up-12-months-v2"}, id="same-tier"),
+        pytest.param({"subscription_id": "other-sub-id"}, id="new-subscription-id"),
+        pytest.param({"max_seats": 10}, id="same-plan"),
+    ],
+)
+def test_subscription_save__same_plan_tier__logs_nothing(
+    organisation: Organisation,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+    log: StructuredLogCapture,
+    current: dict[str, object],
+) -> None:
+    # Given
+    Subscription.objects.filter(organisation=organisation).update(
+        plan="scale-up-v2", subscription_id="sub-id"
+    )
+    subscription = Subscription.objects.get(organisation=organisation)
+
+    # When
+    with django_capture_on_commit_callbacks(execute=True):
+        for field, value in current.items():
+            setattr(subscription, field, value)
+        subscription.save()
+
+    # Then
+    assert log.events == []
+
+
+@pytest.mark.parametrize(
+    "billing_term_starts_at, expected_was_trial",
+    [
+        pytest.param(None, True, id="cancelled-in-trial"),
+        pytest.param(
+            datetime(2026, 1, 1, tzinfo=dt_timezone.utc),
+            False,
+            id="cancelled-once-paid",
+        ),
+    ],
+)
+def test_delete_organisation__chargebee_subscription__logs_churn(
+    organisation: Organisation,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+    mocker: MockerFixture,
+    log: StructuredLogCapture,
+    billing_term_starts_at: datetime | None,
+    expected_was_trial: bool,
+) -> None:
+    # Given
+    mocker.patch("organisations.models.cancel_chargebee_subscription")
+    Subscription.objects.filter(organisation=organisation).update(
+        plan="startup-v2", subscription_id="sub-id", payment_method=CHARGEBEE
+    )
+    OrganisationSubscriptionInformationCache.objects.update_or_create(
+        organisation=organisation,
+        defaults={"current_billing_term_starts_at": billing_term_starts_at},
+    )
+    organisation_id = organisation.id
+
+    # When
+    with django_capture_on_commit_callbacks(execute=True):
+        Organisation.objects.get(id=organisation_id).delete()
+
+    # Then
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "subscription.churned",
+            "organisation__id": organisation_id,
+            "subscription__plan": FREE_PLAN_ID,
+            "subscription__previous_plan": "startup-v2",
+            "subscription__was_trial": expected_was_trial,
+            "amplitude__group_properties__plan": FREE_PLAN_ID,
+        }
+    ]

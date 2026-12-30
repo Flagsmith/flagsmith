@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import { IonIcon } from '@ionic/react'
 import { close as closeIcon } from 'ionicons/icons'
 import { RouteComponentProps } from 'react-router-dom'
@@ -39,6 +40,7 @@ type CreateProjectProps = {
 }
 
 const CreateProject: FC<CreateProjectProps> = ({ history, onSave }) => {
+  useTrackCreateFormOpened('project')
   const [name, setName] = useState<string>('')
   const [adminIds, setAdminIds] = useState<number[]>([])
   const [adminRoleIds, setAdminRoleIds] = useState<number[]>([])

@@ -241,6 +241,29 @@ Attributes:
  - `seats.previous`
  - `subscription.id`
 
+### `billing.subscription.churned`
+
+Logged at `info` from:
+ - `api/organisations/models.py:387`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `organisation.id`
+ - `subscription.plan`
+ - `subscription.previous_plan`
+ - `subscription.was_trial`
+
+### `billing.subscription.downgraded`
+
+Logged at `info` from:
+ - `api/organisations/models.py:392`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `organisation.id`
+ - `subscription.plan`
+ - `subscription.previous_plan`
+
 ### `billing.subscription.updated`
 
 Logged at `info` from:
@@ -251,9 +274,24 @@ Attributes:
  - `amplitude.group_properties.subscription_status`
  - `chargebee.event_type`
  - `organisation.id`
+ - `subscription.cancel_reason`
+ - `subscription.cancel_reason_code`
  - `subscription.plan`
  - `subscription.previous_plan`
  - `subscription.status`
+
+### `billing.subscription.upgraded`
+
+Logged at `info` from:
+ - `api/organisations/models.py:381`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `enterprise_trial.converted`
+ - `enterprise_trial.started`
+ - `organisation.id`
+ - `subscription.plan`
+ - `subscription.previous_plan`
 
 ### `cli.request.made`
 
@@ -399,6 +437,17 @@ Logged at `info` from:
 Attributes:
  - `environment_api_key`
  - `environment_id`
+
+### `environments.document.build_failed`
+
+Logged at `error` from:
+ - `api/environments/services.py:33`
+
+Attributes:
+ - `environment.id`
+ - `exc_info`
+ - `organisation.id`
+ - `project.id`
 
 ### `environments.server_side_key.created`
 
@@ -985,7 +1034,7 @@ Attributes:
 ### `onboarding.environment.already_evaluated`
 
 Logged at `info` from:
- - `api/environments/onboarding/services.py:26`
+ - `api/environments/onboarding/services.py:36`
 
 Attributes:
  - `environment.id`
@@ -996,10 +1045,12 @@ Attributes:
 ### `onboarding.environment.first_evaluated`
 
 Logged at `info` from:
- - `api/environments/onboarding/services.py:45`
+ - `api/environments/onboarding/services.py:72`
 
 Attributes:
+ - `environment.age_days`
  - `environment.id`
+ - `is_first_in_organisation`
  - `organisation.id`
  - `project.id`
  - `sdk.label`
@@ -1007,7 +1058,7 @@ Attributes:
 ### `organisations.billing_term.stale`
 
 Logged at `warning` from:
- - `api/organisations/models.py:614`
+ - `api/organisations/models.py:668`
 
 Attributes:
  - `billing_term.ends_at`

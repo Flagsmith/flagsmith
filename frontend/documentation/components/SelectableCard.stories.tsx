@@ -21,3 +21,11 @@ export const Default: Story = {}
 export const Selected: Story = { args: { selected: true } }
 
 export const Disabled: Story = { args: { disabled: true } }
+
+export const PrimaryBadge: Story = {
+  args: { badge: { label: 'Recommended', variant: 'primary' } },
+}
+
+export const SecondaryBadge: Story = {
+  args: { badge: { label: 'Beta', variant: 'secondary' } },
+}
