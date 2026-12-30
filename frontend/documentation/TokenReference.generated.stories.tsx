@@ -1268,6 +1268,15 @@ export const AllTokens: StoryObj = {
         <tbody>
           <tr>
             <td>
+              <code>--z-sticky</code>
+            </td>
+            <td>
+              <code>1</code>
+            </td>
+            <td>Sticky bars inside a page or panel.</td>
+          </tr>
+          <tr>
+            <td>
               <code>--z-tooltip</code>
             </td>
             <td>
@@ -1325,7 +1334,7 @@ export const AllTokens: StoryObj = {
               <code>--z-inline-modal</code>
             </td>
             <td>
-              <code>200000000000</code>
+              <code>2147483647</code>
             </td>
             <td>Inline modals and filter panels.</td>
           </tr>
@@ -1334,7 +1343,7 @@ export const AllTokens: StoryObj = {
               <code>--z-popover</code>
             </td>
             <td>
-              <code>200000000001</code>
+              <code>2147483647</code>
             </td>
             <td>Popovers, bottom sheets and portalled select menus.</td>
           </tr>
@@ -1343,9 +1352,12 @@ export const AllTokens: StoryObj = {
               <code>--z-dropdown</code>
             </td>
             <td>
-              <code>2000000000001</code>
+              <code>2147483647</code>
             </td>
-            <td>Action menus.</td>
+            <td>
+              Action menus. Same layer as popover and inline modal: the browser
+              caps z-index at 2147483647.
+            </td>
           </tr>
         </tbody>
       </table>

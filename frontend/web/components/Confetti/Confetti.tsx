@@ -10,7 +10,8 @@ const OPTIONS: Record<ConfettiSize, Options> = {
 }
 // Long enough for the last pieces to fall out of view.
 const DURATION_MS = 3500
-// Above every modal and overlay, until there's a z-index scale.
+// Above every modal and overlay. canvas-confetti takes a number, so this
+// can't read the --z-* tokens.
 const Z_INDEX = 2000000000002
 
 type ConfettiProps = {

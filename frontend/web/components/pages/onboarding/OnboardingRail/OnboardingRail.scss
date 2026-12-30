@@ -5,5 +5,5 @@
 
 // Bootstrap 5.2 has no z-index utility. Above the sticky status strip.
 .onboarding-topbar {
-  z-index: 2;
+  z-index: calc(var(--z-sticky) + 1);
 }

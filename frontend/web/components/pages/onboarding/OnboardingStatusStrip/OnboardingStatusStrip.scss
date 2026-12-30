@@ -2,5 +2,5 @@
 // bottom-0 would sit flush with the edge.
 .onboarding-status-strip {
   bottom: 16px;
-  z-index: 1;
+  z-index: var(--z-sticky);
 }

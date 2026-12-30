@@ -170,12 +170,13 @@ export const lineHeight: Record<string, TokenEntry> = {
 // Z-index
 export const zIndex: Record<string, TokenEntry> = {
   'dropdown': {
-    description: 'Action menus.',
-    value: 'var(--z-dropdown, 2000000000001)',
+    description:
+      'Action menus. Same layer as popover and inline modal: the browser caps z-index at 2147483647.',
+    value: 'var(--z-dropdown, 2147483647)',
   },
   'inline-modal': {
     description: 'Inline modals and filter panels.',
-    value: 'var(--z-inline-modal, 200000000000)',
+    value: 'var(--z-inline-modal, 2147483647)',
   },
   'modal': {
     description: 'Modals.',
@@ -191,11 +192,15 @@ export const zIndex: Record<string, TokenEntry> = {
   },
   'popover': {
     description: 'Popovers, bottom sheets and portalled select menus.',
-    value: 'var(--z-popover, 200000000001)',
+    value: 'var(--z-popover, 2147483647)',
   },
   'side-modal': {
     description: 'Side modals from md up.',
     value: 'var(--z-side-modal, 10000000)',
+  },
+  'sticky': {
+    description: 'Sticky bars inside a page or panel.',
+    value: 'var(--z-sticky, 1)',
   },
   'toast': {
     description: 'Toasts.',
@@ -402,12 +407,13 @@ export const lineHeightBody = 'var(--line-height-body, 1.4)'
 export const lineHeightHeading = 'var(--line-height-heading, 1.3)'
 
 // Z-index
-export const zDropdown = 'var(--z-dropdown, 2000000000001)'
-export const zInlineModal = 'var(--z-inline-modal, 200000000000)'
+export const zDropdown = 'var(--z-dropdown, 2147483647)'
+export const zInlineModal = 'var(--z-inline-modal, 2147483647)'
 export const zModal = 'var(--z-modal, 100000)'
 export const zModalStacked = 'var(--z-modal-stacked, 20000000)'
 export const zOverlay = 'var(--z-overlay, 9999)'
-export const zPopover = 'var(--z-popover, 200000000001)'
+export const zPopover = 'var(--z-popover, 2147483647)'
 export const zSideModal = 'var(--z-side-modal, 10000000)'
+export const zSticky = 'var(--z-sticky, 1)'
 export const zToast = 'var(--z-toast, 1000000000)'
 export const zTooltip = 'var(--z-tooltip, 9999)'
