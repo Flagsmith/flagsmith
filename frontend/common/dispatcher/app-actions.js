@@ -212,10 +212,12 @@ const AppActions = Object.assign({}, BaseAppActions, {
       projectId,
     })
   },
-  refreshOrganisation() {
+  // Without an id, refreshes the organisation the store has loaded, if any.
+  refreshOrganisation(organisationId) {
     Dispatcher.handleViewAction({
       actionType: Actions.GET_ORGANISATION,
       force: true,
+      id: organisationId,
     })
   },
   removeUserFlag({ cb, environmentId, identity, identityFlag }) {

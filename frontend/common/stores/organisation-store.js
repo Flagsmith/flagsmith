@@ -12,6 +12,9 @@ import filter from 'lodash/filter'
 import findIndex from 'lodash/findIndex'
 import keyBy from 'lodash/keyBy'
 
+// The store's id until it loads an organisation.
+const PLACEHOLDER_ID = 'account'
+
 const controller = {
   createProject: (name) => {
     store.saving()
@@ -269,16 +272,19 @@ const store = Object.assign({}, BaseStore, {
     return store.model && store.model.subscriptionMeta
   },
   getUsers: () => store.model && store.model.users,
-  id: 'account',
+  id: PLACEHOLDER_ID,
 })
 
 store.dispatcherIndex = Dispatcher.register(store, (payload) => {
   const action = payload.action // this is our action from handleViewAction
 
   switch (action.actionType) {
-    case Actions.GET_ORGANISATION:
-      controller.getOrganisation(action.id || store.id, action.force)
+    case Actions.GET_ORGANISATION: {
+      // Never fetch the placeholder; a failed first load keeps its real id.
+      const id = action.id || (store.id !== PLACEHOLDER_ID ? store.id : null)
+      if (id) controller.getOrganisation(id, action.force)
       break
+    }
     case Actions.CREATE_PROJECT:
       controller.createProject(action.name)
       break

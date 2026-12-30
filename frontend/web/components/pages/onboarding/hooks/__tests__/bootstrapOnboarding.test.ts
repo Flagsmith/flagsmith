@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/browser'
 import { getStore } from 'common/store'
+import AppActions from 'common/dispatcher/app-actions'
 import { getEnvironments } from 'common/services/useEnvironment'
 import { bootstrapOnboarding } from 'components/pages/onboarding/hooks/bootstrapOnboarding'
 import { createOnboardingFlag } from 'components/pages/onboarding/hooks/createOnboardingFlag'
@@ -139,6 +140,7 @@ describe('bootstrapOnboarding for a new organisation', () => {
     })
     expect(result.environment).toEqual(development)
     expect(result.createdProject).toBe(true)
+    expect(AppActions.refreshOrganisation).toHaveBeenCalledWith(1)
   })
 
   it('marks what it creates as automatic, not created by the user', async () => {

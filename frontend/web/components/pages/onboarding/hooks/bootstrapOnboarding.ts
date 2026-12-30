@@ -294,7 +294,7 @@ export async function bootstrapOnboarding(
   const { environment, flag, project } = existingProject
     ? await resumeExistingProject(store, existingProject)
     : await setUpNewProject(store, organisation.id, input.defaults)
-  AppActions.refreshOrganisation()
+  AppActions.refreshOrganisation(organisation.id)
   return {
     createdProject: !existingProject,
     environment,
