@@ -35,7 +35,7 @@ Client-side SDKs are also limited to the
 Client-side Environment keys are designed to be shared publicly, for example in your HTML/JS code that is sent to a web
 browser.
 
-Client-side SDKs hit our [Edge API](/deployment-self-hosting/edge-proxy) directly to retrieve their flags.
+Client-side SDKs hit our [Edge API](/performance/edge-api) directly to retrieve their flags.
 
 Read more about our Client-side SDKs for your language/platform:
 
@@ -97,7 +97,7 @@ within your server infrastructure.
 
 :::info
 
-**[Edge API](/deployment-self-hosting/edge-proxy) only**: When using identity overrides in local evaluation:
+**[Edge API](/performance/edge-api) only**: When using identity overrides in local evaluation:
 
 - Keep overrides count under 500.
 - Make sure your environment settings enable it.
@@ -357,7 +357,7 @@ are all computed locally.
 - [Analytics-based Integrations](/third-party-integrations#analytics--data-platforms) do not run.
 -  [Flag Analytics](/managing-flags/flag-analytics) do still work, if enabled within the
    [SDK setup](/integrating-with-flagsmith/sdks/server-side#configuring-the-sdk).
-- **[Edge API](/deployment-self-hosting/edge-proxy) only**: Currently, Flagsmith SDKs support up to ~500 identity overrides, depending on flag value sizes and segment count, when used with
+- **[Edge API](/performance/edge-api) only**: Currently, Flagsmith SDKs support up to ~500 identity overrides, depending on flag value sizes and segment count, when used with
   Edge API. If you store more than 1MB of environment document data, you will need to query the Edge API endpoint directly and use
   pagination:
 
