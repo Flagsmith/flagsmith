@@ -8,7 +8,6 @@ interface ModalDefault {
   isOpen: boolean
   onDismiss: () => void
   toggle: () => void
-  zIndex?: number
   children: ReactNode
   className?: string
 }
