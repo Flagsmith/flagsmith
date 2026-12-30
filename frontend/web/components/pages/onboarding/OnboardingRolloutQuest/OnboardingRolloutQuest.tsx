@@ -9,7 +9,6 @@ import {
   RolloutPrerequisite,
   getRolloutSteps,
 } from './rolloutSteps'
-import './OnboardingRolloutQuest.scss'
 
 export type OnboardingRolloutQuestProps = {
   featureName: string
@@ -31,7 +30,7 @@ const OnboardingRolloutQuest: FC<OnboardingRolloutQuestProps> = ({
       Release {featureName} to a growing percentage of your users.
     </BodyText>
 
-    <section className='onboarding-rollout-quest__card bg-surface-muted rounded-xl p-4 d-flex flex-column mx-0 gap-3'>
+    <section className='border bg-surface-muted rounded-xl p-4 d-flex flex-column mx-0 gap-3'>
       <HeadingText level={3} size='sm'>
         How to roll out gradually today
       </HeadingText>
