@@ -76,7 +76,7 @@ Consider a service that can serve requests for anonymous or unauthenticated user
 its lifecycle could look like this:
 
 1. A service instance starts up and starts polling Flagsmith to retrieve its environment definition (1 API request per
-   minute per instance)
+   poll, which is once a minute by default for SDKs)
 2. A request for an anonymous user arrives. The service uses its environment definition stored in memory and responds
    (no API requests consumed).
 3. A request for an authenticated user arrives:
@@ -94,6 +94,8 @@ its lifecycle could look like this:
 Following the example above, you could estimate your monthly API usage as:
 
 > **Number of service instances** × (**2,592,000 seconds in 30 days** ÷ **polling interval in seconds**)
+
+For the Edge Proxy, multiply the result by the number of environments each instance serves.
 
 With the default intervals, that's 43,200 requests a month for each SDK instance. An Edge Proxy instance polls once for
 each environment it serves, so that's 259,200 requests a month per environment.

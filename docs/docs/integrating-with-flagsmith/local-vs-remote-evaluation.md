@@ -46,6 +46,9 @@ Only if your servers fetch flags often enough. The two modes make calls for diff
 - **Local evaluation** makes one call per poll for each SDK instance, even when your application is idle. Polling every
   60 seconds, the default, adds up to 43,200 calls per instance in a 30-day month.
 
+PHP is different: it doesn't poll. With a shared cache, it calls the API when the cached configuration expires. Without
+one, it calls the API every time it loads the configuration.
+
 For example, with 20 SDK instances polling every 60 seconds:
 
 | Flag fetches per month | Calls with remote | Calls with local |
@@ -64,7 +67,7 @@ arrive.
 - **Check the settings of older environments.** If **Use identity overrides in local evaluation** is off,
   [identity overrides are ignored](/integrating-with-flagsmith/sdks/#for-local-evaluation). You also need
   [consistent hashing](/administration-and-security/platform-configuration/environment-settings#use-consistent-hashing)
-  to get the same percentage splits in both modes.
+  to get the same percentage splits and multivariate variations in both modes.
 - **Update your SDK.** An
   [older version](/flagsmith-concepts/segments/segment-rule-operators#minimum-sdk-versions-for-local-evaluation-mode)
   treats a segment rule it doesn't recognise as false, and doesn't warn you.
