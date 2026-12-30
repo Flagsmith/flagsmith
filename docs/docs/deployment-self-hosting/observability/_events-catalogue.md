@@ -428,6 +428,17 @@ Attributes:
  - `environment_api_key`
  - `environment_id`
 
+### `environments.document.build_failed`
+
+Logged at `error` from:
+ - `api/environments/services.py:33`
+
+Attributes:
+ - `environment.id`
+ - `exc_info`
+ - `organisation.id`
+ - `project.id`
+
 ### `experimentation.encrypted_field.decrypt_failed`
 
 Logged at `warning` from:
