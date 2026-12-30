@@ -5,8 +5,6 @@
   }
 
   &__table {
-    border: 1px solid var(--color-border-default);
-
     table {
       border-collapse: collapse;
     }
@@ -19,7 +17,6 @@
     }
 
     tbody tr {
-      border-top: 1px solid var(--color-border-default);
       color: var(--color-text-secondary);
     }
   }

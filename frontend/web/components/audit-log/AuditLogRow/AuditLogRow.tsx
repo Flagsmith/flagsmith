@@ -26,7 +26,7 @@ const AuditLogRow: FC<AuditLogRowProps> = ({
   <Accordion
     variant='row'
     flush
-    className='audit-log-row'
+    className='audit-log-row border-bottom'
     open={isExpanded}
     onOpenChange={onToggle}
     title={

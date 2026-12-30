@@ -20,7 +20,7 @@ const WarehouseSetupSteps: FC<WarehouseSetupStepsProps> = ({
     <div className='warehouse-setup__steps'>
       <div className='warehouse-setup__step'>
         <div className='warehouse-setup__step-rail'>
-          <div className='warehouse-setup__step-marker'>1</div>
+          <div className='warehouse-setup__step-marker border'>1</div>
           <div className='warehouse-setup__step-connector' />
         </div>
         <div className='warehouse-setup__step-content'>
@@ -43,7 +43,7 @@ const WarehouseSetupSteps: FC<WarehouseSetupStepsProps> = ({
       </div>
       <div className='warehouse-setup__step'>
         <div className='warehouse-setup__step-rail'>
-          <div className='warehouse-setup__step-marker'>2</div>
+          <div className='warehouse-setup__step-marker border'>2</div>
         </div>
         <div className='warehouse-setup__step-content'>
           <h6 className='mb-2'>Connect your warehouse</h6>

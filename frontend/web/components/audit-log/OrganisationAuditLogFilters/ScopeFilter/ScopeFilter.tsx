@@ -45,7 +45,7 @@ const ScopeFilter: FC<ScopeCardProps> = (props) => {
           </BareButton>
           {isFiltered && (
             <BareButton
-              className='scope-filter__clear d-inline-flex flex-shrink-0 align-items-center px-2'
+              className='scope-filter__clear border-start border-action d-inline-flex flex-shrink-0 align-items-center px-2'
               aria-label='Show everything'
               onClick={() => onChange({ type: 'all' })}
             >
