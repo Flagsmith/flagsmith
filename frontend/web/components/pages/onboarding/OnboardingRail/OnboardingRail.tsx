@@ -4,7 +4,7 @@ import Link from 'components/base/link'
 import ProgressBar from 'components/base/ProgressBar'
 import WizardStepper from 'components/base/WizardStepper'
 import { BodyText } from 'components/base/typography'
-import { ArrowRightIcon, InformationIcon } from 'components/icons'
+import { InformationIcon } from 'components/icons'
 import Logo from 'components/Logo'
 import ThemeToggle from 'components/ThemeToggle'
 import {
@@ -43,18 +43,6 @@ const OnboardingRail: FC<OnboardingRailProps> = ({ onFinish, step }) => {
           />
         </div>
         <div className='d-flex flex-column mx-0 gap-4'>
-          {finished && (
-            <div className='d-flex flex-column mx-0 align-items-start gap-2 p-3 rounded-lg bg-surface-action-subtle'>
-              <BodyText weight='semibold'>You’re all set</BodyText>
-              <BodyText size='sm' muted>
-                Your flag is live. Take it from here.
-              </BodyText>
-              <Button size='small' className='mt-1 gap-1' onClick={onFinish}>
-                Go to my project
-                <ArrowRightIcon width={16} />
-              </Button>
-            </div>
-          )}
           <div className='d-flex align-items-center justify-content-between pt-3 border-top'>
             <Link href={HELP_URL} target='_blank'>
               <InformationIcon width={16} aria-hidden />
