@@ -44,7 +44,7 @@ const ConnectBanner: FC<ConnectBannerProps> = ({ environment }) => {
           </div>
         }
       >
-        Add the SDK and run your app once. The steps are at the bottom of this
+        Connect your app and run it once. The steps are at the bottom of this
         page.
       </Banner>
     )

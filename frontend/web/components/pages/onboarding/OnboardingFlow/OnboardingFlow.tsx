@@ -2,6 +2,7 @@ import { FC, useCallback, useEffect, useState } from 'react'
 import { useHistory } from 'react-router-dom'
 import Banner from 'components/base/Banner'
 import Button from 'components/base/forms/Button'
+import { ArrowRightIcon } from 'components/icons'
 import { BodyText, HeadingText } from 'components/base/typography'
 import OnboardingHeader from 'components/pages/onboarding/OnboardingHeader'
 import OnboardingAbout, {
@@ -383,6 +384,15 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
             {/* The cards open the flag's config, so they wait for it. */}
             {connected && flagId !== null && (
               <OnboardingNextSteps onSelect={goToNextStep} />
+            )}
+            {/* Below xl the top bar has it. */}
+            {connected && (
+              <div className='mt-4 d-none d-xl-block'>
+                <Button className='gap-1' onClick={finishOnboarding}>
+                  Go to my project
+                  <ArrowRightIcon width={16} />
+                </Button>
+              </div>
             )}
           </>
         )}

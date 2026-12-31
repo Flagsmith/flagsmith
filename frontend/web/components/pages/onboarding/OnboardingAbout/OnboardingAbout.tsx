@@ -24,8 +24,8 @@ const OnboardingAbout: FC<OnboardingAboutProps> = ({
   const [goal, setGoal] = useState<OnboardingGoal | null>(null)
 
   return (
-    <section className='d-flex flex-column gap-5'>
-      <header className='d-flex flex-column gap-2'>
+    <section className='d-flex flex-column mx-0 gap-5'>
+      <header className='d-flex flex-column mx-0 gap-2'>
         <HeadingText level={1} className='mb-0'>
           {firstName ? `Welcome, ${firstName} 👋` : 'Welcome 👋'}
         </HeadingText>

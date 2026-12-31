@@ -35,7 +35,7 @@ const OnboardingHeader: FC<OnboardingHeaderProps> = ({
     <BodyText size='xs' muted>
       Onboarding / Connect your app
     </BodyText>
-    <HeadingText level={1}>Welcome, let’s get you live 👋</HeadingText>
+    <HeadingText level={1}>Let’s get you live 👋</HeadingText>
     <BodyText muted className='onboarding-header__subtitle'>
       {loading
         ? 'We’re setting up your organisation'
