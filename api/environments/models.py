@@ -399,13 +399,15 @@ class Environment(
 
         cls._prefetch_identity_overrides(environments)
         document_by_api_key = build_valid_environment_documents(environments)
-        if (
+        persistent_cache_enabled = (
             settings.CACHE_ENVIRONMENT_DOCUMENT_MODE
             == EnvironmentDocumentCacheMode.PERSISTENT
-            and not uses_dynamo_db
-        ):
+        )
+        if persistent_cache_enabled and not uses_dynamo_db:
             environment_document_cache.set_many(document_by_api_key)
         store_environment_documents(document_by_api_key)
+        if persistent_cache_enabled and uses_dynamo_db:
+            environment_document_cache.delete_many(list(document_by_api_key))
 
     def get_feature_state(
         self,

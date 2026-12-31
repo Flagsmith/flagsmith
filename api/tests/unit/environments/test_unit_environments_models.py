@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, Mock
 
 import pytest
 from common.test_tools import AssertMetricFixture
+from django.core.cache.backends.locmem import LocMemCache
 from django.db.models import Count, Q
 from django.test import override_settings
 from django.utils import timezone
@@ -1535,20 +1536,29 @@ def test_write_environment_documents__identity_overrides_disabled__loads_no_iden
     assert stored_document.document["identity_overrides"] == []
 
 
-def test_write_environment_documents__dynamo_enabled_project__stores_document(
+@override_settings(
+    CACHE_ENVIRONMENT_DOCUMENT_MODE=EnvironmentDocumentCacheMode.PERSISTENT
+)
+def test_write_environment_documents__dynamo_enabled_project__stores_document_and_clears_stale_cache(
     mock_dynamo_env_wrapper: Mock,
     dynamo_enabled_project_environment_one: Environment,
-    persistent_environment_document_cache: MagicMock,
+    mocker: MockerFixture,
 ) -> None:
     # Given
     environment = dynamo_enabled_project_environment_one
+    document_cache = LocMemCache("dynamo-environment-documents", {"TIMEOUT": None})
+    mocker.patch("environments.models.environment_document_cache", document_cache)
+    document_cache.set(environment.api_key, {"name": "Stale environment"})
 
     # When
     Environment.write_environment_documents(environment_id=environment.id)
 
     # Then
     mock_dynamo_env_wrapper.write_environments.assert_called_with([environment])
-    assert StoredEnvironmentDocument.objects.filter(
-        api_key=environment.api_key
-    ).exists()
-    persistent_environment_document_cache.set_many.assert_not_called()
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment.api_key)
+    assert stored_document.document["name"] == environment.name
+    assert document_cache.get(environment.api_key) is None
+    assert (
+        Environment.get_environment_document(environment.api_key)["name"]
+        == environment.name
+    )
