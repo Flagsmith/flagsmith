@@ -385,7 +385,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
             {connected && flagId !== null && (
               <OnboardingNextSteps onSelect={goToNextStep} />
             )}
-            {/* Phones get it in the top bar instead. */}
+            {/* Below xl the top bar has it. */}
             {connected && (
               <div className='mt-4 d-none d-xl-block'>
                 <Button className='gap-1' onClick={finishOnboarding}>
