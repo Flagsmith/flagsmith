@@ -1539,7 +1539,7 @@ def test_write_environment_documents__identity_overrides_disabled__loads_no_iden
 @override_settings(
     CACHE_ENVIRONMENT_DOCUMENT_MODE=EnvironmentDocumentCacheMode.PERSISTENT
 )
-def test_write_environment_documents__dynamo_enabled_project__stores_document_and_clears_stale_cache(
+def test_write_environment_documents__dynamo_enabled_project__stores_and_refreshes_document(
     mock_dynamo_env_wrapper: Mock,
     dynamo_enabled_project_environment_one: Environment,
     mocker: MockerFixture,
@@ -1549,6 +1549,11 @@ def test_write_environment_documents__dynamo_enabled_project__stores_document_an
     document_cache = LocMemCache("dynamo-environment-documents", {"TIMEOUT": None})
     mocker.patch("environments.models.environment_document_cache", document_cache)
     document_cache.set(environment.api_key, {"name": "Stale environment"})
+    load_document_from_db = mocker.patch.object(
+        Environment,
+        "_get_environment_document_from_db",
+        return_value={"name": "Stale environment"},
+    )
 
     # When
     Environment.write_environment_documents(environment_id=environment.id)
@@ -1557,8 +1562,8 @@ def test_write_environment_documents__dynamo_enabled_project__stores_document_an
     mock_dynamo_env_wrapper.write_environments.assert_called_with([environment])
     stored_document = StoredEnvironmentDocument.objects.get(api_key=environment.api_key)
     assert stored_document.document["name"] == environment.name
-    assert document_cache.get(environment.api_key) is None
     assert (
         Environment.get_environment_document(environment.api_key)["name"]
         == environment.name
     )
+    load_document_from_db.assert_not_called()
