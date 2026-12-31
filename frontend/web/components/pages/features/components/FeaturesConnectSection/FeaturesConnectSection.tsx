@@ -77,6 +77,8 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
             title='Test what values are being returned from the API on this environment'
             environmentId={environmentId}
             totalFeatures={totalFeatures}
+            // Only shown after the first evaluation, so one flag is enough.
+            minFlags={1}
           />
         )}
       </ContentCard>
