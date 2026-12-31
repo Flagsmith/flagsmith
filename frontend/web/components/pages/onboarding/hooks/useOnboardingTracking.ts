@@ -108,7 +108,7 @@ export const useOnboardingTracking = ({
       track(Constants.events.ONBOARDING_SDK_SELECTED, { sdk: lang.label }),
     onSelectTab: (tab: ConnectTab) =>
       track(Constants.events.ONBOARDING_CONNECT_TAB_SELECTED, { tab }),
-    // A skipped question records no trait.
+    // A skipped question records 'skipped', so it stays in a breakdown by role.
     trackAboutAnswered: (answers: OnboardingAboutAnswers) => {
       API.trackTraits(getAboutTraits(answers))
       track(Constants.events.ONBOARDING_ABOUT_ANSWERED, answers)
