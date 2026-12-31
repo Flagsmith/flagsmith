@@ -11,6 +11,7 @@ import {
 import { skippedExtra } from './onboardingEvents'
 import type { OnboardingConnection } from './useOnboardingConnection'
 import type { OnboardingToggleResult } from './useOnboardingFlag'
+import type { OnboardingStep } from 'components/pages/onboarding/onboardingStep'
 
 type OnboardingEvent = { category: string; event: string }
 type TrackExtra = Record<string, string | number | boolean | null>
@@ -23,6 +24,8 @@ type UseOnboardingTrackingArgs = {
   projectId: number | null
   // Setup finished, so the page is usable.
   ready: boolean
+  // Null while the connection is still being checked.
+  step: OnboardingStep | null
 }
 
 // Every onboarding event, with the ids that tie it to one setup.
@@ -32,6 +35,7 @@ export const useOnboardingTracking = ({
   organisationId,
   projectId,
   ready,
+  step,
 }: UseOnboardingTrackingArgs) => {
   // Memoised so the connection effect below doesn't re-run every render.
   const diagnosticIds = useMemo(
@@ -44,6 +48,17 @@ export const useOnboardingTracking = ({
   )
   const track = (event: OnboardingEvent, extra: TrackExtra = {}) =>
     API.trackEvent({ ...event, extra: { ...diagnosticIds, ...extra } })
+
+  // Once per step per visit, so drop-off between steps shows in a funnel.
+  const viewedSteps = useRef(new Set<OnboardingStep>())
+  useEffect(() => {
+    if (!step || viewedSteps.current.has(step)) return
+    viewedSteps.current.add(step)
+    API.trackEvent({
+      ...Constants.events.ONBOARDING_STEP_VIEWED,
+      extra: { ...diagnosticIds, step },
+    })
+  }, [step, diagnosticIds])
 
   // Session-only: a reload resets the checklist. Fine for onboarding.
   const [installCopied, setInstallCopied] = useState(false)

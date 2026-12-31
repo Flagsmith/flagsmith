@@ -387,6 +387,10 @@ const Constants = {
       'category': 'Onboarding',
       'event': 'Onboarding snippet copied',
     },
+    'ONBOARDING_STEP_VIEWED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding step viewed',
+    },
     'REFERRER_CONVERSION': (referrer: string) => ({
       'category': 'Referrer',
       'event': `${referrer} converted`,

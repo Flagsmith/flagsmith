@@ -135,6 +135,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
     organisationId,
     projectId,
     ready: status === 'ready',
+    step,
   })
 
   // Single-field PATCHes; the shell adopts the new names on its next load.

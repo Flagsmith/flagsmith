@@ -6,16 +6,17 @@ export type OnboardingAboutAnswers = {
   goal: OnboardingGoal | null
 }
 
+// 'skipped' keeps people who didn't answer in a breakdown by role, rather than
+// dropping them, without recording an answer they didn't give.
 export type OnboardingAboutTraits = {
-  onboarding_role?: OnboardingRole
-  onboarding_goal?: OnboardingGoal
+  onboarding_role: OnboardingRole | 'skipped'
+  onboarding_goal: OnboardingGoal | 'skipped'
 }
 
-// Only what the user picked, so a skipped question never records an answer.
 export const getAboutTraits = ({
   goal,
   role,
 }: OnboardingAboutAnswers): OnboardingAboutTraits => ({
-  ...(role ? { onboarding_role: role } : {}),
-  ...(goal ? { onboarding_goal: goal } : {}),
+  onboarding_goal: goal ?? 'skipped',
+  onboarding_role: role ?? 'skipped',
 })
