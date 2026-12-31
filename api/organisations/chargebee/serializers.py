@@ -35,6 +35,12 @@ class ProcessSubscriptionSubscriptionSerializer(Serializer):  # type: ignore[typ
     plan_id = CharField(allow_null=True, required=False, default=None)
     current_term_start = IntegerField(required=False, default=None)
     current_term_end = IntegerField(required=False, default=None)
+    cancel_reason = CharField(
+        allow_null=True, allow_blank=True, required=False, default=None
+    )
+    cancel_reason_code = CharField(
+        allow_null=True, allow_blank=True, required=False, default=None
+    )
     addons = ListField(
         child=ProcessSubscriptionAddonsSerializer(), required=False, default=list
     )

@@ -3,6 +3,7 @@ import GroupSelect, { GroupSelectType } from './GroupSelect'
 import { useGetGroupSummariesQuery } from 'common/services/useGroupSummary'
 import { IonIcon } from '@ionic/react'
 import { close } from 'ionicons/icons'
+import Row from './base/grid/Row'
 
 type ConnectedGroupSelectType = GroupSelectType & {
   orgId: string

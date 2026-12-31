@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://cubic.dev/schema/cubic-repository-config.schema.json
+
+# Used for repo-specific configuration of Cubic.
+# All other configuration inherited from repo at Flagsmith/cubic-config.
+# See https://docs.cubic.dev/configure/cubic-yaml#configuration-hierarchy
+
+version: 1
+reviews:
+  ignore:
+    files:
+      - frontend/common/theme/tokens.ts
+      - frontend/web/styles/_tokens.scss
+      - frontend/web/styles/_primitives.scss
+      - frontend/web/styles/_token-utilities.scss
+      - frontend/documentation/TokenReference.generated.stories.tsx

@@ -7,7 +7,6 @@ import {
   cumulativeTotals,
   dailyTotals,
   planLimitThreshold,
-  xAxisIntervalFor,
   withProjection,
 } from 'components/pages/usage/components/UsageOverTime/utils'
 
@@ -108,19 +107,6 @@ describe('UsageOverTime utils', () => {
         expect(planLimitThreshold(limit)).toBeUndefined()
       },
     )
-  })
-
-  describe('xAxisIntervalFor', () => {
-    it.each`
-      points | expected
-      ${0}   | ${0}
-      ${12}  | ${0}
-      ${13}  | ${1}
-      ${30}  | ${2}
-      ${90}  | ${7}
-    `('thins $points points to every $expected', ({ expected, points }) => {
-      expect(xAxisIntervalFor(points)).toBe(expected)
-    })
   })
 })
 

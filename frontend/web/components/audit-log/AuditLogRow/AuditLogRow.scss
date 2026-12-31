@@ -3,8 +3,6 @@ $audit-log-type-size: 32px;
 $audit-log-row-spacing: 1rem;
 
 .audit-log-row {
-  border-bottom: 1px solid var(--color-border-default);
-
   // Every row switches together, by the row's width rather than its text.
   container-type: inline-size;
 

@@ -19,7 +19,10 @@ import {
   FeaturesPageHeader,
   FeaturesTableFilters,
   FeaturesSDKIntegration,
+  FeaturesConnectSection,
+  ConnectBanner,
 } from './components'
+import { getStoredOnboardingVariant } from 'common/utils/onboardingEntry'
 import { useDeepLinkedFeature } from './hooks/useDeepLinkedFeature'
 import { useFeatureFilters } from './hooks/useFeatureFilters'
 import { useRemoveFeatureWithToast } from './hooks/useRemoveFeatureWithToast'
@@ -34,6 +37,8 @@ import type {
   ProjectFlag,
 } from 'common/types/responses'
 import { ProjectPermission } from 'common/types/permissions.types'
+import FormGroup from 'components/base/grid/FormGroup'
+import PanelSearch from 'components/PanelSearch'
 
 const DEFAULT_PAGINATION: Pagination = {
   count: 0,
@@ -135,6 +140,7 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
   }, [refetch])
 
   const currentEnvironment = getEnvironment(environmentId)
+  const isNewFlow = getStoredOnboardingVariant() === 'new_flow'
   const minimumChangeRequestApprovals =
     currentEnvironment?.minimum_change_request_approvals
 
@@ -166,6 +172,12 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
   )
 
   const projectFlags = useMemo(() => data?.results ?? [], [data?.results])
+  const totalFeatures = Math.max(
+    // The list count is filter-aware but live; the project total is
+    // unfiltered but cached.
+    data?.pagination?.count ?? 0,
+    project?.total_features ?? 0,
+  )
   const environmentFlags = useMemo(
     () => data?.environmentStates ?? {},
     [data?.environmentStates],
@@ -382,6 +394,12 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
           </div>
         ) : (
           <>
+            {isNewFlow && currentEnvironment && (
+              <ConnectBanner
+                key={currentEnvironment.id}
+                environment={currentEnvironment}
+              />
+            )}
             <FeatureMetricsSection
               environmentId={environmentId}
               projectId={projectId}
@@ -411,16 +429,21 @@ const FeaturesPage: FC<FeaturesPageProps> = ({ forcedTagIds, pageTitle }) => {
               </div>
             )}
 
-            <FeaturesSDKIntegration
-              projectId={projectId}
-              environmentId={environmentId}
-              totalFeatures={Math.max(
-                // The list count is filter-aware but live; the project
-                // total is unfiltered but cached.
-                data?.pagination?.count ?? 0,
-                project?.total_features ?? 0,
-              )}
-            />
+            {/* The new onboarding flow gets the same connect panel as setup. */}
+            {isNewFlow ? (
+              <FeaturesConnectSection
+                projectId={projectId}
+                environmentId={environmentId}
+                environment={currentEnvironment}
+                totalFeatures={totalFeatures}
+              />
+            ) : (
+              <FeaturesSDKIntegration
+                projectId={projectId}
+                environmentId={environmentId}
+                totalFeatures={totalFeatures}
+              />
+            )}
           </>
         )}
       </div>

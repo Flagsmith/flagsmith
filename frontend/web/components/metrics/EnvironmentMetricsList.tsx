@@ -40,7 +40,9 @@ const EnvironmentMetricsList: FC<EnvironmentMetricsListProps> = ({
       title={
         <>
           Summary
-          {isLoading && <Loader width='15px' height='15px' />}
+          {isLoading && (
+            <Loader fill='currentColor' width='15px' height='15px' />
+          )}
         </>
       }
     >

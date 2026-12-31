@@ -11,6 +11,7 @@ import Icon from 'components/icons/Icon'
 import { renderToString } from 'react-dom/server'
 
 import StageSummaryData from './StageSummaryData'
+import Tooltip from 'components/Tooltip'
 
 interface StageStatusProps {
   stageOrder: number

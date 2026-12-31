@@ -13,6 +13,7 @@ from django.utils import timezone
 from pytest_django.fixtures import SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 from task_processor.task_run_method import TaskRunMethod
@@ -206,10 +207,47 @@ def test_my_permissions__master_api_key_client__returns_400(  # type: ignore[no-
     )
 
 
+def test_create_project__plan_limit_reached__returns_403(
+    organisation: Organisation,
+    admin_master_api_key_client: APIClient,
+    settings: SettingsWrapper,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    for i in range(settings.MAX_PROJECTS_IN_FREE_PLAN):
+        Project.objects.create(name=f"Project {i}", organisation=organisation)
+
+    # When
+    response = admin_master_api_key_client.post(
+        "/api/v1/projects/",
+        data={"name": "one too many", "organisation": organisation.id},
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.json() == {
+        "detail": "You do not have permission to perform this action."
+    }
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "organisation__id": organisation.id,
+            "resource__type": "project",
+            "reason": "project_limit_reached",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/",
+        }
+    ]
+
+
 def test_create_project__user_not_organisation_admin__returns_403(
     organisation: Organisation,
     staff_user: FFAdminUser,
     staff_client: APIClient,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
 
@@ -226,6 +264,19 @@ def test_create_project__user_not_organisation_admin__returns_403(
         response.json()["detail"]
         == "You do not have permission to perform this action."
     )
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "resource.create_failed",
+            "resource__type": "project",
+            "reason": "permission_denied",
+            "field": None,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/",
+            "user__id": str(staff_user.uuid),
+        }
+    ]
 
 
 def test_create_project__user_with_create_project_permission__returns_201(
@@ -900,6 +951,7 @@ def test_delete_project__existing_project__calls_cascade_delete(
 def test_create_project__duplicate_name__returns_400(
     admin_client: APIClient,
     project: Project,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     data = {
@@ -918,6 +970,10 @@ def test_create_project__duplicate_name__returns_400(
     assert response.json() == {
         "non_field_errors": ["A project with this name already exists."]
     }
+    assert [
+        (event["resource__type"], event["reason"], event["field"])
+        for event in log.events
+    ] == [("project", "unique", None)]
 
 
 def test_create_project__duplicate_name_different_organisation__returns_201(

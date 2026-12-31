@@ -5,6 +5,7 @@ import Project from '../common/project';
 import * as fs from 'fs';
 import * as path from 'path';
 import { runTeardown } from './teardown';
+import { saveSessions } from './sessions';
 
 async function globalSetup(config: FullConfig) {
   console.log('Starting global setup for E2E tests...');
@@ -54,6 +55,8 @@ async function globalSetup(config: FullConfig) {
   if (!success) {
     throw new Error('E2E teardown failed');
   }
+
+  await saveSessions(config);
 
   console.log('Starting E2E tests');
 }

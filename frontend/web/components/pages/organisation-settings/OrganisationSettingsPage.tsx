@@ -1,5 +1,6 @@
 import { FC, ReactNode, useEffect } from 'react'
 import { useHistory, useLocation } from 'react-router-dom'
+import { useGetBuildVersionQuery } from 'common/services/useBuildVersion'
 import { useGetOrganisationQuery } from 'common/services/useOrganisation'
 import { useRouteContext } from 'components/providers/RouteContext'
 import Utils from 'common/utils/utils'
@@ -14,6 +15,8 @@ import { CustomFieldsTab } from './tabs/CustomFieldsTab'
 import { APIKeysTab } from './tabs/APIKeysTab'
 import { WebhooksTab } from './tabs/WebhooksTab'
 import { SSOTab } from './tabs/sso'
+import EdgeServerTab, { isEdgeServerTabVisible } from './tabs/edge-server'
+import Loader from 'components/Loader'
 
 type OrganisationSettingsTab = {
   component: ReactNode
@@ -24,6 +27,7 @@ type OrganisationSettingsTab = {
 
 const OrganisationSettingsPage: FC = () => {
   const { organisationId } = useRouteContext()
+  useGetBuildVersionQuery({})
   const paymentsEnabled = Utils.getFlagsmithHasFeature('payments_enabled')
   const isEnterprise = Utils.isEnterpriseImage()
 
@@ -122,6 +126,12 @@ const OrganisationSettingsPage: FC = () => {
       isVisible: true,
       key: 'keys',
       label: 'API Access',
+    },
+    {
+      component: <EdgeServerTab organisationId={organisation.id} />,
+      isVisible: isEdgeServerTabVisible(),
+      key: 'edge-server',
+      label: 'Edge Server',
     },
     {
       component: <WebhooksTab organisationId={organisation.id} />,

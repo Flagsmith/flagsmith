@@ -76,6 +76,7 @@ def teardown() -> None:
     )
     delete_user_and_its_organisations(user_email=settings.E2E_SEPARATE_TEST_USER)
     delete_user_and_its_organisations(user_email=settings.E2E_BILLING_USER)
+    delete_user_and_its_organisations(user_email=settings.E2E_TWO_FACTOR_USER)
     delete_user_and_its_organisations(user_email=settings.E2E_ONBOARDING_RELOAD_USER)
 
 
@@ -150,6 +151,19 @@ def seed_data() -> None:
         password=PASSWORD,
     )
     billing_user.add_organisation(billing_org, OrganisationRole.ADMIN)
+
+    # Two-factor setup is only offered on paid plans.
+    two_factor_org: Organisation = Organisation.objects.create(
+        name="E2E Two Factor Org"
+    )
+    two_factor_user: FFAdminUser = FFAdminUser.objects.create_user(  # type: ignore[no-untyped-call]
+        email=settings.E2E_TWO_FACTOR_USER,
+        password=PASSWORD,
+    )
+    two_factor_user.add_organisation(two_factor_org, OrganisationRole.ADMIN)
+    Subscription.objects.filter(organisation=two_factor_org).update(
+        plan=ENTERPRISE, subscription_id="test_two_factor_subscription_id"
+    )
 
     # We add different projects and environments to give each e2e test its own isolated context.
     project_test_data = [

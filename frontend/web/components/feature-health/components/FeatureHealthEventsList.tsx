@@ -10,6 +10,8 @@ import { HealthEvent } from 'common/types/responses'
 import AppActions from 'common/dispatcher/app-actions'
 import EventTextBlocks from './EventTextBlocks'
 import EventURLBlocks from './EventUrlsBlock'
+import Row from 'components/base/grid/Row'
+import Tooltip from 'components/Tooltip'
 
 interface FeatureHealthEventsListProps {
   featureHealthEvents: HealthEvent[]
@@ -59,7 +61,7 @@ const FeatureHealthEventsList: React.FC<FeatureHealthEventsListProps> = ({
         )}
         {unhealthyEvents?.map((event) => (
           <div
-            className='border-1 p-3'
+            className='border p-3'
             style={{
               borderRadius: 6,
             }}

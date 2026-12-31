@@ -2,6 +2,7 @@ import React, { FC, useMemo } from 'react'
 import TableFilterOptions from './TableFilterOptions'
 import { sortBy } from 'lodash'
 import { useGetGroupSummariesQuery } from 'common/services/useGroupSummary'
+import Row from 'components/base/grid/Row'
 
 type TableFilterType = {
   value: number[]

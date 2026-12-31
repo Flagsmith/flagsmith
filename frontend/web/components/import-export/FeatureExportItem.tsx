@@ -7,6 +7,8 @@ import Format from 'common/utils/format'
 import Chip from 'components/base/Chip'
 import { getFeatureExport } from 'common/services/useFeatureExport'
 import { getStore } from 'common/store'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type FeatureExportItemType = {
   data: FeatureExport

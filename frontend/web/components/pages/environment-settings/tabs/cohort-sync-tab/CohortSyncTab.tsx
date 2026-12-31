@@ -22,6 +22,7 @@ import Icon from 'components/icons/Icon'
 import PanelSearch from 'components/PanelSearch'
 import Tooltip from 'components/Tooltip'
 import CreateCohortSyncKeyModal from './CreateCohortSyncKeyModal'
+import Loader from 'components/Loader'
 
 type CohortSyncTabProps = {
   environmentApiKey: string

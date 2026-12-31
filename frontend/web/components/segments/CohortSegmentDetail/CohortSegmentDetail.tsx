@@ -129,12 +129,11 @@ const CohortSegmentDetail: FC<CohortSegmentDetailType> = ({
     <div
       className={classNames(
         'cohort-segment-detail',
-        !hideHeader &&
-          'cohort-segment-detail--card rounded-lg bg-surface-default',
+        !hideHeader && 'border rounded-lg bg-surface-default',
       )}
     >
       {!hideHeader && (
-        <div className='cohort-segment-detail__header d-flex align-items-center gap-2 px-4 py-3'>
+        <div className='border-bottom d-flex align-items-center gap-2 px-4 py-3'>
           <h5 className='mb-0'>{segment.name}</h5>
           <Chip size='xs' variant='accent'>
             CSV list
@@ -189,7 +188,7 @@ const CohortSegmentDetail: FC<CohortSegmentDetailType> = ({
             </div>
           )}
         </div>
-        <div className='cohort-segment-detail__info-panel rounded-lg bg-surface-muted p-3 d-flex flex-column mx-0 gap-2'>
+        <div className='border rounded-lg bg-surface-muted p-3 d-flex flex-column mx-0 gap-2'>
           <InfoRow label='Environment'>
             <span className='fw-semibold'>{cohort.environment_name}</span>
           </InfoRow>

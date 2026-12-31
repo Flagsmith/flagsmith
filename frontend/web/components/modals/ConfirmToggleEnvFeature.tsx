@@ -1,6 +1,7 @@
 import React, { FC } from 'react'
 import Button from 'components/base/forms/Button'
 import ModalHR from './ModalHR'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type ConfirmToggleEnvFeatureType = {
   description: string

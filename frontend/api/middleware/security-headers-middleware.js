@@ -1,4 +1,5 @@
 const helmet = require('helmet')
+const once = require('lodash/once')
 const googleSources = require('./google-domains')
 const hubspotSources = require('./hubspot-domains')
 
@@ -12,7 +13,7 @@ const sentrySecurityReportUri = (sentryDsn, release) => {
   return `${protocol}//${host}/api${pathname}/security/?${params}`
 }
 
-const productionAllowlistReportOnly = (sentryDsn, release) =>
+const productionAllowlist = (sentryDsn, release) =>
   helmet.contentSecurityPolicy({
     directives: {
       baseUri: ["'self'"],
@@ -92,23 +93,28 @@ const productionAllowlistReportOnly = (sentryDsn, release) =>
         'blob:', // Amplitude session replay worker
       ],
     },
-    reportOnly: true,
     useDefaults: false,
   })
 
-module.exports = (env, deployedCommitSha) => [
-  helmet.contentSecurityPolicy({
+module.exports = (env, deployedCommitSha) => {
+  const productionSaasPolicy = once(() =>
+    productionAllowlist(env.SENTRY_API_KEY, deployedCommitSha),
+  )
+  const framingOnlyPolicy = helmet.contentSecurityPolicy({
     directives: {
       defaultSrc: helmet.contentSecurityPolicy.dangerouslyDisableDefaultSrc,
       frameAncestors: ["'none'"],
     },
     useDefaults: false,
-  }),
-  ...(env.VERCEL_ENV === 'production'
-    ? [productionAllowlistReportOnly(env.SENTRY_API_KEY, deployedCommitSha)]
-    : []),
-  helmet.xFrameOptions({ action: 'deny' }),
-  helmet.xContentTypeOptions(),
-  helmet.referrerPolicy({ policy: 'strict-origin-when-cross-origin' }),
-  helmet.xPoweredBy(),
-]
+  })
+  return [
+    (req, res, next) =>
+      /^app\.flagsmith\.com\.?(:|$)/i.test(req.headers.host)
+        ? productionSaasPolicy()(req, res, next)
+        : framingOnlyPolicy(req, res, next),
+    helmet.xFrameOptions({ action: 'deny' }),
+    helmet.xContentTypeOptions(),
+    helmet.referrerPolicy({ policy: 'strict-origin-when-cross-origin' }),
+    helmet.xPoweredBy(),
+  ]
+}

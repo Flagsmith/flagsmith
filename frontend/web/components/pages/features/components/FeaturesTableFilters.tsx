@@ -9,6 +9,7 @@ import TableSortFilter from 'components/tables/TableSortFilter'
 import ClearFilters from 'components/ClearFilters'
 import type { ViewMode } from 'common/useViewMode'
 import type { FilterState } from 'common/types/featureFilters'
+import Row from 'components/base/grid/Row'
 
 const VIEW_MODE_OPTIONS = [
   {

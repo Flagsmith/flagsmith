@@ -5,6 +5,7 @@ import Utils from 'common/utils/utils'
 import { getProjectLandingPath } from 'common/utils/projectLandingPath'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { useRouteContext } from 'components/providers/RouteContext'
+import Loader from 'components/Loader'
 
 const ProjectRedirectPage: FC = () => {
   const { projectId } = useRouteContext()

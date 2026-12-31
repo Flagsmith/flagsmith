@@ -31,6 +31,7 @@ import FeatureModalTitle from './FeatureModalTitle'
 import FeatureDescription from './FeatureDescription'
 import FeatureTags from './FeatureTags'
 import { useFeatureRowState } from 'components/pages/features/hooks/useFeatureRowState'
+import Row from 'components/base/grid/Row'
 
 interface FeatureRowProps {
   // Only the page that owns `?feature=` sets this: Compare renders one row per

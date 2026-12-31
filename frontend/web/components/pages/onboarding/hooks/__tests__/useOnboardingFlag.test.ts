@@ -63,14 +63,23 @@ const createAndSetFeatureVersion = jest.fn()
 const revertToggle = jest.fn()
 
 // The hook only calls other hooks, so with those mocked it runs as a function
+const refetchFlags = jest.fn()
+const refetchStates = jest.fn()
+// Each test can fail one of the two queries.
+let flagsQuery: { data?: { results: ProjectFlag[] }; isError: boolean }
+let statesQuery: {
+  data?: { results: FeatureStateResponse[] }
+  isError: boolean
+}
+
 jest.mock('common/services/useProjectFlag', () => ({
-  useGetProjectFlagsQuery: () => ({ data: { results: [flag] } }),
+  useGetProjectFlagsQuery: () => ({ ...flagsQuery, refetch: refetchFlags }),
 }))
 jest.mock('common/services/useTag', () => ({
   useGetTagsQuery: () => ({ data: [] }),
 }))
 jest.mock('common/services/useFeatureState', () => ({
-  useGetFeatureStatesQuery: () => ({ data: { results: [state] } }),
+  useGetFeatureStatesQuery: () => ({ ...statesQuery, refetch: refetchStates }),
   useUpdateFeatureStateMutation: () => [updateFeatureState],
 }))
 jest.mock('common/services/useFeatureVersion', () => ({
@@ -102,6 +111,10 @@ beforeEach(() => {
   updateFeatureState.mockReset().mockImplementation(resolved)
   createAndSetFeatureVersion.mockReset().mockImplementation(resolved)
   revertToggle.mockReset()
+  refetchFlags.mockReset()
+  refetchStates.mockReset()
+  flagsQuery = { data: { results: [flag] }, isError: false }
+  statesQuery = { data: { results: [state] }, isError: false }
   Object.assign(global, { toast: jest.fn() })
 })
 
@@ -159,5 +172,48 @@ describe('useOnboardingFlag toggle', () => {
 
     expect(updateFeatureState).not.toHaveBeenCalled()
     expect(createAndSetFeatureVersion).not.toHaveBeenCalled()
+  })
+})
+
+describe('useOnboardingFlag load errors', () => {
+  it('reports no error when both queries load', () => {
+    const { isError } = useOnboardingFlag(
+      v1Environment,
+      flag.project,
+      flag.name,
+    )
+
+    expect(isError).toBe(false)
+  })
+
+  it('retries the flags query when it failed', () => {
+    flagsQuery = { isError: true }
+    statesQuery = { isError: false }
+    const { isError, retry } = useOnboardingFlag(
+      v1Environment,
+      flag.project,
+      flag.name,
+    )
+
+    retry()
+
+    expect(isError).toBe(true)
+    expect(refetchFlags).toHaveBeenCalledTimes(1)
+    expect(refetchStates).not.toHaveBeenCalled()
+  })
+
+  it('retries the states query when only it failed', () => {
+    statesQuery = { isError: true }
+    const { isError, retry } = useOnboardingFlag(
+      v1Environment,
+      flag.project,
+      flag.name,
+    )
+
+    retry()
+
+    expect(isError).toBe(true)
+    expect(refetchStates).toHaveBeenCalledTimes(1)
+    expect(refetchFlags).not.toHaveBeenCalled()
   })
 })

@@ -4,6 +4,7 @@ import ModalHR from './modals/ModalHR'
 import Icon from './icons/Icon'
 import classNames from 'classnames'
 import useOutsideClick from 'common/useOutsideClick'
+import Row from './base/grid/Row'
 
 interface InlineModalProps {
   bottom?: React.ReactNode

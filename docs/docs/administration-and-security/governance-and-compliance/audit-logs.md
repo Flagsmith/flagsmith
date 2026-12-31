@@ -32,7 +32,7 @@ Flagsmith will send a `POST` request to your webhook URL with the following payl
 ```json
 {
  "created_date": "2020-02-23T17:30:57.006318Z",
- "log": "New Flag / Remote Config created: my_feature",
+ "log": "Feature `my_feature` created.",
  "author": {
   "id": 3,
   "email": "user@domain.com",

@@ -3,15 +3,25 @@ from copy import deepcopy
 import pytest
 from django.utils import timezone
 from freezegun import freeze_time
+from mypy_boto3_dynamodb.service_resource import Table
+from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
+from task_processor.models import Task
+from task_processor.task_run_method import TaskRunMethod
 
 from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
 from edge_api.identities.tasks import (
     call_environment_webhook_for_feature_state_change,
+    enqueue_identity_override_reconciliations,
     generate_audit_log_records,
+    reconcile_environment_identity_overrides,
     sync_identity_document_features,
     update_flagsmith_environments_v2_identity_overrides,
+)
+from environments.dynamodb import (
+    DynamoEnvironmentV2Wrapper,
+    DynamoIdentityWrapper,
 )
 from environments.dynamodb.types import (
     IdentityOverridesV2Changeset,
@@ -20,6 +30,7 @@ from environments.dynamodb.types import (
 from environments.identities.models import Identity
 from environments.models import Environment, Webhook
 from features.models import Feature
+from tests.types import EnableFeaturesFixture, OrphanedOverrideCase
 from users.models import FFAdminUser
 from webhooks.webhooks import WebhookEventType
 
@@ -550,3 +561,119 @@ def test_update_flagsmith_environments_v2_identity_overrides__no_overrides__call
 
     # Then
     dynamodb_wrapper_v2_mock.update_identity_overrides.assert_not_called()
+
+
+def test_enqueue_identity_override_reconciliations__flag_on__queues_each_environment(
+    settings: SettingsWrapper,
+    dynamodb_wrapper_v2: DynamoEnvironmentV2Wrapper,
+    dynamodb_identity_wrapper: DynamoIdentityWrapper,
+    dynamo_enabled_project_environment_one: Environment,
+    dynamo_enabled_project_environment_two: Environment,
+    enable_features: EnableFeaturesFixture,
+) -> None:
+    # Given
+    enable_features("identity_override_reconciliation")
+    settings.TASK_RUN_METHOD = TaskRunMethod.TASK_PROCESSOR
+
+    # When
+    enqueue_identity_override_reconciliations()
+
+    # Then
+    assert list(
+        Task.objects.filter(
+            task_identifier=reconcile_environment_identity_overrides.task_identifier,
+        )
+        .order_by("id")
+        .values_list("serialized_args", flat=True)
+    ) == [
+        Task.serialize_data((dynamo_enabled_project_environment_one.id,)),
+        Task.serialize_data((dynamo_enabled_project_environment_two.id,)),
+    ]
+
+
+def test_enqueue_identity_override_reconciliations__reconciliation_pending__queues_nothing(
+    settings: SettingsWrapper,
+    dynamodb_wrapper_v2: DynamoEnvironmentV2Wrapper,
+    dynamodb_identity_wrapper: DynamoIdentityWrapper,
+    dynamo_enabled_project_environment_one: Environment,
+    enable_features: EnableFeaturesFixture,
+) -> None:
+    """
+    An environment still being swept is not swept again on the next schedule.
+    """
+    # Given
+    enable_features("identity_override_reconciliation")
+    settings.TASK_RUN_METHOD = TaskRunMethod.TASK_PROCESSOR
+    reconcile_environment_identity_overrides.delay(
+        args=(dynamo_enabled_project_environment_one.id,)
+    )
+
+    # When
+    enqueue_identity_override_reconciliations()
+
+    # Then
+    assert (
+        Task.objects.filter(
+            task_identifier=reconcile_environment_identity_overrides.task_identifier,
+            serialized_args=Task.serialize_data(
+                (dynamo_enabled_project_environment_one.id,)
+            ),
+        ).count()
+        == 1
+    )
+
+
+def test_enqueue_identity_override_reconciliations__dynamodb_not_configured__queues_nothing(
+    settings: SettingsWrapper,
+    dynamo_enabled_project_environment_one: Environment,
+    enable_features: EnableFeaturesFixture,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    enable_features("identity_override_reconciliation")
+    settings.TASK_RUN_METHOD = TaskRunMethod.TASK_PROCESSOR
+    mocker.patch.object(
+        DynamoEnvironmentV2Wrapper,
+        "is_enabled",
+        new_callable=mocker.PropertyMock,
+        return_value=False,
+    )
+
+    # When
+    enqueue_identity_override_reconciliations()
+
+    # Then
+    assert not Task.objects.filter(
+        task_identifier=reconcile_environment_identity_overrides.task_identifier,
+    ).exists()
+
+
+def test_reconcile_environment_identity_overrides__stale_overrides__deletes_them(
+    flagsmith_environments_v2_table: Table,
+    environment: Environment,
+    orphaned_overrides: dict[OrphanedOverrideCase, str],
+) -> None:
+    # Given / When
+    reconcile_environment_identity_overrides(environment.id)
+
+    # Then
+    assert len(flagsmith_environments_v2_table.scan()["Items"]) == 1
+
+
+def test_reconcile_environment_identity_overrides__environment_deleted__does_nothing(
+    db: None,
+    mocker: MockerFixture,
+) -> None:
+    """
+    An environment can be deleted between a sweep being queued and being run.
+    """
+    # Given
+    reconcile_mock = mocker.patch(
+        "edge_api.identities.tasks.reconcile_identity_overrides"
+    )
+
+    # When
+    reconcile_environment_identity_overrides(99999)
+
+    # Then
+    reconcile_mock.assert_not_called()

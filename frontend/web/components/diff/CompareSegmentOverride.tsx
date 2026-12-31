@@ -5,6 +5,7 @@ import useCompareTargets, {
   CompareSource,
   CompareTarget,
 } from './useCompareTargets'
+import Loader from 'components/Loader'
 
 type CompareSegmentOverrideType = {
   projectId: number | string

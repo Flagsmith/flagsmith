@@ -1,0 +1,24 @@
+name: Community Unassign Accepted Issue
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  unassign-issue:
+    if: github.event.label.name == 'accepted' && github.event.issue.assignees[0]
+    runs-on: depot-ubuntu-latest
+    name: Unassign Issue
+
+    steps:
+      - name: Remove assignees
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ASSIGNEES: ${{ toJSON(github.event.issue.assignees.*.login) }}
+        run: |
+          jq '{assignees: .}' <<< "$ASSIGNEES" |
+            gh api --silent --method DELETE "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/assignees" --input -

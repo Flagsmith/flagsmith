@@ -13,6 +13,7 @@ import ActionButton from 'components/ActionButton'
 import ActionItem from 'components/shared/ActionItem'
 import { calculateListPosition } from 'common/utils/calculateListPosition'
 import { ProjectPermission } from 'common/types/permissions.types'
+import Tooltip from 'components/Tooltip'
 
 export interface FeatureActionProps {
   featureName: string

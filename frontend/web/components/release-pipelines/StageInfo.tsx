@@ -10,6 +10,7 @@ import StageArrow from './StageArrow'
 import moment from 'moment'
 import StageFeatureDetail from './StageFeatureDetail'
 import FlagActionDetail from './FlagActionDetail'
+import Row from 'components/base/grid/Row'
 
 type StageInfoProps = {
   environmentData?: Environment

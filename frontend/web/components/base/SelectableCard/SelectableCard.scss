@@ -16,12 +16,14 @@
     box-shadow: inset 0 0 0 1px var(--color-border-strong);
   }
 
-  &:has(.selectable-card__body:focus-visible) {
+  &:has(.selectable-card__body:focus-visible),
+  &--radio:has(> input:focus-visible) {
     outline: 2px solid var(--color-border-action);
     outline-offset: 2px;
   }
 
-  &--selected {
+  &--selected,
+  &--radio:has(> input:checked) {
     border-color: var(--color-border-action);
     box-shadow: none;
     background: var(--color-surface-action-subtle);
@@ -64,17 +66,6 @@
     }
   }
 
-  &__title {
-    font-size: var(--font-body-size);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-default);
-  }
-
-  &__description {
-    font-size: var(--font-caption-size);
-    color: var(--color-text-secondary);
-  }
-
   &__tags {
     display: flex;
     gap: 6px;
@@ -111,7 +102,6 @@
     }
 
     &--secondary {
-      border: 1px solid var(--color-border-default);
       color: var(--color-text-secondary);
     }
   }

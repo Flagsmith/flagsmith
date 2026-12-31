@@ -49,9 +49,6 @@ export const planLimitThreshold = (limit: PlanLimit) =>
       }
     : undefined
 
-export const xAxisIntervalFor = (pointCount: number) =>
-  Math.max(0, Math.ceil(pointCount / 12) - 1)
-
 export type ProjectedPoint = Omit<CumulativePoint, 'cumulative'> & {
   cumulative: number | null
   projected?: number

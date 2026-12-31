@@ -13,6 +13,7 @@ from django.utils import timezone
 from django_lifecycle import (  # type: ignore[import-untyped]
     AFTER_CREATE,
     AFTER_SAVE,
+    AFTER_UPDATE,
     BEFORE_DELETE,
     LifecycleModelMixin,
     hook,
@@ -45,6 +46,7 @@ from organisations.subscriptions.constants import (
     MAX_API_CALLS_IN_FREE_PLAN,
     MAX_SEATS_IN_FREE_PLAN,
     MAX_SEATS_IN_SCALE_UP_PLAN,
+    PLAN_RANK,
     SUBSCRIPTION_BILLING_STATUSES,
     SUBSCRIPTION_PAYMENT_METHODS,
     TRIAL_SUBSCRIPTION_ID,
@@ -59,6 +61,7 @@ from organisations.subscriptions.xero.metadata import XeroSubscriptionMetadata
 from webhooks.models import AbstractBaseExportableWebhookModel
 
 logger = structlog.get_logger("organisations")
+billing_logger = structlog.get_logger("billing")
 
 environment_cache = caches[settings.ENVIRONMENT_CACHE_NAME]
 
@@ -293,7 +296,7 @@ class Subscription(LifecycleModelMixin, SoftDeleteExportableModel):  # type: ign
     # Intentionally avoid the AuditLog for subscriptions.
     history = HistoricalRecords()
 
-    def update_plan(self, plan_id):  # type: ignore[no-untyped-def]
+    def update_plan(self, plan_id: str) -> None:
         plan_metadata = get_plan_meta_data(plan_id)
         self.cancellation_date = None
         self.plan = plan_id
@@ -347,6 +350,57 @@ class Subscription(LifecycleModelMixin, SoftDeleteExportableModel):  # type: ign
         self.organisation.stop_serving_flags = False
         self.organisation.block_access_to_admin = False
         self.organisation.save()
+
+    # Every plan change saves this model, whether it comes from Chargebee, the
+    # sales dashboard, the Django admin or a task. On commit, `initial_value` is
+    # the value before the transaction, so saving twice logs once.
+    @hook(  # type: ignore[misc]  # django_lifecycle is untyped
+        AFTER_UPDATE,
+        when_any=["plan", "subscription_id"],
+        has_changed=True,
+        on_commit=True,
+    )
+    def log_plan_change(self) -> None:
+        previous_plan = self.initial_value("plan")
+        previous_plan_family = SubscriptionPlanFamily.get_by_plan_id(previous_plan)
+        rank_change = (
+            PLAN_RANK[self.subscription_plan_family] - PLAN_RANK[previous_plan_family]
+        )
+        was_in_trial = self.initial_value("subscription_id") == TRIAL_SUBSCRIPTION_ID
+        trial_converted = (
+            was_in_trial and not self.is_in_trial() and not self.is_free_plan
+        )
+
+        log = billing_logger.bind(
+            organisation__id=self.organisation_id,
+            subscription__plan=self.plan,
+            subscription__previous_plan=previous_plan,
+            amplitude__group_properties__plan=self.plan,
+        )
+        if rank_change > 0 or trial_converted:
+            log.info(
+                "subscription.upgraded",
+                enterprise_trial__started=self.is_in_trial(),
+                enterprise_trial__converted=trial_converted,
+            )
+        elif rank_change < 0 and self.is_free_plan:
+            log.info(
+                "subscription.churned",
+                subscription__was_trial=was_in_trial or self._was_in_chargebee_trial(),
+            )
+        elif rank_change < 0:
+            log.info("subscription.downgraded")
+
+    def _was_in_chargebee_trial(self) -> bool:
+        # Chargebee sends no billing term for a trial, only once it is paid for.
+        return (
+            self.initial_value("payment_method") == CHARGEBEE
+            and self.organisation.has_subscription_information_cache()
+            and self.organisation.subscription_information_cache.initial_value(
+                "current_billing_term_starts_at"
+            )
+            is None
+        )
 
     def save_as_free_subscription(self):  # type: ignore[no-untyped-def]
         """

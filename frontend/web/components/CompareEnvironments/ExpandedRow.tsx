@@ -3,6 +3,7 @@ import { useGetFeatureStatesQuery } from 'common/services/useFeatureState'
 import { FeatureStateWithConflict } from 'common/types/responses'
 import DiffFeature from 'components/diff/DiffFeature'
 import { FeatureChange } from './types'
+import Loader from 'components/Loader'
 
 type ExpandedRowProps = {
   item: FeatureChange

@@ -2,6 +2,7 @@ import React, { Component } from 'react'
 import data from 'common/data/base/_data'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { withRouter } from 'react-router-dom'
+import Loader from 'components/Loader'
 const IdentityIdPage = class extends Component {
   static displayName = 'IdentityIdPage'
 

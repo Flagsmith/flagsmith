@@ -6,12 +6,12 @@ import EmptyState from 'components/EmptyState'
 import { PlanLimit } from 'components/shared/UsageBar/utils'
 import BarChart from 'components/charts/BarChart'
 import LineChart from 'components/charts/LineChart'
+import { xAxisIntervalFor } from 'components/charts/xAxisIntervalFor'
 import {
   cumulativeTotals,
   dailyTotals,
   planLimitThreshold,
   withProjection,
-  xAxisIntervalFor,
 } from './utils'
 
 type UsageOverTimeProps = {

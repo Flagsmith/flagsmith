@@ -32,6 +32,8 @@ class Dialect(Protocol):
 
     def float_or_zero(self, expr: str) -> str: ...
 
+    def float_or_null(self, expr: str) -> str: ...
+
     def sum_if(self, expr: str, cond: str) -> str:
         """Zero, not NULL, when no row matches."""
         ...
@@ -89,6 +91,9 @@ class ClickHouseDialect:
 
     def float_or_zero(self, expr: str) -> str:
         return f"toFloat64OrZero({expr})"
+
+    def float_or_null(self, expr: str) -> str:
+        return f"if(match({expr}, '{_NUMERIC_PATTERN}'), toFloat64OrNull({expr}), NULL)"
 
     def sum_if(self, expr: str, cond: str) -> str:
         return f"sumIf({expr}, {cond})"
@@ -156,6 +161,12 @@ class DatabricksDialect:
     def float_or_zero(self, expr: str) -> str:
         return f"coalesce(try_cast({expr} AS DOUBLE), 0)"
 
+    def float_or_null(self, expr: str) -> str:
+        return (
+            f"CASE WHEN {expr} RLIKE '{_NUMERIC_PATTERN}' "
+            f"THEN try_cast({expr} AS DOUBLE) END"
+        )
+
     def sum_if(self, expr: str, cond: str) -> str:
         return f"coalesce(sum(CASE WHEN {cond} THEN {expr} END), 0)"
 
@@ -183,7 +194,8 @@ _NUMERIC_PATTERN = (
 class PostgresDialect:
     """Timestamp columns must be TIMESTAMPTZ. ``float_or_zero`` casts up to 30
     integer and 30 fractional digits with a 2-digit exponent (about 1e129 at
-    most); anything else, including inf and nan, reads as 0."""
+    most); anything else, including inf and nan, reads as 0, or as NULL from
+    ``float_or_null``."""
 
     def __init__(self, events_table_name: str = "events") -> None:
         self.events_table_name = events_table_name
@@ -223,6 +235,12 @@ class PostgresDialect:
             f"THEN ({expr})::double precision ELSE 0 END"
         )
 
+    def float_or_null(self, expr: str) -> str:
+        return (
+            f"CASE WHEN {expr} ~ '{_NUMERIC_PATTERN}' "
+            f"THEN ({expr})::double precision END"
+        )
+
     def sum_if(self, expr: str, cond: str) -> str:
         return f"coalesce(sum({expr}) FILTER (WHERE {cond}), 0)"
 
@@ -245,7 +263,7 @@ POSTGRES_DIALECT = PostgresDialect()
 
 class SnowflakeDialect:
     """Timestamp columns must be TIMESTAMP_NTZ holding UTC. ``float_or_zero``
-    casts the same values as ``PostgresDialect``."""
+    and ``float_or_null`` cast the same values as ``PostgresDialect``."""
 
     events_table_name = "events"
 
@@ -281,6 +299,9 @@ class SnowflakeDialect:
         return (
             f"iff(regexp_like({expr}, '{_NUMERIC_PATTERN}'), try_to_double({expr}), 0)"
         )
+
+    def float_or_null(self, expr: str) -> str:
+        return f"iff(regexp_like({expr}, '{_NUMERIC_PATTERN}'), try_to_double({expr}), NULL)"
 
     def sum_if(self, expr: str, cond: str) -> str:
         return f"coalesce(sum(iff({cond}, {expr}, NULL)), 0)"

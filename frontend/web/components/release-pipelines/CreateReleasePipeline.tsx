@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import CreatePipelineStage from './CreatePipelineStage'
 import Breadcrumb from 'components/Breadcrumb'
 import { Button } from 'components/base/forms/Button'
@@ -23,6 +24,8 @@ import PlanBasedAccess from 'components/PlanBasedAccess'
 import { NEW_PIPELINE_STAGE, NEW_PIPELINE_STAGE_ACTION_TYPE } from './constants'
 import { StageActionBody, StageActionType } from 'common/types/responses'
 import ButtonDropdown from 'components/base/forms/ButtonDropdown'
+import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 
 type CreateReleasePipelineParams = {
   id?: string
@@ -33,6 +36,7 @@ function CreateReleasePipeline() {
   const { projectId } = useRouteContext()
 
   const { id: pipelineId } = useParams<CreateReleasePipelineParams>()
+  useTrackCreateFormOpened('release_pipeline', !pipelineId)
   const { data: existingPipeline, isLoading: isLoadingExistingPipeline } =
     useGetReleasePipelineQuery(
       {
@@ -375,7 +379,7 @@ function CreateReleasePipeline() {
                       }
                     />
                     {index === pipelineData.stages.length - 1 && (
-                      <div className='m-auto p-2 border-1 rounded border-primary '>
+                      <div className='m-auto p-2 border rounded border-action '>
                         <Icon
                           width={30}
                           name='checkmark-circle'

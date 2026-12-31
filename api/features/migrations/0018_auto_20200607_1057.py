@@ -3,8 +3,7 @@ import logging
 
 from django.db import migrations
 
-logger = logging.getLogger()
-logger.setLevel(logging.INFO)
+logger = logging.getLogger(__name__)
 
 
 def migrate_feature_segments_forward(apps, schema_editor):  # type: ignore[no-untyped-def]

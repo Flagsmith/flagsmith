@@ -26,6 +26,7 @@ from pytest_django import DjangoAssertNumQueries
 from pytest_django.fixtures import SettingsWrapper
 from pytest_lazy_fixtures import lf as lazy_fixture
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -63,6 +64,7 @@ from projects.models import Project, UserProjectPermission
 from projects.tags.models import Tag
 from segments.models import Condition, Segment, SegmentRule
 from tests.types import (
+    EnableFeaturesFixture,
     WithEnvironmentPermissionsCallable,
     WithProjectPermissionsCallable,
 )
@@ -2460,6 +2462,93 @@ def test_create_feature__name_does_not_match_regex__returns_400(
     )
 
 
+@pytest.mark.parametrize(
+    "only_allow_lower_case_feature_names, feature_name, expected_error",
+    [
+        (False, "my feature", "Feature name cannot contain whitespace."),
+        (False, "my\tfeature", "Feature name cannot contain whitespace."),
+        (True, "My_Feature", "Feature name must be lower case."),
+    ],
+)
+def test_create_feature__invalid_name_format__returns_400(
+    admin_client_new: APIClient,
+    project: Project,
+    enable_features: EnableFeaturesFixture,
+    only_allow_lower_case_feature_names: bool,
+    feature_name: str,
+    expected_error: str,
+) -> None:
+    # Given
+    enable_features("feature_name_validation")
+    project.only_allow_lower_case_feature_names = only_allow_lower_case_feature_names
+    project.save()
+
+    # When
+    response = admin_client_new.post(
+        f"/api/v1/projects/{project.id}/features/",
+        data={"name": feature_name, "type": "STANDARD", "project": project.id},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["name"] == [expected_error]
+    assert not Feature.objects.filter(project=project, name=feature_name).exists()
+
+
+@pytest.mark.parametrize(
+    "only_allow_lower_case_feature_names, feature_name",
+    [(False, "My_Feature"), (True, "my_feature")],
+)
+def test_create_feature__valid_name_format__returns_201(
+    admin_client_new: APIClient,
+    project: Project,
+    enable_features: EnableFeaturesFixture,
+    only_allow_lower_case_feature_names: bool,
+    feature_name: str,
+) -> None:
+    # Given
+    enable_features("feature_name_validation")
+    project.only_allow_lower_case_feature_names = only_allow_lower_case_feature_names
+    project.save()
+
+    # When
+    response = admin_client_new.post(
+        f"/api/v1/projects/{project.id}/features/",
+        data={"name": feature_name, "type": "STANDARD", "project": project.id},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["name"] == feature_name
+
+
+def test_update_feature__existing_name_violates_format__returns_200(
+    admin_client_new: APIClient,
+    project: Project,
+    enable_features: EnableFeaturesFixture,
+) -> None:
+    # Given
+    enable_features("feature_name_validation")
+    feature = Feature.objects.create(name="Legacy Feature", project=project)
+    project.only_allow_lower_case_feature_names = True
+    project.feature_name_regex = "^[a-z_]+$"
+    project.save()
+
+    # When
+    response = admin_client_new.put(
+        f"/api/v1/projects/{project.id}/features/{feature.id}/",
+        data={"name": feature.name, "description": "Updated"},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    feature.refresh_from_db()
+    assert feature.description == "Updated"
+
+
 def test_create_feature__valid_data__creates_audit_log(
     admin_client_new: APIClient,
     project: Project,
@@ -3243,6 +3332,8 @@ def test_create_feature__max_limit_reached__returns_400(
     admin_client_new: APIClient,
     project: Project,
     settings: SettingsWrapper,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     settings.EDGE_ENABLED = True
@@ -3268,6 +3359,46 @@ def test_create_feature__max_limit_reached__returns_400(
         response.json()["project"]
         == "The Project has reached the maximum allowed features limit."
     )
+
+    assert {
+        "level": "info",
+        "event": "resource.create_failed",
+        "organisation__id": project.organisation_id,
+        "project__id": project.id,
+        "resource__type": "feature",
+        "reason": "feature_limit_reached",
+        "field": "project",
+        "http__request__method": "POST",
+        "http__route": "/api/v1/projects/{project_pk}/features/",
+        **admin_client_new_user_context,
+    } in log.events
+
+
+def test_create_feature__duplicate_name__returns_400(
+    admin_client_new: APIClient,
+    project: Project,
+    feature: Feature,
+    log: StructuredLogCapture,
+) -> None:
+    # Given / When
+    response = admin_client_new.post(
+        f"/api/v1/projects/{project.id}/features/",
+        data={"name": feature.name.upper(), "project": project.id},
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json() == {
+        "name": [
+            "Feature with that name already exists for this project. "
+            "Note that feature names are case insensitive."
+        ]
+    }
+
+    assert [
+        (event["event"], event["resource__type"], event["reason"], event["field"])
+        for event in log.events
+    ] == [("resource.create_failed", "feature", "name_exists", "name")]
 
 
 def test_create_feature__edge_disabled_max_limit_reached__returns_201(

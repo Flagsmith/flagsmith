@@ -13,6 +13,8 @@ import {
   useGetScimConfigurationQuery,
   useRegenerateScimTokenMutation,
 } from 'common/services/useScimConfiguration'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type ScimSectionProps = {
   organisationId: number

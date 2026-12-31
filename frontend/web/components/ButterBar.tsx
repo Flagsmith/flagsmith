@@ -9,6 +9,7 @@ import { Environment, FeatureImport, Res } from 'common/types/responses'
 import { useGetFeatureImportsQuery } from 'common/services/useFeatureImport'
 import AppActions from 'common/dispatcher/app-actions'
 import Constants from 'common/constants'
+import Loader from './Loader'
 
 interface ButterBarProps {
   billingStatus?: string

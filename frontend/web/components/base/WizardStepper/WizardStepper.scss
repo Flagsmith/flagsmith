@@ -1,0 +1,45 @@
+.wizard-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.wizard-step {
+  display: flex;
+  gap: 20px;
+
+  &--clickable {
+    width: 100%;
+    text-align: left;
+    // BareButton centres its content; the connector needs the full height.
+    align-items: stretch;
+  }
+
+  &__left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 32px;
+    flex-shrink: 0;
+  }
+
+  &__connector {
+    width: 2px;
+    flex: 1;
+    min-height: 24px;
+    background: var(--color-border-default);
+  }
+
+  &__right {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 0 24px;
+    flex: 1;
+  }
+
+  &__badge {
+    padding: 3px 10px;
+  }
+}

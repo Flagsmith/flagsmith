@@ -14,6 +14,7 @@ import Utils from 'common/utils/utils'
 type CopyFieldProps = {
   value: string
   className?: string
+  onCopied?: () => void
   'data-test'?: string
   title?: string
   tooltip?: string
@@ -23,12 +24,13 @@ type CopyFieldProps = {
 const CopyField: FC<CopyFieldProps> = ({
   className,
   'data-test': dataTest,
+  onCopied,
   title,
   tooltip,
   tooltipPlace,
   value,
 }) => {
-  const onCopy = () => Utils.copyToClipboard(value)
+  const onCopy = () => Utils.copyToClipboard(value).then(onCopied)
   const inputId = useId()
 
   const row = (

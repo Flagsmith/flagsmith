@@ -2,7 +2,7 @@ import { FC, useState } from 'react'
 import { ExpectedDirection, Metric } from 'common/types/responses'
 import ContentCard from 'components/base/grid/ContentCard'
 import CenteredModal from 'components/base/CenteredModal'
-import CreateMetricInModal from 'components/experiments/CreateMetricInModal'
+import MetricFormInModal from 'components/experiments/MetricFormInModal'
 import MetricSelectList from 'components/experiments/MetricSelectList'
 import {
   EXPECTED_DIRECTION_OPTIONS,
@@ -69,10 +69,10 @@ const MeasurementStep: FC<MeasurementStepProps> = ({
         title='Create Metric'
         onClose={() => setIsCreateMetricOpen(false)}
       >
-        <CreateMetricInModal
+        <MetricFormInModal
           environmentId={environmentId}
           onClose={() => setIsCreateMetricOpen(false)}
-          onCreated={onMetricSelect}
+          onSaved={onMetricSelect}
         />
       </CenteredModal>
     </div>

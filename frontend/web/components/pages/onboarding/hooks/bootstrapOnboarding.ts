@@ -52,6 +52,7 @@ export type OnboardingBootstrap = {
   project: ProjectSummary
   environment: Environment
   featureName: string
+  createdProject: boolean
 }
 
 async function ensureOrganisation(
@@ -100,6 +101,7 @@ function createEnvironment(
   return store
     .dispatch(
       environmentService.endpoints.createEnvironment.initiate({
+        isAutomatic: true,
         name,
         project: projectId,
       }),
@@ -141,6 +143,7 @@ async function setUpNewProject(
   const project = await store
     .dispatch(
       projectService.endpoints.createProject.initiate({
+        isAutomatic: true,
         name: defaults.projectName || DEFAULT_PROJECT_NAME,
         organisation: organisationId,
       }),
@@ -182,6 +185,7 @@ async function ensureEnvironments(
   return store
     .dispatch(
       environmentService.endpoints.createEnvironment.initiate({
+        isAutomatic: true,
         name: DEV_ENVIRONMENT_NAME,
         project: project.id,
       }),
@@ -290,8 +294,9 @@ export async function bootstrapOnboarding(
   const { environment, flag, project } = existingProject
     ? await resumeExistingProject(store, existingProject)
     : await setUpNewProject(store, organisation.id, input.defaults)
-  AppActions.refreshOrganisation()
+  AppActions.refreshOrganisation(organisation.id)
   return {
+    createdProject: !existingProject,
     environment,
     featureName: flag?.name ?? FLAG_NAME,
     organisationId: organisation.id,

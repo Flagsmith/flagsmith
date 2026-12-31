@@ -7,6 +7,7 @@ import { useFeatureStates } from 'common/hooks/useFeatureStates'
 import { useDependencyChanges } from 'components/feature-dependencies/useDependencyChanges'
 import { useHasPermission } from 'common/providers/Permission'
 import { EnvironmentPermission } from 'common/types/permissions.types'
+import Loader from 'components/Loader'
 
 type DiffChangeRequestType = {
   changeRequest: ChangeRequest | null

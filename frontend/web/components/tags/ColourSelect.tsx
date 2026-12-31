@@ -2,6 +2,7 @@ import React, { FC, useState } from 'react'
 import InlineModal from 'components/InlineModal'
 import Constants from 'common/constants'
 import Tag from './Tag'
+import Row from 'components/base/grid/Row'
 
 type ColourSelectType = {
   value: string

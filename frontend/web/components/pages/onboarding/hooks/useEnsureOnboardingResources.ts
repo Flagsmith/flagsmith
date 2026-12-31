@@ -27,6 +27,8 @@ export type OnboardingResources = {
   environmentKey: string
   projectId: number | null
   error: unknown
+  // Null until the organisations load.
+  isNewOrganisation: boolean | null
 }
 
 /**
@@ -39,8 +41,11 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
   const { data: profile } = useGetProfileQuery({})
   // isFetching, not isLoading: after /create invalidates the list, the cached
   // one is stale and would read as "no organisation".
-  const { data: organisations, isFetching: orgsFetching } =
-    useGetOrganisationsQuery({})
+  const {
+    data: organisations,
+    isError: orgsFailed,
+    isFetching: orgsFetching,
+  } = useGetOrganisationsQuery({})
   const defaults = useSmartDefaults(
     profile?.email ?? '',
     profile?.first_name ?? '',
@@ -59,6 +64,9 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
   // normalisation the create-feature modal applies (see the header).
   const [caseSensitive, setCaseSensitive] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  const [isNewOrganisation, setIsNewOrganisation] = useState<boolean | null>(
+    null,
+  )
   const ranRef = useRef(false)
   // The wait the user sees starts on page load, before the profile and
   // organisations arrive, not when setup starts.
@@ -68,6 +76,12 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
     // Run once, and only after the profile + organisations have loaded so the
     // reuse-vs-create decision is made against real data.
     if (ranRef.current || !profile || orgsFetching) {
+      return
+    }
+    // A failed list isn't an empty one: carrying on would create a second
+    // organisation. A failed refetch still has the cached list.
+    if (orgsFailed && !organisations) {
+      setStatus('error')
       return
     }
     ranRef.current = true
@@ -81,20 +95,24 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
 
     const durationMs = () => elapsedMs(openedAt.current, performance.now())
     const newOrganisation = !existingOrg
+    setIsNewOrganisation(newOrganisation)
     bootstrapOnboarding(getStore(), { defaults, existingOrg })
       .then((res) => {
-        API.trackEvent({
-          ...Constants.events.ONBOARDING_SETUP_FINISHED,
-          extra: setupFinishedExtra(
-            {
-              environmentId: res.environment.id,
-              organisationId: res.organisationId,
-              projectId: res.project.id,
-            },
-            newOrganisation,
-            durationMs(),
-          ),
-        })
+        // A return visit to a project set up earlier isn't a new setup
+        if (res.createdProject) {
+          API.trackEvent({
+            ...Constants.events.ONBOARDING_SETUP_FINISHED,
+            extra: setupFinishedExtra(
+              {
+                environmentId: res.environment.id,
+                organisationId: res.organisationId,
+                projectId: res.project.id,
+              },
+              newOrganisation,
+              durationMs(),
+            ),
+          })
+        }
         setOrganisationId(res.organisationId)
         setOrganisationName(res.organisationName)
         setProjectName(res.project.name)
@@ -113,7 +131,14 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
         setError(e)
         setStatus('error')
       })
-  }, [profile, orgsFetching, organisations, selectedOrganisation, defaults])
+  }, [
+    profile,
+    orgsFailed,
+    orgsFetching,
+    organisations,
+    selectedOrganisation,
+    defaults,
+  ])
 
   return {
     caseSensitive,
@@ -121,6 +146,7 @@ export const useEnsureOnboardingResources = (): OnboardingResources => {
     environmentKey,
     error,
     featureName,
+    isNewOrganisation,
     organisationId,
     organisationName,
     projectId,

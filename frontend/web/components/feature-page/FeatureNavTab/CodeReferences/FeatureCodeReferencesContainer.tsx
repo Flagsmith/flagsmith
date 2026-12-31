@@ -5,6 +5,7 @@ import RepoCodeReferencesSection from './components/RepoCodeReferencesSection'
 import { FeatureCodeReferences } from 'common/types/responses'
 import { useHasGithubIntegration } from 'common/hooks/useHasGithubIntegration'
 import { useHasGitLabIntegration } from 'common/hooks/useHasGitLabIntegration'
+import Loader from 'components/Loader'
 
 interface FeatureCodeReferencesContainerProps {
   featureId: number

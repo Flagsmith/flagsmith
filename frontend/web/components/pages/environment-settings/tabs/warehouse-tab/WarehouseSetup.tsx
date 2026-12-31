@@ -187,7 +187,7 @@ const WarehouseSetup: FC<WarehouseSetupProps> = ({
       </div>
 
       {activeType === 'flagsmith' && (
-        <div className='warehouse-setup__flagsmith-card'>
+        <div className='warehouse-setup__flagsmith-card border'>
           <p className='warehouse-setup__flagsmith-description'>
             Flagsmith manages and hosts the data warehouse for your environment,
             no configuration required.
@@ -207,7 +207,7 @@ const WarehouseSetup: FC<WarehouseSetupProps> = ({
       )}
 
       {activeType === 'flagsmith_database' && (
-        <div className='warehouse-setup__flagsmith-card'>
+        <div className='warehouse-setup__flagsmith-card border'>
           <div>
             <p className='warehouse-setup__flagsmith-description mb-2'>
               Flagsmith stores events in its own PostgreSQL database, no
@@ -375,7 +375,7 @@ const WarehouseSetup: FC<WarehouseSetupProps> = ({
       )}
 
       {selectedStatus === 'coming-soon' && (
-        <div className='warehouse-setup__flagsmith-card'>
+        <div className='warehouse-setup__flagsmith-card border'>
           <p className='warehouse-setup__flagsmith-description'>
             Coming soon. This warehouse type is not yet available.
           </p>

@@ -28,6 +28,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
     "flagsmith-cli": [
         "unknown",
         "2.0.0",
+        "2.1.0",
     ],
     "flagsmith-dotnet-sdk": [
         "unknown",
@@ -40,10 +41,16 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
     "flagsmith-edge-proxy": [
         "unknown",
         "0.4.0",
+        "0.5.0",
+        "0.6.0",
+        "0.6.1",
+        "0.9.0",
+        "0.10.1",
     ],
     "flagsmith-edge-proxy-python": [
         "unknown",
         "2.24.0",
+        "2.24.1",
     ],
     "flagsmith-elixir-sdk": [
         "unknown",
@@ -75,6 +82,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "5.5.0",
         "5.6.0",
         "5.7.0",
+        "5.8.0",
     ],
     "flagsmith-java-sdk": [
         "unknown",
@@ -103,6 +111,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "12.4.0",
         "12.5.0",
         "12.6.0",
+        "12.6.1",
     ],
     "flagsmith-kotlin-android-sdk": [
         "unknown",
@@ -110,6 +119,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "1.10.0",
         "1.11.0",
         "1.12.0",
+        "1.13.0",
     ],
     "flagsmith-nodejs-sdk": [
         "unknown",
@@ -131,6 +141,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "9.3.0",
         "9.4.0",
         "9.5.0",
+        "9.6.0",
     ],
     "flagsmith-php-sdk": [
         "unknown",
@@ -190,6 +201,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "3.3.0",
         "3.4.0",
         "3.5.0",
+        "3.5.1",
     ],
     "flagsmith-swift-ios-sdk": [
         "unknown",
@@ -198,6 +210,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "3.11.0",
         "3.12.0",
         "3.13.0",
+        "3.13.1",
     ],
 }
 

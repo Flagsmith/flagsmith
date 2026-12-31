@@ -4,6 +4,8 @@ import { PermissionLevel } from 'common/types/requests'
 
 import Icon from 'components/icons/Icon'
 import Permissions from './Permissions'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type ExpandablePermissionsListProps<T> = {
   item: T

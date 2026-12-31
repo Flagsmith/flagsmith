@@ -123,6 +123,7 @@ The regex validation in Flagsmith:
 - Automatically anchors patterns with `^` at the start and `$` at the end
 - Uses standard JavaScript regex syntax
 - Applies only to new flags (existing flags are not affected)
+- Flag names cannot contain whitespace, and must be lower case unless **Case sensitive features** is enabled
 
 ## Tag naming conventions
 
@@ -136,6 +137,6 @@ Common tag conventions:
 
 ## Further reading
 
-- [Feature Flag Lifecycles](/best-practices/flag-lifecycle) - understanding when to remove flags
+- [Feature Flags Life Spans](/best-practices/flag-life-spans) - understanding when to remove flags
 - [Structuring Your Projects](/best-practices/structuring-your-projects) - organising flags across projects
 - [Tagging](/managing-flags/tagging) - using tags to categorise flags

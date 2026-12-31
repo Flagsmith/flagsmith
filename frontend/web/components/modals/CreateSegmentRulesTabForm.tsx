@@ -12,6 +12,9 @@ import JSONReference from 'components/JSONReference'
 import { Segment } from 'common/types/responses'
 import ChangeRequestModal from './ChangeRequestModal'
 import { ProjectPermission } from 'common/types/permissions.types'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import Tooltip from 'components/Tooltip'
 
 type DefaultSegmentType = Omit<Segment, 'id' | 'project' | 'uuid'> & {
   id?: number

@@ -2,6 +2,7 @@ import { FC } from 'react'
 import IconButton from 'components/base/IconButton'
 import Icon from 'components/icons/Icon'
 import Utils from 'common/utils/utils'
+import Row from 'components/base/grid/Row'
 
 type FeatureNameType = {
   name: string

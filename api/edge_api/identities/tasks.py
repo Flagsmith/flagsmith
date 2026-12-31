@@ -1,11 +1,14 @@
 import logging
 import typing
+from datetime import timedelta
 
+from common.core.utils import is_saas
 from django.utils import timezone
 from task_processor.decorators import (
+    register_recurring_task,
     register_task_handler,
 )
-from task_processor.models import TaskPriority
+from task_processor.models import Task, TaskPriority
 
 from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
@@ -17,6 +20,11 @@ from edge_api.identities.edge_request_forwarder import (
 )
 from edge_api.identities.edge_request_forwarder import (
     forward_trait_requests as forward_trait_requests_service,
+)
+from edge_api.identities.orphaned_overrides import (
+    identity_overrides_reconcilable,
+    iter_environments_to_reconcile,
+    reconcile_identity_overrides,
 )
 from edge_api.identities.types import IdentityChangeset
 from environments.dynamodb import DynamoEnvironmentV2Wrapper
@@ -197,3 +205,42 @@ forward_trait_requests = register_task_handler(
     queue_size=1000,
     priority=TaskPriority.LOW,
 )(forward_trait_requests_service)
+
+
+@register_task_handler(
+    # An environment's overrides are unbounded, and every one is classified.
+    timeout=timedelta(hours=1),
+)
+def reconcile_environment_identity_overrides(environment_id: int) -> None:
+    """Delete one environment's identity overrides that its identities no longer have."""
+    if environment := Environment.objects.filter(id=environment_id).first():
+        reconcile_identity_overrides(environment)
+
+
+def enqueue_identity_override_reconciliations() -> None:
+    """Queue a reconciliation per environment whose organisation has it enabled."""
+    if not identity_overrides_reconcilable():
+        return
+
+    for environment in iter_environments_to_reconcile():
+        if Task.objects.filter(
+            task_identifier=reconcile_environment_identity_overrides.task_identifier,
+            completed=False,
+            num_failures__lt=3,
+            serialized_args=Task.serialize_data((environment.id,)),
+        ).exists():
+            continue
+        reconcile_environment_identity_overrides.delay(args=(environment.id,))
+
+
+# Only SaaS carries the schedule; elsewhere the management command covers a one-off repair.
+if is_saas():  # pragma: no cover
+
+    @register_recurring_task(
+        run_every=timedelta(hours=24),
+        timeout=timedelta(minutes=5),
+    )
+    def schedule_identity_override_reconciliations() -> None:
+        """Queue each environment's sweep separately, as four consecutive
+        failures disable a recurring task for good."""
+        enqueue_identity_override_reconciliations()

@@ -2,6 +2,8 @@ import React, { FC } from 'react'
 import classNames from 'classnames'
 import Format from 'common/utils/format'
 import { SegmentRule } from 'common/types/responses'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 type SegmentRuleDividerType = {
   rule: SegmentRule

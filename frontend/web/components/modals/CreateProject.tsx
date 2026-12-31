@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import { IonIcon } from '@ionic/react'
 import { close as closeIcon } from 'ionicons/icons'
 import { RouteComponentProps } from 'react-router-dom'
@@ -26,6 +27,7 @@ import { useCreateProjectRolePermissionMutation } from 'common/services/useRoleP
 import AccountStore from 'common/stores/account-store'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
 import { Role, User } from 'common/types/responses'
+import Row from 'components/base/grid/Row'
 
 type CreateProjectSavedData = {
   environmentId: number
@@ -38,6 +40,7 @@ type CreateProjectProps = {
 }
 
 const CreateProject: FC<CreateProjectProps> = ({ history, onSave }) => {
+  useTrackCreateFormOpened('project')
   const [name, setName] = useState<string>('')
   const [adminIds, setAdminIds] = useState<number[]>([])
   const [adminRoleIds, setAdminRoleIds] = useState<number[]>([])

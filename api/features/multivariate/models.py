@@ -115,7 +115,11 @@ class MultivariateFeatureOption(
 class MultivariateFeatureStateValue(
     LifecycleModelMixin,  # type: ignore[misc]
     AbstractBaseExportableModel,
-    abstract_base_auditable_model_factory(["uuid"]),  # type: ignore[misc]
+    abstract_base_auditable_model_factory(  # type: ignore[misc]
+        ["uuid"],
+        change_details_excluded_fields=["uuid"],
+        show_change_details_for_create=True,
+    ),
 ):
     history_record_class_path = (
         "features.multivariate.models.HistoricalMultivariateFeatureStateValue"
@@ -165,6 +169,22 @@ class MultivariateFeatureStateValue(
             return self.feature_state.get_skip_create_audit_log()
         except ObjectDoesNotExist:
             return True
+
+    def get_create_log_message(self, history_instance) -> typing.Optional[str]:  # type: ignore[no-untyped-def]
+        feature_state = self.feature_state
+        if not feature_state.feature_segment_id:
+            return None
+        if (
+            feature_state.get_environment_default()
+            .multivariate_feature_state_values.filter(  # type: ignore[union-attr]
+                multivariate_feature_option_id=self.multivariate_feature_option_id,
+                percentage_allocation=self.percentage_allocation,
+            )
+            .exists()
+        ):
+            return None
+        segment = feature_state.feature_segment.segment  # type: ignore[union-attr]
+        return f"Multivariate value changed for feature '{feature_state.feature.name}' and segment '{segment.name}'."
 
     def get_update_log_message(self, history_instance) -> typing.Optional[str]:  # type: ignore[no-untyped-def]
         feature_state = self.feature_state

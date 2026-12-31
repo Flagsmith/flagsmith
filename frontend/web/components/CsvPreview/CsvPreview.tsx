@@ -21,7 +21,7 @@ const CsvPreview: FC<CsvPreviewType> = ({
     <div className='csv-preview__section-label fw-semibold text-secondary text-uppercase mb-2'>
       Preview (first {rowCount} rows)
     </div>
-    <div className='csv-preview__table rounded-lg overflow-auto'>
+    <div className='csv-preview__table border rounded-lg overflow-auto'>
       <table className='mb-0 w-100 fs-small'>
         <thead>
           <tr>
@@ -42,7 +42,7 @@ const CsvPreview: FC<CsvPreviewType> = ({
         </thead>
         <tbody>
           {rows.slice(0, rowCount).map((row, i) => (
-            <tr key={i}>
+            <tr key={i} className='border-top'>
               {columns.map((_, j) => (
                 <td
                   key={j}

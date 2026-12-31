@@ -10,6 +10,8 @@ import LastLogin from './LastLogin'
 import AppActions from 'common/dispatcher/app-actions'
 import { getPlanBasedOption } from 'components/PlanBasedAccess'
 import InactiveMembershipChip from 'components/users-permissions/InactiveMembershipChip'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 interface OrganisationUsersTableRowProps {
   widths: number[]

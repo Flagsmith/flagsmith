@@ -1,5 +1,7 @@
 import React, { PureComponent } from 'react'
 import IconButton from './base/IconButton'
+import API from 'project/api'
+import Constants from 'common/constants'
 import data from 'common/data/base/_data'
 import AppActions from 'common/dispatcher/app-actions'
 import OrganisationStore from 'common/stores/organisation-store'
@@ -24,6 +26,12 @@ import {
 } from 'common/services/useMasterAPIKeyWithMasterAPIKeyRole'
 import { setInterceptClose, setModalTitle } from './modals/base/ModalDefault'
 import SuccessMessage from './messages/SuccessMessage'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
+import Input from './base/forms/Input'
+import Tooltip from './Tooltip'
+import PanelSearch from './PanelSearch'
+import Loader from './Loader'
 
 export class CreateAPIKey extends PureComponent {
   state = {
@@ -38,6 +46,7 @@ export class CreateAPIKey extends PureComponent {
   componentDidMount() {
     this.props.isEdit && this.getApiKeyByPrefix(this.props.prefix)
     if (!this.props.isEdit) {
+      API.trackEvent(Constants.events.CREATE_FORM_OPENED('master_api_key'))
       setInterceptClose(() => {
         if (!this.state.key) {
           return Promise.resolve(true)
@@ -297,7 +306,18 @@ export class CreateAPIKey extends PureComponent {
                 once it's created, we do not store it.
               </SuccessMessage>
 
-              <Token show token={this.state.key} />
+              <Token
+                show
+                token={this.state.key}
+                onCopied={() =>
+                  API.trackEvent(
+                    Constants.events.KEY_COPIED(
+                      'organisation_api_key',
+                      'api_key_modal',
+                    ),
+                  )
+                }
+              />
             </div>
           )}
           {this.state.key ? (

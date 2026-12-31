@@ -8,6 +8,7 @@ from django.db import IntegrityError, connection
 from django.db.models import Q
 from django.test.utils import CaptureQueriesContext
 from flag_engine.segments.constants import EQUAL, PERCENTAGE_SPLIT
+from freezegun import freeze_time
 from prometheus_client import REGISTRY
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
@@ -36,6 +37,10 @@ from experimentation.dataclasses import (
     ExposuresSummary,
     ExposuresTimeseries,
     ExposuresTimeseriesPoint,
+    MetricEventDay,
+    MetricEventSDK,
+    MetricEventStats,
+    MetricEventTotals,
     MetricSpec,
     ResultsAggregates,
     RolloutDecisionSpec,
@@ -327,6 +332,111 @@ def test_get_warehouse_event_names__connection_details_changed__cache_keyed_by_c
     # Then — a config change re-queries; a credential rotation keeps the cache
     assert result == WarehouseEventNames(events=expected_events, is_truncated=False)
     assert get_client.return_value.query.call_count == expected_query_count
+
+
+METRIC_STATS_WINDOW_START = datetime(2026, 1, 1, tzinfo=timezone.utc)
+METRIC_STATS_WINDOW_END = datetime(2026, 1, 3, tzinfo=timezone.utc)
+METRIC_STATS_ROWS = [
+    [(2, 1, 1, datetime(2026, 1, 2, 9, tzinfo=timezone.utc))],
+    [(datetime(2026, 1, 2, tzinfo=timezone.utc), 2, 1, 1, 7.5, 2)],
+    [("js", "10.1.0", 2), ("", "", 1)],
+]
+METRIC_STATS = MetricEventStats(
+    as_of=datetime(2026, 1, 2, 10, tzinfo=timezone.utc),
+    totals=MetricEventTotals(
+        events=2,
+        identified_events=1,
+        unique_identities=1,
+        last_event_at=datetime(2026, 1, 2, 9, tzinfo=timezone.utc),
+    ),
+    daily=[
+        MetricEventDay(date(2026, 1, 1), 0, 0, 0, 0.0, None),
+        MetricEventDay(date(2026, 1, 2), 2, 1, 1, 7.5, 3.75),
+    ],
+    sdks=[MetricEventSDK("js", "10.1.0", 2), MetricEventSDK(None, None, 1)],
+)
+
+
+@freeze_time("2026-01-02T10:00:00Z")
+@pytest.mark.parametrize(
+    "query_error, expected",
+    [(None, METRIC_STATS), (Exception("connection refused"), None)],
+    ids=["reachable", "unreachable"],
+)
+def test_get_metric_event_stats__clickhouse_reachable_or_not__returns_stats_or_none(
+    clickhouse_connection: WarehouseConnection,
+    metric: Metric,
+    reset_cache: None,
+    query_error: Exception | None,
+    expected: MetricEventStats | None,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    get_client = mocker.patch(
+        "experimentation.warehouses.clickhouse.clickhouse_connect.get_client",
+    )
+    get_client.return_value.query.side_effect = query_error or [
+        mocker.Mock(result_rows=rows, column_names=[]) for rows in METRIC_STATS_ROWS
+    ]
+
+    # When
+    result = services.get_metric_event_stats(
+        clickhouse_connection,
+        metric,
+        environment_key="test-env-key",
+        window_start=METRIC_STATS_WINDOW_START,
+        window_end=METRIC_STATS_WINDOW_END,
+    )
+
+    # Then
+    assert result == expected
+    get_client.return_value.close.assert_called_once_with()
+
+
+@freeze_time("2026-01-02T10:00:00Z")
+@pytest.mark.parametrize(
+    "clickhouse_url, execute_error, expected, expected_execute_count",
+    [
+        ("", None, None, 0),
+        ("clickhouse://ch.example.com/db", Exception("connection refused"), None, 1),
+        ("clickhouse://ch.example.com/db", None, METRIC_STATS, 3),
+    ],
+    ids=["unconfigured", "unreachable", "reachable"],
+)
+def test_get_metric_event_stats__flagsmith_connection__reads_managed_warehouse(
+    warehouse_connection: WarehouseConnection,
+    metric: Metric,
+    settings: SettingsWrapper,
+    reset_cache: None,
+    clickhouse_url: str,
+    execute_error: Exception | None,
+    expected: MetricEventStats | None,
+    expected_execute_count: int,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    settings.EXPERIMENTATION_CLICKHOUSE_URL = clickhouse_url
+    mock_client = mocker.Mock()
+    mock_client.execute.side_effect = execute_error or [
+        (rows, []) for rows in METRIC_STATS_ROWS
+    ]
+    mocker.patch(
+        "experimentation.warehouses.flagsmith._get_clickhouse_client",
+        return_value=mock_client,
+    )
+
+    # When
+    result = services.get_metric_event_stats(
+        warehouse_connection,
+        metric,
+        environment_key="env-key-123",
+        window_start=METRIC_STATS_WINDOW_START,
+        window_end=METRIC_STATS_WINDOW_END,
+    )
+
+    # Then
+    assert result == expected
+    assert mock_client.execute.call_count == expected_execute_count
 
 
 def test_get_exposure_buckets__day_granularity__queries_and_maps_rows(

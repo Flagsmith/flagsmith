@@ -2,6 +2,11 @@ import React, { Component } from 'react'
 import Highlight from './Highlight'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Constants from 'common/constants'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
+import FormGroup from './base/grid/FormGroup'
+import Button from './base/forms/Button'
+import Loader from './Loader'
 
 // Running a test is a real SDK evaluation, which marks the environment as
 // integrated (environment.first_evaluated) — hide it until the project looks

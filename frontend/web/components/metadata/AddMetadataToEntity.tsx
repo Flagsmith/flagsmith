@@ -10,6 +10,9 @@ import { useGetEntityMetadataFieldsQuery } from 'common/services/useMetadataFiel
 import { CustomMetadataField } from 'common/types/metadata-field'
 import { useGlobalMetadataValidation } from 'common/utils/metadataValidation'
 import RedirectCreateCustomFields from './RedirectCreateCustomFields'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import FormGroup from 'components/base/grid/FormGroup'
 
 const EMPTY_FIELDS: CustomMetadataField[] = []
 

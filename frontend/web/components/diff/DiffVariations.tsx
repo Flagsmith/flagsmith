@@ -4,6 +4,7 @@ import DiffString from './DiffString'
 import { DiffMethod } from 'react-diff-viewer-continued'
 import { ProjectFlag } from 'common/types/responses'
 import Utils from 'common/utils/utils'
+import Row from 'components/base/grid/Row'
 
 const widths = [120]
 

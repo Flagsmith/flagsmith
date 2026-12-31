@@ -3,6 +3,7 @@ import DropIcon from './icons/DropIcon'
 import Button from './base/forms/Button'
 import { useDropzone } from 'react-dropzone'
 import { DropAreaType } from './JSONUpload'
+import Row from './base/grid/Row'
 
 const XMLUpload: FC<DropAreaType> = ({ onChange, value }) => {
   const onDrop = useCallback((acceptedFiles: File[]) => {

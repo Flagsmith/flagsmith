@@ -16,6 +16,7 @@ from djoser.email import PasswordResetEmail  # type: ignore[import-untyped]
 from freezegun import freeze_time
 from pytest_django import DjangoAssertNumQueries
 from pytest_django.fixtures import SettingsWrapper
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -48,6 +49,7 @@ def test_join_organisation__valid_invite__user_added_to_organisation(
 def test_join_organisation__valid_invite_link__user_added_to_organisation(
     staff_user: FFAdminUser,
     staff_client: APIClient,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     organisation = Organisation.objects.create(name="test org")
@@ -61,11 +63,34 @@ def test_join_organisation__valid_invite_link__user_added_to_organisation(
     # Then
     assert response.status_code == status.HTTP_200_OK
     assert organisation in staff_user.organisations.all()
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "invite.created",
+            "organisation__id": organisation.id,
+            "invite__id": invite.id,
+            "invite__type": "link",
+            "invite__role": "USER",
+        },
+        {
+            "level": "info",
+            "event": "invite.accepted",
+            "organisation__id": organisation.id,
+            "invite__id": invite.id,
+            "invite__type": "link",
+            "invite__role": "USER",
+            "amplitude__user_id": str(staff_user.uuid),
+            "http__request__method": "POST",
+            "http__route": "/api/v1/users/join/link/{hash}/",
+            "user__id": str(staff_user.uuid),
+        },
+    ]
 
 
 def test_join_organisation__expired_invite_link__returns_400(
     staff_user: FFAdminUser,
     staff_client: APIClient,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     organisation = Organisation.objects.create(name="test org")
@@ -82,6 +107,28 @@ def test_join_organisation__expired_invite_link__returns_400(
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert organisation not in staff_user.organisations.all()
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "invite.created",
+            "organisation__id": organisation.id,
+            "invite__id": invite.id,
+            "invite__type": "link",
+            "invite__role": "USER",
+        },
+        {
+            "level": "info",
+            "event": "invite.accept_failed",
+            "organisation__id": organisation.id,
+            "invite__id": invite.id,
+            "invite__type": "link",
+            "reason": "expired",
+            "amplitude__user_id": str(staff_user.uuid),
+            "http__request__method": "POST",
+            "http__route": "/api/v1/users/join/link/{hash}/",
+            "user__id": str(staff_user.uuid),
+        },
+    ]
 
 
 def test_join_organisation__user_already_in_one_org__user_added_to_both(  # type: ignore[no-untyped-def]
@@ -111,6 +158,7 @@ def test_join_organisation__user_already_in_one_org__user_added_to_both(  # type
 def test_join_organisation__different_email_than_invite__returns_400(
     staff_user: FFAdminUser,
     staff_client: APIClient,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     organisation = Organisation.objects.create(name="test org")
@@ -125,6 +173,28 @@ def test_join_organisation__different_email_than_invite__returns_400(
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert organisation not in staff_user.organisations.all()
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "invite.created",
+            "organisation__id": organisation.id,
+            "invite__id": invite.id,
+            "invite__type": "email",
+            "invite__role": "USER",
+        },
+        {
+            "level": "info",
+            "event": "invite.accept_failed",
+            "organisation__id": organisation.id,
+            "invite__id": invite.id,
+            "invite__type": "email",
+            "reason": "email_mismatch",
+            "amplitude__user_id": str(staff_user.uuid),
+            "http__request__method": "POST",
+            "http__route": "/api/v1/users/join/{hash}/",
+            "user__id": str(staff_user.uuid),
+        },
+    ]
 
 
 def test_join_organisation__invite_role_is_admin__user_becomes_org_admin(

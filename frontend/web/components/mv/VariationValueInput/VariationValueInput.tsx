@@ -11,6 +11,7 @@ import { ProjectPermission } from 'common/types/permissions.types'
 import { colorIconSecondary } from 'common/theme/tokens'
 import { VariationKeyLabel } from 'components/mv/VariationKeyLabel'
 import './VariationValueInput.scss'
+import Row from 'components/base/grid/Row'
 
 interface VariationValueProps {
   apiError?: string | null
@@ -40,7 +41,7 @@ export const VariationValueInput: React.FC<VariationValueProps> = ({
   weightTitle,
 }) => {
   return (
-    <div className='variant-card rounded border-1 shadow-sm p-3 mb-3'>
+    <div className='variant-card rounded border shadow-sm p-3 mb-3'>
       <Row className='justify-content-between align-items-start mb-3'>
         <VariationKeyLabel
           value={value.key}

@@ -6,6 +6,7 @@ import SettingsButton from './SettingsButton'
 import { useGetUsersQuery } from 'common/services/useUser'
 import AccountStore from 'common/stores/account-store'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
+import Row from './base/grid/Row'
 
 type FlagOwnersProps = {
   selectedIds: number[]

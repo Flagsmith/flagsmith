@@ -19,6 +19,8 @@ import DiffSegment from 'components/diff/DiffSegment'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { useHistory } from 'react-router-dom'
 import { ProjectPermission } from 'common/types/permissions.types'
+import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 
 type ProjectChangeRequestPageType = {
   router: RouterChildContext['router']

@@ -11,6 +11,7 @@ import { IonIcon } from '@ionic/react'
 import { timeOutline } from 'ionicons/icons'
 import JSONReference from './JSONReference'
 import PanelSearch from './PanelSearch'
+import Flex from './base/grid/Flex'
 
 type ChangeRequestListProps = {
   items: PagedResponse<ChangeRequestSummary> | undefined

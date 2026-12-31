@@ -45,6 +45,9 @@ import { getChangeRequestLiveDate } from 'common/utils/getChangeRequestLiveDate'
 import { EnvironmentPermission } from 'common/types/permissions.types'
 import { useChangeRequestDetail } from 'common/hooks/useChangeRequestDetail'
 import { useChangeRequestActions } from 'common/hooks/useChangeRequestActions'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import Loader from 'components/Loader'
 
 type ChangeRequestPageType = {
   match: {

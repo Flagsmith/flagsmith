@@ -4,6 +4,7 @@ import LifecycleFiltersHeader from './LifecycleFiltersHeader'
 import type { ProjectFlag } from 'common/types/responses'
 import type { FilterState } from 'common/types/featureFilters'
 import type { Pagination } from 'components/pages/feature-lifecycle/types'
+import PanelSearch from 'components/PanelSearch'
 
 type SectionShellProps = {
   id: string

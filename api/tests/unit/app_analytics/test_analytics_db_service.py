@@ -422,6 +422,41 @@ def test_get_feature_evaluation_data_from_local_db__multiple_buckets__returns_ag
 
 
 @pytest.mark.use_analytics_db
+@pytest.mark.freeze_time("2023-01-19T09:09:47.325132+00:00")
+@pytest.mark.parametrize(
+    "created_at, expected_days",
+    [
+        (datetime(2022, 12, 20, 23, 59, 59, 999999, tzinfo=UTC), []),
+        (datetime(2022, 12, 21, 0, 0, tzinfo=UTC), [date(2022, 12, 21)]),
+        (datetime(2023, 1, 19, 23, 59, 59, 999999, tzinfo=UTC), [date(2023, 1, 19)]),
+        (datetime(2023, 1, 20, 0, 0, tzinfo=UTC), []),
+    ],
+)
+def test_get_feature_evaluation_data_from_local_db__bucket_at_period_edge__included_by_day(
+    feature: Feature,
+    environment: Environment,
+    created_at: datetime,
+    expected_days: list[date],
+) -> None:
+    # Given
+    FeatureEvaluationBucket.objects.create(
+        environment_id=environment.id,
+        feature_name=feature.name,
+        total_count=10,
+        bucket_size=ANALYTICS_READ_BUCKET_SIZE,
+        created_at=created_at,
+    )
+
+    # When
+    usage_data_list = get_feature_evaluation_data_from_local_db(
+        feature, environment.id, period_days=30
+    )
+
+    # Then
+    assert [data.day for data in usage_data_list] == expected_days
+
+
+@pytest.mark.use_analytics_db
 def test_get_feature_evaluation_data_from_local_db__labels_filter__returns_expected(
     feature: Feature,
     environment: Environment,

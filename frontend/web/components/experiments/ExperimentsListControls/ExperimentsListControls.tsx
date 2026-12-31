@@ -2,6 +2,7 @@ import { ChangeEvent, FC } from 'react'
 import Utils from 'common/utils/utils'
 import { FilterTab } from 'components/experiments/constants'
 import './ExperimentsListControls.scss'
+import Input from 'components/base/forms/Input'
 
 type ExperimentsListControlsProps = {
   tabs: { value: FilterTab; label: string }[]

@@ -1,6 +1,7 @@
 import React from 'react'
 import Icon from 'components/icons/Icon'
 import { PricingFeature } from './types'
+import Row from 'components/base/grid/Row'
 
 export type PricingFeaturesListProps = {
   features: PricingFeature[]

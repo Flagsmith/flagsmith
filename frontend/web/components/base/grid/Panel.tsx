@@ -1,4 +1,5 @@
 import React, { PureComponent, ReactNode } from 'react'
+import Row from './Row'
 
 type PanelProps = {
   children?: ReactNode

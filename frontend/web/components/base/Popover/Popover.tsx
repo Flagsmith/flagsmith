@@ -65,6 +65,9 @@ const Popover: FC<PopoverProps> = ({
     window.addEventListener('popstate', closeOnPop)
     return () => window.removeEventListener('popstate', closeOnPop)
   }, [])
+  // Crossing the phone breakpoint swaps the sheet for the panel, and the
+  // trigger it anchors to may be hidden on the other side
+  useEffect(() => setIsOpen(false), [asSheet])
 
   const { context, refs, x, y } = useFloating({
     middleware: [
@@ -152,7 +155,7 @@ const Popover: FC<PopoverProps> = ({
                   '--ds-popover-x': `${x}px`,
                   '--ds-popover-y': `${y}px`,
                 }}
-                className={classNames('ds-popover', className)}
+                className={classNames('ds-popover border', className)}
                 data-placement={context.placement}
                 aria-label={ariaLabel}
                 // React bubbles portal clicks to a clickable row behind the trigger

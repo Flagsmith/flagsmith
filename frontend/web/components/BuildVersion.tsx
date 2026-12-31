@@ -5,6 +5,7 @@ import {
   defaultVersionTag,
   useGetBuildVersionQuery,
 } from 'common/services/useBuildVersion'
+import Tooltip from './Tooltip'
 
 type BuildVersionType = {}
 

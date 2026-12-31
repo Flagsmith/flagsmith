@@ -1,4 +1,5 @@
 import React, { FC } from 'react'
+import { colorIconAction } from 'common/theme/tokens'
 
 type LoaderProps = {
   fill?: string
@@ -7,14 +8,15 @@ type LoaderProps = {
 }
 
 const Loader: FC<LoaderProps> = ({
-  fill = 'currentColor',
+  fill = colorIconAction,
   height = '40px',
   width = '40px',
 }) => (
   <svg
+    aria-label='Loading'
     className='loader'
+    role='status'
     version='1.1'
-    id='loader-1'
     x='0px'
     y='0px'
     width={width}

@@ -38,6 +38,8 @@ import { useGetBuildVersionQuery } from 'common/services/useBuildVersion'
 import { useUTMs } from 'common/useUTMs'
 import useSignupExperiment from 'common/useSignupExperiment'
 import { storageGet } from 'common/safeLocalStorage'
+import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 
 type LoginLocationState = { isGettingStarted?: boolean } | undefined
 type EmailFieldError = string | string[]
@@ -155,17 +157,13 @@ const HomePage: React.FC = () => {
       const oAuthUtms = Utils.getUtmsFromUrl(document.location.href)
       const parts = document.location.href.split('oauth/')
       const oauthParams = parts[1]
-      if (oauthParams && oauthParams.includes('google')) {
-        const access_token = params.code
-        AppActions.oauthLogin('google', {
-          access_token,
-          marketing_consent_given: marketingConsentGiven,
-          ...(oAuthUtms && { utm_data: oAuthUtms }),
-        })
-      } else if (oauthParams && oauthParams.includes('github')) {
-        const access_token = params.code
-        AppActions.oauthLogin('github', {
-          access_token,
+      const oauthType = (['google', 'github'] as const).find((type) =>
+        oauthParams?.includes(type),
+      )
+      if (oauthType && params.code) {
+        history.replace('/') // submit each callback code once
+        AppActions.oauthLogin(oauthType, {
+          access_token: params.code,
           marketing_consent_given: marketingConsentGiven,
           ...(oAuthUtms && { utm_data: oAuthUtms }),
         })

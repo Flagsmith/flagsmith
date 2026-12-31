@@ -75,7 +75,7 @@ const CsvUpload: FC<CsvUploadType> = ({
       <div {...getRootProps()}>
         <input {...getInputProps()} />
         {value ? (
-          <div className='csv-upload__file-card d-flex align-items-center gap-3 p-3 rounded-lg bg-surface-default'>
+          <div className='border d-flex align-items-center gap-3 p-3 rounded-lg bg-surface-default'>
             <span className='csv-upload__file-icon d-inline-flex align-items-center justify-content-center flex-shrink-0 rounded-md bg-surface-action-tint'>
               <Icon name='file-text' width={20} fill={colorIconAction} />
             </span>

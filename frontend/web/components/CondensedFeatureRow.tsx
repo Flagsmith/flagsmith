@@ -5,6 +5,8 @@ import FeatureValue from './feature-summary/FeatureValue'
 import SegmentOverridesIcon from './icons/SegmentOverridesIcon'
 import IdentityOverridesIcon from './icons/IdentityOverridesIcon'
 import Constants from 'common/constants'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 interface CondensedFeatureRowProps {
   disableControls?: boolean

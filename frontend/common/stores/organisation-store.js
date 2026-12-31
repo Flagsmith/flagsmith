@@ -2,6 +2,7 @@ import Constants from 'common/constants'
 import { projectService } from 'common/services/useProject'
 import { getStore } from 'common/store'
 import sortBy from 'lodash/sortBy'
+import { AUTOMATIC_BAGGAGE_HEADERS } from 'common/utils/automaticBaggage'
 import { getSubscriptionMetadata } from 'common/services/useSubscriptionMetadata'
 
 import Dispatcher from 'common/dispatcher/dispatcher'
@@ -10,6 +11,9 @@ import data from 'common/data/base/_data'
 import filter from 'lodash/filter'
 import findIndex from 'lodash/findIndex'
 import keyBy from 'lodash/keyBy'
+
+// The store's id until it loads an organisation.
+const PLACEHOLDER_ID = 'account'
 
 const controller = {
   createProject: (name) => {
@@ -24,6 +28,7 @@ const controller = {
             environment: res.id,
             identifier: `${envName}_user_123456`,
           },
+          AUTOMATIC_BAGGAGE_HEADERS,
         )
         .then(() => res)
     if (
@@ -50,10 +55,14 @@ const controller = {
         Promise.all(
           defaultEnvironmentNames.map((envName) => {
             return data
-              .post(`${Project.api}environments/`, {
-                name: envName,
-                project: project.id,
-              })
+              .post(
+                `${Project.api}environments/`,
+                {
+                  name: envName,
+                  project: project.id,
+                },
+                AUTOMATIC_BAGGAGE_HEADERS,
+              )
               .then((res) => createSampleUser(res, envName, project))
           }),
         ).then((res) => {
@@ -263,16 +272,19 @@ const store = Object.assign({}, BaseStore, {
     return store.model && store.model.subscriptionMeta
   },
   getUsers: () => store.model && store.model.users,
-  id: 'account',
+  id: PLACEHOLDER_ID,
 })
 
 store.dispatcherIndex = Dispatcher.register(store, (payload) => {
   const action = payload.action // this is our action from handleViewAction
 
   switch (action.actionType) {
-    case Actions.GET_ORGANISATION:
-      controller.getOrganisation(action.id || store.id, action.force)
+    case Actions.GET_ORGANISATION: {
+      // Never fetch the placeholder; a failed first load keeps its real id.
+      const id = action.id || (store.id !== PLACEHOLDER_ID ? store.id : null)
+      if (id) controller.getOrganisation(id, action.force)
       break
+    }
     case Actions.CREATE_PROJECT:
       controller.createProject(action.name)
       break

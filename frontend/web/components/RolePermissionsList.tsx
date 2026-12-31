@@ -9,6 +9,8 @@ import { PermissionLevel } from 'common/types/requests'
 import { Role, User, UserGroupSummary } from 'common/types/responses'
 import PanelSearch from './PanelSearch'
 import PermissionsSummaryList from './PermissionsSummaryList'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 type NameAndId = {
   name: string

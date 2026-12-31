@@ -16,6 +16,9 @@ import { useGetSubscriptionMetadataQuery } from 'common/services/useSubscription
 import AccountStore from 'common/stores/account-store'
 import { isVersionOverLimit } from 'common/services/useFeatureVersion'
 import Tooltip from './Tooltip'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
+import FormGroup from './base/grid/FormGroup'
 
 type AuditLogType = {
   environmentId: string

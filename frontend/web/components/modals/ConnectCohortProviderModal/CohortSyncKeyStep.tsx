@@ -19,6 +19,7 @@ import ErrorMessage from 'components/ErrorMessage'
 import Tooltip from 'components/Tooltip'
 import WarningMessage from 'components/WarningMessage'
 import ConnectCohortProviderStep from './ConnectCohortProviderStep'
+import Loader from 'components/Loader'
 
 const NAME_MAX_LENGTH = 50
 
@@ -148,7 +149,7 @@ const CohortSyncKeyStep: FC<CohortSyncKeyStepProps> = ({
 
     return (
       <>
-        <div className='rounded border-1 d-flex flex-column'>
+        <div className='rounded border d-flex flex-column'>
           {syncKeys?.map((syncKey: CohortSyncKey) => (
             <div
               key={syncKey.prefix}

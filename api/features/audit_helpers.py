@@ -2,7 +2,7 @@ import typing_extensions
 
 from audit.constants import (
     DATETIME_FORMAT,
-    FEATURE_CREATED_MESSAGE,
+    FEATURE_STATE_CREATED_MESSAGE,
     FEATURE_STATE_SCHEDULED_MESSAGE,
     IDENTITY_FEATURE_STATE_SCHEDULED_MESSAGE,
     IDENTITY_FEATURE_STATE_UPDATED_MESSAGE,
@@ -44,12 +44,12 @@ def get_segment_override_created_audit_message(feature_state: "FeatureState") ->
 def get_environment_feature_state_created_audit_message(
     feature_state: "FeatureState",
 ) -> str:
-    base_message = (
-        FEATURE_STATE_SCHEDULED_MESSAGE
-        if feature_state.is_scheduled
-        else FEATURE_CREATED_MESSAGE
-    )
-    args = (feature_state.feature.name,)
     if feature_state.is_scheduled:
-        args = (feature_state.live_from.strftime(DATETIME_FORMAT), *args)  # type: ignore[assignment,union-attr]
-    return base_message % args
+        return FEATURE_STATE_SCHEDULED_MESSAGE % (
+            feature_state.live_from.strftime(DATETIME_FORMAT),  # type: ignore[union-attr]  # `is_scheduled` implies `live_from`
+            feature_state.feature.name,
+        )
+    return FEATURE_STATE_CREATED_MESSAGE % (
+        feature_state.feature.name,
+        feature_state.environment.name,  # type: ignore[union-attr]  # Environment defaults always have an environment
+    )

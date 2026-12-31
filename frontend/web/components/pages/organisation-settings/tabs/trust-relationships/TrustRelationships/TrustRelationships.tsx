@@ -19,6 +19,7 @@ import {
   useGetTrustRelationshipsQuery,
 } from 'common/services/useTrustRelationship'
 import './TrustRelationships.scss'
+import Row from 'components/base/grid/Row'
 
 // Header and body cells share these, so a column cannot drift out of alignment.
 const COLUMN = {

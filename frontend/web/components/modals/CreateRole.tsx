@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import InputGroup from 'components/base/forms/InputGroup'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
@@ -40,6 +41,8 @@ import PermissionsTabs from 'components/PermissionsTabs'
 import AccountStore from 'common/stores/account-store'
 import { RouteComponentProps } from 'react-router-dom'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
+import Row from 'components/base/grid/Row'
+import Loader from 'components/Loader'
 type TabRef = {
   onClosing: () => Promise<void>
   tabChanged: () => boolean
@@ -64,6 +67,7 @@ const CreateRole: FC<CreateRoleType> = ({
   users,
 }) => {
   const buttonText = isEdit ? 'Update Role' : 'Create Role'
+  useTrackCreateFormOpened('role', !isEdit)
   const [tab, setTab] = useState<number>(0)
   const [userGroupTab, setUserGroupTab] = useState<number>(0)
   const [showUserSelect, setShowUserSelect] = useState<boolean>(false)

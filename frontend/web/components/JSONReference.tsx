@@ -7,6 +7,8 @@ import Switch from './Switch'
 import flagsmith from '@flagsmith/flagsmith'
 import { Icon } from './icons'
 import Utils from 'common/utils/utils'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 type JSONReferenceType = {
   title: string

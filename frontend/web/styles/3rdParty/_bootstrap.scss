@@ -49,13 +49,21 @@ $_color-util: map-merge(
 $utilities: map-merge($utilities, ("color": $_color-util));
 
 // Border colour: Bootstrap generates `.border-*` with the token colours, after
-// `.border`, so `border border-warning` draws the warning colour.
+// `.border`, so `border border-warning` draws the warning colour. Bootstrap's
+// own colours don't follow the tokens, so they're removed.
 $_border-util: map-get($utilities, "border-color");
 $_border-util: map-merge(
   $_border-util,
   (
     values: map-merge(
-      map-get($_border-util, "values"),
+      map-remove(
+        map-get($_border-util, "values"),
+        "primary",
+        "secondary",
+        "light",
+        "dark",
+        "white"
+      ),
       (
         "action": var(--color-border-action),
         "danger": var(--color-border-danger),

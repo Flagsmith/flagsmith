@@ -9,6 +9,8 @@ import PanelSearch from './PanelSearch'
 import { GithubRepository } from 'common/types/responses'
 import Switch from './Switch'
 import Tooltip from './Tooltip'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 type GithubRepositoriesTableType = {
   repos: GithubRepository[] | undefined

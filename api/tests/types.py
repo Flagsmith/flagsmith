@@ -9,6 +9,7 @@ from audit.models import AuditLog
 from environments.identities.models import Identity
 from environments.models import Environment
 from environments.permissions.models import UserEnvironmentPermission
+from features.models import Feature
 from organisations.permissions.models import UserOrganisationPermission
 from projects.models import UserProjectPermission
 from segments.types import SegmentRule
@@ -29,6 +30,13 @@ WithEnvironmentPermissionsCallable = Callable[
 ]
 
 AdminClientAuthType = Literal["user", "master_api_key"]
+
+OrphanedOverrideCase = Literal[
+    "valid",
+    "identity_deleted",
+    "identity_uuid_changed",
+    "override_removed",
+]
 
 
 class GetEnvironmentFlagsResponseJSONCallable(Protocol):
@@ -93,3 +101,21 @@ class CreateChangeRequestSegmentOverrideFixture(Protocol):
 
 class CaptureAuditLogsFixture(Protocol):
     def __call__(self) -> AbstractContextManager[QuerySet[AuditLog]]: ...
+
+
+class PutIdentityOverrideFixture(Protocol):
+    def __call__(
+        self,
+        feature: Feature,
+        identifier: str,
+        identity_uuid: str,
+    ) -> str: ...
+
+
+class PutIdentityFixture(Protocol):
+    def __call__(
+        self,
+        feature: Feature | None,
+        identifier: str,
+        identity_uuid: str,
+    ) -> None: ...

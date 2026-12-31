@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 
 from typing_extensions import TypedDict
@@ -27,6 +28,8 @@ class MetricExperimentResult(TypedDict):
     id: int
     name: str
     status: str
+    feature_name: str
+    started_at: datetime | None
 
 
 class SnowflakeConfig(TypedDict):

@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 
 import StageStatus from './StageStatus'
 import Utils from 'common/utils/utils'
+import Row from 'components/base/grid/Row'
 
 interface FeaturePipelineStatusProps {
   featureId: number

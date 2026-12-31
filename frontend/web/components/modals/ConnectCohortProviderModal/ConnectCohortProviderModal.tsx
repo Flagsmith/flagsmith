@@ -14,6 +14,7 @@ import {
   getCohortProviderEndpoint,
 } from './providers'
 import './ConnectCohortProviderModal.scss'
+import Loader from 'components/Loader'
 
 type ConnectCohortProviderModalProps = {
   projectId: number | string

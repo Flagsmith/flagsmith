@@ -2,7 +2,6 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   overflow: hidden;
 
@@ -45,6 +44,10 @@
 
     &:hover {
       background: var(--color-surface-subtle);
+    }
+
+    &--clickable {
+      cursor: pointer;
     }
   }
 

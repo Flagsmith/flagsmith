@@ -1,5 +1,4 @@
 import { FC, useCallback, useMemo } from 'react'
-import moment from 'moment'
 import { LineChart, seriesFromMaps } from 'components/charts'
 import ContentCard from 'components/base/grid/ContentCard'
 import Button from 'components/base/forms/Button'
@@ -21,13 +20,8 @@ import {
   canRefreshExposures,
   deriveExposuresViewState,
 } from './exposuresViewState'
+import AsOfLabel from './AsOfLabel'
 import './results.scss'
-
-const AsOfLabel: FC<{ asOf: string | null }> = ({ asOf }) => (
-  <span className='text-muted fs-caption'>
-    {asOf ? `As of ${moment.utc(asOf).format('D MMM YYYY, HH:mm')} UTC` : ''}
-  </span>
-)
 
 const buildLegendLabels = (totals: VariantTotal[]): Record<string, string> => {
   const labels: Record<string, string> = {}

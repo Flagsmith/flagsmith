@@ -1,3 +1,8 @@
+import {
+  CopiedKeyType,
+  KeyCopyLocation,
+  SetupResource,
+} from './types/setupEvents'
 import { OAuthType } from './types/requests'
 import { SegmentCondition } from './types/responses'
 import Utils from './utils/utils'
@@ -244,6 +249,11 @@ const Constants = {
       'category': 'First',
       'event': 'First Segment created',
     },
+    CREATE_FORM_OPENED: (resource: SetupResource) => ({
+      category: 'Setup',
+      event: 'Create form opened',
+      extra: { resource },
+    }),
     'CREATE_GROUP': { 'category': 'Group', 'event': 'Group created' },
     'CREATE_ORGANISATION': {
       'category': 'Organisation',
@@ -277,11 +287,21 @@ const Constants = {
       'event': 'User feature edited',
     },
     'INVITE': { 'category': 'Invite', 'event': 'Invite sent' },
+    KEY_COPIED: (key_type: CopiedKeyType, location: KeyCopyLocation) => ({
+      category: 'Setup',
+      event: 'Key copied',
+      extra: { key_type, location },
+    }),
     'LOGIN': { 'category': 'User', 'event': 'User login' },
     'OAUTH': (type: OAuthType) => ({
       'category': 'User',
       'event': `User oauth ${type}`,
     }),
+    // role and goal: the picked answer, or null when skipped.
+    'ONBOARDING_ABOUT_ANSWERED': {
+      'category': 'Onboarding',
+      'event': 'Onboarding about answered',
+    },
     'ONBOARDING_AI_CONNECT': {
       'category': 'Onboarding',
       'event': 'Onboarding AI connect used',
@@ -305,6 +325,10 @@ const Constants = {
     'ONBOARDING_FLAG_TOGGLE_FAILED': {
       'category': 'Onboarding',
       'event': 'Onboarding flag toggle failed',
+    },
+    'ONBOARDING_GO_TO_PROJECT': {
+      'category': 'Onboarding',
+      'event': 'Onboarding go to project',
     },
     // The user finished onboarding. step: 'rollout' | 'experiment' | 'remote-config'.
     'ONBOARDING_NEXT_STEP_SELECTED': {
@@ -394,7 +418,17 @@ const Constants = {
         'event': `Upgrade ${plan}`,
       }
     },
+    VIEW_EXPERIMENT_RESULTS: (experiment_id: number, feature_id: number) => ({
+      category: 'Experiments',
+      event: 'Experiment results viewed',
+      extra: { experiment_id, feature_id },
+    }),
     'VIEW_FEATURE': { 'category': 'Features', 'event': 'Feature viewed' },
+    VIEW_FEATURE_USAGE: (feature_id: number, environment_id: number) => ({
+      category: 'Features',
+      event: 'Feature usage viewed',
+      extra: { environment_id, feature_id },
+    }),
     VIEW_INTEGRATION: (integration: string) => {
       return {
         category: 'Integrations',
@@ -416,7 +450,7 @@ const Constants = {
   },
   exampleAuditWebhook: `{
     "created_date": "2020-02-23T17:30:57.006318Z",
- "log": "New Flag / Remote Config created: my_feature",
+ "log": "Feature \`my_feature\` created.",
  "author": {
   "id": 3,
   "email": "user@domain.com",

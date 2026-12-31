@@ -4,6 +4,8 @@ import { UserGroup, UserGroupSummary } from 'common/types/responses'
 import Input from './base/forms/Input'
 import Utils from 'common/utils/utils'
 import Icon from './icons/Icon'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
 
 export type GroupSelectType = {
   disabled?: boolean

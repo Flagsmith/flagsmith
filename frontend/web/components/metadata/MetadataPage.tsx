@@ -14,6 +14,9 @@ import {
 } from 'common/services/useMetadataField'
 import PlanBasedBanner from 'components/PlanBasedAccess'
 import RedirectCreateCustomFields from './RedirectCreateCustomFields'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
+import FormGroup from 'components/base/grid/FormGroup'
 
 const PAGE_SIZE = 20
 const metadataWidth = [200, 150, 150, 90]

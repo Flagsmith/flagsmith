@@ -16,6 +16,9 @@ import {
 } from 'common/services/useIdentityTrait'
 import { IdentityTrait } from 'common/types/responses'
 import { EnvironmentPermission } from 'common/types/permissions.types'
+import Row from './base/grid/Row'
+import Flex from './base/grid/Flex'
+import FormGroup from './base/grid/FormGroup'
 
 type IdentityTraitsType = {
   projectId: string | number

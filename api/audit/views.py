@@ -7,7 +7,11 @@ from django.db.models import Q, QuerySet
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    extend_schema,
+    extend_schema_view,
+)
 from rest_framework import mixins, viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -164,6 +168,24 @@ class AllAuditLogViewSet(_BaseAuditLogViewSet):
         OpenApiParameter("organisation_pk", OpenApiTypes.INT, OpenApiParameter.PATH),
     ],
 )
+@extend_schema_view(
+    list=extend_schema(
+        tags=["mcp", "Audit"],
+        operation_id="list_organization_audit_logs",
+        description=(
+            "Retrieves audit log entries for the organisation and its projects, "
+            "newest first. Requires organisation admin."
+        ),
+    ),
+    retrieve=extend_schema(
+        tags=["mcp", "Audit"],
+        operation_id="get_organization_audit_log",
+        description=(
+            "Retrieves an organisation audit log entry, including the fields "
+            "that changed and their old and new values."
+        ),
+    ),
+)
 class OrganisationAuditLogViewSet(_BaseAuditLogViewSet):
     permission_classes = [IsAuthenticated, OrganisationAuditLogPermissions]
 
@@ -183,6 +205,29 @@ class OrganisationAuditLogViewSet(_BaseAuditLogViewSet):
         )
 
 
+@extend_schema(
+    parameters=[
+        OpenApiParameter("project_pk", OpenApiTypes.INT, OpenApiParameter.PATH),
+    ],
+)
+@extend_schema_view(
+    list=extend_schema(
+        tags=["mcp", "Audit"],
+        operation_id="list_project_audit_logs",
+        description=(
+            "Retrieves audit log entries for the project, newest first. "
+            "Requires the View audit log project permission."
+        ),
+    ),
+    retrieve=extend_schema(
+        tags=["mcp", "Audit"],
+        operation_id="get_project_audit_log",
+        description=(
+            "Retrieves a project audit log entry, including the fields that "
+            "changed and their old and new values."
+        ),
+    ),
+)
 class ProjectAuditLogViewSet(_BaseAuditLogViewSet):
     permission_classes = [IsAuthenticated, ProjectAuditLogPermissions]
 

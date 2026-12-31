@@ -473,7 +473,10 @@ if len(ALLOWED_ADMIN_IP_ADDRESSES) > 0:
     )
     MIDDLEWARE.append("core.middleware.admin.AdminWhitelistMiddleware")
 
-ROOT_URLCONF = "app.urls"
+# RUN_BY_PROCESSOR is set by the task processor entrypoint
+TASK_PROCESSOR_MODE = env.bool("RUN_BY_PROCESSOR", False)
+
+ROOT_URLCONF = "app.urls_task_processor" if TASK_PROCESSOR_MODE else "app.urls"
 
 TEMPLATES = [
     {
@@ -666,6 +669,9 @@ E2E_ONBOARDING_RELOAD_USER = f"e2e_onboarding_reload_user@{E2E_TEST_EMAIL_DOMAIN
 # User on a Free-plan organisation, used by the Billing tab E2E tests
 # that need to exercise the "no active subscription" payment flow.
 E2E_BILLING_USER = f"e2e_billing_user@{E2E_TEST_EMAIL_DOMAIN}"
+# User on a paid organisation, used by the two-factor E2E test, which
+# enables and disables two-factor on it.
+E2E_TWO_FACTOR_USER = f"e2e_two_factor_user@{E2E_TEST_EMAIL_DOMAIN}"
 #  Identity for E2E segment tests
 E2E_IDENTITY = "test-identity"
 
@@ -1210,9 +1216,6 @@ SAML_USE_NAME_ID_AS_EMAIL = env.bool("SAML_USE_NAME_ID_AS_EMAIL", False)
 
 # Used to control the size(number of identities) of the project that can be self migrated to edge
 MAX_SELF_MIGRATABLE_IDENTITIES = env.int("MAX_SELF_MIGRATABLE_IDENTITIES", 100000)
-
-# RUN_BY_PROCESSOR is set by the task processor entrypoint
-TASK_PROCESSOR_MODE = env.bool("RUN_BY_PROCESSOR", False)
 
 # Setting to allow asynchronous tasks to be run synchronously for testing purposes
 # or in a separate thread for self-hosted users

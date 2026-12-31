@@ -1,17 +1,4 @@
 .cohort-segment-detail {
-  &--card {
-    border: 1px solid var(--color-border-default);
-  }
-
-  &__header {
-    border-bottom: 1px solid var(--color-border-default);
-  }
-
-  &__info-panel,
-  &__review {
-    border: 1px solid var(--color-border-default);
-  }
-
   &__info-label {
     width: 150px;
     flex-shrink: 0;

@@ -10,6 +10,7 @@ import {
 } from 'common/utils/onboardingEntry'
 import Dispatcher from 'common/dispatcher/dispatcher'
 import BaseStore from './base/_store'
+import { AUTOMATIC_BAGGAGE_HEADERS } from 'common/utils/automaticBaggage'
 import data from 'common/data/base/_data'
 import Constants from 'common/constants'
 import { sortBy } from 'lodash'
@@ -22,6 +23,7 @@ import { getBuildVersion } from 'common/services/useBuildVersion'
 import { createOnboardingSupportOptIn } from 'common/services/useOnboardingSupportOptIn'
 import flagsmith from '@flagsmith/flagsmith'
 import isFreeEmailDomain from 'common/utils/isFreeEmailDomain'
+import { setAmplitudeOrganisation } from 'common/utils/amplitudeOrganisation'
 
 const controller = {
   acceptInvite: (id) => {
@@ -83,7 +85,7 @@ const controller = {
         API.ajaxHandler(store, e)
       })
   },
-  createOrganisation: (name, targetingKey) => {
+  createOrganisation: (name, targetingKey, isAutomatic) => {
     store.saving()
     if (
       !AccountStore.model?.organisations ||
@@ -104,10 +106,14 @@ const controller = {
     }
 
     return data
-      .post(`${Project.api}organisations/`, {
-        name,
-        ...(targetingKey ? { targeting_key: targetingKey } : {}),
-      })
+      .post(
+        `${Project.api}organisations/`,
+        {
+          name,
+          ...(targetingKey ? { targeting_key: targetingKey } : {}),
+        },
+        isAutomatic ? AUTOMATIC_BAGGAGE_HEADERS : {},
+      )
       .then(async (res) => {
         // Membership of any organisation spends the onboarding entry
         // decision — a later organisation must not consume a stale key.
@@ -369,6 +375,9 @@ const controller = {
     API.setCookie('organisation', `${id}`)
     store.organisation = find(store.model.organisations, { id })
     getStore().dispatch(setSelectedOrganisationId(id))
+    if (!Project.excludeAnalytics?.includes(store.model.email)) {
+      setAmplitudeOrganisation(id)
+    }
     // Keep the org-scoped traits pointing at the organisation on screen, so
     // org-scoped segments are evaluated against it. setTraits rather than
     // identify: the identity is unchanged, so bucketing is undisturbed.
@@ -467,6 +476,8 @@ const controller = {
         API.trackEvent(Constants.events.LOGIN)
         data.setToken(Project.cookieAuthEnabled ? 'true' : res.key)
         store.ephemeral_token = null
+        // Logging out doesn't reload, so the next prompt would start disabled
+        store.isSaving = false
         controller.onLogin()
       })
       .catch((e) => {
@@ -603,7 +614,11 @@ store.dispatcherIndex = Dispatcher.register(store, (payload) => {
       controller.selectOrganisation(action.id)
       break
     case Actions.CREATE_ORGANISATION:
-      controller.createOrganisation(action.name, action.targetingKey)
+      controller.createOrganisation(
+        action.name,
+        action.targetingKey,
+        action.isAutomatic,
+      )
       break
     case Actions.ACCEPT_INVITE:
       controller.acceptInvite(action.id)

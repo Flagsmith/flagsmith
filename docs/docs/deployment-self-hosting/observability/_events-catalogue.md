@@ -139,11 +139,85 @@ Attributes:
 ### `audit.search.timed_out`
 
 Logged at `warning` from:
- - `api/audit/views.py:59`
+ - `api/audit/views.py:63`
 
 Attributes:
  - `organisation.id`
  - `project.id`
+
+### `auth.login.failed`
+
+Logged at `info` from:
+ - `api/custom_auth/oauth/views.py:48`
+ - `api/custom_auth/oauth/views.py:81`
+ - `api/custom_auth/serializers.py:53`
+ - `api/custom_auth/serializers.py:69`
+ - `api/custom_auth/serializers.py:73`
+ - `api/custom_auth/signals.py:63`
+ - `api/custom_auth/signals.py:89`
+ - `api/custom_auth/views.py:113`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `error.message`
+ - `reason`
+
+### `auth.login.succeeded`
+
+Logged at `info` from:
+ - `api/custom_auth/signals.py:50`
+ - `api/custom_auth/signals.py:76`
+ - `api/custom_auth/signals.py:115`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `mfa_used`
+
+### `auth.signup.failed`
+
+Logged at `info` from:
+ - `api/custom_auth/oauth/serializers.py:116`
+ - `api/custom_auth/views.py:165`
+
+Attributes:
+ - `auth_type`
+ - `field`
+ - `reason`
+
+### `auth.user.activated`
+
+Logged at `info` from:
+ - `api/custom_auth/signals.py:35`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `seconds_since_signup`
+
+### `auth.user.signed_up`
+
+Logged at `info` from:
+ - `api/custom_auth/signals.py:109`
+ - `api/custom_auth/views.py:172`
+
+Attributes:
+ - `amplitude.user_id`
+ - `auth_type`
+ - `email_verification_required`
+ - `sign_up_type`
+
+### `billing.checkout.completed`
+
+Logged at `info` from:
+ - `api/organisations/serializers.py:273`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `amplitude.user_id`
+ - `organisation.id`
+ - `subscription.plan`
 
 ### `billing.seat.added`
 
@@ -156,6 +230,58 @@ Attributes:
  - `seats.new`
  - `seats.previous`
  - `subscription.id`
+
+### `billing.subscription.churned`
+
+Logged at `info` from:
+ - `api/organisations/models.py:387`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `organisation.id`
+ - `subscription.plan`
+ - `subscription.previous_plan`
+ - `subscription.was_trial`
+
+### `billing.subscription.downgraded`
+
+Logged at `info` from:
+ - `api/organisations/models.py:392`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `organisation.id`
+ - `subscription.plan`
+ - `subscription.previous_plan`
+
+### `billing.subscription.updated`
+
+Logged at `info` from:
+ - `api/organisations/chargebee/webhook_handlers.py:134`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `amplitude.group_properties.subscription_status`
+ - `chargebee.event_type`
+ - `organisation.id`
+ - `subscription.cancel_reason`
+ - `subscription.cancel_reason_code`
+ - `subscription.plan`
+ - `subscription.previous_plan`
+ - `subscription.status`
+
+### `billing.subscription.upgraded`
+
+Logged at `info` from:
+ - `api/organisations/models.py:381`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `enterprise_trial.converted`
+ - `enterprise_trial.started`
+ - `organisation.id`
+ - `subscription.plan`
+ - `subscription.previous_plan`
 
 ### `cli.request.made`
 
@@ -174,7 +300,7 @@ Attributes:
 ### `code_references.cleanup_issues.created`
 
 Logged at `info` from:
- - `api/integrations/github/views.py:388`
+ - `api/integrations/github/views.py:391`
 
 Attributes:
  - `issues_created.count`
@@ -296,11 +422,22 @@ Attributes:
 ### `dynamodb.environment_document_compressed`
 
 Logged at `info` from:
- - `api/environments/dynamodb/wrappers/environment_wrapper.py:93`
+ - `api/environments/dynamodb/wrappers/environment_wrapper.py:94`
 
 Attributes:
  - `environment_api_key`
  - `environment_id`
+
+### `environments.document.build_failed`
+
+Logged at `error` from:
+ - `api/environments/services.py:33`
+
+Attributes:
+ - `environment.id`
+ - `exc_info`
+ - `organisation.id`
+ - `project.id`
 
 ### `experimentation.encrypted_field.decrypt_failed`
 
@@ -313,7 +450,7 @@ Attributes:
 ### `experimentation.experiment.completed`
 
 Logged at `info` from:
- - `api/experimentation/services.py:652`
+ - `api/experimentation/services.py:679`
 
 Attributes:
  - `environment.id`
@@ -321,6 +458,19 @@ Attributes:
  - `feature.id`
  - `rollout.decision`
  - `variant.id`
+
+### `experimentation.experiment.created`
+
+Logged at `info` from:
+ - `api/experimentation/views.py:476`
+
+Attributes:
+ - `environment.id`
+ - `experiment.id`
+ - `feature.id`
+ - `metrics.count`
+ - `organisation.id`
+ - `project.id`
 
 ### `experimentation.exposures.compute_failed`
 
@@ -344,6 +494,18 @@ Attributes:
  - `experiment.id`
  - `organisation.id`
  - `warehouse.type`
+
+### `experimentation.metric.created`
+
+Logged at `info` from:
+ - `api/experimentation/views.py:843`
+
+Attributes:
+ - `environment.id`
+ - `metric.aggregation`
+ - `metric.id`
+ - `organisation.id`
+ - `project.id`
 
 ### `experimentation.results.compute_failed`
 
@@ -370,7 +532,7 @@ Attributes:
 ### `experimentation.rollout.applied`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1190`
+ - `api/experimentation/services.py:1217`
 
 Attributes:
  - `audience.match`
@@ -386,7 +548,7 @@ Attributes:
 ### `experimentation.rollout.superseded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:781`
+ - `api/experimentation/services.py:808`
 
 Attributes:
  - `environment.id`
@@ -397,7 +559,7 @@ Attributes:
 ### `experimentation.sdk_events.rejected`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:226`
+ - `api/experimentation/services.py:227`
 
 Attributes:
  - `environment.id`
@@ -408,7 +570,7 @@ Attributes:
 ### `experimentation.usage.recorded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1451`
+ - `api/experimentation/services.py:1478`
 
 Attributes:
  - `month`
@@ -744,6 +906,45 @@ Attributes:
  - `organisation.id`
  - `project.id`
 
+### `invites.invite.accept_failed`
+
+Logged at `info` from:
+ - `api/organisations/invites/views.py:64`
+ - `api/organisations/invites/views.py:68`
+ - `api/organisations/invites/views.py:94`
+ - `api/organisations/invites/views.py:100`
+
+Attributes:
+ - `amplitude.user_id`
+ - `invite.id`
+ - `invite.type`
+ - `organisation.id`
+ - `reason`
+
+### `invites.invite.accepted`
+
+Logged at `info` from:
+ - `api/organisations/invites/views.py:71`
+ - `api/organisations/invites/views.py:103`
+
+Attributes:
+ - `amplitude.user_id`
+ - `invite.id`
+ - `invite.role`
+ - `invite.type`
+ - `organisation.id`
+
+### `invites.invite.created`
+
+Logged at `info` from:
+ - `api/organisations/invites/models.py:43`
+
+Attributes:
+ - `invite.id`
+ - `invite.role`
+ - `invite.type`
+ - `organisation.id`
+
 ### `launch_darkly.import_failed`
 
 Logged at `exception` from:
@@ -793,7 +994,7 @@ Attributes:
 ### `onboarding.environment.already_evaluated`
 
 Logged at `info` from:
- - `api/environments/onboarding/services.py:26`
+ - `api/environments/onboarding/services.py:36`
 
 Attributes:
  - `environment.id`
@@ -804,10 +1005,12 @@ Attributes:
 ### `onboarding.environment.first_evaluated`
 
 Logged at `info` from:
- - `api/environments/onboarding/services.py:45`
+ - `api/environments/onboarding/services.py:72`
 
 Attributes:
+ - `environment.age_days`
  - `environment.id`
+ - `is_first_in_organisation`
  - `organisation.id`
  - `project.id`
  - `sdk.label`
@@ -815,12 +1018,23 @@ Attributes:
 ### `organisations.billing_term.stale`
 
 Logged at `warning` from:
- - `api/organisations/models.py:614`
+ - `api/organisations/models.py:668`
 
 Attributes:
  - `billing_term.ends_at`
  - `billing_term.starts_at`
  - `organisation.id`
+
+### `organisations.organisation.created`
+
+Logged at `info` from:
+ - `api/organisations/views.py:136`
+
+Attributes:
+ - `amplitude.group_properties.plan`
+ - `amplitude.user_id`
+ - `organisation.id`
+ - `user.organisations.count`
 
 ### `platform_hub.no_analytics_database_configured`
 
@@ -914,7 +1128,7 @@ Attributes:
 ### `segments.delete_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:296`
+ - `api/segments/views.py:299`
 
 Attributes:
  - `organisation.id`
@@ -934,7 +1148,7 @@ Attributes:
 ### `segments.update_rejected`
 
 Logged at `warning` from:
- - `api/segments/views.py:268`
+ - `api/segments/views.py:271`
 
 Attributes:
  - `organisation.id`
@@ -983,6 +1197,16 @@ Logged at `info` from:
 Attributes:
  - `feature_name`
  - `sentry_action`
+
+### `setup.resource.create_failed`
+
+Logged at `info` from:
+ - `api/telemetry/mixins.py:27`
+
+Attributes:
+ - `field`
+ - `reason`
+ - `resource.type`
 
 ### `trust_relationships.created`
 
@@ -1041,9 +1265,9 @@ Attributes:
 ### `usage_reporting.run.skipped`
 
 Logged at `debug` from:
- - `api/telemetry/services.py:25`
- - `api/telemetry/services.py:28`
- - `api/telemetry/services.py:31`
+ - `api/telemetry/services.py:26`
+ - `api/telemetry/services.py:29`
+ - `api/telemetry/services.py:32`
 
 Attributes:
  - `reason`
@@ -1051,22 +1275,15 @@ Attributes:
 ### `usage_reporting.snapshot.errored`
 
 Logged at `exception` from:
- - `api/telemetry/services.py:43`
+ - `api/telemetry/services.py:60`
 
 Attributes:
-
-### `usage_reporting.snapshot.push_failed`
-
-Logged at `warning` from:
- - `api/telemetry/control_plane/client.py:40`
-
-Attributes:
- - `status_code`
+ - `reason`
 
 ### `usage_reporting.snapshot.pushed`
 
 Logged at `info` from:
- - `api/telemetry/control_plane/client.py:38`
+ - `api/telemetry/control_plane/client.py:49`
 
 Attributes:
  - `status_code`
@@ -1074,7 +1291,7 @@ Attributes:
 ### `warehouse.connection.connected`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1366`
+ - `api/experimentation/services.py:1393`
 
 Attributes:
  - `environment.id`
@@ -1083,10 +1300,10 @@ Attributes:
 ### `warehouse.connection.event_names_failed`
 
 Logged at `warning` from:
- - `api/experimentation/warehouses/clickhouse.py:298`
- - `api/experimentation/warehouses/flagsmith.py:246`
- - `api/experimentation/warehouses/postgres.py:444`
- - `api/experimentation/warehouses/snowflake.py:552`
+ - `api/experimentation/warehouses/clickhouse.py:304`
+ - `api/experimentation/warehouses/flagsmith.py:278`
+ - `api/experimentation/warehouses/postgres.py:461`
+ - `api/experimentation/warehouses/snowflake.py:556`
 
 Attributes:
  - `environment.id`
@@ -1096,9 +1313,18 @@ Attributes:
 ### `warehouse.connection.event_stats_failed`
 
 Logged at `warning` from:
- - `api/experimentation/warehouses/clickhouse.py:337`
- - `api/experimentation/warehouses/postgres.py:483`
- - `api/experimentation/warehouses/snowflake.py:590`
+ - `api/experimentation/warehouses/clickhouse.py:343`
+ - `api/experimentation/warehouses/postgres.py:500`
+ - `api/experimentation/warehouses/snowflake.py:594`
+
+Attributes:
+ - `environment.id`
+ - `exc_info`
+
+### `warehouse.connection.metric_event_stats_failed`
+
+Logged at `warning` from:
+ - `api/experimentation/warehouses/cache.py:93`
 
 Attributes:
  - `environment.id`
@@ -1107,7 +1333,7 @@ Attributes:
 ### `warehouse.connection.test_event_sent`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1309`
+ - `api/experimentation/services.py:1336`
 
 Attributes:
  - `environment.id`
@@ -1116,7 +1342,7 @@ Attributes:
 ### `warehouse.connection.verification_failed`
 
 Logged at `warning` from:
- - `api/experimentation/services.py:1341`
+ - `api/experimentation/services.py:1368`
 
 Attributes:
  - `environment.id`
@@ -1126,7 +1352,7 @@ Attributes:
 ### `warehouse.connection.verification_succeeded`
 
 Logged at `info` from:
- - `api/experimentation/services.py:1351`
+ - `api/experimentation/services.py:1378`
 
 Attributes:
  - `environment.id`
@@ -1135,7 +1361,7 @@ Attributes:
 ### `warehouse.srm.overallocated`
 
 Logged at `error` from:
- - `api/experimentation/services.py:465`
+ - `api/experimentation/services.py:492`
 
 Attributes:
  - `environment.id`
@@ -1145,7 +1371,7 @@ Attributes:
 ### `warehouse.srm.unkeyed_variant`
 
 Logged at `error` from:
- - `api/experimentation/services.py:451`
+ - `api/experimentation/services.py:478`
 
 Attributes:
  - `environment.id`
@@ -1155,17 +1381,18 @@ Attributes:
 ### `workflows.change_request.committed`
 
 Logged at `info` from:
- - `api/core/workflows_services.py:49`
+ - `api/core/workflows_services.py:50`
 
 Attributes:
  - `environment.id`
  - `feature_states.count`
+ - `is_scheduled`
  - `organisation.id`
 
 ### `workflows.missing_live_segment`
 
 Logged at `warning` from:
- - `api/core/workflows_services.py:133`
+ - `api/core/workflows_services.py:135`
 
 Attributes:
  - `draft_segment`
@@ -1173,7 +1400,7 @@ Attributes:
 ### `workflows.segment_revision_created`
 
 Logged at `info` from:
- - `api/core/workflows_services.py:138`
+ - `api/core/workflows_services.py:140`
 
 Attributes:
  - `revision_id`

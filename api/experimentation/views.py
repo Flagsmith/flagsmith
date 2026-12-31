@@ -4,6 +4,7 @@ from dataclasses import asdict
 from datetime import timedelta
 from typing import Any
 
+import structlog
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Prefetch, Q, QuerySet
 from django.http import HttpResponse
@@ -34,6 +35,7 @@ from environments.authentication import EnvironmentKeyAuthentication
 from environments.permissions.permissions import EnvironmentKeyPermissions
 from environments.views import NestedEnvironmentViewSet
 from experimentation.constants import (
+    ACTIVE_EXPERIMENT_CONSTRAINT_NAME,
     BODY_LIMIT_ERROR,
     EMPTY_BATCH_ERROR,
     EXPOSURES_REFRESH_MIN_INTERVAL,
@@ -68,6 +70,8 @@ from experimentation.serializers import (
     ExperimentRolloutSerializer,
     ExperimentSerializer,
     MetricSerializer,
+    MetricStatsQueryParamSerializer,
+    MetricStatsSerializer,
     WarehouseConnectionSerializer,
 )
 from experimentation.services import (
@@ -79,6 +83,8 @@ from experimentation.services import (
     create_warehouse_audit_log,
     delete_experiment,
     enable_experiment_rollout,
+    get_metric_event_stats,
+    get_metric_stats_window,
     get_warehouse_event_names,
     mark_warehouse_pending_connection,
     refresh_warehouse_connection_status,
@@ -93,9 +99,11 @@ from experimentation.tasks import (
 from experimentation.types import SDKEventBatchResult
 from experimentation.warehouses.exceptions import UnsupportedWarehouseOperation
 from experimentation.warehouses.postgres import is_flagsmith_database_config
+from telemetry.mixins import LogCreateFailureMixin
 from users.models import FFAdminUser
 
 logger = logging.getLogger(__name__)
+experimentation_logger = structlog.get_logger("experimentation")
 
 
 class WarehouseConnectionViewSet(
@@ -366,6 +374,7 @@ class WarehouseConnectionViewSet(
     ),
 )
 class ExperimentViewSet(
+    LogCreateFailureMixin,
     NestedEnvironmentViewSet[Experiment],
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
@@ -375,6 +384,7 @@ class ExperimentViewSet(
 ):
     """Manage experiments for an environment."""
 
+    resource_type = "experiment"
     serializer_class = ExperimentSerializer
     pagination_class = CustomPagination
     permission_classes = [IsAuthenticated, ExperimentationPermission]
@@ -441,6 +451,7 @@ class ExperimentViewSet(
             .exclude(status=ExperimentStatus.COMPLETED)
             .exists()
         ):
+            self.log_create_failed("active_experiment_exists", "feature")
             return Response(
                 {"detail": "An active experiment already exists for this feature."},
                 status=status.HTTP_409_CONFLICT,
@@ -448,7 +459,9 @@ class ExperimentViewSet(
 
         try:
             self.perform_create(serializer)
-        except IntegrityError:
+        except IntegrityError as error:
+            if ACTIVE_EXPERIMENT_CONSTRAINT_NAME in str(error):
+                self.log_create_failed("active_experiment_exists", "feature")
             return Response(
                 {"detail": "An active experiment already exists for this feature."},
                 status=status.HTTP_409_CONFLICT,
@@ -459,6 +472,15 @@ class ExperimentViewSet(
         experiment: Experiment = serializer.save(environment=self._get_environment())
         create_experiment_audit_log(
             experiment, self._get_user(self.request), action="created"
+        )
+        experimentation_logger.info(
+            "experiment.created",
+            organisation__id=experiment.environment.project.organisation_id,
+            project__id=experiment.environment.project_id,
+            environment__id=experiment.environment_id,
+            experiment__id=experiment.id,
+            feature__id=experiment.feature_id,
+            metrics__count=experiment.experiment_metrics.count(),
         )
 
     def perform_update(self, serializer: BaseSerializer[Experiment]) -> None:
@@ -772,6 +794,7 @@ class ExperimentMetricViewSet(
     ),
 )
 class MetricViewSet(
+    LogCreateFailureMixin,
     NestedEnvironmentViewSet[Metric],
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
@@ -781,12 +804,19 @@ class MetricViewSet(
 ):
     """Manage experiment metrics for an environment."""
 
+    resource_type = "metric"
     serializer_class = MetricSerializer
     pagination_class = CustomPagination
     permission_classes = [IsAuthenticated, ExperimentationPermission]
     model_class = Metric
     lookup_field = "id"
     lookup_url_kwarg = "pk"
+
+    def get_throttles(self) -> list[BaseThrottle]:
+        if self.action == "stats":
+            self.throttle_scope = "warehouse_connection_read"
+            return [*super().get_throttles(), ScopedRateThrottle()]
+        return super().get_throttles()
 
     def get_queryset(self) -> "QuerySet[Metric]":
         if getattr(self, "swagger_fake_view", False):
@@ -799,7 +829,7 @@ class MetricViewSet(
                     "experiment_metrics",
                     queryset=ExperimentMetric.objects.filter(
                         experiment__deleted_at__isnull=True
-                    ).select_related("experiment"),
+                    ).select_related("experiment__feature"),
                 )
             )
         )
@@ -810,6 +840,14 @@ class MetricViewSet(
     def perform_create(self, serializer: BaseSerializer[Metric]) -> None:
         metric: Metric = serializer.save(environment=self._get_environment())
         create_metric_audit_log(metric, self._get_user(self.request), action="created")
+        experimentation_logger.info(
+            "metric.created",
+            organisation__id=metric.environment.project.organisation_id,
+            project__id=metric.environment.project_id,
+            environment__id=metric.environment_id,
+            metric__id=metric.id,
+            metric__aggregation=metric.aggregation,
+        )
 
     def perform_update(self, serializer: BaseSerializer[Metric]) -> None:
         changed_fields = {
@@ -844,6 +882,82 @@ class MetricViewSet(
         create_metric_audit_log(instance, self._get_user(request), action="deleted")
         instance.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        parameters=[MetricStatsQueryParamSerializer],
+        responses={
+            200: MetricStatsSerializer,
+            409: inline_serializer(
+                name="MetricStatsWarehouseConflict",
+                fields={
+                    "detail": serializers.CharField(),
+                    "code": serializers.CharField(),
+                },
+            ),
+            503: inline_serializer(
+                name="MetricStatsWarehouseUnavailable",
+                fields={
+                    "detail": serializers.CharField(),
+                    "code": serializers.CharField(),
+                },
+            ),
+        },
+    )
+    @action(detail=True, methods=["get"], url_path="stats")
+    def stats(self, request: Request, **kwargs: object) -> Response:
+        """Daily counts of the metric's event in the environment's warehouse."""
+        metric: Metric = self.get_object()
+        query_params = MetricStatsQueryParamSerializer(data=request.query_params)
+        query_params.is_valid(raise_exception=True)
+        environment_key = self.kwargs["environment_api_key"]
+        connection = WarehouseConnection.objects.filter(
+            environment__api_key=environment_key
+        ).first()
+        if connection is None:
+            return Response(
+                {
+                    "detail": "This environment has no warehouse connection.",
+                    "code": "no_warehouse_connection",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        window_start, window_end = get_metric_stats_window(
+            query_params.validated_data["days"]
+        )
+        try:
+            stats = get_metric_event_stats(
+                connection,
+                metric,
+                environment_key=environment_key,
+                window_start=window_start,
+                window_end=window_end,
+                refresh=query_params.validated_data["refresh"],
+            )
+        except UnsupportedWarehouseOperation:
+            return Response(
+                {
+                    "detail": "Metric stats are not supported for this warehouse type.",
+                    "code": "unsupported_warehouse",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        if stats is None:
+            return Response(
+                {
+                    "detail": "The warehouse is currently unreachable.",
+                    "code": "warehouse_unavailable",
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response(
+            MetricStatsSerializer(
+                {
+                    "window_start": window_start.date(),
+                    "window_end": (window_end - timedelta(days=1)).date(),
+                    **asdict(stats),
+                }
+            ).data
+        )
 
     @staticmethod
     def _get_user(request: Request) -> FFAdminUser:

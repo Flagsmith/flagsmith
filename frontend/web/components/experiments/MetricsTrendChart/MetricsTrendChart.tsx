@@ -37,7 +37,7 @@ const MetricsTrendChart: FC<MetricsTrendChartProps> = ({ trends }) => {
   }))
 
   return (
-    <div className='metrics-trend-chart'>
+    <div className='metrics-trend-chart border'>
       <div className='metrics-trend-chart__controls'>
         <span className='metrics-trend-chart__label'>Metric</span>
         <select

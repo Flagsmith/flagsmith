@@ -2,6 +2,7 @@ import { FC, useCallback, useState } from 'react'
 import DropIcon from './icons/DropIcon'
 import Button from './base/forms/Button'
 import { useDropzone } from 'react-dropzone'
+import Row from './base/grid/Row'
 
 export type DropAreaType = {
   value: File | null

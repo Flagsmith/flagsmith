@@ -16,6 +16,7 @@ from rest_framework import serializers
 
 from experimentation.dataclasses import (
     ExposureBucket,
+    MetricEventStats,
     ResultsAggregates,
     WarehouseEventNames,
     WarehouseEventStats,
@@ -30,6 +31,7 @@ from experimentation.warehouses.cache import (
     CUSTOMER_EVENT_UNAVAILABLE,
     cache_warehouse_read_unless_empty,
     customer_cache_key,
+    read_metric_event_stats_with_cache,
 )
 from experimentation.warehouses.constants import (
     BACKGROUND_QUERY_TIMEOUT_SECONDS,
@@ -37,6 +39,8 @@ from experimentation.warehouses.constants import (
     CUSTOMER_EVENT_STATS_CACHE_SECONDS,
     EVENT_NAMES_CACHE_SECONDS,
     EVENT_NAMES_TIMEOUT_SECONDS,
+    METRIC_EVENT_STATS_FAILURE_CACHE_SECONDS,
+    METRIC_EVENT_STATS_TIMEOUT_SECONDS,
     MISSING_EVENTS_TABLE_DETAIL,
     VERIFY_TIMEOUT_SECONDS,
 )
@@ -50,6 +54,7 @@ from experimentation.warehouses.queries import (
     event_names_query_params,
     event_stats_query,
     read_exposure_buckets,
+    read_metric_event_stats,
     read_results_aggregates,
 )
 
@@ -578,6 +583,44 @@ class DatabricksWarehouse:
                     event_stats_query(DATABRICKS_DIALECT),
                     {"environment_key": environment_key},
                 )[0]
+            ),
+        )
+
+    def get_metric_event_stats(
+        self,
+        connection: "WarehouseConnection",
+        *,
+        environment_key: str,
+        event: str,
+        window_start: datetime,
+        window_end: datetime,
+        refresh: bool = False,
+    ) -> MetricEventStats | None:
+        def read() -> MetricEventStats:
+            with databricks_session(
+                connection, budget_seconds=METRIC_EVENT_STATS_TIMEOUT_SECONDS
+            ) as session:
+                return read_metric_event_stats(
+                    session.run,
+                    DATABRICKS_DIALECT,
+                    environment_key=environment_key,
+                    event=event,
+                    window_start=window_start,
+                    window_end=window_end,
+                )
+
+        return read_metric_event_stats_with_cache(
+            connection,
+            environment_key=environment_key,
+            event=event,
+            window_start=window_start,
+            window_end=window_end,
+            refresh=refresh,
+            read=read,
+            failure_seconds=lambda error: (
+                WAREHOUSE_STARTING_CACHE_SECONDS
+                if isinstance(error, DatabricksWarehouseStarting)
+                else METRIC_EVENT_STATS_FAILURE_CACHE_SECONDS
             ),
         )
 

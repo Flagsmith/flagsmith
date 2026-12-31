@@ -10,7 +10,7 @@ from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
 from django.core.cache import caches
 from django.db import models
-from django.db.models import Prefetch, Q, QuerySet
+from django.db.models import Prefetch, Q, QuerySet, prefetch_related_objects
 from django.utils import timezone
 from django_lifecycle import (  # type: ignore[import-untyped]
     AFTER_CREATE,
@@ -202,12 +202,24 @@ class Environment(
         environment_document_cache.delete(self.initial_value("api_key"))
         self.write_environment_documents(self.id)
 
+    @hook(AFTER_UPDATE, when="api_key", has_changed=True)  # type: ignore[misc]
+    def delete_stored_environment_document_for_previous_api_key(self) -> None:
+        from environments.services import delete_environment_document
+
+        delete_environment_document(self.initial_value("api_key"))
+
     @hook(AFTER_DELETE)  # type: ignore[misc]
     def delete_from_dynamo(self) -> None:
         if self.project.enable_dynamo_db and environment_wrapper.is_enabled:
             from environments.tasks import delete_environment_from_dynamo
 
             delete_environment_from_dynamo.delay(args=(self.api_key, self.id))
+
+    @hook(AFTER_DELETE)  # type: ignore[misc]
+    def delete_stored_environment_document(self) -> None:
+        from environments.services import delete_environment_document
+
+        delete_environment_document(self.api_key)
 
     @hook(AFTER_DELETE)  # type: ignore[misc]
     def delete_environment_document_from_cache(self) -> None:
@@ -342,7 +354,9 @@ class Environment(
                     Prefetch(
                         "feature_states",
                         queryset=FeatureState.objects.select_related(
-                            "feature", "feature_state_value"
+                            "feature",
+                            "feature_state_value",
+                            "environment_feature_version",
                         ),
                     ),
                     Prefetch(
@@ -376,17 +390,20 @@ class Environment(
                 and environment_v2_wrapper.is_enabled
             ):
                 environment_v2_wrapper.write_environments(environments)
-        elif (
+
+        from environments.services import (
+            build_valid_environment_documents,
+            store_environment_documents,
+        )
+
+        cls._prefetch_identity_overrides(environments)
+        document_by_api_key = build_valid_environment_documents(environments)
+        if (
             settings.CACHE_ENVIRONMENT_DOCUMENT_MODE
             == EnvironmentDocumentCacheMode.PERSISTENT
         ):
-            environment_document_cache.set_many(
-                {
-                    # Use the SDK mapper so the cache perfectly matches the DB fallback
-                    e.api_key: map_environment_to_sdk_document(e)
-                    for e in environments
-                }
-            )
+            environment_document_cache.set_many(document_by_api_key)
+        store_environment_documents(document_by_api_key)
 
     def get_feature_state(
         self,
@@ -582,20 +599,7 @@ class Environment(
                         "identity",
                         "environment_feature_version",
                         "identity__environment",
-                    ).prefetch_related(
-                        Prefetch(
-                            "identity__identity_features",
-                            queryset=FeatureState.objects.select_related(
-                                "feature", "feature_state_value", "environment"
-                            ),
-                        ),
-                        Prefetch(
-                            "identity__identity_features__multivariate_feature_state_values",
-                            queryset=MultivariateFeatureStateValue.objects.select_related(
-                                "multivariate_feature_option"
-                            ),
-                        ),
-                    ),
+                    ).prefetch_related(*cls._get_identity_overrides_prefetches()),
                 ),
                 Prefetch(
                     "feature_states__multivariate_feature_state_values",
@@ -607,11 +611,48 @@ class Environment(
         ).get()
         return map_environment_to_sdk_document(environment)
 
+    @staticmethod
+    def _prefetch_identity_overrides(environments: list["Environment"]) -> None:
+        prefetch_related_objects(
+            [
+                feature_state
+                for environment in environments
+                if environment.use_identity_overrides_in_local_eval
+                for feature_state in environment.feature_states.all()
+                if feature_state.identity_id
+            ],
+            "identity__environment",
+            *Environment._get_identity_overrides_prefetches(),
+        )
+
+    @staticmethod
+    def _get_identity_overrides_prefetches() -> list[Prefetch[typing.Any]]:
+        return [
+            Prefetch(
+                "identity__identity_features",
+                queryset=FeatureState.objects.select_related(
+                    "feature", "feature_state_value", "environment"
+                ),
+            ),
+            Prefetch(
+                "identity__identity_features__multivariate_feature_state_values",
+                queryset=MultivariateFeatureStateValue.objects.select_related(
+                    "multivariate_feature_option"
+                ),
+            ),
+        ]
+
     def _get_environment(self):  # type: ignore[no-untyped-def]
         return self
 
     def _get_project(self):  # type: ignore[no-untyped-def]
         return self.project
+
+
+class StoredEnvironmentDocument(models.Model):
+    api_key = models.CharField(primary_key=True, max_length=100)
+    document = models.JSONField()
+    updated_at = models.DateTimeField(auto_now=True)
 
 
 class Webhook(AbstractBaseExportableWebhookModel):

@@ -238,7 +238,7 @@ func application(_ application: UIApplication, didFinishLaunchingWithOptions lau
 
 When running with Swift version 5.5.2 and greater (Xcode 13.2), `async` versions of the Flagsmith API become available.
 These are provided using the generic
-[`withCheckedThrowingContinuation(function:_:)`](https://developer.apple.com/documentation/swift/3814989-withcheckedthrowingcontinuation)
+[`withCheckedThrowingContinuation(isolation:function:_:)`](https://developer.apple.com/documentation/swift/withcheckedthrowingcontinuation(isolation:function:_:))
 Swift api, to wrap the closure based syntax. The `async`/`await` syntax provides a streamlined execution flow leading to
 greater code clarity. For example:
 

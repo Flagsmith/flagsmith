@@ -3,6 +3,7 @@ import Setting from './Setting'
 import Utils from 'common/utils/utils'
 import Input from './base/forms/Input'
 import Button from './base/forms/Button'
+import FormGroup from './base/grid/FormGroup'
 
 type ChangeRequestsSettingType = {
   value: number | null

@@ -10,6 +10,8 @@ import DiffString from './DiffString'
 import Utils from 'common/utils/utils'
 import Tabs from 'components/navigation/TabMenu/Tabs'
 import TabItem from 'components/navigation/TabMenu/TabItem'
+import Row from 'components/base/grid/Row'
+import Flex from 'components/base/grid/Flex'
 
 type DiffSegmentType = {
   oldSegment: Segment

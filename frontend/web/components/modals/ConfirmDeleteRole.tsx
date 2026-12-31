@@ -5,6 +5,7 @@ import { useDeleteRoleMutation } from 'common/services/useRole'
 import ModalHR from './ModalHR'
 import ErrorMessage from 'components/ErrorMessage'
 import { Role } from 'common/types/responses'
+import FormGroup from 'components/base/grid/FormGroup'
 
 type ConfirmDeleteRoleType = {
   role: Role

@@ -19,6 +19,7 @@ import {
   getServedVariant,
   getVariantChoices,
 } from './utils'
+import Loader from 'components/Loader'
 
 type CompleteExperimentModalProps = {
   environmentId: string

@@ -1,5 +1,7 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import Button from 'components/base/forms/Button'
+import StepNumber from 'components/base/StepNumber'
+import { BodyText, HeadingText } from 'components/base/typography'
 import Icon from 'components/icons/Icon'
 import RolloutComingSoonCard from './RolloutComingSoonCard'
 import {
@@ -7,7 +9,6 @@ import {
   RolloutPrerequisite,
   getRolloutSteps,
 } from './rolloutSteps'
-import './OnboardingRolloutQuest.scss'
 
 export type OnboardingRolloutQuestProps = {
   featureName: string
@@ -24,24 +25,26 @@ const OnboardingRolloutQuest: FC<OnboardingRolloutQuestProps> = ({
   onFeedback,
   onNotifyMe,
 }) => (
-  <div className='onboarding-rollout-quest d-flex flex-column gap-4'>
-    <p className='fs-caption lh-sm text-secondary m-0'>
+  <div className='onboarding-rollout-quest d-flex flex-column mx-0 gap-4'>
+    <BodyText size='sm' muted>
       Release {featureName} to a growing percentage of your users.
-    </p>
+    </BodyText>
 
-    <section className='onboarding-rollout-quest__card bg-surface-muted rounded-xl p-4 d-flex flex-column gap-3'>
-      <h6 className='m-0'>How to roll out gradually today</h6>
+    <section className='border bg-surface-muted rounded-xl p-4 d-flex flex-column mx-0 gap-3'>
+      <HeadingText level={3} size='sm'>
+        How to roll out gradually today
+      </HeadingText>
       <ol className='list-unstyled d-flex flex-column gap-3 m-0'>
         {getRolloutSteps(featureName).map((step, index) => (
           <li key={step.title} className='d-flex gap-3'>
-            <span className='onboarding-rollout-quest__step-number bg-surface-action-subtle text-action rounded-full fs-captionSmall fw-bold d-flex align-items-center justify-content-center flex-shrink-0'>
-              {index + 1}
-            </span>
-            <span className='d-flex flex-column gap-1'>
-              <span className='fw-bold text-default'>{step.title}</span>
-              <span className='fs-caption lh-sm text-secondary'>
+            <StepNumber step={index + 1} />
+            <span className='d-flex flex-column mx-0 gap-1'>
+              <BodyText inline weight='semibold' className='text-default'>
+                {step.title}
+              </BodyText>
+              <BodyText inline size='sm' muted>
                 {step.body}
-              </span>
+              </BodyText>
             </span>
           </li>
         ))}

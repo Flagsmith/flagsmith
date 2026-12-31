@@ -2,6 +2,7 @@ import React, { FC, useMemo } from 'react'
 import { User } from 'common/types/responses'
 import OrganisationStore from 'common/stores/organisation-store'
 import TableFilterOptions from './TableFilterOptions'
+import Row from 'components/base/grid/Row'
 
 type TableFilterType = {
   value: number[]

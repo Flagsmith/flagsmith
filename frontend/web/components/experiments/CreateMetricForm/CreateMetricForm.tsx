@@ -1,4 +1,5 @@
 import React, { FC, useState } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import Button from 'components/base/forms/Button'
 import Input from 'components/base/forms/Input'
 import EventNameSelect from 'components/experiments/EventNameSelect'
@@ -26,6 +27,7 @@ const CreateMetricForm: FC<CreateMetricFormProps> = ({
   onSubmit,
   submitLabel = 'Create Metric',
 }) => {
+  useTrackCreateFormOpened('metric', initialState === DEFAULT_METRIC_FORM_STATE)
   const [state, setState] = useState<MetricFormState>(initialState)
 
   const update = (patch: Partial<MetricFormState>) =>
@@ -142,7 +144,7 @@ const CreateMetricForm: FC<CreateMetricFormProps> = ({
           Where this metric is collected from. Reads from your connected
           warehouse.
         </span>
-        <div className='create-metric-form__source gap-3 p-3 rounded-md bg-surface-subtle'>
+        <div className='create-metric-form__source border gap-3 p-3 rounded-md bg-surface-subtle'>
           <div className='create-metric-form__source-col'>
             <label
               className='create-metric-form__sublabel'

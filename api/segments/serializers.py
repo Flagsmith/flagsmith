@@ -372,7 +372,8 @@ class SegmentSerializer(MetadataSerializerMixin, WritableNestedModelSerializer):
             raise ValidationError(
                 {
                     "project": "The project has reached the maximum allowed segments limit."
-                }
+                },
+                code="segment_limit_reached",
             )
 
 

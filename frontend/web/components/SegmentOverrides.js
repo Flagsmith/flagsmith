@@ -33,6 +33,7 @@ import {
 } from 'common/utils/segmentOverridePriorities'
 import SystemSegmentOverrideLabel from './segments/SystemSegmentOverrideLabel'
 import SystemSegmentOverrideLink from './segments/SystemSegmentOverrideLink'
+import Row from './base/grid/Row'
 
 const getSegmentId = (segment) =>
   typeof segment === 'object' && segment !== null ? segment.id : segment
@@ -130,7 +131,7 @@ const SegmentOverrideInner = class Override extends React.Component {
       <div
         data-test={`segment-override-${index}`}
         className={classNames('segment-overrides mb-3', {
-          'border-2 border-primary': isHighlighted,
+          'border-2 border-action': isHighlighted,
           'panel user-select-none panel-without-heading panel--draggable pb-0':
             !this.props.id,
         })}

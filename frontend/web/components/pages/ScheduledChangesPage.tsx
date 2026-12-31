@@ -17,6 +17,7 @@ import EmptyState from 'components/EmptyState'
 import JSONReference from 'components/JSONReference'
 import Icon from 'components/icons/Icon'
 import getUserDisplayName from 'common/utils/getUserDisplayName'
+import Flex from 'components/base/grid/Flex'
 
 type ScheduledChangesPageType = {
   router: RouterChildContext['router']

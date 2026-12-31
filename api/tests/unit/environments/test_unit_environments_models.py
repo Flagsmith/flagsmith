@@ -7,13 +7,17 @@ from unittest.mock import MagicMock, Mock
 
 import pytest
 from common.test_tools import AssertMetricFixture
+from django.core.cache.backends.locmem import LocMemCache
 from django.db.models import Count, Q
 from django.test import override_settings
 from django.utils import timezone
+from freezegun.api import FrozenDateTimeFactory
 from mypy_boto3_dynamodb.service_resource import Table
+from pydantic import ValidationError
 from pytest_django import DjangoAssertNumQueries
 from pytest_django.asserts import assertQuerySetEqual as assert_queryset_equal
 from pytest_mock import MockerFixture
+from pytest_structlog import StructuredLogCapture
 
 from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
@@ -25,12 +29,16 @@ from environments.metrics import CACHE_HIT, CACHE_MISS
 from environments.models import (
     Environment,
     EnvironmentAPIKey,
+    StoredEnvironmentDocument,
     Webhook,
     environment_cache,
 )
 from features.feature_types import MULTIVARIATE
 from features.models import Feature, FeatureSegment, FeatureState
-from features.multivariate.models import MultivariateFeatureOption
+from features.multivariate.models import (
+    MultivariateFeatureOption,
+    MultivariateFeatureStateValue,
+)
 from features.versioning.models import EnvironmentFeatureVersion
 from features.versioning.tasks import enable_v2_versioning
 from features.versioning.versioning_service import (
@@ -1112,6 +1120,51 @@ def test_environment_save__api_key_changed__updates_environment_document_cache(
     assert cached_document == expected_document
 
 
+def test_environment__deleted__deletes_stored_environment_document(
+    environment: Environment,
+    stored_environment_document: StoredEnvironmentDocument,
+) -> None:
+    # Given / When
+    environment.delete()
+
+    # Then
+    assert not StoredEnvironmentDocument.objects.exists()
+
+
+def test_environment_save__api_key_changed__replaces_stored_document(
+    environment: Environment,
+    stored_environment_document: StoredEnvironmentDocument,
+) -> None:
+    # Given / When
+    environment.api_key = "new-key"
+    environment.save()
+
+    # Then
+    stored_document = StoredEnvironmentDocument.objects.get()
+    assert stored_document.api_key == "new-key"
+    assert stored_document.document["api_key"] == "new-key"
+
+
+def test_write_environment_documents__environment_renamed__overwrites_stored_document(
+    environment: Environment,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # Given
+    freezer.move_to("2026-01-01T00:00:00Z")
+    Environment.write_environment_documents(environment_id=environment.id)
+    environment.name = "Renamed Environment"
+    environment.save()
+    freezer.move_to("2026-01-02T00:00:00Z")
+
+    # When
+    Environment.write_environment_documents(environment_id=environment.id)
+
+    # Then
+    stored_document = StoredEnvironmentDocument.objects.get()
+    assert stored_document.document["name"] == "Renamed Environment"
+    assert stored_document.updated_at == timezone.now()
+
+
 def test_get_environment_document__cache_hit__triggers_cache_hit_metric(
     environment: Environment,
     persistent_environment_document_cache: MagicMock,
@@ -1350,3 +1403,167 @@ def test_write_environment_documents__persistent_caching_enabled__caches_sdk_doc
     expected_document = map_environment_to_sdk_document(environment)
 
     assert cached_document == expected_document
+
+
+def test_write_environment_documents__variant_weights_over_100__keeps_last_valid_document(
+    environment: Environment,
+    environment_two: Environment,
+    multivariate_feature: Feature,
+    stored_environment_document: StoredEnvironmentDocument,
+) -> None:
+    # Given
+    MultivariateFeatureStateValue.objects.filter(
+        feature_state__environment=environment
+    ).update(percentage_allocation=100)
+
+    # When
+    Environment.write_environment_documents(project_id=environment.project_id)
+
+    # Then
+    stored_documents = dict(
+        StoredEnvironmentDocument.objects.values_list("api_key", "document")
+    )
+    assert stored_documents.keys() == {environment.api_key, environment_two.api_key}
+    assert stored_documents[environment.api_key] == stored_environment_document.document
+
+
+def test_write_environment_documents__variant_weights_over_100__caches_only_valid_documents(
+    environment: Environment,
+    environment_two: Environment,
+    multivariate_feature: Feature,
+    persistent_environment_document_cache: MagicMock,
+) -> None:
+    # Given
+    MultivariateFeatureStateValue.objects.filter(
+        feature_state__environment=environment
+    ).update(percentage_allocation=100)
+
+    # When
+    Environment.write_environment_documents(project_id=environment.project_id)
+
+    # Then
+    [cached_documents] = persistent_environment_document_cache.set_many.call_args.args
+    assert cached_documents.keys() == {environment_two.api_key}
+    stored_document = StoredEnvironmentDocument.objects.get()
+    assert stored_document.api_key == environment_two.api_key
+
+
+def test_write_environment_documents__variant_weights_over_100__logs_error(
+    environment: Environment,
+    multivariate_feature: Feature,
+    log: StructuredLogCapture,
+) -> None:
+    # Given
+    MultivariateFeatureStateValue.objects.filter(
+        feature_state__environment=environment
+    ).update(percentage_allocation=100)
+
+    # When
+    Environment.write_environment_documents(environment_id=environment.id)
+
+    # Then
+    [event] = log.events
+    assert isinstance(event.pop("exc_info"), ValidationError)
+    assert event == {
+        "level": "error",
+        "event": "document.build_failed",
+        "environment__id": environment.id,
+        "project__id": environment.project_id,
+        "organisation__id": environment.project.organisation_id,
+    }
+
+
+@pytest.mark.parametrize("overrides_count", [1, 10])
+def test_write_environment_documents__identities_overridden__uses_constant_queries(
+    environment: Environment,
+    feature: Feature,
+    overrides_count: int,
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    # Given
+    for i in range(overrides_count):
+        identity = Identity.objects.create(
+            identifier=f"identity_{i}", environment=environment
+        )
+        FeatureState.objects.create(
+            identity=identity, feature=feature, environment=environment
+        )
+
+    # When
+    with django_assert_num_queries(10):
+        Environment.write_environment_documents(environment_id=environment.id)
+
+    # Then
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment.api_key)
+    assert len(stored_document.document["identity_overrides"]) == overrides_count
+
+
+@pytest.mark.parametrize("features_count", [1, 20])
+def test_write_environment_documents__v2_versioning_enabled__uses_constant_queries(
+    environment: Environment,
+    features_count: int,
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    # Given
+    for i in range(features_count):
+        Feature.objects.create(name=f"feature_{i}", project=environment.project)
+    enable_v2_versioning(environment.id)
+
+    # When
+    with django_assert_num_queries(7):
+        Environment.write_environment_documents(environment_id=environment.id)
+
+    # Then
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment.api_key)
+    assert len(stored_document.document["feature_states"]) == features_count
+
+
+def test_write_environment_documents__identity_overrides_disabled__loads_no_identities(
+    environment: Environment,
+    identity_featurestate: FeatureState,
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    # Given
+    environment.use_identity_overrides_in_local_eval = False
+    environment.save()
+
+    # When
+    with django_assert_num_queries(6):
+        Environment.write_environment_documents(environment_id=environment.id)
+
+    # Then
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment.api_key)
+    assert stored_document.document["identity_overrides"] == []
+
+
+@override_settings(
+    CACHE_ENVIRONMENT_DOCUMENT_MODE=EnvironmentDocumentCacheMode.PERSISTENT
+)
+def test_write_environment_documents__dynamo_enabled_project__stores_and_refreshes_document(
+    mock_dynamo_env_wrapper: Mock,
+    dynamo_enabled_project_environment_one: Environment,
+    mocker: MockerFixture,
+) -> None:
+    # Given
+    environment = dynamo_enabled_project_environment_one
+    document_cache = LocMemCache("dynamo-environment-documents", {"TIMEOUT": None})
+    mocker.patch("environments.models.environment_document_cache", document_cache)
+    document_cache.set(environment.api_key, {"name": "Stale environment"})
+    load_document_from_db = mocker.patch.object(
+        Environment,
+        "_get_environment_document_from_db",
+        return_value={"name": "Stale environment"},
+    )
+
+    # When
+    Environment.write_environment_documents(environment_id=environment.id)
+
+    # Then
+    mock_dynamo_env_wrapper.write_environments.assert_called_with([environment])
+    stored_document = StoredEnvironmentDocument.objects.get(api_key=environment.api_key)
+    assert stored_document.document["name"] == environment.name
+    assert (
+        Environment.get_environment_document(environment.api_key)["name"]
+        == environment.name
+    )
+    load_document_from_db.assert_not_called()

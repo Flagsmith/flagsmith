@@ -17,6 +17,8 @@ import {
 import { getStore } from 'common/store'
 import { SegmentMembershipEnvBadge } from 'components/segments/SegmentMembershipBadge'
 import SegmentMembersList from './SegmentMembersList'
+import Row from 'components/base/grid/Row'
+import FormGroup from 'components/base/grid/FormGroup'
 
 interface CreateSegmentUsersTabContentProps {
   projectId: string | number

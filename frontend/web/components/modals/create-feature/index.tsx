@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 import cloneDeep from 'lodash/cloneDeep'
 import moment from 'moment'
 import { useProjectEnvironments } from 'common/hooks/useProjectEnvironments'
@@ -63,6 +64,7 @@ import type {
   MultivariateFeatureStateValue,
   ProjectFlag,
 } from 'common/types/responses'
+import Row from 'components/base/grid/Row'
 
 type CreateFeatureModalProps = {
   projectFlag?: ProjectFlag
@@ -160,6 +162,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
   const [, setTabKey] = useState(0)
 
   const isEdit = !!props.projectFlag
+  useTrackCreateFormOpened('feature', !isEdit)
   // In the modal, so a change request from any tab includes them.
   const dependencyChanges = useStagedPrerequisites({
     environmentId,
@@ -1140,6 +1143,7 @@ const CreateFeatureModal: FC<CreateFeatureModalProps> = (props) => {
 import ConfigProvider from 'common/providers/ConfigProvider'
 import withSegmentOverrides from 'common/providers/withSegmentOverrides'
 import withFeatureProvider from './hoc/FeatureProvider'
+import Loader from 'components/Loader'
 
 export default withFeatureProvider(
   ConfigProvider(withSegmentOverrides(CreateFeatureModal)),

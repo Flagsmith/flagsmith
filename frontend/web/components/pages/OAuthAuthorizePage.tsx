@@ -7,6 +7,8 @@ import {
 import Utils from 'common/utils/utils'
 import Icon from 'components/icons/Icon'
 import Logo from 'components/Logo'
+import Button from 'components/base/forms/Button'
+import Loader from 'components/Loader'
 
 const OAuthAuthorizePage = () => {
   const location = useLocation()

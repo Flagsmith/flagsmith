@@ -2,6 +2,7 @@ import React, { FC, ReactNode } from 'react'
 import cx from 'classnames'
 import Icon from './icons/Icon'
 import Utils from 'common/utils/utils'
+import Row from './base/grid/Row'
 
 type ToggleChipProps = {
   color?: string
@@ -24,9 +25,12 @@ const ToggleChip: FC<ToggleChipProps> = ({
       style={
         color
           ? {
-              backgroundColor: children ? colour.fade(0.92) : colour.fade(0.76),
+              backgroundColor: (children
+                ? colour.fade(0.92)
+                : colour.fade(0.76)
+              ).string(),
               border: `1px solid ${colour.fade(0.76)}`,
-              color: colour.darken(0.1),
+              color: colour.darken(0.1).string(),
             }
           : undefined
       }

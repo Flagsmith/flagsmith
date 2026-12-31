@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useState,
 } from 'react'
+import { useTrackCreateFormOpened } from 'common/hooks/useTrackCreateFormOpened'
 
 import Constants from 'common/constants'
 import AccountStore from 'common/stores/account-store'
@@ -50,6 +51,9 @@ import CreateSegmentRulesTabForm from './CreateSegmentRulesTabForm'
 import CreateSegmentUsersTabContent from './CreateSegmentUsersTabContent'
 import useDebouncedSearch from 'common/useDebouncedSearch'
 import API from 'project/api'
+import Row from 'components/base/grid/Row'
+import FormGroup from 'components/base/grid/FormGroup'
+import Loader from 'components/Loader'
 
 type PageType = {
   number: number
@@ -794,6 +798,7 @@ type LoadingCreateSegmentType = {
 }
 
 const LoadingCreateSegment: FC<LoadingCreateSegmentType> = (props) => {
+  useTrackCreateFormOpened('segment', !props.segment)
   const [environmentId, setEnvironmentId] = useState(props.environmentId)
   const { data: segmentData, isLoading: segmentLoading } = useGetSegmentQuery(
     {
