@@ -1535,9 +1535,10 @@ def test_write_environment_documents__identity_overrides_disabled__loads_no_iden
     assert stored_document.document["identity_overrides"] == []
 
 
-def test_write_environment_documents__dynamo_enabled_project__stores_no_document(
+def test_write_environment_documents__dynamo_enabled_project__stores_document(
     mock_dynamo_env_wrapper: Mock,
     dynamo_enabled_project_environment_one: Environment,
+    persistent_environment_document_cache: MagicMock,
 ) -> None:
     # Given
     environment = dynamo_enabled_project_environment_one
@@ -1547,4 +1548,7 @@ def test_write_environment_documents__dynamo_enabled_project__stores_no_document
 
     # Then
     mock_dynamo_env_wrapper.write_environments.assert_called_with([environment])
-    assert not StoredEnvironmentDocument.objects.exists()
+    assert StoredEnvironmentDocument.objects.filter(
+        api_key=environment.api_key
+    ).exists()
+    persistent_environment_document_cache.set_many.assert_not_called()

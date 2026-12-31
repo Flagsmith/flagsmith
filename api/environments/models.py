@@ -382,7 +382,8 @@ class Environment(
             if not environment.project == project:  # pragma: no cover
                 raise RuntimeError("Environments must all belong to the same project.")
 
-        if project.enable_dynamo_db and environment_wrapper.is_enabled:
+        uses_dynamo_db = project.enable_dynamo_db and environment_wrapper.is_enabled
+        if uses_dynamo_db:
             environment_wrapper.write_environments(environments)
 
             if (
@@ -390,20 +391,21 @@ class Environment(
                 and environment_v2_wrapper.is_enabled
             ):
                 environment_v2_wrapper.write_environments(environments)
-        else:
-            from environments.services import (
-                build_valid_environment_documents,
-                store_environment_documents,
-            )
 
-            cls._prefetch_identity_overrides(environments)
-            document_by_api_key = build_valid_environment_documents(environments)
-            if (
-                settings.CACHE_ENVIRONMENT_DOCUMENT_MODE
-                == EnvironmentDocumentCacheMode.PERSISTENT
-            ):
-                environment_document_cache.set_many(document_by_api_key)
-            store_environment_documents(document_by_api_key)
+        from environments.services import (
+            build_valid_environment_documents,
+            store_environment_documents,
+        )
+
+        cls._prefetch_identity_overrides(environments)
+        document_by_api_key = build_valid_environment_documents(environments)
+        if (
+            settings.CACHE_ENVIRONMENT_DOCUMENT_MODE
+            == EnvironmentDocumentCacheMode.PERSISTENT
+            and not uses_dynamo_db
+        ):
+            environment_document_cache.set_many(document_by_api_key)
+        store_environment_documents(document_by_api_key)
 
     def get_feature_state(
         self,
