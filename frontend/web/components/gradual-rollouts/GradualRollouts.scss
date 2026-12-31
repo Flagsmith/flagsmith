@@ -1,0 +1,169 @@
+@import '../../styles/variables';
+
+// Column stack. Not Bootstrap's flex-column: this codebase gives that class
+// 6px side margins (styles/flexbox/_index.scss).
+.gr-col {
+  display: flex;
+  flex-direction: column;
+}
+
+// Prototype styles for Gradual Rollouts. Layout only; colours come from
+// token utilities in the markup.
+
+.gr-plan-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+
+  @include media-breakpoint-down(md) {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+
+    > * {
+      flex: 0 0 260px;
+      scroll-snap-align: start;
+    }
+  }
+}
+
+.gr-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+
+  @include media-breakpoint-down(lg) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gr-wizard {
+  display: grid;
+  // Steps, form (takes the remaining width), live preview
+  grid-template-columns: 240px minmax(0, 1fr) minmax(320px, 400px);
+  gap: 32px;
+  align-items: start;
+
+  @include media-breakpoint-down(xl) {
+    grid-template-columns: 240px minmax(0, 1fr);
+
+    .gr-plan-preview {
+      display: none;
+    }
+  }
+
+  @include media-breakpoint-down(md) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.gr-plan-preview {
+  position: sticky;
+  top: 24px;
+}
+
+.gr-wizard__footer {
+  border-top: 1px solid var(--color-border-default);
+
+  // Phones stack the buttons; sticky would cover half the screen
+  @media (min-width: 768px) {
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+.gr-history__dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+// Full width with side padding, not the legacy 1220px app-container rail.
+// Blocks limit their own width (forms, prose) where it helps reading.
+.gr-page {
+  // Fills normal screens; on very wide ones the content stops growing and
+  // centres, so rows, sliders and inputs stay readable
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding: 24px 32px 48px;
+
+  @include media-breakpoint-down(md) {
+    padding: 16px 16px 32px;
+  }
+}
+
+.gr-rollouts__progress {
+  min-width: 200px;
+}
+
+
+
+// Fields read best at a moderate width, even in a wide form column
+.gr-field {
+  max-width: 720px;
+}
+
+// Stage editors: room for the slider without stretching across ultrawide
+.gr-stage {
+  max-width: 960px;
+}
+
+// Stages editor: one line through every stage, waits on the line between
+.gr-timeline__item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+.gr-timeline__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  // Lines the dot up with the stage label
+  padding-top: 14px;
+}
+
+.gr-timeline__dot {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.gr-timeline__dot--add {
+  border: 2px dashed var(--color-border-strong);
+}
+
+.gr-timeline__line {
+  flex: 1;
+  width: 2px;
+  margin-top: 4px;
+  background: var(--color-border-default);
+}
+
+.gr-timeline__item--add .gr-timeline__rail {
+  padding-top: 10px;
+}
+
+.gr-timeline__stage {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.gr-timeline__label {
+  white-space: nowrap;
+}
+
+// A sentence with small inputs in it: "then wait [2] [days]"
+.gr-timeline__sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+

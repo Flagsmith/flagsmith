@@ -9,7 +9,7 @@ interface ActionRowProps {
   label: string
   disabled?: boolean
   disableE2E?: boolean
-  action: 'remove' | 'copy' | 'audit' | 'history' | 'clone'
+  action: 'remove' | 'copy' | 'audit' | 'history' | 'clone' | 'rollout'
 }
 
 const ActionItem: FC<ActionRowProps> = ({

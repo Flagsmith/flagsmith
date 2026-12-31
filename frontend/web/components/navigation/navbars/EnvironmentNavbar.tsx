@@ -80,6 +80,13 @@ const EnvironmentNavbar: FC<EnvironmentNavType> = ({
               >
                 Features
               </SidebarLink>
+              <SidebarLink
+                id={mobile ? undefined : 'gradual-rollouts-link'}
+                icon='rocket'
+                to={`/project/${projectId}/environment/${environmentId}/gradual-rollouts`}
+              >
+                Gradual rollouts
+              </SidebarLink>
               {hasExperiments && (
                 <>
                   <SidebarLink

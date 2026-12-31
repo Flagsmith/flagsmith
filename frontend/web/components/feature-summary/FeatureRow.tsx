@@ -1,4 +1,11 @@
-import React, { FC, useCallback, useEffect, useMemo, useRef } from 'react'
+import React, {
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import ConfirmToggleFeature from 'components/modals/ConfirmToggleFeature'
 import ConfirmRemoveFeature from 'components/modals/ConfirmRemoveFeature'
 import CreateFlagModal from 'components/modals/create-feature'
@@ -32,6 +39,11 @@ import FeatureDescription from './FeatureDescription'
 import FeatureTags from './FeatureTags'
 import { useFeatureRowState } from 'components/pages/features/hooks/useFeatureRowState'
 import Row from 'components/base/grid/Row'
+import FeatureRolloutBadge from 'components/gradual-rollouts/FeatureRolloutBadge'
+import StartRolloutDialog from 'components/gradual-rollouts/StartRolloutDialog'
+import useFeatureRollout from 'components/gradual-rollouts/useFeatureRollout'
+import { rolloutPath } from 'components/gradual-rollouts/routes'
+import { useGetPlansQuery } from 'common/services/useGradualRollouts'
 
 interface FeatureRowProps {
   // Only the page that owns `?feature=` sets this: Compare renders one row per
@@ -90,6 +102,10 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
   } = props
   const protectedTags = useProtectedTags(projectFlag, String(projectId))
   const history = useHistory()
+  // Prototype: gradual rollout entry point
+  const featureRollout = useFeatureRollout(projectFlag.name)
+  const { data: rolloutPlans = [] } = useGetPlansQuery()
+  const [isStartingRollout, setIsStartingRollout] = useState(false)
   const { id } = projectFlag
 
   const actualEnabled = environmentFlags?.[id]?.enabled
@@ -343,6 +359,15 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
         }
       })
     },
+    onRollout: () => {
+      if (featureRollout) {
+        history.push(
+          rolloutPath(projectId, environmentId, featureRollout.rollout.id),
+        )
+      } else {
+        setIsStartingRollout(true)
+      }
+    },
     onShowAudit: () => {
       if (disableControls) return
       history.push(
@@ -357,6 +382,7 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
     projectId: String(projectId),
     protectedTags,
     readOnly: isReadOnly,
+    rolloutLabel: featureRollout ? 'View rollout' : 'Roll out gradually',
     tags: projectFlag.tags,
   }
   return (
@@ -377,6 +403,11 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
           <div className='mx-0 flex-1 flex-column'>
             <div className='d-flex align-items-center'>
               <FeatureName name={projectFlag.name} />
+              <FeatureRolloutBadge
+                featureRollout={featureRollout}
+                projectId={projectId}
+                environmentId={environmentId}
+              />
               <FeatureTags
                 editFeature={editFeature}
                 projectFlag={projectFlag}
@@ -403,7 +434,9 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
               }}
             >
               <Switch
-                disabled={!permission || isReadOnly || isLoading}
+                disabled={
+                  !permission || isReadOnly || isLoading || !!featureRollout
+                }
                 data-test={`feature-switch-${index}${
                   displayEnabled ? '-on' : '-off'
                 }`}
@@ -433,6 +466,11 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
         <div className='d-flex gap-2 align-items-center'>
           <div className='flex-1 align-items-center flex-wrap'>
             <FeatureName name={projectFlag.name} />
+            <FeatureRolloutBadge
+              featureRollout={featureRollout}
+              projectId={projectId}
+              environmentId={environmentId}
+            />
             <FeatureTags editFeature={editFeature} projectFlag={projectFlag} />
           </div>
           <div
@@ -441,7 +479,9 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
             }}
           >
             <Switch
-              disabled={!permission || isReadOnly || isLoading}
+              disabled={
+                !permission || isReadOnly || isLoading || !!featureRollout
+              }
               data-test={`feature-switch-${index}${
                 displayEnabled ? '-on' : '-off'
               }`}
@@ -452,6 +492,17 @@ const FeatureRow: FC<FeatureRowProps> = (props) => {
           <FeatureAction {...featureActionProps} disableE2E={true} />
         </div>
       </div>
+      {isStartingRollout && (
+        <StartRolloutDialog
+          open
+          onOpenChange={(open) => !open && setIsStartingRollout(false)}
+          plans={rolloutPlans}
+          initialFeature={projectFlag.name}
+          onStarted={(r) =>
+            history.push(rolloutPath(projectId, environmentId, r.id))
+          }
+        />
+      )}
     </>
   )
 }
