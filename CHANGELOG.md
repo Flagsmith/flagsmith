@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.304.0](https://github.com/Flagsmith/flagsmith/compare/v2.303.0...v2.304.0) (2026-12-31)
+
+
+### Features
+
+* **Features:** Add the connect banner ([#9450](https://github.com/Flagsmith/flagsmith/issues/9450)) ([b4bc407](https://github.com/Flagsmith/flagsmith/commit/b4bc407f06f1de69b2bf4c587682734c42a6ac95))
+
+
+### Bug Fixes
+
+* **Core:** store DynamoDB environments in the environment document table too ([#9468](https://github.com/Flagsmith/flagsmith/issues/9468)) ([cb9c4db](https://github.com/Flagsmith/flagsmith/commit/cb9c4dbee59f01af923018f550dde6de06047bdc))
+* **Organisations:** Stop failing requests before an organisation loads ([#9465](https://github.com/Flagsmith/flagsmith/issues/9465)) ([22519c3](https://github.com/Flagsmith/flagsmith/commit/22519c33c5b8ab396e918b73cff7b994beb0c191))
+
+
+### Refactoring
+
+* **DS:** Move experiments borders to utilities ([#9456](https://github.com/Flagsmith/flagsmith/issues/9456)) ([ff3c3e6](https://github.com/Flagsmith/flagsmith/commit/ff3c3e65a3049d61feb516cdfc6aed4bdb063290))
+* **DS:** Move page borders to utilities ([#9455](https://github.com/Flagsmith/flagsmith/issues/9455)) ([d5f1e8c](https://github.com/Flagsmith/flagsmith/commit/d5f1e8c3c7bfcb0a4edd0365aa3ae2e3c8f14612))
+* **DS:** Move remaining page borders to utilities ([#9462](https://github.com/Flagsmith/flagsmith/issues/9462)) ([c6cc7c7](https://github.com/Flagsmith/flagsmith/commit/c6cc7c7a3f0881de4a35f17c3d9eeb05abf05381))
+
 ## [2.303.0](https://github.com/Flagsmith/flagsmith/compare/v2.302.0...v2.303.0) (2026-12-30)
 
 
