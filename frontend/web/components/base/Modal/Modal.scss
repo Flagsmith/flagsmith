@@ -1,0 +1,134 @@
+.ds-modal__overlay {
+  // Shown in the top layer (popover='manual'), so it sits above every modal.
+  // Resets the browser's popover styles; FloatingOverlay sets inset: 0
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: oklch(from var(--slate-1000) l c h / 0.5);
+  animation: ds-modal-fade var(--duration-normal) var(--easing-entrance);
+}
+
+.ds-modal {
+  width: 100%;
+  // Header and footer stay put; the body scrolls between them
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-default);
+  color: var(--color-text-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  animation: ds-modal-in var(--duration-normal) var(--easing-entrance);
+
+  &--sm {
+    max-width: 400px;
+  }
+
+  &--md {
+    max-width: 560px;
+  }
+
+  &--lg {
+    max-width: 720px;
+  }
+
+  // Column direction set here: the global .flex-column class adds margins
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex-shrink: 0;
+    padding: 20px 16px 8px 24px;
+  }
+
+  // min-height: 0 lets the body shrink and scroll inside the max-height
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 24px 16px;
+    // Dividers only appear once the body scrolls, where they mark the edge
+    // of the scrolling area; short dialogs stay one calm block
+    background:
+      linear-gradient(var(--color-surface-default) 30%, transparent) top,
+      linear-gradient(transparent, var(--color-surface-default) 70%) bottom,
+      linear-gradient(var(--color-border-default), var(--color-border-default))
+        top,
+      linear-gradient(var(--color-border-default), var(--color-border-default))
+        bottom;
+    background-repeat: no-repeat;
+    background-size:
+      100% 16px,
+      100% 16px,
+      100% 1px,
+      100% 1px;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 8px 24px 20px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+// Content inside the phone BottomSheet
+.ds-modal__sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 12px 8px;
+}
+
+// Phones stack the actions, primary first, at full width
+.ds-modal__footer--stacked {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  padding-top: 8px;
+
+  > * {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-modal__overlay {
+    animation: none;
+  }
+}
+
+@keyframes ds-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes ds-modal-fade {
+  from {
+    opacity: 0;
+  }
+}

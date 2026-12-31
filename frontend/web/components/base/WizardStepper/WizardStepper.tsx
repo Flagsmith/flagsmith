@@ -50,16 +50,6 @@ const WizardStepper: FC<WizardStepperProps> = ({
                 >
                   {step.title}
                 </BodyText>
-                {status === 'done' && (
-                  <BodyText
-                    inline
-                    size='xs'
-                    weight='semibold'
-                    className='wizard-step__badge bg-surface-success text-success rounded-full'
-                  >
-                    Complete
-                  </BodyText>
-                )}
               </span>
               <BodyText
                 inline

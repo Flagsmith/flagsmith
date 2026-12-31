@@ -5,9 +5,19 @@
   margin-bottom: 16px;
   gap: 16px;
 
+  // Phones: tabs scroll sideways above a full-width search
+  @media (max-width: 767px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   &__tabs {
     display: flex;
     gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
     background: var(--color-surface-subtle);
     border-radius: var(--radius-md);
     padding: 3px;
@@ -21,6 +31,8 @@
     color: var(--color-text-secondary);
     font-size: var(--font-body-sm-size);
     font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     transition: all var(--duration-fast) var(--easing-standard);
 
@@ -37,6 +49,15 @@
 
   &__search {
     min-width: 240px;
+
+    @media (max-width: 767px) {
+      min-width: 0;
+
+      > *,
+      input {
+        width: 100%;
+      }
+    }
   }
 }
 

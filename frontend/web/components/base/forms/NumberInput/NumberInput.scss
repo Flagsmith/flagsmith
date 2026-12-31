@@ -1,0 +1,51 @@
+.ds-number-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px;
+  height: 40px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-default);
+
+  &:focus-within {
+    border-color: var(--color-border-action);
+  }
+
+  &--small {
+    height: 32px;
+  }
+
+  &--disabled {
+    opacity: 0.6;
+  }
+
+  &__field {
+    width: 4ch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-default);
+    font-size: var(--font-size-body-md, 14px);
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+
+    &:focus {
+      outline: none;
+    }
+
+    // The spinner arrows ignore the theme; the buttons replace them
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+
+  &__suffix {
+    margin-left: -2px;
+    color: var(--color-text-secondary);
+  }
+}
