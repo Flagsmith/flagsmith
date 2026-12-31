@@ -61,7 +61,7 @@ test.describe('Onboarding', () => {
     // A step heading means bootstrap settled (loader, then heading/error).
     const flowReady = async () =>
       page
-        .getByRole('heading', { name: /Welcome|flip it/ })
+        .getByRole('heading', { name: /Welcome|get you live|flip it/ })
         .first()
         .waitFor({ state: 'visible', timeout: 30000 });
 
