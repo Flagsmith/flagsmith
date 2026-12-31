@@ -42,25 +42,13 @@ const WizardStepper: FC<WizardStepperProps> = ({
               {showConnector && <span className='wizard-step__connector' />}
             </span>
             <span className='wizard-step__right'>
-              <span className='d-flex align-items-center justify-content-between gap-3'>
-                <BodyText
-                  inline
-                  weight='semibold'
-                  className={isUpcoming ? 'text-disabled' : 'text-default'}
-                >
-                  {step.title}
-                </BodyText>
-                {status === 'done' && (
-                  <BodyText
-                    inline
-                    size='xs'
-                    weight='semibold'
-                    className='wizard-step__badge bg-surface-success text-success rounded-full'
-                  >
-                    Complete
-                  </BodyText>
-                )}
-              </span>
+              <BodyText
+                inline
+                weight='semibold'
+                className={isUpcoming ? 'text-disabled' : 'text-default'}
+              >
+                {step.title}
+              </BodyText>
               <BodyText
                 inline
                 size={isActive ? undefined : 'sm'}

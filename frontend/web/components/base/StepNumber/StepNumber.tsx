@@ -37,7 +37,7 @@ const StepNumber: FC<StepNumberProps> = ({
         <span aria-hidden className='d-inline-flex'>
           <Icon name='checkmark-circle' width={16} />
         </span>
-        <span className='visually-hidden'>Step {step}</span>
+        <span className='visually-hidden'>Step {step}, complete</span>
       </>
     ) : (
       step
