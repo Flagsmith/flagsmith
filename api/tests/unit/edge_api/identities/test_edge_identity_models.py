@@ -278,6 +278,28 @@ def test_synchronise_features__empty_feature_list__removes_overrides(  # type: i
     )
 
 
+def test_synchronise_features__deleted_feature_override_with_same_name__removes_it_by_id(
+    mocker: MockerFixture,
+    edge_identity_model: EdgeIdentity,
+) -> None:
+    # Given
+    mocker.patch("edge_api.identities.models.sync_identity_document_features")
+    deleted_feature_state = FeatureStateModel(
+        feature=FeatureModel(id=1, name="f1", type="STANDARD"), enabled=False
+    )
+    feature_state = FeatureStateModel(
+        feature=FeatureModel(id=2, name="f1", type="STANDARD"), enabled=True
+    )
+    edge_identity_model.add_feature_override(deleted_feature_state)
+    edge_identity_model.add_feature_override(feature_state)
+
+    # When
+    edge_identity_model.synchronise_features([feature_state.feature.id])
+
+    # Then
+    assert list(edge_identity_model.feature_overrides) == [feature_state]
+
+
 def test_save__no_changes__does_not_generate_audit_records(  # type: ignore[no-untyped-def]
     mocker, edge_identity_model, edge_identity_dynamo_wrapper_mock
 ):
