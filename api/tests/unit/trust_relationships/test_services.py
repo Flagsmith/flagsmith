@@ -28,7 +28,6 @@ def test_create_trust_relationship__valid_data__creates_hidden_backing_key(
     # Given
     name = "GitHub Actions"
     issuer = "https://token.actions.githubusercontent.com"
-    audience = "https://github.com/Flagsmith"
     claim_rules: list[ClaimRule] = [
         {"claim": "repository", "values": ["Flagsmith/flagsmith"]}
     ]
@@ -38,7 +37,6 @@ def test_create_trust_relationship__valid_data__creates_hidden_backing_key(
         organisation_id=organisation.id,
         name=name,
         issuer=issuer,
-        audience=audience,
         is_admin=True,
         claim_rules=claim_rules,
         created_by=admin_user,
@@ -69,7 +67,6 @@ def test_update_trust_relationship__new_values__syncs_backing_key(
         organisation_id=organisation.id,
         name="GitHub Actions",
         issuer="https://token.actions.githubusercontent.com",
-        audience="https://github.com/Flagsmith",
         is_admin=True,
         claim_rules=[],
     )
@@ -79,14 +76,12 @@ def test_update_trust_relationship__new_values__syncs_backing_key(
         trust_relationship=trust_relationship,
         name="GitHub Actions (prod)",
         issuer="https://token.actions.githubusercontent.com",
-        audience="flagsmith-prod",
         is_admin=False,
         claim_rules=[{"claim": "environment", "values": ["production"]}],
     )
 
     # Then
     assert updated.name == "GitHub Actions (prod)"
-    assert updated.audience == "flagsmith-prod"
     assert updated.claim_rules == [{"claim": "environment", "values": ["production"]}]
     backing_key = updated.master_api_key
     assert backing_key.name == "Trust relationship: GitHub Actions (prod)"
@@ -108,7 +103,6 @@ def test_delete_trust_relationship__existing__revokes_backing_key(
         organisation_id=organisation.id,
         name="GitHub Actions",
         issuer="https://token.actions.githubusercontent.com",
-        audience="https://github.com/Flagsmith",
         is_admin=True,
         claim_rules=[],
     )

@@ -2,6 +2,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from tests.test_helpers import OIDCIssuerStub
+from trust_relationships.models import TrustRelationship
 
 
 def test_token_exchange__matching_token__returns_usable_access_token(
@@ -9,17 +10,20 @@ def test_token_exchange__matching_token__returns_usable_access_token(
     organisation: int,
     trust_relationship: int,
     oidc_issuer: OIDCIssuerStub,
+    instance_audience: str,
 ) -> None:
     # Given
     token = oidc_issuer.sign_token(
-        aud="https://github.com/Flagsmith",
+        aud=instance_audience,
         sub="repo:Flagsmith/flagsmith:ref:refs/heads/main",
         repository="Flagsmith/flagsmith",
     )
 
     # When
     response = machine_client.post(
-        "/api/v1/auth/oidc/token/", data={"token": token}, format="json"
+        "/api/v1/auth/oidc/token/",
+        data={"token": token, "organisation": organisation},
+        format="json",
     )
 
     # Then
@@ -43,15 +47,18 @@ def test_token_exchange__deleted_trust_relationship__access_token_rejected(
     organisation: int,
     trust_relationship: int,
     oidc_issuer: OIDCIssuerStub,
+    instance_audience: str,
 ) -> None:
     # Given
     token = oidc_issuer.sign_token(
-        aud="https://github.com/Flagsmith",
+        aud=instance_audience,
         sub="repo:Flagsmith/flagsmith:ref:refs/heads/main",
         repository="Flagsmith/flagsmith",
     )
     access_token = machine_client.post(
-        "/api/v1/auth/oidc/token/", data={"token": token}, format="json"
+        "/api/v1/auth/oidc/token/",
+        data={"token": token, "organisation": organisation},
+        format="json",
     ).json()["access_token"]
     admin_client.delete(
         f"/api/v1/organisations/{organisation}"
@@ -71,15 +78,18 @@ def test_token_exchange__minted_token__cannot_manage_machine_credentials(
     organisation: int,
     trust_relationship: int,
     oidc_issuer: OIDCIssuerStub,
+    instance_audience: str,
 ) -> None:
     # Given
     token = oidc_issuer.sign_token(
-        aud="https://github.com/Flagsmith",
+        aud=instance_audience,
         sub="repo:Flagsmith/flagsmith:ref:refs/heads/main",
         repository="Flagsmith/flagsmith",
     )
     access_token = machine_client.post(
-        "/api/v1/auth/oidc/token/", data={"token": token}, format="json"
+        "/api/v1/auth/oidc/token/",
+        data={"token": token, "organisation": organisation},
+        format="json",
     ).json()["access_token"]
     machine_client.credentials(HTTP_AUTHORIZATION=f"Bearer {access_token}")
 
@@ -99,47 +109,109 @@ def test_token_exchange__minted_token__cannot_manage_machine_credentials(
 
 def test_token_exchange__no_matching_trust_relationship__returns_401(
     machine_client: APIClient,
+    organisation: int,
     trust_relationship: int,
     oidc_issuer: OIDCIssuerStub,
+    instance_audience: str,
 ) -> None:
     # Given
     token = oidc_issuer.sign_token(
-        aud="https://github.com/Flagsmith",
+        aud=instance_audience,
         sub="repo:SomeoneElse/repo:ref:refs/heads/main",
         repository="SomeoneElse/repo",
     )
 
     # When
     response = machine_client.post(
-        "/api/v1/auth/oidc/token/", data={"token": token}, format="json"
+        "/api/v1/auth/oidc/token/",
+        data={"token": token, "organisation": organisation},
+        format="json",
     )
 
     # Then
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
-def test_token_exchange__multi_audience_token_matching_multiple__returns_401(
+def test_token_exchange__token_matching_multiple__returns_401(
     machine_client: APIClient,
     admin_client: APIClient,
     organisation: int,
     trust_relationship: int,
     oidc_issuer: OIDCIssuerStub,
+    instance_audience: str,
 ) -> None:
-    # Given: a second trust relationship under a different audience, and a
-    # token listing both audiences
+    # Given: a second trust relationship whose rules the token also matches
     create_response = admin_client.post(
         f"/api/v1/organisations/{organisation}/trust-relationships/",
         data={
             "name": "GitHub Actions (CI)",
             "issuer": "https://token.actions.githubusercontent.com",
-            "audience": "flagsmith-ci",
+            "claim_rules": [{"claim": "repository_owner", "values": ["Flagsmith"]}],
             "is_admin": True,
         },
         format="json",
     )
     assert create_response.status_code == status.HTTP_201_CREATED
     token = oidc_issuer.sign_token(
-        aud=["https://github.com/Flagsmith", "flagsmith-ci"],
+        aud=instance_audience,
+        sub="repo:Flagsmith/flagsmith:ref:refs/heads/main",
+        repository="Flagsmith/flagsmith",
+        repository_owner="Flagsmith",
+    )
+
+    # When
+    response = machine_client.post(
+        "/api/v1/auth/oidc/token/",
+        data={"token": token, "organisation": organisation},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.json()["detail"] == "Token matches multiple trust relationships."
+
+
+def test_token_exchange__github_default_audience__returns_401(
+    machine_client: APIClient,
+    organisation: int,
+    trust_relationship: int,
+    oidc_issuer: OIDCIssuerStub,
+    instance_audience: str,
+) -> None:
+    # Given: a token for GitHub's default audience, as other services receive
+    token = oidc_issuer.sign_token(
+        aud="https://github.com/Flagsmith",
+        sub="repo:Flagsmith/flagsmith:ref:refs/heads/main",
+        repository="Flagsmith/flagsmith",
+    )
+
+    # When
+    response = machine_client.post(
+        "/api/v1/auth/oidc/token/",
+        data={"token": token, "organisation": organisation},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
+    assert response.json()["detail"] == (
+        "Token audience must be 'https://flagsmith.example.com'."
+    )
+
+
+def test_token_exchange__legacy_without_organisation__returns_access_token(
+    machine_client: APIClient,
+    organisation: int,
+    trust_relationship: int,
+    oidc_issuer: OIDCIssuerStub,
+) -> None:
+    # Given: a trust relationship created before exchanges named an
+    # organisation, and a workflow that hasn't been updated
+    TrustRelationship.objects.filter(id=trust_relationship).update(
+        audience="https://github.com/Flagsmith"
+    )
+    token = oidc_issuer.sign_token(
+        aud="https://github.com/Flagsmith",
         sub="repo:Flagsmith/flagsmith:ref:refs/heads/main",
         repository="Flagsmith/flagsmith",
     )
@@ -150,10 +222,7 @@ def test_token_exchange__multi_audience_token_matching_multiple__returns_401(
     )
 
     # Then
-    assert response.status_code == status.HTTP_401_UNAUTHORIZED
-    assert response.json()["detail"] == (
-        "Token audience matches multiple trust relationships."
-    )
+    assert response.status_code == status.HTTP_200_OK
 
 
 def test_token_exchange__missing_token__returns_400(

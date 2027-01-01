@@ -16,7 +16,6 @@ def test_delete_model__existing__revokes_backing_key(
         organisation_id=organisation.id,
         name="GitHub Actions",
         issuer="https://token.actions.githubusercontent.com",
-        audience="https://github.com/Flagsmith",
         is_admin=True,
         claim_rules=[],
     )
@@ -40,7 +39,6 @@ def test_delete_queryset__existing__revokes_backing_keys(
             organisation_id=organisation.id,
             name=f"GitHub Actions {i}",
             issuer=f"https://token.actions.githubusercontent.com/{i}",
-            audience="https://github.com/Flagsmith",
             is_admin=True,
             claim_rules=[],
         )

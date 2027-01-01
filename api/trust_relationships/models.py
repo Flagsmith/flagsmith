@@ -23,9 +23,18 @@ class TrustRelationship(SoftDeleteObject):  # type: ignore[misc]
         max_length=500,
         help_text="OIDC issuer URL expected in exchanged tokens' `iss` claim.",
     )
-    audience: models.CharField[str, str] = models.CharField(
+    # Set only on trust relationships created before exchanges named an
+    # organisation; new ones match tokens whose `aud` is this instance's
+    # `FLAGSMITH_API_URL`.
+    audience: models.CharField[str | None, str | None] = models.CharField(
         max_length=500,
-        help_text="Expected value of the `aud` claim in exchanged tokens.",
+        null=True,
+        blank=True,
+        editable=False,
+        help_text=(
+            "Legacy: expected `aud` claim for exchanges that don't name an "
+            "organisation."
+        ),
     )
     claim_rules: models.JSONField[list[ClaimRule], list[ClaimRule]] = models.JSONField(
         default=list,
@@ -49,8 +58,8 @@ class TrustRelationship(SoftDeleteObject):  # type: ignore[misc]
     class Meta:
         ordering = ("id",)
         constraints = [
-            # Tokens are matched on (issuer, audience) at exchange time, so
-            # a live pair must resolve to exactly one trust relationship.
+            # Legacy exchanges match on (issuer, audience), so a live pair
+            # must resolve to exactly one trust relationship.
             models.UniqueConstraint(
                 fields=["issuer", "audience"],
                 condition=models.Q(deleted_at__isnull=True),

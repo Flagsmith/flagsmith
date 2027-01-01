@@ -6,8 +6,14 @@ from urllib.parse import urlparse
 import jwt
 import requests
 
-from trust_relationships.constants import DISCOVERY_TIMEOUT_SECONDS
+from trust_relationships.constants import (
+    CLAIM_RULE_WILDCARD_CHARACTERS,
+    DISCOVERY_TIMEOUT_SECONDS,
+    GITHUB_ACTIONS_ISSUER,
+    GITHUB_BINDING_CLAIMS,
+)
 from trust_relationships.exceptions import InvalidTokenError
+from trust_relationships.types import ClaimRule
 
 
 @lru_cache(maxsize=128)
@@ -36,7 +42,7 @@ def get_jwks_client(issuer: str) -> jwt.PyJWKClient:
 
 def match_claim_rules(
     claims: dict[str, Any],
-    claim_rules: list[dict[str, Any]],
+    claim_rules: list[ClaimRule],
 ) -> bool:
     """Check token claims against a trust relationship's claim rules.
 
@@ -56,3 +62,42 @@ def match_claim_rules(
         ):
             return False
     return True
+
+
+def _has_wildcard(value: str) -> bool:
+    return any(character in CLAIM_RULE_WILDCARD_CHARACTERS for character in value)
+
+
+def _binds_github_identity(rule: ClaimRule) -> bool:
+    if rule["claim"] not in GITHUB_BINDING_CLAIMS:
+        return False
+    if rule["claim"] == "repository":
+        # `owner/name`: a wildcard in the name still pins the owner.
+        return all(
+            "/" in value and not _has_wildcard(value.split("/", 1)[0])
+            for value in rule["values"]
+        )
+    return not any(_has_wildcard(value) for value in rule["values"])
+
+
+def get_claim_rules_error(issuer: str, claim_rules: list[ClaimRule]) -> str | None:
+    """Explain why claim rules don't pin down who may exchange tokens, if so.
+
+    Audiences are chosen by whoever requests the token, and the instance
+    audience and organisation IDs are public, so claim rules are the only
+    thing binding a trust relationship to a workload.
+    """
+    if not claim_rules:
+        return "At least one claim rule is required."
+    for rule in claim_rules:
+        if any(value and set(value) <= {"*"} for value in rule["values"]):
+            return f"The `{rule['claim']}` rule must not match every value."
+    if issuer == GITHUB_ACTIONS_ISSUER and not any(
+        _binds_github_identity(rule) for rule in claim_rules
+    ):
+        return (
+            "GitHub Actions trust relationships need a rule on "
+            "`repository_id`, `repository_owner_id`, `repository_owner` or "
+            "`repository` that fixes the repository owner, without wildcards."
+        )
+    return None
