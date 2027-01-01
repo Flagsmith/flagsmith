@@ -145,19 +145,20 @@ const PlanBasedBanner: FC<PlanBasedBannerType> = ({ children, ...props }) => {
     <div className='d-flex gap-2 align-items-center text-nowrap'>
       {!Utils.isSaas() ||
         (docs && (
-          <a
+          <Button
             onClick={trackFeature}
-            className='btn text-white d-flex align-items-center gap-1 btn-xsm btn-secondary'
+            variant='secondary'
+            size='xSmall'
+            className='text-white gap-1'
             href={
               docs ||
               'https://docs.flagsmith.com/deployment/configuration/enterprise-edition'
             }
-            target={'_blank'}
-            rel='noreferrer'
+            target='_blank'
           >
             <IonIcon icon={documents} />
             View Docs
-          </a>
+          </Button>
         ))}
       {Utils.isSaas() ? (
         <a

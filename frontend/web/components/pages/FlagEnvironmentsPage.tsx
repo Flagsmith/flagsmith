@@ -108,7 +108,8 @@ const EnvironmentRow: FC<EnvironmentRowProps> = ({
       </td>
       <td className='text-center'>
         {segmentOverridesCount > 0 ? (
-          <button
+          <Button
+            variant='text'
             onClick={() =>
               onManage(
                 environment.api_key,
@@ -116,18 +117,18 @@ const EnvironmentRow: FC<EnvironmentRowProps> = ({
                 Constants.featurePanelTabs.SEGMENT_OVERRIDES,
               )
             }
-            className='btn btn-link text-decoration-none p-0'
           >
             {segmentOverridesCount} segment
             {segmentOverridesCount > 1 ? 's' : ''}
-          </button>
+          </Button>
         ) : (
           '-'
         )}
       </td>
       <td className='text-center'>
         {identityOverridesCount > 0 ? (
-          <button
+          <Button
+            variant='text'
             onClick={() =>
               onManage(
                 environment.api_key,
@@ -135,11 +136,10 @@ const EnvironmentRow: FC<EnvironmentRowProps> = ({
                 Constants.featurePanelTabs.IDENTITY_OVERRIDES,
               )
             }
-            className='btn btn-link text-decoration-none p-0'
           >
             {identityOverridesCount}{' '}
             {identityOverridesCount > 1 ? 'identities' : 'identity'}
-          </button>
+          </Button>
         ) : (
           '-'
         )}

@@ -1,3 +1,4 @@
+import Link from 'components/base/link'
 import { FC } from 'react'
 import OrganisationStore from 'common/stores/organisation-store'
 import { RouterChildContext } from 'react-router'
@@ -253,18 +254,17 @@ const ProjectChangeRequestDetailPage: FC<ProjectChangeRequestPageType> = ({
               <div className='search-list change-request-list'>
                 <Row className='list-item change-request-item px-4'>
                   <div className='font-weight-medium mr-3'>Segment:</div>
-                  <a
+                  <Link
                     target='_blank'
-                    className='btn-link font-weight-medium'
+                    className='font-weight-medium'
                     href={`/project/${
                       segment.project
                     }/segments?featureSpecific=${!segment.feature}&id=${
                       segment.id
                     }`}
-                    rel='noreferrer'
                   >
                     {segment?.name}
-                  </a>
+                  </Link>
                 </Row>
               </div>
             </Panel>

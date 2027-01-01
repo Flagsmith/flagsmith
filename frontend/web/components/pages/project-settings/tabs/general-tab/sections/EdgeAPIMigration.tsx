@@ -6,6 +6,7 @@ import Utils from 'common/utils/utils'
 import Row from 'components/base/grid/Row'
 import FormGroup from 'components/base/grid/FormGroup'
 import Button from 'components/base/forms/Button'
+import Link from 'components/base/link'
 
 type EdgeAPIMigrationProps = {
   project: Project
@@ -49,14 +50,12 @@ export const EdgeAPIMigration = ({ project }: EdgeAPIMigrationProps) => {
         Migrate your project onto our Global Edge API. Existing Core API
         endpoints will continue to work whilst the migration takes place. Find
         out more{' '}
-        <a
+        <Link
           target='_blank'
           href='https://docs.flagsmith.com/advanced-use/edge-api'
-          className='btn-link'
-          rel='noreferrer'
         >
           here
-        </a>
+        </Link>
         .
       </p>
     </FormGroup>
