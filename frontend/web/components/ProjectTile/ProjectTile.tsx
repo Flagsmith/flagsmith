@@ -6,16 +6,24 @@ import BodyText from 'components/base/typography/BodyText'
 import Icon, { IconName } from 'components/icons/Icon'
 import './ProjectTile.scss'
 
-export type ProjectTileProps = {
+type LinkTileProps = {
+  to: string
+  onClick?: never
+  disabled?: never
+}
+
+type ButtonTileProps = {
+  to?: never
+  onClick: () => void
+  disabled?: boolean
+}
+
+export type ProjectTileProps = (LinkTileProps | ButtonTileProps) & {
   title: string
   // Shows this icon in a dashed tile, for actions such as "Create Project"
   icon?: IconName
   // Background of the first-letter badge, when there is no icon
   colour?: string
-  // Renders a link instead of a button
-  to?: string
-  onClick?: () => void
-  disabled?: boolean
   id?: string
 }
 
