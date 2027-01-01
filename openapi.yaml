@@ -27109,9 +27109,11 @@ components:
           format: uri
           maxLength: 500
         audience:
-          description: Expected value of the `aud` claim in exchanged tokens.
-          type: string
-          maxLength: 500
+          description: 'Legacy: expected `aud` claim for exchanges that don''t name an organisation.'
+          type:
+            - string
+            - 'null'
+          readOnly: true
         claim_rules:
           type: array
           items:
@@ -29368,8 +29370,11 @@ components:
       type: object
       properties:
         token:
-          description: 'An OIDC token issued by a trusted identity provider, e.g. a GitHub Actions job token.'
+          description: 'An OIDC token issued by a trusted identity provider, e.g. a GitHub Actions job token. Its `aud` claim must be this instance''s API URL, e.g. `https://api.flagsmith.com`.'
           type: string
+        organisation:
+          description: 'ID of the organisation whose trust relationships the token is matched against. Omitting it is deprecated, and only works for trust relationships created before it was introduced.'
+          type: integer
       required:
         - token
     TokenExchangeResponse:
@@ -29462,9 +29467,11 @@ components:
           format: uri
           maxLength: 500
         audience:
-          description: Expected value of the `aud` claim in exchanged tokens.
-          type: string
-          maxLength: 500
+          description: 'Legacy: expected `aud` claim for exchanges that don''t name an organisation.'
+          type:
+            - string
+            - 'null'
+          readOnly: true
         claim_rules:
           type: array
           items:
@@ -29487,7 +29494,6 @@ components:
             - 'null'
           readOnly: true
       required:
-        - audience
         - is_admin
         - issuer
         - name
