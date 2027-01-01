@@ -2,9 +2,21 @@ from contextlib import suppress
 
 from rest_framework.permissions import IsAuthenticated
 
+from api_keys.user import APIKeyUser
 from metadata.models import MetadataField
 from organisations.models import Organisation
 from projects.models import Project
+from users.models import FFAdminUser
+
+
+def can_manage_metadata_model_field(
+    user: FFAdminUser | APIKeyUser, field: MetadataField
+) -> bool:
+    if user.is_organisation_admin(field.organisation):
+        return True
+
+    project = field.project
+    return project is not None and user.is_project_admin(project)
 
 
 class MetadataFieldPermissions(IsAuthenticated):
@@ -74,10 +86,9 @@ class MetadataModelFieldPermissions(IsAuthenticated):
                 if view.action == "create":
                     field = MetadataField.objects.get(id=request.data.get("field"))
 
-                    return (organisation_pk == field.organisation.id) and (
-                        request.user.is_organisation_admin(organisation_pk)
-                        or (project := field.project)
-                        and request.user.is_project_admin(project)
+                    return (
+                        organisation_pk == field.organisation_id
+                        and can_manage_metadata_model_field(request.user, field)
                     )
 
         return False
@@ -87,10 +98,6 @@ class MetadataModelFieldPermissions(IsAuthenticated):
             return request.user.belongs_to(obj.field.organisation.id)
 
         if view.action in ("update", "destroy", "partial_update"):
-            return (
-                request.user.is_organisation_admin(obj.field.organisation)
-                or (project := obj.field.project)
-                and request.user.is_project_admin(project)
-            )
+            return can_manage_metadata_model_field(request.user, obj.field)
 
         return False
