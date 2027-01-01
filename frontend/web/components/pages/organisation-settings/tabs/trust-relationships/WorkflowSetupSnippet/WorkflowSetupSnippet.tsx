@@ -1,12 +1,8 @@
 import React, { FC, useMemo } from 'react'
 import CodeCard from 'components/connect/CodeCard'
-import Icon from 'components/icons/Icon'
 import Project from 'common/project'
-import { isDefaultGithubAudience } from 'components/pages/organisation-settings/tabs/trust-relationships/github'
-import Row from 'components/base/grid/Row'
-import Tooltip from 'components/Tooltip'
 
-const SAAS_API_HOST = 'api.flagsmith.com'
+const SAAS_API_URL = 'https://api.flagsmith.com'
 
 // The CLI defaults to the SaaS API, so the snippet only needs an explicit
 // api-url on other instances. It takes the base URL without /api/v1, which
@@ -14,22 +10,25 @@ const SAAS_API_HOST = 'api.flagsmith.com'
 export const getNonDefaultApiUrl = (): string | undefined => {
   // Project.api can be relative, e.g. /api/v1/
   const resolved = new URL(Project.api, window.location.origin)
-  if (resolved.host === SAAS_API_HOST) {
-    return undefined
-  }
-  return resolved.href.replace(/\/api\/v1\/?$/, '')
+  const apiUrl = resolved.href.replace(/\/api\/v1\/?$/, '')
+  return apiUrl === SAAS_API_URL ? undefined : apiUrl
 }
 
+// Exchanged tokens must carry the API's base URL as their audience. On a
+// self-hosted instance this is the API's `FLAGSMITH_API_URL`, which should
+// match the URL the dashboard uses.
+export const getTokenAudience = (): string =>
+  getNonDefaultApiUrl() || SAAS_API_URL
+
 type WorkflowSetupSnippetProps = {
-  audience: string
+  organisationId: number
   environment?: string
 }
 
 const WorkflowSetupSnippet: FC<WorkflowSetupSnippetProps> = ({
-  audience,
   environment,
+  organisationId,
 }) => {
-  const isDefaultAudience = isDefaultGithubAudience(audience)
   const code = useMemo(() => {
     const lines = ['jobs:', '  flagsmith:', '    runs-on: ubuntu-latest']
     if (environment) {
@@ -40,49 +39,23 @@ const WorkflowSetupSnippet: FC<WorkflowSetupSnippetProps> = ({
       '      id-token: write',
       '    steps:',
       '      - uses: Flagsmith/setup-cli@v1',
+      '        with:',
+      `          organisation: ${organisationId}`,
     )
-    const withInputs: string[] = []
-    if (!isDefaultAudience) {
-      withInputs.push(`audience: ${audience}`)
-    }
     const apiUrl = getNonDefaultApiUrl()
     if (apiUrl) {
-      withInputs.push(`api-url: ${apiUrl}`)
-    }
-    if (withInputs.length) {
-      lines.push(
-        '        with:',
-        ...withInputs.map((input) => `          ${input}`),
-      )
+      lines.push(`          api-url: ${apiUrl}`)
     }
     return lines.join('\n')
-  }, [environment, isDefaultAudience, audience])
+  }, [environment, organisationId])
 
-  const header = <strong className='fs-small'>Workflow setup</strong>
   return (
     <div className='mt-3'>
       <CodeCard
         code={code}
         language='yaml'
         copyLabel='Copy workflow setup'
-        headerLeft={
-          isDefaultAudience ? (
-            header
-          ) : (
-            <Tooltip
-              title={
-                <Row className='gap-1 align-items-center flex-nowrap'>
-                  {header}
-                  <Icon name='info-outlined' />
-                </Row>
-              }
-            >
-              {
-                'The default audience for this owner is already in use, so the workflow must request this audience explicitly.'
-              }
-            </Tooltip>
-          )
-        }
+        headerLeft={<strong className='fs-small'>Workflow setup</strong>}
       />
     </div>
   )

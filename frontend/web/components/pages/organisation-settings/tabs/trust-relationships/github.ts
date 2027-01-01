@@ -47,8 +47,3 @@ export const isGithubFormEditable = (
     )
   )
 }
-
-const GITHUB_OWNER_AUDIENCE_REGEX = /^https:\/\/github\.com\/[^/]+$/
-
-export const isDefaultGithubAudience = (audience: string): boolean =>
-  GITHUB_OWNER_AUDIENCE_REGEX.test(audience)

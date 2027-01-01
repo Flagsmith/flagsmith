@@ -12,11 +12,9 @@ const ICON_SIZE = 40
 
 type NewTrustRelationshipModalProps = {
   organisationId: number
-  existingAudiences: string[]
 }
 
 const NewTrustRelationshipModal: FC<NewTrustRelationshipModalProps> = ({
-  existingAudiences,
   organisationId,
 }) => {
   const [provider, setProvider] = useState<TrustRelationshipProvider | null>(
@@ -74,10 +72,7 @@ const NewTrustRelationshipModal: FC<NewTrustRelationshipModalProps> = ({
       </div>
       <div ref={formRef}>
         {provider.key === 'github' ? (
-          <GithubTrustRelationshipForm
-            organisationId={organisationId}
-            existingAudiences={existingAudiences}
-          />
+          <GithubTrustRelationshipForm organisationId={organisationId} />
         ) : (
           <TrustRelationshipModal organisationId={organisationId} />
         )}

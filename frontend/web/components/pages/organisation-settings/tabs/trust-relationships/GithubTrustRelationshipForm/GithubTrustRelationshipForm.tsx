@@ -19,6 +19,7 @@ import { trustRelationshipErrorMessage } from 'components/pages/organisation-set
 import useTrustRelationshipRoles from 'components/pages/organisation-settings/tabs/trust-relationships/hooks/useTrustRelationshipRoles'
 import TrustRelationshipPermissionsFields from 'components/pages/organisation-settings/tabs/trust-relationships/TrustRelationshipPermissionsFields'
 import WorkflowSetupSnippet from 'components/pages/organisation-settings/tabs/trust-relationships/WorkflowSetupSnippet'
+import LegacyAudienceWarning from 'components/pages/organisation-settings/tabs/trust-relationships/LegacyAudienceWarning'
 import {
   GITHUB_ISSUER,
   githubWorkflowRefPattern,
@@ -27,7 +28,6 @@ import {
 
 type GithubTrustRelationshipFormProps = {
   organisationId: number
-  existingAudiences: string[]
   trustRelationship?: TrustRelationship
 }
 
@@ -38,7 +38,6 @@ const ruleValue = (
   trustRelationship?.claim_rules.find((rule) => rule.claim === claim)?.values[0]
 
 const GithubTrustRelationshipForm: FC<GithubTrustRelationshipFormProps> = ({
-  existingAudiences,
   organisationId,
   trustRelationship,
 }) => {
@@ -95,7 +94,7 @@ const GithubTrustRelationshipForm: FC<GithubTrustRelationshipFormProps> = ({
     updateTrustRelationship,
     { error: updateError, isLoading: isUpdating },
   ] = useUpdateTrustRelationshipMutation()
-  // This form derives name, issuer and audience, so no error has an input of
+  // This form derives name, issuer and claim rules, so no error has an input of
   // its own to render against — they all belong in the alert.
   const error = createError || updateError
   const alertError = useMemo(
@@ -110,35 +109,11 @@ const GithubTrustRelationshipForm: FC<GithubTrustRelationshipFormProps> = ({
   )
 
   const isUnresolvedPin = !!pinnedRepoId && !pinnedRepo
-  const owner = selectedRepo?.owner?.login || manualOwner.trim()
   const manualFullName =
     manualOwner.trim() && manualRepo.trim()
       ? `${manualOwner.trim()}/${manualRepo.trim()}`
       : ''
   const repoFullName = selectedRepo ? selectedRepo.full_name : manualFullName
-  const repoChanged =
-    !isEdit || (!isUnresolvedPin && repoFullName !== initialRepoFullName)
-
-  // GitHub's default `aud` is the repository owner's URL, so the first trust
-  // relationship per owner needs no audience configuration in the workflow.
-  const audience = useMemo(() => {
-    if (isEdit && !repoChanged) return trustRelationship.audience
-    if (!owner) return ''
-    const otherAudiences = existingAudiences.filter(
-      (existing) => existing !== trustRelationship?.audience,
-    )
-    const ownerAudience = `https://github.com/${owner}`
-    return otherAudiences.includes(ownerAudience)
-      ? `https://github.com/${repoFullName}`
-      : ownerAudience
-  }, [
-    isEdit,
-    repoChanged,
-    trustRelationship,
-    owner,
-    repoFullName,
-    existingAudiences,
-  ])
 
   const save = () => {
     const claimRules: TrustRelationshipClaimRule[] = []
@@ -163,7 +138,6 @@ const GithubTrustRelationshipForm: FC<GithubTrustRelationshipFormProps> = ({
       })
     }
     const body = {
-      audience,
       claim_rules: claimRules,
       is_admin: isAdmin,
       issuer: GITHUB_ISSUER,
@@ -294,15 +268,11 @@ const GithubTrustRelationshipForm: FC<GithubTrustRelationshipFormProps> = ({
         }
         placeholder='e.g. deploy.yml'
       />
-      {!!audience && (
+      {(!!repoFullName || isUnresolvedPin) && (
         <>
-          <InputGroup
-            title='Audience'
-            value={audience}
-            inputProps={{ className: 'full-width', readOnly: true }}
-          />
+          <LegacyAudienceWarning trustRelationship={trustRelationship} />
           <WorkflowSetupSnippet
-            audience={audience}
+            organisationId={organisationId}
             environment={environment.trim() || undefined}
           />
         </>

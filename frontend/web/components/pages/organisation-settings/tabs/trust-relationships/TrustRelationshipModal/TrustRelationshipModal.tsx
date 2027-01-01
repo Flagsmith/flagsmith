@@ -18,7 +18,10 @@ import {
 } from 'components/pages/organisation-settings/tabs/trust-relationships/errors'
 import useTrustRelationshipRoles from 'components/pages/organisation-settings/tabs/trust-relationships/hooks/useTrustRelationshipRoles'
 import TrustRelationshipPermissionsFields from 'components/pages/organisation-settings/tabs/trust-relationships/TrustRelationshipPermissionsFields'
-import WorkflowSetupSnippet from 'components/pages/organisation-settings/tabs/trust-relationships/WorkflowSetupSnippet'
+import WorkflowSetupSnippet, {
+  getTokenAudience,
+} from 'components/pages/organisation-settings/tabs/trust-relationships/WorkflowSetupSnippet'
+import LegacyAudienceWarning from 'components/pages/organisation-settings/tabs/trust-relationships/LegacyAudienceWarning'
 import { GITHUB_ISSUER } from 'components/pages/organisation-settings/tabs/trust-relationships/github'
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
@@ -39,7 +42,6 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
   const valuesHintId = useId()
   const [name, setName] = useState(trustRelationship?.name || '')
   const [issuer, setIssuer] = useState(trustRelationship?.issuer || '')
-  const [audience, setAudience] = useState(trustRelationship?.audience || '')
   const [claimRules, setClaimRules] = useState<ClaimRuleRow[]>(
     trustRelationship?.claim_rules.map((rule) => ({
       claim: rule.claim,
@@ -80,7 +82,6 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
   }
 
   const body = {
-    audience,
     claim_rules: claimRules
       .filter((rule) => rule.claim)
       .map((rule) => ({
@@ -132,6 +133,7 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
 
   return (
     <div className='p-4'>
+      <LegacyAudienceWarning trustRelationship={trustRelationship} />
       <InputGroup
         title='Name'
         inputProps={{ className: 'full-width', error: fieldErrors.name }}
@@ -147,11 +149,10 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
         placeholder='e.g. https://token.actions.githubusercontent.com'
       />
       <InputGroup
-        title='Expected audience'
-        inputProps={{ className: 'full-width', error: fieldErrors.audience }}
-        value={audience}
-        onChange={(e: InputEvent) => setAudience(Utils.safeParseEventValue(e))}
-        placeholder='e.g. https://github.com/YourOrg'
+        title='Token audience'
+        tooltip='Configure your identity provider to issue tokens with this audience. Exchanges must also name this organisation.'
+        value={getTokenAudience()}
+        inputProps={{ className: 'full-width', readOnly: true }}
       />
       <FieldLabel id={claimRulesLabelId}>Claim matching rules</FieldLabel>
       <div role='group' aria-labelledby={claimRulesLabelId}>
@@ -206,8 +207,12 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
         ))}
       </div>
       <div id={valuesHintId} className='text-muted mb-2'>
-        Values support * wildcards; separate alternatives with commas.
+        At least one rule must identify your workload, e.g. a repository or
+        project. Values support * wildcards; separate alternatives with commas.
       </div>
+      {!!fieldErrors.claim_rules && (
+        <div className='text-danger mb-2'>{fieldErrors.claim_rules}</div>
+      )}
       <Button
         theme='outline'
         onClick={() =>
@@ -216,9 +221,9 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
       >
         Add rule
       </Button>
-      {issuer.trim().replace(/\/+$/, '') === GITHUB_ISSUER && !!audience && (
+      {issuer.trim().replace(/\/+$/, '') === GITHUB_ISSUER && (
         <WorkflowSetupSnippet
-          audience={audience}
+          organisationId={organisationId}
           environment={
             claimRules
               .find((rule) => rule.claim.trim() === 'environment')
@@ -239,7 +244,7 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
       <div className='text-right mt-4'>
         <Button
           onClick={save}
-          disabled={!name || !issuer || !audience}
+          disabled={!name || !issuer}
           isLoading={isCreating || isUpdating}
         >
           {isEdit ? 'Save trust relationship' : 'Create trust relationship'}

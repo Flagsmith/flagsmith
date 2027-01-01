@@ -33,7 +33,7 @@ const GITHUB_PROVIDER: TrustRelationshipProvider = {
 
 const OTHER_PROVIDER: TrustRelationshipProvider = {
   description:
-    'Configure a custom issuer, audience and claim matching rules for any OIDC identity provider, such as GitLab CI or Kubernetes.',
+    'Configure a custom issuer and claim matching rules for any OIDC identity provider, such as GitLab CI or Kubernetes.',
   icon: (size) => (
     <Icon name='shield' width={size} height={size} fill={colorIconDefault} />
   ),

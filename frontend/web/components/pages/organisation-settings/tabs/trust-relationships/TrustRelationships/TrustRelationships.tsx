@@ -49,7 +49,8 @@ const NameCell: FC<{ trustRelationship: TrustRelationship }> = ({
   </Row>
 )
 
-// Both URLs read in full, labelled, so one column carries the whole exchange.
+// Read in full and labelled, so one column carries the whole exchange. Only
+// legacy trust relationships have an audience of their own.
 const ConfigurationCell: FC<{ trustRelationship: TrustRelationship }> = ({
   trustRelationship,
 }) => (
@@ -60,12 +61,17 @@ const ConfigurationCell: FC<{ trustRelationship: TrustRelationship }> = ({
     <dd className='font-monospace text-break m-0'>
       {trustRelationship.issuer}
     </dd>
-    <dt className='font-weight-medium fs-captionSmall text-secondary text-uppercase m-0'>
-      Audience
-    </dt>
-    <dd className='font-monospace text-break m-0'>
-      {trustRelationship.audience}
-    </dd>
+    {!!trustRelationship.audience && (
+      <>
+        <dt className='font-weight-medium fs-captionSmall text-secondary text-uppercase m-0'>
+          Audience
+        </dt>
+        <dd className='text-break m-0'>
+          <span className='font-monospace'>{trustRelationship.audience}</span>{' '}
+          <span className='fs-captionSmall text-secondary'>(deprecated)</span>
+        </dd>
+      </>
+    )}
   </dl>
 )
 
@@ -89,9 +95,6 @@ const TrustRelationships: FC<TrustRelationshipsProps> = ({
         <GithubTrustRelationshipForm
           organisationId={organisationId}
           trustRelationship={trustRelationship}
-          existingAudiences={(data?.results || []).map(
-            (existing) => existing.audience,
-          )}
         />
       ) : (
         <TrustRelationshipModal
@@ -105,12 +108,7 @@ const TrustRelationships: FC<TrustRelationshipsProps> = ({
   const addTrustRelationship = () =>
     openModal(
       'New trust relationship',
-      <NewTrustRelationshipModal
-        organisationId={organisationId}
-        existingAudiences={(data?.results || []).map(
-          (trustRelationship) => trustRelationship.audience,
-        )}
-      />,
+      <NewTrustRelationshipModal organisationId={organisationId} />,
       'p-0 side-modal',
     )
 

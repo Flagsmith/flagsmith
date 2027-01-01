@@ -1,5 +1,5 @@
 // The fields the forms render errors against inline.
-const FIELD_NAMES = ['audience', 'issuer', 'name'] as const
+const FIELD_NAMES = ['claim_rules', 'issuer', 'name'] as const
 
 export type TrustRelationshipFieldName = (typeof FIELD_NAMES)[number]
 export type TrustRelationshipFieldErrors = Partial<
@@ -66,7 +66,11 @@ export const trustRelationshipAlertError = (
   if (!body || !Object.keys(body).length) {
     return fallback
   }
-  const rest = Object.entries(body).filter(([key]) => !isFieldName(key))
+  // A field whose message can't be extracted, e.g. a nested claim rule
+  // error, has nothing rendered inline, so it falls back to the alert.
+  const rest = Object.entries(body).filter(
+    ([key, value]) => !isFieldName(key) || !firstMessage(value),
+  )
   if (!rest.length) {
     return null
   }
