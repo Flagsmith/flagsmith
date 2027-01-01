@@ -831,7 +831,7 @@ export class E2EHelpers {
   // where login lands.
   async createProject(name: string) {
     log(`Create project ${name}`);
-    await this.click('.btn-project-create');
+    await this.click('role=button[name="Create Project"]');
     await this.waitForElementVisible(byId('projectName'));
     await this.setText(byId('projectName'), name);
     await this.click(byId('create-project-btn'));
@@ -855,7 +855,7 @@ export class E2EHelpers {
     }, { timeout: LONG_TIMEOUT });
 
     log('Create Project');
-    await this.click('.btn-project-create');
+    await this.click('role=button[name="Create Project"]');
     await this.setText(byId('projectName'), projectName);
     await this.click(byId('create-project-btn'));
     await this.waitForElementVisible(byId('features-page'));

@@ -1,17 +1,15 @@
 import React, { FC, useCallback } from 'react'
-import Button from 'components/base/forms/Button'
 import AccountProvider from 'common/providers/AccountProvider'
 import CreateOrganisationModal from 'components/modals/CreateOrganisation'
 import { Organisation, User } from 'common/types/responses'
 import { SortOrder } from 'common/types/requests'
 import Utils from 'common/utils/utils'
-import Icon from 'components/icons/Icon'
 import PanelSearch from 'components/PanelSearch'
+import ProjectTile from 'components/ProjectTile'
 import AppActions from 'common/dispatcher/app-actions'
 import { useHistory } from 'react-router-dom'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import { routes } from 'web/routes'
-import Row from 'components/base/grid/Row'
 
 const OrganisationsPage: FC = () => {
   const history = useHistory()
@@ -35,20 +33,12 @@ const OrganisationsPage: FC = () => {
                 <h5 className='mb-3'>Instance Administration</h5>
                 <div className='row'>
                   <div className='col-md-6 col-xl-3'>
-                    <Button
+                    <ProjectTile
+                      icon='bar-chart'
+                      title='Platform Hub'
                       data-test='admin-dashboard-btn'
-                      onClick={() => history.push(routes['admin-dashboard'])}
-                      className='btn-project btn-project-create'
-                    >
-                      <Row className='flex-nowrap'>
-                        <div className='btn-project-icon'>
-                          <Icon name='bar-chart' width={32} fill='#9DA4AE' />
-                        </div>
-                        <div className='font-weight-medium btn-project-title'>
-                          Platform Hub
-                        </div>
-                      </Row>
-                    </Button>
+                      to={routes['admin-dashboard']}
+                    />
                   </div>
                 </div>
               </div>
@@ -82,50 +72,31 @@ const OrganisationsPage: FC = () => {
                     {i === 0 && (
                       <div className='col-md-6 col-xl-3'>
                         {Utils.canCreateOrganisation() && (
-                          <Button
+                          <ProjectTile
+                            icon='plus'
+                            title='Create Organisation'
                             data-test='create-organisation-btn'
                             onClick={handleCreateOrganisationClick}
-                            className='btn-project btn-project-create'
-                          >
-                            <Row className='flex-nowrap'>
-                              <div className='btn-project-icon'>
-                                <Icon name='plus' width={32} fill='#9DA4AE' />
-                              </div>
-                              <div className='font-weight-medium btn-project-title'>
-                                Create Organisation
-                              </div>
-                            </Row>
-                          </Button>
+                          />
                         )}
                       </div>
                     )}
-                    <a
+                    <div
                       key={id}
-                      id={`organisation-select-${i}`}
-                      onClick={() => {
-                        AppActions.selectOrganisation(id)
-                        AppActions.getOrganisation(id)
-                        history.push(Utils.getOrganisationHomePage())
-                      }}
-                      className='clickable col-md-6 col-xl-3'
+                      className='col-md-6 col-xl-3'
                       style={{ minWidth: '190px' }}
                     >
-                      <Button className='btn-project'>
-                        <Row className='flex-nowrap'>
-                          <h2
-                            style={{
-                              backgroundColor: Utils.getProjectColour(i),
-                            }}
-                            className='btn-project-letter mb-0'
-                          >
-                            {name[0]}
-                          </h2>
-                          <div className='font-weight-medium btn-project-title overflow-hidden'>
-                            {name}
-                          </div>
-                        </Row>
-                      </Button>
-                    </a>
+                      <ProjectTile
+                        id={`organisation-select-${i}`}
+                        title={name}
+                        colour={Utils.getProjectColour(i)}
+                        onClick={() => {
+                          AppActions.selectOrganisation(id)
+                          AppActions.getOrganisation(id)
+                          history.push(Utils.getOrganisationHomePage())
+                        }}
+                      />
+                    </div>
                   </>
                 )
               }}

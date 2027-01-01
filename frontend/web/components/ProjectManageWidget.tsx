@@ -1,5 +1,4 @@
 import React, { FC, useCallback, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
 import { useHistory, useLocation } from 'react-router-dom'
 
 import Utils from 'common/utils/utils'
@@ -11,12 +10,10 @@ import { useGetOrganisationsQuery } from 'common/services/useOrganisation'
 import OrganisationProvider from 'common/providers/OrganisationProvider'
 import { Project } from 'common/types/responses'
 import { SortOrder } from 'common/types/requests'
-import Button from './base/forms/Button'
 import PanelSearch from './PanelSearch'
-import Icon from './icons/Icon'
+import ProjectTile from './ProjectTile'
 import AppActions from 'common/dispatcher/app-actions'
 import CreateProjectModal from './modals/CreateProject'
-import Row from './base/grid/Row'
 import FormGroup from './base/grid/FormGroup'
 import Loader from './Loader'
 
@@ -130,51 +127,28 @@ const ProjectManageWidget: FC<SegmentsPageType> = ({ organisationId }) => {
                                     AccountStore.getOrganisation(),
                                   ),
                                 ),
-                                <Button
+                                <ProjectTile
+                                  icon='plus'
+                                  title='Create Project'
                                   disabled={!canCreateProject}
                                   onClick={handleCreateProjectClick}
-                                  className='btn-project btn-project-create'
-                                >
-                                  <Row className='flex-nowrap'>
-                                    <div className='btn-project-icon'>
-                                      <Icon
-                                        name='plus'
-                                        width={32}
-                                        fill='#9DA4AE'
-                                      />
-                                    </div>
-                                    <div className='font-weight-medium btn-project-title'>
-                                      Create Project
-                                    </div>
-                                  </Row>
-                                </Button>,
+                                />,
                               )}
                             </div>
                           )}
-                          <Link
+                          <div
                             key={id}
-                            id={`project-select-${i}`}
-                            data-test={`project-${Utils.toKebabCase(name)}`}
-                            to={`/project/${id}`}
-                            className='clickable col-md-6 col-xl-3'
+                            className='col-md-6 col-xl-3'
                             style={{ minWidth: '190px' }}
                           >
-                            <Button className='btn-project'>
-                              <Row className='flex-nowrap'>
-                                <h2
-                                  style={{
-                                    backgroundColor: Utils.getProjectColour(i),
-                                  }}
-                                  className='btn-project-letter mb-0'
-                                >
-                                  {name[0]}
-                                </h2>
-                                <div className='font-weight-medium btn-project-title overflow-hidden'>
-                                  {name}
-                                </div>
-                              </Row>
-                            </Button>
-                          </Link>
+                            <ProjectTile
+                              id={`project-select-${i}`}
+                              data-test={`project-${Utils.toKebabCase(name)}`}
+                              to={`/project/${id}`}
+                              title={name}
+                              colour={Utils.getProjectColour(i)}
+                            />
+                          </div>
                         </>
                       )
                     }}
@@ -200,22 +174,14 @@ const ProjectManageWidget: FC<SegmentsPageType> = ({ organisationId }) => {
                             Utils.getCreateProjectPermission(organisation),
                           ),
                           <div className='col-md-6 col-xl-3'>
-                            <Button
+                            <ProjectTile
+                              icon='plus'
+                              title='Create Project'
                               disabled={!canCreateProject}
                               onClick={handleCreateProjectClick}
                               data-test='create-first-project-btn'
                               id='create-first-project-btn'
-                              className='btn-project btn-project-create'
-                            >
-                              <Row>
-                                <div className='btn-project-icon'>
-                                  <Icon name='plus' width={32} fill='#9DA4AE' />
-                                </div>
-                                <div className='font-weight-medium'>
-                                  Create Project
-                                </div>
-                              </Row>
-                            </Button>
+                            />
                           </div>,
                         )}
                       </div>
