@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 from rest_framework.viewsets import GenericViewSet
 
+from app.pagination import CustomPagination
 from core.models import AbstractBaseExportableModel
 from environments.permissions.permissions import (
     EnvironmentAdminPermission,
@@ -89,6 +90,7 @@ class EnvironmentViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type:
     resource_type = "environment"
     create_actions = ("create", "clone")
     lookup_field = "api_key"
+    pagination_class = CustomPagination
     permission_classes = [EnvironmentPermissions]
 
     def get_serializer_class(self):  # type: ignore[no-untyped-def]
