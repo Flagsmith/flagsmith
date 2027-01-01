@@ -81,15 +81,27 @@ describe('trustRelationshipAlertError', () => {
     })
   })
 
-  it('falls back for a nested claim rule error with no field message', () => {
+  it('names the rule and field of a nested claim rule error', () => {
     // Given
     const error = {
       data: {
         claim_rules: [
+          {},
           { values: ['Ensure this field has at least 1 elements.'] },
         ],
       },
     }
+
+    // When / Then
+    expect(trustRelationshipAlertError(error, FALLBACK)).toBeNull()
+    expect(trustRelationshipFieldErrors(error)).toEqual({
+      claim_rules: 'Rule 2 values: Ensure this field has at least 1 elements.',
+    })
+  })
+
+  it('falls back for a claim rule error with no message', () => {
+    // Given
+    const error = { data: { claim_rules: [{}, { values: [] }] } }
 
     // When / Then
     expect(trustRelationshipAlertError(error, FALLBACK)).toBe(FALLBACK)
