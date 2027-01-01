@@ -207,8 +207,9 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
         ))}
       </div>
       <div id={valuesHintId} className='text-muted mb-2'>
-        At least one rule must identify your workload, e.g. a repository or
-        project. Values support * wildcards; separate alternatives with commas.
+        At least one rule must identify your workload with exact values, e.g. a
+        project ID. Values support * wildcards; separate alternatives with
+        commas.
       </div>
       {!!fieldErrors.claim_rules && (
         <div className='text-danger mb-2'>{fieldErrors.claim_rules}</div>
