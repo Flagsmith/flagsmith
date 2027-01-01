@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, cast
 from flagsmith_schemas.api import V1EnvironmentDocumentResponse
 
 from environments.constants import IDENTITY_INTEGRATIONS_RELATION_NAMES
+from evaluation.services import get_edge_identity_override_value
 from util.mappers.engine import (
     map_environment_to_engine,
     map_identity_to_engine,
@@ -39,6 +40,14 @@ def map_environment_to_sdk_document(
             map_identity_to_engine(identity, with_traits=False)
             for identity in identities_with_overrides.values()
         ]
+        from edge_api.identities.models import EdgeIdentity
+
+        for identity in engine_environment.identity_overrides:
+            for override in identity.identity_features:
+                if override.multivariate_feature_state_values:
+                    override.feature_state_value = get_edge_identity_override_value(
+                        EdgeIdentity(identity), override, environment=environment
+                    )  # TODO Remove as part of https://linear.app/flagsmith/issue/ENG-1068
 
     return cast(
         V1EnvironmentDocumentResponse,

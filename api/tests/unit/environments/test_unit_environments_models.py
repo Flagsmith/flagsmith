@@ -754,6 +754,34 @@ def test_get_environment_document__document_not_in_cache__fetches_and_caches(  #
     )
 
 
+@pytest.mark.parametrize("overrides_count", [1, 10])
+def test_get_environment_document__variants_overridden__uses_constant_queries(
+    environment: Environment,
+    multivariate_feature: Feature,
+    multivariate_options: list[MultivariateFeatureOption],
+    overrides_count: int,
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    # Given
+    for i in range(overrides_count):
+        identity = Identity.objects.create(
+            identifier=f"identity_{i}", environment=environment
+        )
+        FeatureState.objects.create(
+            identity=identity, feature=multivariate_feature, environment=environment
+        ).multivariate_feature_state_values.create(
+            multivariate_feature_option=multivariate_options[0],
+            percentage_allocation=100,
+        )
+
+    # When
+    with django_assert_num_queries(7):
+        document = Environment.get_environment_document(environment.api_key)
+
+    # Then
+    assert len(document["identity_overrides"]) == overrides_count
+
+
 def test_environment_save__prevent_flag_defaults_enabled__ignores_feature_defaults(  # type: ignore[no-untyped-def]
     project,
 ):

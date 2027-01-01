@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from environments.identities.models import Identity
+from evaluation.services import get_identity_feature_states
 from util.mappers.engine import map_identity_to_engine
 from util.mappers.sdk import (
     map_environment_to_sdk_document,
@@ -181,6 +182,50 @@ def test_map_environment_to_sdk_document__identity_overrides_disabled__returns_e
         "use_identity_composite_key_for_hashing": True,
         "use_identity_overrides_in_local_eval": False,
     }
+
+
+@pytest.mark.parametrize(
+    "allocations, expected_value",
+    [
+        pytest.param([100], "multivariate option for 30% of users.", id="variant"),
+        pytest.param([], "overridden", id="plain"),
+    ],
+)
+def test_map_environment_to_sdk_document__multivariate_override__returns_served_value(
+    environment: "Environment",
+    identity: Identity,
+    multivariate_feature: "Feature",
+    allocations: list[int],
+    expected_value: str,
+) -> None:
+    # Given
+    override = identity.identity_features.create(
+        feature=multivariate_feature, environment=environment
+    )
+    override.feature_state_value.string_value = "overridden"
+    override.feature_state_value.save()
+    for allocation in allocations:
+        override.multivariate_feature_state_values.create(
+            multivariate_feature_option=multivariate_feature.multivariate_options.earliest(
+                "id"
+            ),
+            percentage_allocation=allocation,
+        )
+    [served] = get_identity_feature_states(identity)
+
+    # When
+    result: Any = map_environment_to_sdk_document(environment)
+
+    # Then
+    [environment_default] = result["feature_states"]
+    [document_override] = result["identity_overrides"][0]["identity_features"]
+    assert environment_default["feature_state_value"] == "control"
+    assert document_override["feature_state_value"] == expected_value
+    assert served.evaluation_result["value"] == expected_value
+    assert [
+        mv_value["percentage_allocation"]
+        for mv_value in document_override["multivariate_feature_state_values"]
+    ] == allocations
 
 
 def test_map_environment_to_sdk_document__system_traits_set__excluded_from_document(
