@@ -18,6 +18,7 @@ from projects.models import Project
 from segment_membership.constants import MAX_SEGMENT_MEMBERS_PAGE_SIZE
 from segment_membership.models import SegmentMembershipCount
 from segment_membership.services import enqueue_membership_refresh
+from segments import constants
 from segments.models import Condition, Segment, SegmentRule, WhitelistedSegment
 from segments.services import check_segment_is_not_system, get_live_overrides
 from segments.types import (
@@ -62,6 +63,11 @@ class ConditionSerializer(serializers.ModelSerializer[Condition]):
         ]
 
     def to_internal_value(self, data: dict[str, Any]) -> Any:
+        operator = data.get("operator") or getattr(self.instance, "operator", None)
+        if operator == constants.PERCENTAGE_SPLIT and not data.get("property"):
+            # Identity-key hashing was the original percentage-split behavior.
+            data["property"] = "$.identity.key"
+
         # Conversion to correct value type is handled elsewhere
         data["value"] = str(data["value"]) if "value" in data else None
         return super().to_internal_value(data)
