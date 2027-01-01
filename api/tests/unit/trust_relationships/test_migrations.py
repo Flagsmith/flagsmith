@@ -41,8 +41,7 @@ def test_0002__reversed_with_trust_relationships_without_audience__restores_audi
     OldTrustRelationship = old_state.apps.get_model(
         "trust_relationships", "TrustRelationship"
     )
-    assert [OldTrustRelationship.objects.get(id=id_).audience for id_ in ids] == [
-        "https://github.com/Flagsmith",
-        f"urn:flagsmith:trust-relationship:{ids[1]}",
-        f"urn:flagsmith:trust-relationship:{ids[2]}",
-    ]
+    restored = [OldTrustRelationship.objects.get(id=id_).audience for id_ in ids]
+    assert restored[0] == "https://github.com/Flagsmith"
+    assert all(audience.startswith("urn:uuid:") for audience in restored[1:])
+    assert restored[1] != restored[2]

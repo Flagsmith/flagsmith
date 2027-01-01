@@ -1,3 +1,5 @@
+import uuid
+
 from django.apps.registry import Apps
 from django.db import migrations, models
 from django.db.backends.base.schema import BaseDatabaseSchemaEditor
@@ -5,13 +7,11 @@ from django.db.backends.base.schema import BaseDatabaseSchemaEditor
 
 def restore_audiences(apps: Apps, schema_editor: BaseDatabaseSchemaEditor) -> None:
     # `audience` is required again after reversing, and unique per live issuer,
-    # so give trust relationships created without one an audience of their own
-    # that no token requests.
+    # so give trust relationships created without one a random audience that
+    # no token requests and no existing audience can collide with.
     TrustRelationship = apps.get_model("trust_relationships", "TrustRelationship")
     for trust_relationship in TrustRelationship.objects.filter(audience__isnull=True):
-        trust_relationship.audience = (
-            f"urn:flagsmith:trust-relationship:{trust_relationship.id}"
-        )
+        trust_relationship.audience = f"urn:uuid:{uuid.uuid4()}"
         trust_relationship.save(update_fields=["audience"])
 
 
