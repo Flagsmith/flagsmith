@@ -53,7 +53,7 @@ def map_environment_to_sdk_document(environment: "Environment") -> SDKDocument:
                 if override.multivariate_feature_state_values:
                     override.feature_state_value = get_edge_identity_override_value(
                         EdgeIdentity(identity), override, environment=environment
-                    )
+                    )  # TODO Remove as part of https://linear.app/flagsmith/issue/ENG-1068
 
     return engine_environment.model_dump(exclude=SDK_DOCUMENT_EXCLUDE)
 
