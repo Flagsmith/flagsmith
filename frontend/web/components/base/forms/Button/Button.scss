@@ -1,0 +1,154 @@
+// Semantic tokens where the design system has them. Filled danger, success,
+// tertiary and primary keep their palette colours, the same in both themes,
+// until there are tokens for them. Text on a filled button stays white.
+.ds-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-bold);
+  line-height: 44px;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-action);
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &.disabled {
+    opacity: 0.32;
+    pointer-events: none;
+  }
+
+  &--primary {
+    background-color: var(--purple-600);
+    color: var(--slate-0);
+
+    &:hover { background-color: var(--purple-700); color: var(--slate-0); }
+    &:active { background-color: var(--purple-700); }
+  }
+
+  &--secondary {
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-default);
+
+    &:hover { background-color: var(--color-surface-emphasis); color: var(--color-text-default); }
+    &:active { background-color: var(--color-surface-active); }
+  }
+
+  &--tertiary {
+    background-color: var(--gold-500);
+    color: var(--purple-950);
+    box-shadow: 0 10px 20px oklch(from var(--gold-300) l c h / 0.2);
+
+    &:hover { background-color: var(--gold-600); color: var(--purple-950); }
+    &:active { background-color: var(--gold-700); }
+  }
+
+  &--success {
+    background-color: var(--green-400);
+    color: var(--slate-0);
+
+    &:hover { background-color: var(--green-500); color: var(--slate-0); }
+    &:active { background-color: var(--green-600); }
+  }
+
+  &--danger {
+    background-color: var(--red-500);
+    color: var(--slate-0);
+
+    &:hover { background-color: var(--red-600); color: var(--slate-0); }
+    &:active { background-color: var(--red-700); }
+  }
+
+  &--outline,
+  &--outline-danger {
+    border: 1px solid var(--color-border-action);
+    background-color: transparent;
+    color: var(--color-text-action);
+    line-height: 42px;
+
+    &:hover { background-color: var(--color-surface-action-subtle); color: var(--color-text-action); }
+    &:active { background-color: var(--color-surface-action-tint); }
+  }
+
+  &--outline-danger {
+    border-color: var(--color-border-danger);
+    color: var(--color-text-danger);
+
+    &:hover { background-color: oklch(from var(--color-border-danger) l c h / 0.08); color: var(--color-text-danger); }
+    &:active { background-color: oklch(from var(--color-border-danger) l c h / 0.16); }
+  }
+
+  &--large {
+    height: 56px;
+    padding: 0 24px;
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-heading-md);
+    line-height: 56px;
+  }
+
+  &--small {
+    height: 40px;
+    padding: 0 16px;
+    line-height: 40px;
+  }
+
+  &--x-small {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-body-xs);
+    line-height: 32px;
+  }
+
+  &--xx-small {
+    height: 24px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-body-xs);
+    line-height: 24px;
+  }
+
+  // After the sizes, so a text button stays unpadded at any size.
+  &--text {
+    gap: 0.25rem;
+    height: auto;
+    padding: 0;
+    background-color: transparent;
+    color: var(--color-text-action);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-body);
+    vertical-align: baseline;
+
+    &:hover { background-color: transparent; color: var(--color-text-action); }
+  }
+
+  // Outline borders sit inside the fixed height.
+  &--outline,
+  &--outline-danger {
+    &.ds-button--large { line-height: 54px; }
+    &.ds-button--small { line-height: 38px; }
+    &.ds-button--x-small { line-height: 30px; }
+    &.ds-button--xx-small { line-height: 22px; }
+  }
+}

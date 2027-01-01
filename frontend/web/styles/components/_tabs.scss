@@ -36,7 +36,7 @@
       button.btn,
       button.btn-primary {
         color: $text-icon-light;
-        &.btn:active {
+        &:active {
           color: $text-icon-light;
         }
       }
@@ -72,7 +72,7 @@
       background-color: transparent;
       box-shadow: none;
     }
-    &.btn:active {
+    &:active {
       box-shadow: none;
       background: transparent;
       color: $body-color;

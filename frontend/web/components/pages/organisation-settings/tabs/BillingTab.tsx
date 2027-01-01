@@ -119,7 +119,6 @@ export const BillingTab = ({ organisation }: BillingTabProps) => {
               theme='secondary'
               href='https://flagsmith.chargebeeportal.com/'
               target='_blank'
-              className='btn'
             >
               Manage subscription
             </Button>

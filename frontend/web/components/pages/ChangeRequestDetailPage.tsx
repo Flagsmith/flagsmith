@@ -745,7 +745,7 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
                         approvedBy.length < minApprovals || !publishPermission
                       }
                       onClick={publishChangeRequest}
-                      className='btn ml-2'
+                      className='ml-2'
                     >
                       {isScheduled ? 'Publish Scheduled' : 'Publish'} Change
                     </Button>,

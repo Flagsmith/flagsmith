@@ -45,7 +45,7 @@ const SuccessMessage: React.FC<SuccessMessageProps> = ({
         {children}
       </div>
       {url && (
-        <Button className='btn my-2' onClick={handleOpenNewWindow}>
+        <Button className='my-2' onClick={handleOpenNewWindow}>
           {buttonText}
         </Button>
       )}

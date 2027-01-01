@@ -1,5 +1,5 @@
 import { FC, useLayoutEffect, useRef, useState } from 'react'
-import Button, { ButtonType, sizeClassNames, themeClassNames } from './Button'
+import Button, { ButtonType } from './Button'
 import classNames from 'classnames'
 import useOutsideClick from 'common/useOutsideClick'
 import Icon, { IconName } from 'components/icons/Icon'
@@ -68,11 +68,9 @@ const ButtonDropdown: FC<ButtonDropdownType> = ({
       </Button>
       {!!dropdownItems?.length && (
         <Button
-          className={classNames(
-            'button-dropdown-toggle',
-            themeClassNames[theme],
-            sizeClassNames[size],
-          )}
+          theme={theme}
+          size={size}
+          className='button-dropdown-toggle'
           onClick={() => setIsOpen(!isOpen)}
           disabled={rest.disabled}
         >

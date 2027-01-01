@@ -43,7 +43,6 @@ const ConfirmToggleEnvFeature: FC<ConfirmToggleEnvFeatureType> = ({
             onClick={() => {
               onToggleChange(!featureValue)
             }}
-            className='btn btn-primary'
             id='confirm-toggle-feature-btn'
           >
             Confirm

@@ -2,23 +2,25 @@ import React from 'react'
 import cn from 'classnames'
 import { ButtonHTMLAttributes, HTMLAttributeAnchorTarget } from 'react'
 import Loader from 'components/Loader'
+import './Button.scss'
 
 export const themeClassNames = {
-  danger: 'btn-danger',
-  outline: 'btn--outline',
-  primary: 'btn-primary',
-  secondary: 'btn-secondary',
-  success: 'btn-success',
-  tertiary: 'btn-tertiary',
-  text: 'btn-link',
+  danger: 'ds-button--danger',
+  outline: 'ds-button--outline',
+  outlineDanger: 'ds-button--outline-danger',
+  primary: 'ds-button--primary',
+  secondary: 'ds-button--secondary',
+  success: 'ds-button--success',
+  tertiary: 'ds-button--tertiary',
+  text: 'ds-button--text',
 }
 
 export const sizeClassNames = {
   default: '',
-  large: 'btn-lg',
-  small: 'btn-sm',
-  xSmall: 'btn-xsm',
-  xxSmall: 'btn-xxsm',
+  large: 'ds-button--large',
+  small: 'ds-button--small',
+  xSmall: 'ds-button--x-small',
+  xxSmall: 'ds-button--xx-small',
 }
 
 export type ButtonType = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -50,7 +52,7 @@ export const Button = React.forwardRef<
     ref,
   ) => {
     const classes = cn(
-      'btn',
+      'ds-button',
       className,
       themeClassNames[theme],
       sizeClassNames[size],
