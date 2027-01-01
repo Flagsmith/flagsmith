@@ -1695,7 +1695,7 @@ def test_create_segment__multiple_segments_with_metadata__creates_correct_metada
         ],
     }
     second_segment_data = {
-        "name": "Test Segment",
+        "name": "Test Segment 2",
         "description": description,
         "project": project.id,
         "rules": [{"type": "ALL", "rules": [], "conditions": []}],
