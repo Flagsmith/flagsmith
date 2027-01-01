@@ -198,11 +198,7 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
                   )
                 }
                 placeholder='Values, e.g. YourOrg/your-repo'
-                aria-describedby={
-                  fieldErrors.claim_rules
-                    ? `${claimRulesErrorId} ${valuesHintId}`
-                    : valuesHintId
-                }
+                aria-describedby={valuesHintId}
               />
             </Flex>
             <IconButton
