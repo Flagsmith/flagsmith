@@ -235,6 +235,12 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
       {issuer.trim().replace(/\/+$/, '') === GITHUB_ISSUER && (
         <WorkflowSetupSnippet
           organisationId={organisationId}
+          repository={
+            claimRules
+              .find((rule) => rule.claim.trim() === 'repository')
+              ?.values.split(',')[0]
+              ?.trim() || undefined
+          }
           environment={
             claimRules
               .find((rule) => rule.claim.trim() === 'environment')

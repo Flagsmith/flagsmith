@@ -274,6 +274,7 @@ const GithubTrustRelationshipForm: FC<GithubTrustRelationshipFormProps> = ({
           <WorkflowSetupSnippet
             organisationId={organisationId}
             environment={environment.trim() || undefined}
+            repository={repoFullName || undefined}
           />
         </>
       )}
