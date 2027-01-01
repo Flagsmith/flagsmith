@@ -38,8 +38,9 @@ const WorkflowSetupSnippet: FC<WorkflowSetupSnippetProps> = ({
   organisationId,
   repository,
 }) => {
-  // With a committed flagsmith.json, setup-cli reads the organisation from it
-  // after checkout, and later steps also get the project and environment.
+  // With a committed flagsmith.json, setup-cli reads the organisation and API
+  // URL from it after checkout, and later steps also get the project and
+  // environment.
   const [hasConfig, setHasConfig] = useState(true)
   const hasConfigId = useId()
 
@@ -58,16 +59,12 @@ const WorkflowSetupSnippet: FC<WorkflowSetupSnippetProps> = ({
       lines.push('      - uses: actions/checkout@v7')
     }
     lines.push('      - uses: Flagsmith/setup-cli@v1')
-    const inputs = hasConfig ? [] : [`organisation: ${organisationId}`]
-    const apiUrl = getNonDefaultApiUrl()
-    if (apiUrl) {
-      inputs.push(`api-url: ${apiUrl}`)
-    }
-    if (inputs.length) {
-      lines.push(
-        '        with:',
-        ...inputs.map((input) => `          ${input}`),
-      )
+    if (!hasConfig) {
+      lines.push('        with:', `          organisation: ${organisationId}`)
+      const apiUrl = getNonDefaultApiUrl()
+      if (apiUrl) {
+        lines.push(`          api-url: ${apiUrl}`)
+      }
     }
     return lines.join('\n')
   }, [environment, hasConfig, organisationId])
