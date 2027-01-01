@@ -61,7 +61,7 @@ const TextAreaModal: FC<TextAreaModalProps> = ({
       <div className='modal-footer'>
         <Button
           className='mr-2'
-          theme='secondary'
+          variant='secondary'
           id='rule-value-textarea-cancel'
           data-tests='rule-value-textarea-cancel'
           onClick={closeModal2}

@@ -117,7 +117,7 @@ const AuditLogItemPage: FC = () => {
                   <Link
                     to={`/project/${data.project.id}/environment/${data.environment.api_key}/history/${data.related_object_uuid}/`}
                   >
-                    <Button theme='text'>View version</Button>
+                    <Button variant='text'>View version</Button>
                   </Link>
                 )}
             </>

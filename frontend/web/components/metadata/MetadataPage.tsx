@@ -184,7 +184,7 @@ const MetadataPage: FC<MetadataPageType> = ({ organisationId, projectId }) => {
           Manage project-level custom fields and view inherited organisation
           fields.{' '}
           <Button
-            theme='text'
+            variant='text'
             target='_blank'
             href='https://docs.flagsmith.com/advanced-use/custom-fields/'
             className='fw-normal'
@@ -258,7 +258,7 @@ const MetadataPage: FC<MetadataPageType> = ({ organisationId, projectId }) => {
       <p className='fs-small lh-sm'>
         Add custom fields to features, segments, environments and projects.{' '}
         <Button
-          theme='text'
+          variant='text'
           target='_blank'
           href='https://docs.flagsmith.com/advanced-use/custom-fields/'
           className='fw-normal'

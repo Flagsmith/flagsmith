@@ -71,7 +71,7 @@ const TrustRelationshipPermissionsFields: FC<
             </div>
           </Row>
           <Row className='mb-3'>
-            <Button theme='text' onClick={() => setShowRoles(!showRoles)}>
+            <Button variant='text' onClick={() => setShowRoles(!showRoles)}>
               Select roles
             </Button>
             <div className='px-4'>

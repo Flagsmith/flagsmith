@@ -212,7 +212,7 @@ const AccountSettingsPage: FC = () => {
         cta={
           <Button
             id='logout-link'
-            theme='secondary'
+            variant='secondary'
             onClick={AppActions.logout}
           >
             Log Out
@@ -329,7 +329,7 @@ const AccountSettingsPage: FC = () => {
                 id='delete-user-btn'
                 data-test='delete-user-btn'
                 onClick={confirmDeleteAccount}
-                theme='danger'
+                variant='danger'
               >
                 Delete Account
               </Button>
@@ -346,7 +346,7 @@ const AccountSettingsPage: FC = () => {
                   You can use this token to securely integrate with the private
                   endpoints of our{' '}
                   <Button
-                    theme='text'
+                    variant='text'
                     href='https://docs.flagsmith.com/clients/rest#private-api-endpoints'
                     target='_blank'
                     className='fw-normal'
@@ -369,7 +369,7 @@ const AccountSettingsPage: FC = () => {
                 <Button
                   onClick={invalidateToken}
                   className='mt-5'
-                  theme='secondary'
+                  variant='secondary'
                 >
                   Invalidate
                 </Button>

@@ -52,7 +52,7 @@ const SectionsMenu = () => {
   return (
     <DropdownMenu
       aria-label='Sections'
-      trigger={<Button theme='secondary'>{SECTIONS[current]}</Button>}
+      trigger={<Button variant='secondary'>{SECTIONS[current]}</Button>}
     >
       {SECTIONS.map((section, i) => (
         <DropdownMenuItem

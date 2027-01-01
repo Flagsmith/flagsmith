@@ -171,7 +171,7 @@ const SegmentOverridesTab: FC<SegmentOverridesTabProps> = ({
                     onClick={() => {
                       setShowCreateSegment(true)
                     }}
-                    theme='outline'
+                    variant='outline'
                   >
                     Create Feature-Specific Segment
                   </Button>
@@ -184,7 +184,7 @@ const SegmentOverridesTab: FC<SegmentOverridesTabProps> = ({
                 <Button
                   onClick={() => changeSegment(segmentOverrides || [])}
                   type='button'
-                  theme='secondary'
+                  variant='secondary'
                   size='small'
                 >
                   {enabledSegment ? 'Enable All' : 'Disable All'}
@@ -311,7 +311,7 @@ const SegmentOverridesTab: FC<SegmentOverridesTabProps> = ({
                         {!is4Eyes && isVersioned && (
                           <>
                             <Button
-                              theme='secondary'
+                              variant='secondary'
                               onClick={() => saveFeatureSegments(true)}
                               className='mr-2'
                               type='button'

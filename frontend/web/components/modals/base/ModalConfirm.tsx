@@ -55,7 +55,7 @@ const Confirm: FC<Confirm> = ({
       <ModalHR />
       <ModalFooter>
         <Button
-          theme='secondary'
+          variant='secondary'
           id='confirm-btn-no'
           className='mr-2'
           disabled={disabled}
@@ -65,7 +65,7 @@ const Confirm: FC<Confirm> = ({
         </Button>
         {isDanger ? (
           <Button
-            theme='danger'
+            variant='danger'
             id='confirm-btn-yes'
             disabled={disabled || disabledYes}
             onClick={yes}

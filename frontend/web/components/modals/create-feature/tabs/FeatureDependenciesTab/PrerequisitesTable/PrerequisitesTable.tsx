@@ -77,7 +77,7 @@ const PrerequisitesTable: FC<PrerequisitesTableProps> = ({
                 what is about to happen to it. */}
             <div className='d-flex align-items-center gap-2'>
               <Button
-                theme='text'
+                variant='text'
                 className='justify-content-start overflow-hidden'
                 onClick={(e: MouseEvent) => {
                   e.stopPropagation()
@@ -162,7 +162,7 @@ const PrerequisitesTable: FC<PrerequisitesTableProps> = ({
           <TableCell colSpan={columnCount(canManage)}>
             <div className='prerequisite-add-control d-flex align-items-center gap-2'>
               {addControl}
-              <Button theme='text' onClick={onCancelAdd}>
+              <Button variant='text' onClick={onCancelAdd}>
                 Cancel
               </Button>
             </div>

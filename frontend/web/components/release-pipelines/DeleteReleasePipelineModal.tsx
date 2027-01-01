@@ -39,7 +39,7 @@ const DeleteReleasePipelineModal = ({
       <p>Are you sure you want to delete this release pipeline?</p>
       <div className='text-right mt-5'>
         <Button
-          theme='secondary'
+          variant='secondary'
           className='mr-2'
           onClick={() => closeModal2()}
         >

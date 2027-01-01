@@ -4,7 +4,28 @@ import { ButtonHTMLAttributes, HTMLAttributeAnchorTarget } from 'react'
 import Loader from 'components/Loader'
 import './Button.scss'
 
-export const themeClassNames = {
+export const buttonVariants = [
+  'primary',
+  'secondary',
+  'tertiary',
+  'success',
+  'danger',
+  'outline',
+  'outlineDanger',
+  'text',
+] as const
+export type ButtonVariant = (typeof buttonVariants)[number]
+
+export const buttonSizes = [
+  'default',
+  'large',
+  'small',
+  'xSmall',
+  'xxSmall',
+] as const
+export type ButtonSize = (typeof buttonSizes)[number]
+
+const variantClassNames: Record<ButtonVariant, string> = {
   danger: 'ds-button--danger',
   outline: 'ds-button--outline',
   outlineDanger: 'ds-button--outline-danger',
@@ -15,7 +36,7 @@ export const themeClassNames = {
   text: 'ds-button--text',
 }
 
-export const sizeClassNames = {
+const sizeClassNames: Record<ButtonSize, string> = {
   default: '',
   large: 'ds-button--large',
   small: 'ds-button--small',
@@ -26,8 +47,8 @@ export const sizeClassNames = {
 export type ButtonType = ButtonHTMLAttributes<HTMLButtonElement> & {
   href?: string
   target?: HTMLAttributeAnchorTarget
-  theme?: keyof typeof themeClassNames
-  size?: keyof typeof sizeClassNames
+  variant?: ButtonVariant
+  size?: ButtonSize
   isLoading?: boolean
 }
 
@@ -45,8 +66,8 @@ export const Button = React.forwardRef<
       onMouseUp,
       size = 'default',
       target,
-      theme = 'primary',
       type = 'button',
+      variant = 'primary',
       ...rest
     },
     ref,
@@ -54,7 +75,7 @@ export const Button = React.forwardRef<
     const classes = cn(
       'ds-button',
       className,
-      themeClassNames[theme],
+      variantClassNames[variant],
       sizeClassNames[size],
       isLoading && 'd-inline-flex align-items-center gap-2',
     )

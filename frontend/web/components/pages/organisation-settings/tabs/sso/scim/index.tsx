@@ -194,7 +194,7 @@ const ScimSection: FC<ScimSectionProps> = ({ organisationId }) => {
 
       <Row className='gap-2'>
         <Button
-          theme='secondary'
+          variant='secondary'
           onClick={onRegenerate}
           disabled={isRegenerating}
           data-test='scim-regenerate'
@@ -202,7 +202,7 @@ const ScimSection: FC<ScimSectionProps> = ({ organisationId }) => {
           {isRegenerating ? 'Regenerating…' : 'Regenerate Token'}
         </Button>
         <Button
-          theme='danger'
+          variant='danger'
           onClick={onDelete}
           disabled={isDeleting}
           data-test='scim-delete'

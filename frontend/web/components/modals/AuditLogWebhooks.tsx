@@ -80,7 +80,7 @@ const AuditLogWebhooks: FC<AuditLogWebhooksType> = ({ organisationId }) => {
             1 or more audit webhooks per organisation.
             <br />
             <Button
-              theme='text'
+              variant='text'
               href='https://docs.flagsmith.com/system-administration/webhooks'
               className='fw-normal'
             >

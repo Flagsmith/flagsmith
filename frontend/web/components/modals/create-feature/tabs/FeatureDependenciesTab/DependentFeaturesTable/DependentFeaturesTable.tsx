@@ -38,7 +38,7 @@ const DependentFeaturesTable: FC<DependentFeaturesTableProps> = ({
         >
           <TableCell className='font-weight-medium text-truncate'>
             <Button
-              theme='text'
+              variant='text'
               onClick={(e: MouseEvent) => {
                 e.stopPropagation()
                 onSelect(edge)

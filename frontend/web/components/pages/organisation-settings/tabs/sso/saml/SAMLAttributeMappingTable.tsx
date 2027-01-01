@@ -106,7 +106,7 @@ const SAMLAttributeMappingTable: FC<SAMLAttributeMappingTableType> = ({
                           Cancel
                         </Button>
                         <Button
-                          theme='danger'
+                          variant='danger'
                           onClick={() => {
                             deleteSamlAttribute({
                               attribute_id: attribute.id,

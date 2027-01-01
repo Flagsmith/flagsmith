@@ -2,11 +2,7 @@ import React from 'react'
 import type { Meta, StoryObj } from 'storybook'
 
 import RefreshControl from 'components/experiments/results/RefreshControl'
-import { themeClassNames } from 'components/base/forms/Button'
-
-const themeOptions = Object.keys(themeClassNames) as Array<
-  keyof typeof themeClassNames
->
+import { buttonVariants } from 'components/base/forms/Button'
 
 const meta: Meta<typeof RefreshControl> = {
   argTypes: {
@@ -32,10 +28,10 @@ const meta: Meta<typeof RefreshControl> = {
       description:
         'Related message rendered beneath the button — e.g. a retry countdown, an in-progress notice, or an error.',
     },
-    theme: {
+    variant: {
       control: 'select',
       description: 'Visual variant of the button.',
-      options: themeOptions,
+      options: buttonVariants,
       table: { defaultValue: { summary: 'secondary' } },
     },
   },
@@ -44,7 +40,7 @@ const meta: Meta<typeof RefreshControl> = {
     disabled: false,
     isRefreshing: false,
     onRefresh: () => {},
-    theme: 'secondary',
+    variant: 'secondary',
   },
   component: RefreshControl,
   parameters: { layout: 'centered' },
@@ -108,13 +104,13 @@ export const PrimaryWithError: Story = {
     label: (
       <span className='text-danger'>The last results computation failed.</span>
     ),
-    theme: 'primary',
+    variant: 'primary',
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Primary theme as used on the experiment results header, with an error message in the `label` slot.',
+          'Primary variant as used on the experiment results header, with an error message in the `label` slot.',
       },
     },
   },

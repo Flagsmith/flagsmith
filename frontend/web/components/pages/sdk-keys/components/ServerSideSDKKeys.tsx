@@ -62,7 +62,7 @@ const ServerSideSDKKeys: FC<ServerSideSDKKeysProps> = ({
           Flags can be evaluated locally within your own Server environments
           using our{' '}
           <Button
-            theme='text'
+            variant='text'
             href='https://docs.flagsmith.com/clients/overview#server-side-sdks'
             target='_blank'
           >

@@ -97,10 +97,10 @@ const useFormNotSavedModal = (
       <ModalHeader>Unsaved Changes</ModalHeader>
       <ModalBody>{warningMessage}</ModalBody>
       <div className='modal-footer'>
-        <Button theme='secondary' className='mr-2' onClick={cancelNavigation}>
+        <Button variant='secondary' className='mr-2' onClick={cancelNavigation}>
           Cancel
         </Button>
-        <Button theme='danger' onClick={discardAndConfirmNavigation}>
+        <Button variant='danger' onClick={discardAndConfirmNavigation}>
           Yes, discard changes
         </Button>
       </div>

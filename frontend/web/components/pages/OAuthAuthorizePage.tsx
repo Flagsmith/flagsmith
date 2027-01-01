@@ -166,7 +166,7 @@ const OAuthAuthorizePage = () => {
               Authorise
             </Button>
             <Button
-              theme='secondary'
+              variant='secondary'
               className='w-100'
               onClick={() => handleConsent(false)}
             >

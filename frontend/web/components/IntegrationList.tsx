@@ -254,7 +254,7 @@ const Integration: FC<IntegrationProps> = (props) => {
       const action = actions[0]
       const button = (
         <Button
-          theme={action.primary ? addCtaTheme : 'secondary'}
+          variant={action.primary ? addCtaTheme : 'secondary'}
           onClick={action.onClick}
           disabled={action.disabled}
           data-test={action.dataTest}
@@ -302,7 +302,7 @@ const Integration: FC<IntegrationProps> = (props) => {
             {description}{' '}
             {docs && (
               <Button
-                theme='text'
+                variant='text'
                 href={docs}
                 target='_blank'
                 className='fw-normal'

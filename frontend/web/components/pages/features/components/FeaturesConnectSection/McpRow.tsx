@@ -21,7 +21,7 @@ const McpRow: FC<McpRowProps> = ({ projectId }) => (
     </div>
     <Button
       size='small'
-      theme='outline'
+      variant='outline'
       onClick={() =>
         openIntegrationModal('mcp', { projectId: String(projectId) })
       }

@@ -216,7 +216,7 @@ const CohortCsvSync: FC<CohortCsvSyncType> = ({
       {!!syncError && <ErrorMessage error={syncError} />}
       {!!file && (
         <div className='d-flex justify-content-end gap-2 mt-2'>
-          <Button theme='secondary' onClick={reset}>
+          <Button variant='secondary' onClick={reset}>
             Cancel
           </Button>
           <Button disabled={!canSubmit || isSaving} onClick={submit}>

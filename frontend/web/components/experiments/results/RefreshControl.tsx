@@ -1,12 +1,12 @@
 import { FC, ReactNode } from 'react'
-import Button, { themeClassNames } from 'components/base/forms/Button'
+import Button, { ButtonVariant } from 'components/base/forms/Button'
 
 type RefreshControlProps = {
   onRefresh: () => void
   isRefreshing: boolean
   disabled: boolean
   disabledReason?: string
-  theme?: keyof typeof themeClassNames
+  variant?: ButtonVariant
   label?: ReactNode
   children?: ReactNode
 }
@@ -18,7 +18,7 @@ const RefreshControl: FC<RefreshControlProps> = ({
   isRefreshing,
   label,
   onRefresh,
-  theme = 'secondary',
+  variant = 'secondary',
 }) => (
   <div className='d-flex flex-column align-items-end'>
     <Button
@@ -26,7 +26,7 @@ const RefreshControl: FC<RefreshControlProps> = ({
       isLoading={isRefreshing}
       onClick={onRefresh}
       size='small'
-      theme={theme}
+      variant={variant}
       title={disabled && !isRefreshing ? disabledReason : undefined}
     >
       {children ?? 'Refresh'}

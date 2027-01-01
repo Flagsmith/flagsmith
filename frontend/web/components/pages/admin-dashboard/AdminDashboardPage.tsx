@@ -78,21 +78,21 @@ const AdminDashboardPage: FC = () => {
         >
           <Button
             onClick={() => setDays(30)}
-            theme={days === 30 ? 'primary' : 'secondary'}
+            variant={days === 30 ? 'primary' : 'secondary'}
             size='small'
           >
             30 days
           </Button>
           <Button
             onClick={() => setDays(60)}
-            theme={days === 60 ? 'primary' : 'secondary'}
+            variant={days === 60 ? 'primary' : 'secondary'}
             size='small'
           >
             60 days
           </Button>
           <Button
             onClick={() => setDays(90)}
-            theme={days === 90 ? 'primary' : 'secondary'}
+            variant={days === 90 ? 'primary' : 'secondary'}
             size='small'
           >
             90 days

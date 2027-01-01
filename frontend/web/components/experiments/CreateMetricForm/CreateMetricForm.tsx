@@ -163,7 +163,7 @@ const CreateMetricForm: FC<CreateMetricFormProps> = ({
       <div className='create-metric-form__actions d-flex justify-content-end gap-2 pt-2'>
         <Button
           id='metric-form-cancel'
-          theme='outline'
+          variant='outline'
           onClick={handleCancel}
           disabled={isSaving}
         >
@@ -171,7 +171,7 @@ const CreateMetricForm: FC<CreateMetricFormProps> = ({
         </Button>
         <Button
           id='metric-form-submit'
-          theme='primary'
+          variant='primary'
           onClick={handleSubmit}
           disabled={!canSubmitMetric(state) || isSaving}
         >

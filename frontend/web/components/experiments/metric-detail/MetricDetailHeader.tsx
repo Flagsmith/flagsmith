@@ -51,7 +51,7 @@ const MetricDetailHeader: FC<MetricDetailHeaderProps> = ({
             id='metric-detail-edit'
             onClick={() => setIsEditOpen(true)}
             size='small'
-            theme='secondary'
+            variant='secondary'
           >
             <Icon name='edit' width={16} />
             Edit
@@ -60,7 +60,7 @@ const MetricDetailHeader: FC<MetricDetailHeaderProps> = ({
             id='metric-detail-delete'
             onClick={() => handleDelete(metric)}
             size='small'
-            theme='danger'
+            variant='danger'
           >
             <Icon name='trash-2' width={16} />
             Delete

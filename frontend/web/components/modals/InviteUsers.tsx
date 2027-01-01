@@ -274,7 +274,7 @@ const InviteUsers: FC = () => {
 
               <div className='text-right mt-4'>
                 <Button
-                  theme='outline'
+                  variant='outline'
                   size='small'
                   id='btn-add-invite'
                   disabled={isSaving || isLoading || !isValid()}
@@ -296,7 +296,7 @@ const InviteUsers: FC = () => {
                 to individual projects.
                 <div>
                   <Button
-                    theme='text'
+                    variant='text'
                     target='_blank'
                     href='https://docs.flagsmith.com/system-administration/rbac'
                     className='fw-normal'

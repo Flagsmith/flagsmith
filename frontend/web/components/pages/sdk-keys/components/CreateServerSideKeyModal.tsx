@@ -57,7 +57,7 @@ const CreateServerSideKeyModal: FC<CreateServerSideKeyModalProps> = ({
         </div>
         <ModalHR />
         <div className='modal-footer'>
-          <Button onClick={closeModal} theme='secondary' className='mr-2'>
+          <Button onClick={closeModal} variant='secondary' className='mr-2'>
             Cancel
           </Button>
           <Button type='submit' disabled={isPending}>

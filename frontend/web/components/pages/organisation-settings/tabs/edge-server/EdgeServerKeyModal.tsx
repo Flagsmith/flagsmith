@@ -108,7 +108,7 @@ const EdgeServerKeyModal: FC<EdgeServerKeyModalProps> = ({
       <div className='d-flex align-items-center justify-content-between mt-2'>
         <span className='text-muted'>Pick a date, or leave it as never.</span>
         {!!expiryDate && (
-          <Button theme='text' onClick={() => setExpiryDate(null)}>
+          <Button variant='text' onClick={() => setExpiryDate(null)}>
             Clear date
           </Button>
         )}
@@ -119,7 +119,7 @@ const EdgeServerKeyModal: FC<EdgeServerKeyModalProps> = ({
         </Banner>
       )}
       <div className='text-right mt-4'>
-        <Button theme='secondary' className='mr-2' onClick={closeModal}>
+        <Button variant='secondary' className='mr-2' onClick={closeModal}>
           Cancel
         </Button>
         <Button

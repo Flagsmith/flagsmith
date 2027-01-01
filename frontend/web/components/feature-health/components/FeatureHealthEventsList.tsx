@@ -92,7 +92,7 @@ const FeatureHealthEventsList: React.FC<FeatureHealthEventsListProps> = ({
                 <Button
                   className='mr-1'
                   size='xSmall'
-                  theme='secondary'
+                  variant='secondary'
                   disabled={isDismissing}
                   onClick={() => handleDismiss(event.id)}
                 >

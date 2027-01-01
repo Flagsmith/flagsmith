@@ -54,7 +54,7 @@ const TestWebhook: FC<TestWebhookType> = ({ scope, secret, webhookUrl }) => {
               webhookUrl,
             })
           }}
-          theme='secondary'
+          variant='secondary'
         >
           Test your webhook
         </Button>

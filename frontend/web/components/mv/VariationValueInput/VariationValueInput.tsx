@@ -55,7 +55,7 @@ export const VariationValueInput: React.FC<VariationValueProps> = ({
           {!!unsaved && <span className='chip chip--xs'>Not saved</span>}
           {!!onRemove && !readOnly && (
             <Button
-              theme='text'
+              variant='text'
               onClick={onRemove}
               id='delete-multivariate'
               aria-label='Remove variant'

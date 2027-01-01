@@ -36,7 +36,7 @@ export const WithCTA: Story = {
   render: () => (
     <PageTitle
       title='Features'
-      cta={<Button theme='primary'>Create Feature</Button>}
+      cta={<Button variant='primary'>Create Feature</Button>}
     >
       Manage your feature flags across all environments.
     </PageTitle>

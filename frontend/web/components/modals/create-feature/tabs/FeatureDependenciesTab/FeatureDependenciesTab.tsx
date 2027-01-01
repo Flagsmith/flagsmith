@@ -185,7 +185,7 @@ const FeatureDependenciesTab: FC<FeatureDependenciesTabProps> = ({
 
       {!isPrerequisite && canManage && !isOpenForAdding && (
         <Button
-          theme='outline'
+          variant='outline'
           size='small'
           className='mt-3'
           onClick={() => onAddingChange(true)}

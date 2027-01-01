@@ -147,7 +147,7 @@ const EditHealthProvider: FC<EditHealthProviderType> = ({
         Connect your monitoring tools to Flagsmith and get updates on the health
         of your features in the Flagsmith dashboard.{' '}
         <Button
-          theme='text'
+          variant='text'
           href='https://docs.flagsmith.com/advanced-use/feature-health'
           target='_blank'
           className='fw-normal'

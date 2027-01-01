@@ -164,7 +164,7 @@ const GettingStartedPage: FC = () => {
           Here's all the useful links to get you started, if you have any
           questions{' '}
           <Button
-            theme='text'
+            variant='text'
             onClick={onChatClick}
             className='text-action gap-2'
             href=''
@@ -192,7 +192,7 @@ const GettingStartedPage: FC = () => {
               <hr className='mt-0 py-0' />
               <div className='d-flex mb-3 flex-column align-items-start gap-2'>
                 {links.map((v) => (
-                  <Button key={v.href} theme='text' href={v.href}>
+                  <Button key={v.href} variant='text' href={v.href}>
                     <Icon name='link' />
                     {v.title}
                   </Button>

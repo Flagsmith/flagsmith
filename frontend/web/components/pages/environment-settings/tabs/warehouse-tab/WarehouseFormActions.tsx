@@ -49,7 +49,7 @@ const WarehouseFormActions: FC<WarehouseFormActionsProps> = ({
       {isEdit && onCancel && (
         <Button
           id='warehouse-config-cancel'
-          theme='outline'
+          variant='outline'
           size='small'
           onClick={onCancel}
           type='button'
@@ -59,7 +59,7 @@ const WarehouseFormActions: FC<WarehouseFormActionsProps> = ({
       )}
       <Button
         id='warehouse-config-test'
-        theme='outline'
+        variant='outline'
         size='small'
         type='button'
         onClick={onTest}
@@ -69,7 +69,7 @@ const WarehouseFormActions: FC<WarehouseFormActionsProps> = ({
       </Button>
       <Button
         id='warehouse-config-save'
-        theme='primary'
+        variant='primary'
         size='small'
         type='submit'
         disabled={isSaving || !canSave}

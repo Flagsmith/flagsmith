@@ -52,7 +52,7 @@ const OrganisationAuditLogFilters: FC<OrganisationAuditLogFiltersProps> = ({
         onChange={setScope}
       />
       {showsClearAll(filters) && (
-        <Button theme='text' size='small' onClick={onClearAll}>
+        <Button variant='text' size='small' onClick={onClearAll}>
           Clear all
         </Button>
       )}

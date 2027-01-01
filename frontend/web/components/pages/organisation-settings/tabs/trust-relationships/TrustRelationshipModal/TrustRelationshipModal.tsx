@@ -209,7 +209,7 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
         Values support * wildcards; separate alternatives with commas.
       </div>
       <Button
-        theme='outline'
+        variant='outline'
         onClick={() =>
           setClaimRules((rules) => [...rules, { claim: '', values: '' }])
         }

@@ -51,7 +51,7 @@ const SaveEdgeServerKey: FC<SaveEdgeServerKeyProps> = ({ fullKey }) => {
         </Link>
       </p>
       <div className='text-right mt-4'>
-        <Button theme='secondary' onClick={closeKeyModal}>
+        <Button variant='secondary' onClick={closeKeyModal}>
           Done
         </Button>
       </div>

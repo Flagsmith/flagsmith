@@ -36,7 +36,7 @@ const SDKKeysPage: FC = () => {
       <PageTitle title='Client-side Environment Key'>
         Use this key to initialise{' '}
         <Button
-          theme='text'
+          variant='text'
           href='https://docs.flagsmith.com/clients/overview#client-side-sdks'
           target='_blank'
         >

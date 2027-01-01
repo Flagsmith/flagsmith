@@ -60,7 +60,7 @@ export const FeaturesPageHeader: FC<FeaturesPageHeaderProps> = ({
         View and manage{' '}
         <Tooltip
           title={
-            <Button className='fw-normal' theme='text'>
+            <Button className='fw-normal' variant='text'>
               feature flags
             </Button>
           }
@@ -71,7 +71,7 @@ export const FeaturesPageHeader: FC<FeaturesPageHeaderProps> = ({
         and{' '}
         <Tooltip
           title={
-            <Button className='fw-normal' theme='text'>
+            <Button className='fw-normal' variant='text'>
               remote config
             </Button>
           }

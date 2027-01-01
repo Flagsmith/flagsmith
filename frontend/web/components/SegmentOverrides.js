@@ -762,7 +762,7 @@ class TheComponent extends Component {
         <div>
           <div className='mb-3'>
             <Button
-              theme='text'
+              variant='text'
               size='small'
               onClick={() => this.setCompare(null)}
             >

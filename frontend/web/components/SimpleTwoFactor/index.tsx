@@ -37,7 +37,7 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
   return (
     <>
       {!hasEnabled && (
-        <Button disabled={isLoading} onClick={onEnable} theme='secondary'>
+        <Button disabled={isLoading} onClick={onEnable} variant='secondary'>
           Enable Two-Factor Authentication
         </Button>
       )}
@@ -79,7 +79,11 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
             isValid={!error}
           />
           <div>
-            <Button disabled={isLoading} onClick={onRegister} theme='secondary'>
+            <Button
+              disabled={isLoading}
+              onClick={onRegister}
+              variant='secondary'
+            >
               Register with two-factor app
             </Button>
           </div>
@@ -111,7 +115,11 @@ const TwoFactorSetup: FC<TwoFactorSetupProps> = ({
             </div>
           )}
           <div>
-            <Button disabled={isLoading} onClick={onDisable} theme='secondary'>
+            <Button
+              disabled={isLoading}
+              onClick={onDisable}
+              variant='secondary'
+            >
               Disable two-factor
             </Button>
           </div>

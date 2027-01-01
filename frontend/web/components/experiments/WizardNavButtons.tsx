@@ -31,7 +31,7 @@ const WizardNavButtons: FC<WizardNavButtonsProps> = ({
       {currentStep > 0 && (
         <Button
           id={`experiment-wizard-${stepSlug}-back`}
-          theme='outline'
+          variant='outline'
           onClick={onBack}
         >
           <Icon name='arrow-left' width={16} />

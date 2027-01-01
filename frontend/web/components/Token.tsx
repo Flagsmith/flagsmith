@@ -24,7 +24,7 @@ const Token: FC<TokenProps> = ({ onCopied, show, style, token }) => {
       />
       {show && (
         <Button
-          theme='outline'
+          variant='outline'
           onClick={() => {
             Utils.copyToClipboard(token).then(onCopied)
           }}

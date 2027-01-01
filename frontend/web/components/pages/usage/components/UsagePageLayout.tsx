@@ -36,7 +36,7 @@ const UsagePageLayout: FC<UsagePageLayoutProps> = ({
         icon='bar-chart'
         action={
           onRetry && (
-            <Button onClick={onRetry} theme='secondary'>
+            <Button onClick={onRetry} variant='secondary'>
               Try again
             </Button>
           )

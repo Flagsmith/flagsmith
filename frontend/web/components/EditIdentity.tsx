@@ -80,7 +80,7 @@ const EditIdentity: FC<EditIdentityType> = ({ data, environmentId }) => {
       />
       <Button
         disabled={!data}
-        theme='text'
+        variant='text'
         className='text-action'
         onClick={handleFocus}
       >

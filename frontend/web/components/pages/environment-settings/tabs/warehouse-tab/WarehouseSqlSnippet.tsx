@@ -20,7 +20,7 @@ const WarehouseSqlSnippet: FC<WarehouseSqlSnippetProps> = ({
     <div className='flex-column hljs-docs'>
       <Button
         onClick={() => Utils.copyToClipboard(code)}
-        theme='primary'
+        variant='primary'
         size='xSmall'
       >
         <Icon name='copy' width={16} />

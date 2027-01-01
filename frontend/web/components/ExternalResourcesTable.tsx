@@ -57,7 +57,7 @@ const ExternalResourceRow: FC<ExternalResourceRowType> = ({
       <Flex className='table-column'>
         <Row className='font-weight-medium'>
           <Button
-            theme='text'
+            variant='text'
             href={`${externalResource?.url}`}
             target='_blank'
             className='fw-normal ml-1 mt-1'
@@ -112,7 +112,7 @@ const ExternalResourceRow: FC<ExternalResourceRowType> = ({
                     Cancel
                   </Button>
                   <Button
-                    theme='danger'
+                    variant='danger'
                     onClick={() => {
                       deleteExternalResource({
                         external_resource_id: `${externalResource?.id}`,

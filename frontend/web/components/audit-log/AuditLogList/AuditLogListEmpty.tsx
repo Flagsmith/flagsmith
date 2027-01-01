@@ -17,7 +17,7 @@ const AuditLogListEmpty: FC<AuditLogListEmptyProps> = ({
       title='No changes match these filters'
       description='Try a shorter search or a wider scope.'
       action={
-        <Button theme='outline' size='small' onClick={onClearFilters}>
+        <Button variant='outline' size='small' onClick={onClearFilters}>
           Clear filters
         </Button>
       }

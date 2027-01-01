@@ -16,7 +16,7 @@ const AuditLogListError: FC<AuditLogListErrorProps> = ({ error, onRetry }) => {
     <Banner
       type='error'
       action={
-        <Button theme='outline' size='small' onClick={onRetry}>
+        <Button variant='outline' size='small' onClick={onRetry}>
           Try again
         </Button>
       }

@@ -181,7 +181,7 @@ const GitHubSetupPage: FC<GitHubSetupPageType> = ({ location }) => {
               />
             </div>
             <Button
-              theme='primary'
+              variant='primary'
               disabled={
                 !(
                   Object.entries(project).length &&
@@ -247,7 +247,7 @@ const GitHubSetupPage: FC<GitHubSetupPageType> = ({ location }) => {
             )}
           />
           <Button
-            theme='primary'
+            variant='primary'
             disabled={!projects.length || !installationId || !repositoryName}
             onClick={() => {
               createGithubIntegration({

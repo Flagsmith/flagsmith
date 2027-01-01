@@ -42,11 +42,11 @@ const SwitcherContainer: FC<SwitcherContainerProps> = ({
             // Without create permission, the way in is the organisation itself
             action={
               switcher.createProject ? (
-                <Button theme='text' onClick={switcher.createProject}>
+                <Button variant='text' onClick={switcher.createProject}>
                   Create a project
                 </Button>
               ) : (
-                <Button theme='text' onClick={switcher.openOrganisation}>
+                <Button variant='text' onClick={switcher.openOrganisation}>
                   Go to organisation
                 </Button>
               )

@@ -57,7 +57,7 @@ Detect my stack, install the SDK, and wire ${featureName} into one place. Then r
           </code>
         )}
         <Button
-          theme='outline'
+          variant='outline'
           size='small'
           disabled={loading}
           onClick={async () => {

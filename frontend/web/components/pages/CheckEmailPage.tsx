@@ -87,7 +87,7 @@ const CheckEmailPage: FC = () => {
                   {isLoading ? 'Sending...' : 'Resend email'}
                 </Button>
                 <Link id='login-btn' to='/login'>
-                  <Button theme='text'>Back to sign in</Button>
+                  <Button variant='text'>Back to sign in</Button>
                 </Link>
               </div>
             </Card>

@@ -80,7 +80,7 @@ const SegmentOverrideAction: FC<SegmentOverrideActionProps> = ({
 
   if (!canEdit && !!canRemove && !canCompare) {
     return (
-      <Button onClick={onRemove} size='small' theme='secondary'>
+      <Button onClick={onRemove} size='small' variant='secondary'>
         <span>Remove Override</span>
       </Button>
     )

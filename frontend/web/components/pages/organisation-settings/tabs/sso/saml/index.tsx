@@ -125,7 +125,7 @@ const SamlSection: FC<SamlSectionProps> = ({ organisationId }) => {
                             Cancel
                           </Button>
                           <Button
-                            theme='danger'
+                            variant='danger'
                             onClick={() => {
                               deleteSamlConfiguration({
                                 name: samlConf.name,

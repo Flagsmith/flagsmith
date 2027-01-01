@@ -157,7 +157,7 @@ const ExperimentRolloutCard: FC<ExperimentRolloutCardProps> = ({
       action={
         !isEditing ? (
           <Button
-            theme='text'
+            variant='text'
             size='xSmall'
             onClick={startEditing}
             aria-label='Edit rollout configuration'
@@ -293,7 +293,7 @@ const ExperimentRolloutCard: FC<ExperimentRolloutCardProps> = ({
         {isEditing && (
           <div className='d-flex justify-content-end gap-3 mt-2'>
             <Button
-              theme='text'
+              variant='text'
               size='xSmall'
               onClick={cancelEditing}
               disabled={isSaving}

@@ -89,7 +89,7 @@ const EmailActivationPage: FC = () => {
 
   const backToSignIn = (
     <Link id='login-btn' to='/login'>
-      <Button theme='text'>Back to sign in</Button>
+      <Button variant='text'>Back to sign in</Button>
     </Link>
   )
 

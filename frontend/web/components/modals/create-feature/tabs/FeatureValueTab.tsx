@@ -358,7 +358,7 @@ const FeatureValueTab: FC<FeatureValueTabProps> = ({
       <div className={`${identity ? 'mx-3' : ''}`}>
         <div className='mb-3'>
           <Button
-            theme='text'
+            variant='text'
             size='small'
             onClick={() => setCompareOpen(false)}
           >
@@ -389,7 +389,7 @@ const FeatureValueTab: FC<FeatureValueTabProps> = ({
           rows={prerequisites}
           action={
             onViewDependencies && (
-              <Button theme='text' size='small' onClick={onViewDependencies}>
+              <Button variant='text' size='small' onClick={onViewDependencies}>
                 View dependencies
               </Button>
             )
@@ -456,7 +456,7 @@ const FeatureValueTab: FC<FeatureValueTabProps> = ({
           {canCompareValue && (
             <div className='text-end mt-2'>
               <Button
-                theme='text'
+                variant='text'
                 size='small'
                 data-test='compare-feature-value'
                 onClick={() => setCompareOpen(true)}

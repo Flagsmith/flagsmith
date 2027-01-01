@@ -116,7 +116,7 @@ export const BillingTab = ({ organisation }: BillingTabProps) => {
         <div className='align-self-center'>
           {organisation.subscription?.subscription_id && (
             <Button
-              theme='secondary'
+              variant='secondary'
               href='https://flagsmith.chargebeeportal.com/'
               target='_blank'
             >

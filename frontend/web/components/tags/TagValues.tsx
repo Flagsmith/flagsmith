@@ -66,7 +66,7 @@ const TagValues: FC<TagValuesType> = ({
             size='xxSmall'
             onClick={() => onAdd?.()}
             type='button'
-            theme='outline'
+            variant='outline'
           >
             Add Tag
           </Button>,

@@ -45,7 +45,7 @@ export const WithAction: Story = {
     <ContentCard
       title='Feature flag'
       action={
-        <Button theme='primary' size='small'>
+        <Button variant='primary' size='small'>
           Edit
         </Button>
       }

@@ -37,7 +37,7 @@ export const EdgeAPIMigration = ({ project }: EdgeAPIMigrationProps) => {
           disabled={isMigrating || Utils.isMigrating()}
           onClick={handleMigrate}
           size='xSmall'
-          theme='outline'
+          variant='outline'
         >
           {isMigrating || Utils.isMigrating()
             ? 'Migrating to Edge'

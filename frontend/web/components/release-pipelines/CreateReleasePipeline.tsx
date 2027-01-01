@@ -322,7 +322,7 @@ function CreateReleasePipeline() {
                 />
               )}
               <Button
-                theme='text'
+                variant='text'
                 className='ml-2 clickable'
                 onClick={() => setIsEditingName(!isEditingName)}
                 disabled={!pipelineData?.name?.length}

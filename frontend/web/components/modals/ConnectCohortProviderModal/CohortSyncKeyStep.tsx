@@ -180,7 +180,7 @@ const CohortSyncKeyStep: FC<CohortSyncKeyStepProps> = ({
         </div>
         {canManage ? (
           <Button
-            theme='secondary'
+            variant='secondary'
             className='mt-3'
             onClick={() => setIsCreateFormOpen(true)}
             data-test='connect-provider-new-key'
@@ -190,7 +190,7 @@ const CohortSyncKeyStep: FC<CohortSyncKeyStepProps> = ({
         ) : (
           <Tooltip
             title={
-              <Button theme='secondary' className='mt-3' disabled>
+              <Button variant='secondary' className='mt-3' disabled>
                 Create a new key
               </Button>
             }

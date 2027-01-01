@@ -34,7 +34,7 @@ const NoReleasePipelines = ({ projectId }: { projectId: number }) => {
           Create Release Pipeline
         </Button>
         <Button
-          theme='outline'
+          variant='outline'
           onClick={() => {
             window.open(
               'https://docs.flagsmith.com/advanced-use/release-pipelines/',

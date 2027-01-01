@@ -6,7 +6,7 @@ type ViewDocsType = ButtonType & {}
 
 const ViewDocs: FC<ViewDocsType> = (props) => {
   return (
-    <Button {...props} target='_blank' className='fw-bold' theme='text'>
+    <Button {...props} target='_blank' className='fw-bold' variant='text'>
       <Icon name='file-text' />
       View docs
     </Button>

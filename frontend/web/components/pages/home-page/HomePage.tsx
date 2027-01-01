@@ -289,7 +289,7 @@ const HomePage: React.FC = () => {
       oauths.push(
         <div className={oauthClasses} key='github'>
           <Button
-            theme='secondary'
+            variant='secondary'
             className='w-100'
             href={JSON.parse(Utils.getFlagsmithValue('oauth_github')).url}
           >
@@ -338,7 +338,7 @@ const HomePage: React.FC = () => {
         <div className={oauthClasses}>
           <Button
             disabled={samlLoading}
-            theme='secondary'
+            variant='secondary'
             onClick={() => {
               if (!Utils.getFlagsmithValue('sso_idp')) {
                 openModal('Single Sign-On', <SamlForm />, 'p-0 modal-sm')
@@ -411,7 +411,7 @@ const HomePage: React.FC = () => {
                       We have a 100% free for life plan for smaller projects.
                     </p>
                     <Button
-                      theme='text'
+                      variant='text'
                       className='pt-3 fw-bold'
                       href='https://flagsmith.com/pricing'
                       target='_blank'
@@ -438,7 +438,7 @@ const HomePage: React.FC = () => {
                       for an invite link.
                       <div>
                         <Link id='existing-member-btn' to={`/login${redirect}`}>
-                          <Button theme='text' className='mt-2 pb-3 pt-2'>
+                          <Button variant='text' className='mt-2 pb-3 pt-2'>
                             Already a member?
                           </Button>
                         </Link>
@@ -553,7 +553,7 @@ const HomePage: React.FC = () => {
                                         onClick={showForgotPassword}
                                       >
                                         <Button
-                                          theme='text'
+                                          variant='text'
                                           tabIndex={-1}
                                           type='button'
                                           className='fs-small'
@@ -606,7 +606,7 @@ const HomePage: React.FC = () => {
                                   to={`/signup${redirect}`}
                                 >
                                   <Button
-                                    theme='text'
+                                    variant='text'
                                     data-test='jsSignup'
                                     className='ml-1 fw-bold'
                                   >
@@ -814,7 +814,7 @@ const HomePage: React.FC = () => {
                         <Row className='justify-content-center'>
                           Have an account?{' '}
                           <Button
-                            theme='text'
+                            variant='text'
                             className='ml-1 fw-bold'
                             href={`/login${redirect}`}
                           >

@@ -91,7 +91,7 @@ const ConfirmRemoveSegment: FC<ConfirmRemoveSegmentType> = ({
           </div>
           <ModalHR />
           <div className='modal-footer'>
-            <Button className='mr-2' onClick={closeModal} theme='secondary'>
+            <Button className='mr-2' onClick={closeModal} variant='secondary'>
               Cancel
             </Button>
             <Button

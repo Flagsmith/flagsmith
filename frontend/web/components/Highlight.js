@@ -187,7 +187,7 @@ class Highlight extends React.Component {
           <div className='expand text-center mb-2'>
             <Button
               className='h-auto'
-              theme='text'
+              variant='text'
               onClick={() => this.setState({ expanded: !this.state.expanded })}
             >
               {this.state.expanded ? 'Hide' : 'Show More'}

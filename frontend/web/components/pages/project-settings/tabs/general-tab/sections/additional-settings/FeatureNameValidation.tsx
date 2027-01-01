@@ -156,7 +156,7 @@ export const FeatureNameValidation = ({
                 Save
               </Button>
               <Button
-                theme='text'
+                variant='text'
                 type='button'
                 onClick={openRegexTester}
                 className='ml-2'

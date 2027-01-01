@@ -558,7 +558,7 @@ const CreateEditIntegration: FC<CreateEditIntegrationProps> = (props) => {
       {!readOnly && !integration.isExternalInstallation && (
         <div className={'text-right mt-2 modal-footer'}>
           {!!modal && (
-            <Button onClick={closeModal} className='mr-2' theme='secondary'>
+            <Button onClick={closeModal} className='mr-2' variant='secondary'>
               Cancel
             </Button>
           )}

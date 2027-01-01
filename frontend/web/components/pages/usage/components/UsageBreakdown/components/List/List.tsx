@@ -47,7 +47,7 @@ const List: FC<ListProps> = ({ onRetry, rows, status = 'ready' }) => {
           icon='bar-chart'
           action={
             onRetry && (
-              <Button theme='secondary' onClick={onRetry}>
+              <Button variant='secondary' onClick={onRetry}>
                 Try again
               </Button>
             )

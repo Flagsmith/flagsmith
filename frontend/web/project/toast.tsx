@@ -109,7 +109,7 @@ const Message: FC<MessageProps> = ({
               <Button
                 className='text-wrap mt-2'
                 size='xSmall'
-                theme={theme === 'warning' ? 'secondary' : theme}
+                variant={theme === 'warning' ? 'secondary' : theme}
                 onClick={action?.onClick}
               >
                 {action?.buttonText}

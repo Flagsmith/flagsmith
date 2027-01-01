@@ -438,7 +438,7 @@ const CreateRole: FC<CreateRoleType> = ({
       <Tabs
         value={tab}
         onChange={changeTab}
-        buttonTheme='text'
+        buttonVariant='text'
         history={history}
       >
         <TabItem

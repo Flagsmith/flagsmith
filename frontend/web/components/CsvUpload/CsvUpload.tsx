@@ -89,7 +89,7 @@ const CsvUpload: FC<CsvUploadType> = ({
                   }`}
               </div>
             </div>
-            <Button theme='outline' onClick={open}>
+            <Button variant='outline' onClick={open}>
               Replace file
             </Button>
           </div>

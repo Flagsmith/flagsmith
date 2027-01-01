@@ -61,7 +61,7 @@ const InteractiveDemo: FC<InteractiveDemoProps> = ({ feature }) => {
   }
 
   return (
-    <Button theme='text' onClick={handleViewDemo}>
+    <Button variant='text' onClick={handleViewDemo}>
       <div className='d-flex align-items-center'>
         <IonIcon icon={playCircle} />
         View Demo
