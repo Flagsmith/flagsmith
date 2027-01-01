@@ -265,7 +265,8 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
                     <Button
                       target='_blank'
                       href={`/project/${projectId}/environment/${environmentId}/identities/${identity.identifier}/${identity.id}?flag=${projectFlag.name}`}
-                      className='btn btn-link fs-small lh-sm font-weight-medium me-4'
+                      theme='text'
+                      className='fs-small lh-sm font-weight-medium me-4'
                     >
                       <Icon name='edit' width={20} fill='#6837FC' /> Edit
                     </Button>

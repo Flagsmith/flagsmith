@@ -119,7 +119,9 @@ export const PricingPanel = ({
                       'side-modal',
                     )
                   }
-                  className='full-width btn-lg btn-tertiary mt-3'
+                  theme='tertiary'
+                  size='large'
+                  className='full-width mt-3'
                 >
                   Contact Sales
                 </Button>

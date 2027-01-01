@@ -86,7 +86,7 @@ export const FeaturesEmptyState: FC<FeaturesEmptyStateProps> = ({
       <FormGroup className='text-center'>
         <Button
           disabled={!canCreateFeature}
-          className='btn-lg btn-primary'
+          size='large'
           id='show-create-feature-btn'
           data-test='show-create-feature-btn'
           onClick={onCreateFeature}

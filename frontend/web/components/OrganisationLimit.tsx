@@ -64,7 +64,7 @@ const OrganisationLimit: FC<OrganisationLimitType> = ({
             )}
           </div>
           <Button
-            className='btn ml-3'
+            className='ml-3'
             onClick={() => {
               document.location.replace(Constants.upgradeURL)
             }}

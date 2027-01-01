@@ -50,9 +50,7 @@ const ErrorMessage: FC<ErrorMessageProps> = ({
             __html: Object.keys(error)
               .map(
                 (v) =>
-                  `${Format.camelCase(Format.enumeration.get(v))}: ${
-                    error[v]
-                  }`,
+                  `${Format.camelCase(Format.enumeration.get(v))}: ${error[v]}`,
               )
               .join('<br/>'),
           }}
@@ -62,7 +60,7 @@ const ErrorMessage: FC<ErrorMessageProps> = ({
       )}
       {enabledButton && (
         <Button
-          className='btn ml-3'
+          className='ml-3'
           onClick={() => {
             document.location.replace(Constants.getUpgradeUrl())
           }}

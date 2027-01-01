@@ -368,7 +368,7 @@ const AccountSettingsPage: FC = () => {
               <div className='text-right'>
                 <Button
                   onClick={invalidateToken}
-                  className='btn btn-danger  mt-5'
+                  className='mt-5'
                   theme='secondary'
                 >
                   Invalidate

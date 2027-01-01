@@ -316,7 +316,6 @@ const ChangeRequestModal: FC<ChangeRequestModalProps> = ({
             <FormGroup className='text-right mt-2'>
               <Button
                 id='confirm-cancel-plan'
-                className='btn btn-primary'
                 disabled={!isValid}
                 onClick={save}
               >

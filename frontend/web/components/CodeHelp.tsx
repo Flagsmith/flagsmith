@@ -160,25 +160,13 @@ const SnippetItem: FC<SnippetItemProps> = ({
           Copy Code
         </Button>
         {docs && (
-          <Button
-            target='_blank'
-            href={docs}
-            className='btn'
-            theme='primary'
-            size='xSmall'
-          >
+          <Button target='_blank' href={docs} theme='primary' size='xSmall'>
             <Icon name='file-text' width={16} fill='white' />
             {languageKey} Docs
           </Button>
         )}
         {github && (
-          <Button
-            target='_blank'
-            href={github}
-            className='btn'
-            theme='primary'
-            size='xSmall'
-          >
+          <Button target='_blank' href={github} theme='primary' size='xSmall'>
             <Icon name='github' width={16} fill='white' />
             {languageKey} GitHub
           </Button>

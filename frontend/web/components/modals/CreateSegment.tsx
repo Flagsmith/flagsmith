@@ -542,8 +542,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
             </Button>
             {topLevelRuleType !== 'ANY' && (
               <Button
-                theme='outline'
-                className='btn--outline-danger'
+                theme='outlineDanger'
                 data-test='add-rule'
                 type='button'
                 onClick={() => addRule('NONE')}
