@@ -46,10 +46,8 @@ def map_environment_to_sdk_document(environment: "Environment") -> SDKDocument:
             map_identity_to_engine(identity, with_traits=False)
             for identity in identities_with_overrides.values()
         ]
-        # Deferred: `edge_api.identities.models` imports this module's package.
         from edge_api.identities.models import EdgeIdentity
 
-        # SDKs serve the value of an identity override as is, ignoring its variants.
         for identity in engine_environment.identity_overrides:
             for override in identity.identity_features:
                 if override.multivariate_feature_state_values:
