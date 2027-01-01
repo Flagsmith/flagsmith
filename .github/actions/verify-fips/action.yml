@@ -1,0 +1,62 @@
+name: Verify FIPS mode
+description: Assert an image activates its OpenSSL FIPS provider and rejects non-approved algorithms
+
+inputs:
+  image:
+    description: Image specifier to verify
+    required: true
+  runtime:
+    description: Runtime to exercise, either python or node
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Assert ${{ inputs.runtime }} runtime enters FIPS mode
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        RUNTIME: ${{ inputs.runtime }}
+      run: |
+        set -euo pipefail
+        case "${RUNTIME}" in
+          python) script=verify.py; entrypoint=python ;;
+          node)   script=verify.js; entrypoint=node ;;
+          *) echo "::error::unsupported runtime '${RUNTIME}'"; exit 1 ;;
+        esac
+        docker run --rm \
+          --env OPENSSL_CONF=/etc/ssl/openssl-fips.cnf \
+          --volume "${GITHUB_ACTION_PATH}/${script}:/${script}:ro" \
+          --entrypoint "${entrypoint}" \
+          "${IMAGE}" "/${script}"
+
+    - name: Assert Django starts in FIPS mode
+      if: inputs.runtime == 'python'
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+      run: |
+        set -euo pipefail
+        docker run --rm \
+          --env OPENSSL_CONF=/etc/ssl/openssl-fips.cnf \
+          --env DJANGO_SECRET_KEY=verify-fips \
+          --env DATABASE_URL=postgres://user:password@localhost:5432/flagsmith \
+          --entrypoint python \
+          "${IMAGE}" manage.py check
+
+    - name: Assert FIPS is off by default
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+        RUNTIME: ${{ inputs.runtime }}
+      run: |
+        set -euo pipefail
+        case "${RUNTIME}" in
+          python) entrypoint=python; args=(-c 'import hashlib; hashlib.md5(b"x")') ;;
+          node)   entrypoint=node;   args=(-e 'require("crypto").createHash("md5")') ;;
+        esac
+        if ! docker run --rm --entrypoint "${entrypoint}" "${IMAGE}" "${args[@]}"; then
+          echo "::error::md5 failed without OPENSSL_CONF; FIPS is on by default and this is a breaking change"
+          exit 1
+        fi
+        echo "md5 works without OPENSSL_CONF, as expected for an opt-in provider"

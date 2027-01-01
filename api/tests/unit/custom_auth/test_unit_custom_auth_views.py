@@ -460,10 +460,7 @@ def test_login__outdated_password_hash__keeps_token(
     settings: SettingsWrapper,
 ) -> None:
     # Given
-    settings.PASSWORD_HASHERS = [
-        "django.contrib.auth.hashers.MD5PasswordHasher",
-        "django.contrib.auth.hashers.PBKDF2PasswordHasher",
-    ]
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
     hasher = PBKDF2PasswordHasher()
     staff_user.password = hasher.encode("password", hasher.salt(), iterations=1)
     staff_user.save()
@@ -478,7 +475,7 @@ def test_login__outdated_password_hash__keeps_token(
     # Then
     assert response.status_code == status.HTTP_200_OK
     staff_user.refresh_from_db()
-    assert staff_user.password.startswith("md5$")
+    assert staff_user.password.split("$")[1] == str(PBKDF2PasswordHasher.iterations)
     assert Token.objects.filter(key=token.key).exists()
 
 

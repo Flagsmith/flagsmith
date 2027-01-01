@@ -219,6 +219,7 @@ exclude_also = ['@(abc\\.)?abstractmethod']
 omit = [
   "app/settings/common.py",
   "app/settings/local.py",
+  "app/settings/test.py",
   "manage.py",
   "e2etests/*",
   "scripts/*",

@@ -51,6 +51,38 @@ jobs:
       target: oss-unified
       image-name: flagsmith
 
+  verify-fips:
+    name: Verify FIPS mode
+    needs: [docker-build-api, docker-build-frontend]
+    runs-on: depot-ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ${{ needs.docker-build-api.outputs.image }}
+            runtime: python
+          - image: ${{ needs.docker-build-frontend.outputs.image }}
+            runtime: node
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/
+          sparse-checkout-cone-mode: false
+      - name: Login to Github Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/verify-fips
+        with:
+          image: ${{ matrix.image }}
+          runtime: ${{ matrix.runtime }}
+
   docker-build-private-cloud-api:
     name: Build Private Cloud API Image
     permissions:
@@ -138,7 +170,8 @@ jobs:
       # Run visual regression on the enterprise E2E job (which runs all OSS + enterprise tests)
       # on a single architecture only, and update baselines since this is the main branch.
       visual-regression: ${{ matrix.runs-on == 'depot-ubuntu-latest-16' && contains(matrix.args.args, '@enterprise') }}
-      visual-regression-update: ${{ matrix.runs-on == 'depot-ubuntu-latest-16' && contains(matrix.args.args, '@enterprise') }}
+      visual-regression-update:
+        ${{ matrix.runs-on == 'depot-ubuntu-latest-16' && contains(matrix.args.args, '@enterprise') }}
     secrets:
       GCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
