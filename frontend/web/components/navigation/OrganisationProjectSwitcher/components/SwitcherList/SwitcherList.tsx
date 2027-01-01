@@ -1,11 +1,11 @@
-import { FC, ReactNode, useRef, useState } from 'react'
+import { FC, ReactNode, useState } from 'react'
 import classNames from 'classnames'
 import Input from 'components/base/forms/Input'
 import { BodyText } from 'components/base/typography'
 import EmptyState from 'components/EmptyState'
 import Skeleton from 'components/Skeleton'
 import Button from 'components/base/forms/Button'
-import { enterList } from 'components/base/List/listFocus'
+import { ListScope } from 'components/base/List'
 import SwitcherOptions, {
   SwitcherListItem,
 } from 'components/navigation/OrganisationProjectSwitcher/components/SwitcherOptions'
@@ -53,7 +53,6 @@ const SwitcherList: FC<SwitcherListProps> = ({
   onSelect,
   selectedId,
 }) => {
-  const rowsRef = useRef<HTMLDivElement>(null)
   const [search, setSearch] = useState('')
   // Phones skip it for short lists, which are quicker to scan. Loading counts
   // as short, so it doesn't show and then go.
@@ -124,37 +123,36 @@ const SwitcherList: FC<SwitcherListProps> = ({
         'switcher-list--sheet': asSheet,
       })}
     >
-      {hasSearch && (
-        <Input
-          search
-          autoFocus={autoFocus}
-          value={search}
-          onChange={(e: { target: { value: string } }) =>
-            setSearch(e.target.value)
-          }
-          onKeyDown={(e) => enterList(e, rowsRef.current)}
-          size={asSheet ? 'small' : 'xSmall'}
-          underline={!asSheet}
-          placeholder={`Search ${itemName}`}
-          aria-label={`Search ${itemName}`}
-        />
-      )}
-      {!hideLabel && (
-        <BodyText
-          size='xs'
-          weight='semibold'
-          muted
-          className='pt-2 pb-1 px-3 text-truncate'
-        >
-          {label}
-        </BodyText>
-      )}
-      <div
-        ref={rowsRef}
-        className='switcher-list__rows d-flex gap-1 overflow-y-auto'
-      >
-        {renderContent()}
-      </div>
+      {/* The footer stays outside, so its arrow keys don't enter the list */}
+      <ListScope className='switcher-list__scope d-flex gap-1'>
+        {hasSearch && (
+          <Input
+            search
+            autoFocus={autoFocus}
+            value={search}
+            onChange={(e: { target: { value: string } }) =>
+              setSearch(e.target.value)
+            }
+            size={asSheet ? 'small' : 'xSmall'}
+            underline={!asSheet}
+            placeholder={`Search ${itemName}`}
+            aria-label={`Search ${itemName}`}
+          />
+        )}
+        {!hideLabel && (
+          <BodyText
+            size='xs'
+            weight='semibold'
+            muted
+            className='pt-2 pb-1 px-3 text-truncate'
+          >
+            {label}
+          </BodyText>
+        )}
+        <div className='switcher-list__rows d-flex gap-1 overflow-y-auto'>
+          {renderContent()}
+        </div>
+      </ListScope>
       {footer}
     </div>
   )
