@@ -2,6 +2,7 @@ import React, { FC, useId, useMemo, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import Button from 'components/base/forms/Button'
 import ErrorMessage from 'components/ErrorMessage'
+import FieldError from 'components/base/forms/FieldError'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import Icon from 'components/icons/Icon'
 import Input from 'components/base/forms/Input'
@@ -40,6 +41,7 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
   const isEdit = !!trustRelationship
   const claimRulesLabelId = useId()
   const valuesHintId = useId()
+  const claimRulesErrorId = useId()
   const [name, setName] = useState(trustRelationship?.name || '')
   const [issuer, setIssuer] = useState(trustRelationship?.issuer || '')
   const [claimRules, setClaimRules] = useState<ClaimRuleRow[]>(
@@ -155,7 +157,13 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
         inputProps={{ className: 'full-width', readOnly: true }}
       />
       <FieldLabel id={claimRulesLabelId}>Claim matching rules</FieldLabel>
-      <div role='group' aria-labelledby={claimRulesLabelId}>
+      <div
+        role='group'
+        aria-labelledby={claimRulesLabelId}
+        aria-describedby={
+          fieldErrors.claim_rules ? claimRulesErrorId : undefined
+        }
+      >
         {claimRules.map((rule, index) => (
           <Row key={index} className='mb-2 gap-2'>
             <Flex>
@@ -190,7 +198,11 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
                   )
                 }
                 placeholder='Values, e.g. YourOrg/your-repo'
-                aria-describedby={valuesHintId}
+                aria-describedby={
+                  fieldErrors.claim_rules
+                    ? `${claimRulesErrorId} ${valuesHintId}`
+                    : valuesHintId
+                }
               />
             </Flex>
             <IconButton
@@ -206,14 +218,16 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
           </Row>
         ))}
       </div>
+      <FieldError
+        id={claimRulesErrorId}
+        error={fieldErrors.claim_rules}
+        className='mb-2'
+      />
       <div id={valuesHintId} className='text-muted mb-2'>
         At least one rule must identify your workload with exact values, e.g. a
         project ID. Values support * wildcards; separate alternatives with
         commas.
       </div>
-      {!!fieldErrors.claim_rules && (
-        <div className='text-danger mb-2'>{fieldErrors.claim_rules}</div>
-      )}
       <Button
         theme='outline'
         onClick={() =>
