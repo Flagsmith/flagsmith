@@ -18,6 +18,14 @@ class FeatureHealthEventReasonUrlBlock(TypedDict):
     title: typing.NotRequired[str]
 
 
+class FeatureHealthPayloadErrorDetail(TypedDict):
+    """A validation error found in a feature health provider payload."""
+
+    loc: str
+    msg: str
+    type: str
+
+
 class FeatureHealthEventReason(TypedDict):
     text_blocks: list[FeatureHealthEventReasonTextBlock]
     url_blocks: list[FeatureHealthEventReasonUrlBlock]
