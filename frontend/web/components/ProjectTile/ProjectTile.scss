@@ -25,14 +25,14 @@
     background-color: var(--project-tile-colour, var(--color-surface-action));
     color: var(--slate-0);
     font-size: 34px;
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-bold);
     text-transform: uppercase;
   }
 
   &__icon {
     display: flex;
     flex-shrink: 0;
-    padding: 6px 14px;
+    padding: 12px 14px;
     border-radius: var(--radius-md);
     background-color: var(--color-surface-muted);
     color: var(--color-icon-secondary);
