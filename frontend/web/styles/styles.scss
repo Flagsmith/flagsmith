@@ -98,8 +98,9 @@ body, html {
 
 body.dark {
   background-color: $bg-dark500;
-  // Button links set their own colour. :where() keeps the specificity as it was.
-  a:where(:not(.ds-button)) {
+  // Button and Link set their own colour. :where() keeps the specificity as it
+  // was.
+  a:where(:not(.ds-button, .link)) {
     color: $anchor-color-dark;
   }
 }

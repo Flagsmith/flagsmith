@@ -109,8 +109,8 @@
       }
       color: $text-icon-light;
     }
-    // Button links set their own colour.
-    a:where(:not(.ds-button)) {
+    // Button and Link set their own colour.
+    a:where(:not(.ds-button, .link)) {
       color: $dark-highlight-color;
       &:hover {
         color: $dark-highlight-color !important;

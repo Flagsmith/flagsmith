@@ -1,3 +1,4 @@
+import Link from 'components/base/link'
 import { FC, useMemo, useState } from 'react'
 import {
   IntegrationBreakdown,
@@ -361,8 +362,8 @@ const IntegrationAdoptionTable: FC<IntegrationAdoptionTableProps> = ({
                 />
                 {row.title}
                 {row.docs && (
-                  <a
-                    className='fw-normal btn-link'
+                  <Link
+                    className='fw-normal'
                     href={row.docs}
                     onClick={(e) => e.stopPropagation()}
                     rel='noopener noreferrer'
@@ -371,7 +372,7 @@ const IntegrationAdoptionTable: FC<IntegrationAdoptionTableProps> = ({
                   >
                     Docs{' '}
                     <Icon fill='#6837fc' name='open-external-link' width={12} />
-                  </a>
+                  </Link>
                 )}
               </div>
               <div

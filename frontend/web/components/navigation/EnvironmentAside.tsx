@@ -4,7 +4,8 @@ import Utils from 'common/utils/utils'
 import { Environment } from 'common/types/responses'
 import ConfigProvider from 'common/providers/ConfigProvider'
 import Permission from 'common/providers/Permission'
-import { Link, useHistory, withRouter } from 'react-router-dom'
+import { useHistory, withRouter } from 'react-router-dom'
+import Button from 'components/base/forms/Button'
 import { IonIcon } from '@ionic/react'
 import { checkmarkCircle, createOutline, menu, warning } from 'ionicons/icons'
 import ProjectProvider from 'common/providers/ProjectProvider'
@@ -144,14 +145,20 @@ const EnvironmentAside: FC<HomeAsideType> = ({ environmentId, projectId }) => {
                 >
                   {({ permission }) =>
                     permission && (
-                      <Link
+                      <Button
                         id='create-env-link'
-                        className='btn mt-1 mb-2 ml-2 mr-2 d-flex justify-content-center btn-xsm d-flex gap-1 align-items-center btn--outline'
-                        to={`/project/${projectId}/environment/create`}
+                        variant='outline'
+                        size='xSmall'
+                        className='mt-1 mb-2 ml-2 mr-2 gap-1'
+                        onClick={() =>
+                          history.push(
+                            `/project/${projectId}/environment/create`,
+                          )
+                        }
                       >
                         <IonIcon className='fs-small' icon={createOutline} />
                         Create Environment
-                      </Link>
+                      </Button>
                     )
                   }
                 </Permission>

@@ -2,6 +2,7 @@ import React, { FC, ReactNode } from 'react'
 import { colorIconDanger, colorIconSecondary } from 'common/theme/tokens'
 import Icon, { IconName } from './icons/Icon'
 import Button from './base/forms/Button'
+import Link from './base/link'
 
 export type EmptyStateStatus = 'empty' | 'error'
 
@@ -57,14 +58,9 @@ const EmptyState: FC<EmptyStateProps> = ({
         <div className='empty-state__description text-muted'>{text}</div>
       )}
       {docsUrl && (
-        <a
-          href={docsUrl}
-          target='_blank'
-          rel='noreferrer'
-          className='btn btn-link'
-        >
+        <Link href={docsUrl} target='_blank'>
           {docsLabel}
-        </a>
+        </Link>
       )}
       {action}
       {onRetry && (

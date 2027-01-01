@@ -1,3 +1,4 @@
+import Link from 'components/base/link'
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react'
 import Icon from 'components/icons/Icon'
 import OrganisationStore from 'common/stores/organisation-store'
@@ -367,16 +368,15 @@ const ChangeRequestDetailPage: FC<ChangeRequestPageType> = ({ match }) => {
                   <Row className='list-item change-request-item px-4'>
                     <div className='font-weight-medium mr-3'>Feature:</div>
 
-                    <a
+                    <Link
                       target='_blank'
-                      className='btn-link font-weight-medium'
+                      className='font-weight-medium'
                       href={`/project/${projectId}/environment/${environmentId}/features?feature=${
                         projectFlag && projectFlag.id
                       }`}
-                      rel='noreferrer'
                     >
                       {projectFlag?.name}
-                    </a>
+                    </Link>
                   </Row>
                 </div>
               ) : (

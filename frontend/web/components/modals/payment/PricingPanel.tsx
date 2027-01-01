@@ -101,7 +101,8 @@ export const PricingPanel = ({
                 <PaymentButton
                   key={chargebeePlanId}
                   data-cb-plan-id={chargebeePlanId}
-                  className='btn btn-primary btn-lg full-width mt-3'
+                  size='large'
+                  className='full-width mt-3'
                   isDisableAccount={isDisableAccount}
                   hasActiveSubscription={hasActiveSubscription}
                   organisationId={organisationId}
