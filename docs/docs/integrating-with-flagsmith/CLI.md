@@ -104,8 +104,8 @@ jobs:
       - run: flagsmith flag list
 ```
 
-The checkout step lets the CLI pick up the project and environment from the `flagsmith.json` file. Without one, select
-them explicitly with `--project` and `--environment`.
+The checkout step lets `setup-cli` and the CLI read the organisation, API URL, project and environment from
+`flagsmith.json` (see [Quickstart](#quickstart)). Without one, set them explicitly as action inputs, and CLI flags.
 
 ### Other providers
 
