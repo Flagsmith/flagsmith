@@ -48,7 +48,12 @@ const WorkflowSetupSnippet: FC<WorkflowSetupSnippetProps> = ({
     if (environment) {
       lines.push(`    environment: ${environment}`)
     }
-    lines.push('    permissions:', '      id-token: write', '    steps:')
+    // Listing permissions sets the rest to none, and checkout needs contents.
+    lines.push('    permissions:', '      id-token: write')
+    if (hasConfig) {
+      lines.push('      contents: read')
+    }
+    lines.push('    steps:')
     if (hasConfig) {
       lines.push('      - uses: actions/checkout@v7')
     }
