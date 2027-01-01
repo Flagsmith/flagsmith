@@ -179,6 +179,7 @@ SDK_USER_AGENT_KNOWN_VERSIONS: dict[KnownClient, list[str]] = {
         "6.5.1",
         "6.6.0",
         "6.7.0",
+        "6.7.1",
     ],
     "flagsmith-ruby-sdk": [
         "unknown",
