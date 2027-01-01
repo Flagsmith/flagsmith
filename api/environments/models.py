@@ -21,6 +21,7 @@ from django_lifecycle import (  # type: ignore[import-untyped]
     LifecycleModel,
     hook,
 )
+from flagsmith_schemas.api import V1EnvironmentDocumentResponse
 from rest_framework.request import Request
 from softdelete.models import SoftDeleteObject  # type: ignore[import-untyped]
 
@@ -545,7 +546,7 @@ class Environment(
     def get_environment_document(
         cls,
         api_key: str,
-    ) -> dict[str, typing.Any]:
+    ) -> V1EnvironmentDocumentResponse:
         if (
             settings.CACHE_ENVIRONMENT_DOCUMENT_SECONDS > 0
             or settings.CACHE_ENVIRONMENT_DOCUMENT_MODE
@@ -570,7 +571,7 @@ class Environment(
     def _get_environment_document_from_cache(
         cls,
         api_key: str,
-    ) -> dict[str, typing.Any]:
+    ) -> V1EnvironmentDocumentResponse:
         environment_document = environment_document_cache.get(api_key)
         if not (cache_hit := environment_document is not None):
             environment_document = cls._get_environment_document_from_db(api_key)
@@ -586,7 +587,7 @@ class Environment(
     def _get_environment_document_from_db(
         cls,
         api_key: str,
-    ) -> dict[str, typing.Any]:
+    ) -> V1EnvironmentDocumentResponse:
         manager = using_database_replica(cls.objects)
         environment = manager.filter_for_document_builder(
             api_key=api_key,

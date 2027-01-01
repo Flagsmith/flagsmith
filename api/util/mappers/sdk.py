@@ -1,5 +1,7 @@
 import json
-from typing import TYPE_CHECKING, TypeAlias
+from typing import TYPE_CHECKING, cast
+
+from flagsmith_schemas.api import V1EnvironmentDocumentResponse
 
 from environments.constants import IDENTITY_INTEGRATIONS_RELATION_NAMES
 from util.mappers.engine import (
@@ -12,11 +14,6 @@ if TYPE_CHECKING:  # pragma: no cover
     from environments.models import Environment
 
 
-SDKDocumentValue: TypeAlias = (
-    dict[str, "SDKDocumentValue"] | list["SDKDocumentValue"] | str | bool | None | float
-)
-SDKDocument: TypeAlias = dict[str, SDKDocumentValue]
-
 SDK_DOCUMENT_EXCLUDE: dict[str, bool | dict[str, set[str]]] = {
     **dict.fromkeys(IDENTITY_INTEGRATIONS_RELATION_NAMES, True),
     "dynatrace_config": True,
@@ -26,12 +23,9 @@ SDK_DOCUMENT_EXCLUDE: dict[str, bool | dict[str, set[str]]] = {
 }
 
 
-def map_environment_to_sdk_document(environment: "Environment") -> SDKDocument:
-    """Map an `Environment` to a document used by SDKs on local evaluation.
-
-    It's virtually the same data that gets indexed in DynamoDB, except it
-    presents identity overrides and omits information irrelevant to SDKs.
-    """
+def map_environment_to_sdk_document(
+    environment: "Environment",
+) -> V1EnvironmentDocumentResponse:
     engine_environment = map_environment_to_engine(environment, with_integrations=False)
 
     if environment.use_identity_overrides_in_local_eval:
@@ -46,11 +40,16 @@ def map_environment_to_sdk_document(environment: "Environment") -> SDKDocument:
             for identity in identities_with_overrides.values()
         ]
 
-    return engine_environment.model_dump(exclude=SDK_DOCUMENT_EXCLUDE)
+    return cast(
+        V1EnvironmentDocumentResponse,
+        engine_environment.model_dump(exclude=SDK_DOCUMENT_EXCLUDE),
+    )
 
 
-def map_sdk_document_to_json(document: SDKDocument) -> SDKDocument:
-    document_json: SDKDocument = json.loads(
+def map_sdk_document_to_json(
+    document: V1EnvironmentDocumentResponse,
+) -> V1EnvironmentDocumentResponse:
+    document_json: V1EnvironmentDocumentResponse = json.loads(
         json.dumps(document, cls=PydanticJSONEncoder)
     )
     return document_json

@@ -217,7 +217,7 @@ def test_map_sdk_document_to_json__identity_overridden__renders_dates_and_ids_as
     environment.updated_at = datetime(2026, 1, 2, 3, 4, 5, 123456, tzinfo=timezone.utc)
     identity.created_date = datetime(2026, 1, 2, 3, 4, 5, 654321, tzinfo=timezone.utc)
     identity.save()
-    document: dict[str, Any] = map_environment_to_sdk_document(environment)
+    document: Any = map_environment_to_sdk_document(environment)
     [identity_override] = document["identity_overrides"]
     expected_feature = {"id": feature.pk, "name": feature.name, "type": feature.type}
 

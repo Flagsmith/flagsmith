@@ -1,12 +1,12 @@
 from collections.abc import Iterable
 
 import structlog
+from flagsmith_schemas.api import V1EnvironmentDocumentResponse
 from pydantic import ValidationError
 
 from environments.exceptions import EnvironmentNotFoundError
 from environments.models import Environment, StoredEnvironmentDocument
 from util.mappers.sdk import (
-    SDKDocument,
     map_environment_to_sdk_document,
     map_sdk_document_to_json,
 )
@@ -24,8 +24,8 @@ def get_environment(environment_api_key: str) -> Environment:
 
 def build_valid_environment_documents(
     environments: Iterable[Environment],
-) -> dict[str, SDKDocument]:
-    document_by_api_key: dict[str, SDKDocument] = {}
+) -> dict[str, V1EnvironmentDocumentResponse]:
+    document_by_api_key: dict[str, V1EnvironmentDocumentResponse] = {}
     for environment in environments:
         try:
             document = map_environment_to_sdk_document(environment)
@@ -42,7 +42,9 @@ def build_valid_environment_documents(
     return document_by_api_key
 
 
-def store_environment_documents(document_by_api_key: dict[str, SDKDocument]) -> None:
+def store_environment_documents(
+    document_by_api_key: dict[str, V1EnvironmentDocumentResponse],
+) -> None:
     StoredEnvironmentDocument.objects.bulk_create(
         [
             StoredEnvironmentDocument(
