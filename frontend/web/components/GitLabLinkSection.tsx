@@ -125,7 +125,7 @@ const GitLabLinkSection: FC<GitLabLinkSectionProps> = ({
           <div className='text-right mt-2'>
             <Button
               disabled={!selectedItem}
-              theme='primary'
+              variant='primary'
               onClick={linkSelectedItem}
             >
               Link

@@ -27,7 +27,7 @@ const GoogleButton: FC<GoogleButtonProps> = ({
   return (
     <Button
       className={className}
-      theme='secondary'
+      variant='secondary'
       key='google'
       disabled={!ready}
       onClick={() => ready && login()}

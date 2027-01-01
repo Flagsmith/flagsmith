@@ -51,7 +51,7 @@ const OnboardingRolloutQuest: FC<OnboardingRolloutQuestProps> = ({
       </ol>
       <RolloutPrerequisite />
       <Button
-        theme='text'
+        variant='text'
         href={ROLLOUT_GUIDE_URL}
         target='_blank'
         className='align-self-start'
@@ -68,7 +68,7 @@ const OnboardingRolloutQuest: FC<OnboardingRolloutQuestProps> = ({
         <Icon name='layers' width={14} />
         Create a rollout segment
       </Button>
-      <Button theme='text' onClick={onDismiss}>
+      <Button variant='text' onClick={onDismiss}>
         Maybe later
       </Button>
     </div>

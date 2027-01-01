@@ -96,14 +96,14 @@ const EnvironmentSelect: FC<EnvironmentSelectType> = ({
             <Button
               onClick={handleSelectAll}
               size='xSmall'
-              theme='text'
+              variant='text'
               className='mr-2'
             >
               Select All
             </Button>
           )}
           {selectedCount > 1 && (
-            <Button onClick={handleClearAll} size='xSmall' theme='text'>
+            <Button onClick={handleClearAll} size='xSmall' variant='text'>
               Clear
             </Button>
           )}

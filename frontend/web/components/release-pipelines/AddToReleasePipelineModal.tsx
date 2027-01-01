@@ -90,7 +90,7 @@ const AddToReleasePipelineModal = ({
       />
       <div className='text-right mt-4'>
         <Button
-          theme='secondary'
+          variant='secondary'
           className='mr-2'
           onClick={() => closeModal2()}
         >

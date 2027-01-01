@@ -18,8 +18,8 @@ const ButtonDropdown: FC<ButtonDropdownType> = ({
   dropdownItems,
   onClick,
   size = 'default',
-  theme = 'primary',
   toggleIcon = 'chevron-down',
+  variant = 'primary',
   ...rest
 }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -50,7 +50,7 @@ const ButtonDropdown: FC<ButtonDropdownType> = ({
   return (
     <div ref={dropdownRef} className='button-dropdown position-relative'>
       <Button
-        theme={theme}
+        variant={variant}
         size={size}
         onClick={(e) => {
           onClick?.(e)
@@ -68,7 +68,7 @@ const ButtonDropdown: FC<ButtonDropdownType> = ({
       </Button>
       {!!dropdownItems?.length && (
         <Button
-          theme={theme}
+          variant={variant}
           size={size}
           className='button-dropdown-toggle'
           onClick={() => setIsOpen(!isOpen)}

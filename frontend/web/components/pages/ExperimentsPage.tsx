@@ -121,7 +121,7 @@ const ExperimentsPage: FC = () => {
         <PageTitle
           title='Create Experiment'
           cta={
-            <Button theme='outline' onClick={() => setIsCreating(false)}>
+            <Button variant='outline' onClick={() => setIsCreating(false)}>
               Cancel
             </Button>
           }
@@ -245,7 +245,7 @@ const ExperimentsPage: FC = () => {
     }
     if (experimentCount > 0) {
       return (
-        <Button theme='outline' onClick={() => history.push(settingsUrl)}>
+        <Button variant='outline' onClick={() => history.push(settingsUrl)}>
           Connect Warehouse
         </Button>
       )

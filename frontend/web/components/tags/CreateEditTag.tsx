@@ -125,7 +125,7 @@ const CreateEditTag: FC<CreateEditTagType> = ({
       className='inline-modal--sm pb-0'
       bottom={
         <Row className='justify-content-end'>
-          <Button onClick={onClose} type='button' theme='secondary'>
+          <Button onClick={onClose} type='button' variant='secondary'>
             Cancel
           </Button>
           <Permission

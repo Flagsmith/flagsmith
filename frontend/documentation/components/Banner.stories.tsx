@@ -56,7 +56,7 @@ export const WithoutTitle: Story = {
 export const WithAction: Story = {
   args: {
     action: (
-      <Button size='small' theme='outline'>
+      <Button size='small' variant='outline'>
         Review
       </Button>
     ),

@@ -67,7 +67,7 @@ const IdentitySelect: FC<IdentitySelectType> = ({
                   {!!data?.next && (
                     <div className='text-center mb-4'>
                       <Button
-                        theme='outline'
+                        variant='outline'
                         onClick={() => {
                           loadMore()
                         }}

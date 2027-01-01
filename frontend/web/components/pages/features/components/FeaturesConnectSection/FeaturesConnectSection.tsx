@@ -52,7 +52,7 @@ const FeaturesConnectSection: FC<FeaturesConnectSectionProps> = ({
           <Banner
             type='error'
             action={
-              <Button size='small' theme='text' onClick={retry}>
+              <Button size='small' variant='text' onClick={retry}>
                 Retry
               </Button>
             }

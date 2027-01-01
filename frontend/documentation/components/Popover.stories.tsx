@@ -21,17 +21,17 @@ const renderPopover = () => (
   <Popover
     aria-label='Sort'
     renderTrigger={(props) => (
-      <Button theme='secondary' {...props}>
+      <Button variant='secondary' {...props}>
         Sort by
       </Button>
     )}
   >
     {(close) => (
       <div className='d-flex flex-column p-2'>
-        <Button theme='text' onClick={close}>
+        <Button variant='text' onClick={close}>
           Name
         </Button>
-        <Button theme='text' onClick={close}>
+        <Button variant='text' onClick={close}>
           Last updated
         </Button>
       </div>

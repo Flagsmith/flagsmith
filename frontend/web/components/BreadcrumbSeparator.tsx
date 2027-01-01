@@ -367,7 +367,7 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
                 footer={
                   Utils.canCreateOrganisation() && (
                     <Button
-                      theme='outline'
+                      variant='outline'
                       id='create-organisation-link'
                       size='small'
                       onClick={() => {
@@ -424,7 +424,7 @@ const BreadcrumbSeparator: FC<BreadcrumbSeparatorType> = ({
                     ),
                   ),
                   <Button
-                    theme='outline'
+                    variant='outline'
                     onClick={() => {
                       document.location = `/organisation/${hoveredOrganisation.id}/projects/?create=1`
                     }}

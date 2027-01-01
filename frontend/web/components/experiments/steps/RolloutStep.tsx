@@ -81,7 +81,7 @@ const RolloutStep: FC<RolloutStepProps> = ({
         action={
           <Button
             id='experiment-wizard-rollout-split-evenly'
-            theme='outline'
+            variant='outline'
             size='xSmall'
             onClick={() =>
               onSplitChange(getEvenSplit(selectedFeature.multivariate_options))

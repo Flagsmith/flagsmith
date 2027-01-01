@@ -396,7 +396,7 @@ const FeatureSettingsTab: FC<FeatureSettingsTabProps> = ({
               </p>
             </div>
             <Button
-              theme='danger'
+              variant='danger'
               disabled={!deleteFeature}
               onClick={handleRemove}
             >

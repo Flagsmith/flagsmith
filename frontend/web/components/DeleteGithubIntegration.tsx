@@ -16,7 +16,7 @@ const DeleteGithubIntegration: FC<DeleteGithubIntegrationType> = ({
   return (
     <Button
       id='delete-integration'
-      theme='danger'
+      variant='danger'
       data-test='delete-integration'
       onClick={() =>
         openModal2(
@@ -33,7 +33,7 @@ const DeleteGithubIntegration: FC<DeleteGithubIntegrationType> = ({
                 Cancel
               </Button>
               <Button
-                theme='danger'
+                variant='danger'
                 onClick={() => {
                   deleteGithubIntegration({
                     github_integration_id: githubId,

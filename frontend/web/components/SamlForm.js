@@ -77,7 +77,7 @@ const SamlForm = class extends React.Component {
         <ModalHR />
         <div className='modal-footer'>
           <div className='text-right'>
-            <Button onClick={closeModal} theme='secondary' className='mr-2'>
+            <Button onClick={closeModal} variant='secondary' className='mr-2'>
               Cancel
             </Button>
             <Button

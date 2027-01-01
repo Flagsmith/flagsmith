@@ -119,7 +119,7 @@ export const PricingPanel = ({
                       'side-modal',
                     )
                   }
-                  theme='tertiary'
+                  variant='tertiary'
                   size='large'
                   className='full-width mt-3'
                 >

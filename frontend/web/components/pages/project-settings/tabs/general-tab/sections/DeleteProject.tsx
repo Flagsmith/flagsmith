@@ -42,7 +42,7 @@ export const DeleteProject = ({ project }: DeleteProjectProps) => {
         <p className='fs-small lh-sm mb-0'>
           This project will be permanently deleted.
         </p>
-        <Button onClick={confirmRemove} theme='danger' disabled={isLoading}>
+        <Button onClick={confirmRemove} variant='danger' disabled={isLoading}>
           {isLoading ? 'Deleting...' : 'Delete Project'}
         </Button>
       </Row>

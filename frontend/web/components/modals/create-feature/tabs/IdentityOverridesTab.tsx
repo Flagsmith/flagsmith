@@ -182,7 +182,7 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
             <Button
               onClick={() => changeIdentity(data?.results || [])}
               type='button'
-              theme='secondary'
+              variant='secondary'
               size='small'
             >
               {enabledIdentity ? 'Enable All' : 'Disable All'}
@@ -265,7 +265,7 @@ const IdentityOverridesTab: FC<IdentityOverridesTabProps> = ({
                     <Button
                       target='_blank'
                       href={`/project/${projectId}/environment/${environmentId}/identities/${identity.identifier}/${identity.id}?flag=${projectFlag.name}`}
-                      theme='text'
+                      variant='text'
                       className='fs-small lh-sm font-weight-medium me-4'
                     >
                       <Icon name='edit' width={20} fill='#6837FC' /> Edit

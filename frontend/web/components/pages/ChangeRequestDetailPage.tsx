@@ -547,7 +547,7 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
           (!changeRequest.committed_at || isScheduled) &&
           (isYourChangeRequest || !!canManageChangeRequests) && (
             <Row>
-              <Button theme='secondary' onClick={deleteChangeRequest}>
+              <Button variant='secondary' onClick={deleteChangeRequest}>
                 Delete
               </Button>
               {editChangeRequest && !hasApprovals && (
@@ -731,7 +731,7 @@ export const ChangeRequestPageInner: FC<ChangeRequestPageInnerType> = ({
                           approved || !approvePermission || isYourChangeRequest
                         }
                         onClick={approveChangeRequest}
-                        theme='secondary'
+                        variant='secondary'
                       >
                         {approved ? 'Approved' : 'Approve'}
                       </Button>,

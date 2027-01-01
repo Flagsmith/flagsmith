@@ -148,7 +148,7 @@ const CreatePipelineStage = ({
     >
       {showRemoveButton && (
         <div className='position-absolute top-0 end-0 p-2'>
-          <Button theme='text' onClick={() => onRemove?.()}>
+          <Button variant='text' onClick={() => onRemove?.()}>
             <Icon fill='#8F98A3' name='trash-2' width={16} />
           </Button>
         </div>

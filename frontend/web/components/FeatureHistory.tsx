@@ -114,7 +114,7 @@ const FeatureHistory: FC<FeatureHistoryPageType> = ({
                         rel='noreferrer'
                       >
                         <Button
-                          theme='text'
+                          variant='text'
                           className='px-0 text-action'
                           size='xSmall'
                         >
@@ -133,7 +133,7 @@ const FeatureHistory: FC<FeatureHistoryPageType> = ({
                                 setDiff(diff === v.uuid ? null : v.uuid)
                               }}
                               className='px-0 text-action'
-                              theme='text'
+                              variant='text'
                               size='xSmall'
                             >
                               Hide Changes
@@ -153,7 +153,7 @@ const FeatureHistory: FC<FeatureHistoryPageType> = ({
                                   }
                                 }}
                                 className='px-0 text-action'
-                                theme='text'
+                                variant='text'
                                 size='xSmall'
                               >
                                 Quick compare

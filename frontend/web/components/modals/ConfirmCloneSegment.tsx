@@ -53,7 +53,7 @@ const ConfirmCloneSegment: FC<ConfirmCloneSegmentType> = ({
         <Button
           className='mr-2'
           onClick={closeModal}
-          theme='secondary'
+          variant='secondary'
           disabled={isLoading}
         >
           Cancel

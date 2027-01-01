@@ -100,7 +100,7 @@ const SwitcherList: FC<SwitcherListProps> = ({
           title={`No ${itemName} match “${search}”`}
           description='Check the spelling or try another name.'
           action={
-            <Button theme='text' onClick={() => setSearch('')}>
+            <Button variant='text' onClick={() => setSearch('')}>
               Clear search
             </Button>
           }

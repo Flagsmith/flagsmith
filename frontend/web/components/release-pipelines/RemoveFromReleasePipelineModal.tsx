@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useRemoveFeatureMutation } from 'common/services/useReleasePipelines'
 import Button from 'components/base/forms/Button'
 
@@ -47,7 +47,7 @@ const RemoveFromReleasePipelineModal = ({
       </p>
       <div className='text-right mt-5'>
         <Button
-          theme='secondary'
+          variant='secondary'
           className='mr-2'
           onClick={() => closeModal2()}
         >

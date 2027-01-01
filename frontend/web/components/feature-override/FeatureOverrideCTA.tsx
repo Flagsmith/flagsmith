@@ -49,7 +49,7 @@ const FeatureOverrideCTA: FC<FeatureOverrideCTAType> = ({
             hasPermission,
             Constants.environmentPermissions(permission),
             <Button
-              theme='text'
+              variant='text'
               size='xSmall'
               disabled={!hasPermission}
               onClick={() => {

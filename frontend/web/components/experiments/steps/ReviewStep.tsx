@@ -55,7 +55,7 @@ const ReviewStep: FC<ReviewStepProps> = ({
         action={
           <Button
             id='experiment-wizard-review-edit-setup'
-            theme='text'
+            variant='text'
             size='xSmall'
             onClick={onEditSetup}
           >
@@ -99,7 +99,7 @@ const ReviewStep: FC<ReviewStepProps> = ({
           action={
             <Button
               id='experiment-wizard-review-edit-rollout'
-              theme='text'
+              variant='text'
               size='xSmall'
               onClick={onEditRollout}
             >
@@ -134,7 +134,7 @@ const ReviewStep: FC<ReviewStepProps> = ({
         action={
           <Button
             id='experiment-wizard-review-edit-measurement'
-            theme='text'
+            variant='text'
             size='xSmall'
             onClick={onEditMeasurement}
           >

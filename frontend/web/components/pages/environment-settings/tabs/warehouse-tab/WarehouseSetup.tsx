@@ -195,7 +195,7 @@ const WarehouseSetup: FC<WarehouseSetupProps> = ({
           <div>
             <Button
               id='warehouse-enable'
-              theme='primary'
+              variant='primary'
               size='small'
               disabled={isCreating}
               onClick={onEnableFlagsmith}
@@ -225,7 +225,7 @@ const WarehouseSetup: FC<WarehouseSetupProps> = ({
           <div>
             <Button
               id='warehouse-enable-flagsmith-database'
-              theme='primary'
+              variant='primary'
               size='small'
               disabled={isCreating}
               onClick={onEnableFlagsmithDatabase}

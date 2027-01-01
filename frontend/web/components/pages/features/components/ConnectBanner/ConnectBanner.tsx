@@ -35,10 +35,10 @@ const ConnectBanner: FC<ConnectBannerProps> = ({ environment }) => {
         className='mb-4'
         action={
           <div className='d-flex align-items-center gap-2'>
-            <Button size='small' theme='text' onClick={snooze}>
+            <Button size='small' variant='text' onClick={snooze}>
               I’ll connect later
             </Button>
-            <Button size='small' theme='outline' onClick={showConnectSection}>
+            <Button size='small' variant='outline' onClick={showConnectSection}>
               Show me how
             </Button>
           </div>

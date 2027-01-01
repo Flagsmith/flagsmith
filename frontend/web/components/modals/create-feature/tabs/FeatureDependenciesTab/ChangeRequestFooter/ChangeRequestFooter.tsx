@@ -19,7 +19,7 @@ const ChangeRequestFooter: FC<ChangeRequestFooterProps> = ({
     <span className='text-secondary me-auto' aria-live='polite'>
       {count} {count === 1 ? 'change' : 'changes'} staged
     </span>
-    <Button theme='secondary' onClick={onDiscard} disabled={isSubmitting}>
+    <Button variant='secondary' onClick={onDiscard} disabled={isSubmitting}>
       Discard changes
     </Button>
     <Button onClick={onCreate} isLoading={isSubmitting}>

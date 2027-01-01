@@ -251,7 +251,7 @@ export class CreateAPIKey extends PureComponent {
                     </Row>
                     <Row className='mb-3 mt-4'>
                       <Button
-                        theme='text'
+                        variant='text'
                         onClick={() => this.setState({ showRoles: !showRoles })}
                       >
                         Select roles
@@ -328,7 +328,7 @@ export class CreateAPIKey extends PureComponent {
                 <Button
                   disabled={!expiry_date}
                   onClick={() => this.setState({ expiry_date: null })}
-                  theme='secondary'
+                  variant='secondary'
                   className='mr-2'
                 >
                   Clear Date
@@ -483,7 +483,7 @@ export default class ManagementAPIKeys extends PureComponent {
           >
             {`API keys are used to authenticate with the Management API. `}
             <Button
-              theme='text'
+              variant='text'
               href='https://docs.flagsmith.com/integrations/terraform#terraform-api-key'
               target='_blank'
               className='fw-normal'

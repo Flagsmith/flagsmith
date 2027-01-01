@@ -171,7 +171,11 @@ const ExperimentExposuresPanel: FC<ExperimentExposuresPanelProps> = ({
             : 'No exposure data computed yet.'}
           {!isRefreshing && availability.canRefresh && (
             <div className='mt-2'>
-              <Button onClick={handleComputeNow} size='small' theme='secondary'>
+              <Button
+                onClick={handleComputeNow}
+                size='small'
+                variant='secondary'
+              >
                 Compute now
               </Button>
             </div>

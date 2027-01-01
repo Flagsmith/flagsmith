@@ -469,7 +469,7 @@ const IdentityPage: FC = () => {
                               },
                             )
                           }}
-                          theme='danger'
+                          variant='danger'
                         >
                           Delete Identity
                         </Button>

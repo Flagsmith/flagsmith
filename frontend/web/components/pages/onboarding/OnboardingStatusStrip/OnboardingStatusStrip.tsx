@@ -42,7 +42,7 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
         type='info'
         title='Listening for your app…'
         action={
-          <Button size='small' theme='text' onClick={onLater}>
+          <Button size='small' variant='text' onClick={onLater}>
             I’ll connect later
           </Button>
         }
@@ -59,7 +59,7 @@ const OnboardingStatusStrip: FC<OnboardingStatusStripProps> = ({
         type='error'
         title={`Couldn’t load ${flagLabel}`}
         action={
-          <Button size='small' theme='text' onClick={onRetryFlag}>
+          <Button size='small' variant='text' onClick={onRetryFlag}>
             Retry
           </Button>
         }

@@ -19,7 +19,7 @@ const EventURLBlocks: React.FC<EventURLBlocksProps> = ({ urlBlocks }) => {
       {urlBlocks.map((urlBlock, index) => (
         <Button
           key={`${urlBlock.url}-${index}`}
-          theme='text'
+          variant='text'
           onClick={() => window.open(urlBlock.url, '_blank')}
         >
           {urlBlock.title ?? 'Link'}{' '}

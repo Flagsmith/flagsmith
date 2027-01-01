@@ -155,18 +155,18 @@ const SnippetItem: FC<SnippetItemProps> = ({
       </Highlight>
 
       <div className='flex-column hljs-docs'>
-        <Button onClick={() => onCopy(code)} theme='primary' size='xSmall'>
+        <Button onClick={() => onCopy(code)} variant='primary' size='xSmall'>
           <Icon name='copy' width={16} fill='white' />
           Copy Code
         </Button>
         {docs && (
-          <Button target='_blank' href={docs} theme='primary' size='xSmall'>
+          <Button target='_blank' href={docs} variant='primary' size='xSmall'>
             <Icon name='file-text' width={16} fill='white' />
             {languageKey} Docs
           </Button>
         )}
         {github && (
-          <Button target='_blank' href={github} theme='primary' size='xSmall'>
+          <Button target='_blank' href={github} variant='primary' size='xSmall'>
             <Icon name='github' width={16} fill='white' />
             {languageKey} GitHub
           </Button>

@@ -120,7 +120,7 @@ const IntegrationSelect: FC<IntegrationSelectType> = ({ onComplete }) => {
                     data-test='skip-integrations'
                     onClick={skip}
                     style={{ width: 120 }}
-                    theme='secondary'
+                    variant='secondary'
                   >
                     Skip
                   </Button>
@@ -129,7 +129,7 @@ const IntegrationSelect: FC<IntegrationSelectType> = ({ onComplete }) => {
                     onClick={submit}
                     disabled={!selectedIntegrations?.length || isLoading}
                     style={{ width: 120 }}
-                    theme='primary'
+                    variant='primary'
                   >
                     Confirm
                   </Button>
@@ -220,7 +220,7 @@ const IntegrationSelect: FC<IntegrationSelectType> = ({ onComplete }) => {
 
               <div className='my-2 text-center'>
                 Not listed ?{' '}
-                <Button theme='text' onClick={() => setShowCustomTool(true)}>
+                <Button variant='text' onClick={() => setShowCustomTool(true)}>
                   Click here
                 </Button>
               </div>

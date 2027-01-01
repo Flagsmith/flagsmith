@@ -166,14 +166,14 @@ const PlanBasedBanner: FC<PlanBasedBannerType> = ({ children, ...props }) => {
           href={Constants.getUpgradeUrl(feature)}
           rel='noreferrer'
         >
-          <Button theme='tertiary' size='xSmall'>
+          <Button variant='tertiary' size='xSmall'>
             Start Free Trial
           </Button>
         </a>
       ) : (
         <Button
           onClick={trackFeature}
-          theme='tertiary'
+          variant='tertiary'
           size='xSmall'
           href={planUrl}
           target='_blank'

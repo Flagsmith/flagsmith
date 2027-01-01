@@ -241,7 +241,7 @@ const WarehouseConnectionCard: FC<WarehouseConnectionCardProps> = ({
         {onTestConnection && !isConnected && (
           <Button
             id='warehouse-connection-test'
-            theme='outline'
+            variant='outline'
             size='small'
             onClick={onTestConnection}
             disabled={isSendingTestEvent}
@@ -252,7 +252,7 @@ const WarehouseConnectionCard: FC<WarehouseConnectionCardProps> = ({
         {showSendFirstEvent && (
           <Button
             id='warehouse-send-first-event'
-            theme='primary'
+            variant='primary'
             size='small'
             onClick={onSendTestEvent}
             disabled={isSendingTestEvent}

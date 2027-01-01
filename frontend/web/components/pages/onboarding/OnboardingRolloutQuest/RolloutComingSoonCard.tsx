@@ -63,7 +63,7 @@ const RolloutComingSoonCard: FC<RolloutComingSoonCardProps> = ({
           </Button>
         )}
         {/* No target: a mailto in a new tab leaves a blank tab behind. */}
-        <Button theme='text' href={ROLLOUT_FEEDBACK_URL} onClick={onFeedback}>
+        <Button variant='text' href={ROLLOUT_FEEDBACK_URL} onClick={onFeedback}>
           Tell us what you need
         </Button>
       </div>

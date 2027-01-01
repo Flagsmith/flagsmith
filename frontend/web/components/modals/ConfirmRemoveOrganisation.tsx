@@ -47,13 +47,13 @@ const ConfirmRemoveOrganisation: FC<ConfirmRemoveOrganisationType> = ({
           </div>
           <ModalHR />
           <div className='modal-footer'>
-            <Button onClick={closeModal} theme='secondary' className='mr-2'>
+            <Button onClick={closeModal} variant='secondary' className='mr-2'>
               Cancel
             </Button>
             <Button
               id='confirm-del-org-btn'
               type='submit'
-              theme='danger'
+              variant='danger'
               disabled={challenge != organisation.name}
             >
               Confirm

@@ -53,7 +53,7 @@ export const WithFormContent: Story = {
           />
         </div>
         <div className='d-flex justify-content-end gap-2'>
-          <Button theme='secondary'>Cancel</Button>
+          <Button variant='secondary'>Cancel</Button>
           <Button>Create Metric</Button>
         </div>
       </div>

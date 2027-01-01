@@ -168,14 +168,14 @@ const ExperimentDetailHeader: FC<ExperimentDetailHeaderProps> = ({
             }
             onClick={handleComplete}
             size='small'
-            theme='danger'
+            variant='danger'
           >
             End Experiment
           </ButtonDropdown>
         )
       case 'completed':
         return (
-          <Button onClick={handleDelete} size='small' theme='danger'>
+          <Button onClick={handleDelete} size='small' variant='danger'>
             Delete Experiment
           </Button>
         )
@@ -208,7 +208,7 @@ const ExperimentDetailHeader: FC<ExperimentDetailHeaderProps> = ({
             />
             <div className='d-flex flex-column gap-1'>
               <Button
-                theme='text'
+                variant='text'
                 onClick={commitHypothesis}
                 onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
                 aria-label='Save hypothesis'
@@ -220,7 +220,7 @@ const ExperimentDetailHeader: FC<ExperimentDetailHeaderProps> = ({
                 />
               </Button>
               <Button
-                theme='text'
+                variant='text'
                 onClick={cancelHypothesis}
                 onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
                 aria-label='Cancel'
@@ -242,7 +242,7 @@ const ExperimentDetailHeader: FC<ExperimentDetailHeaderProps> = ({
         <div className='d-flex align-items-center gap-1'>
           <span className='fs-caption text-default fw-bold'>Hypothesis</span>
           <Button
-            theme='text'
+            variant='text'
             onClick={startEditingHypothesis}
             aria-label='Edit hypothesis'
           >

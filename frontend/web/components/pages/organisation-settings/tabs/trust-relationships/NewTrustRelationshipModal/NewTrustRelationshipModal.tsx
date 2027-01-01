@@ -67,7 +67,7 @@ const NewTrustRelationshipModal: FC<NewTrustRelationshipModalProps> = ({
             {provider.icon(ICON_SIZE - 12)}
           </span>
           <div className='flex-fill fw-semibold'>{provider.label}</div>
-          <Button theme='text' onClick={() => setProvider(null)}>
+          <Button variant='text' onClick={() => setProvider(null)}>
             Change
           </Button>
         </div>

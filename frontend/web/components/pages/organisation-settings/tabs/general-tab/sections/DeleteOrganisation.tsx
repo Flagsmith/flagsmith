@@ -58,7 +58,7 @@ export const DeleteOrganisation = ({
           id='delete-org-btn'
           data-test='delete-org-btn'
           onClick={handleDelete}
-          theme='danger'
+          variant='danger'
           disabled={isLoading || isDeleteButtonDisabled}
         >
           {isLoading ? 'Deleting...' : 'Delete Organisation'}

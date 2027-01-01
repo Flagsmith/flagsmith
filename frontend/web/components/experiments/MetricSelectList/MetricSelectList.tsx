@@ -92,7 +92,7 @@ const MetricSelectList: FC<MetricSelectListProps> = ({
         </div>
         <Button
           id='experiment-wizard-create-metric'
-          theme='outline'
+          variant='outline'
           onClick={onCreateClick}
         >
           <Icon name='plus' width={16} />

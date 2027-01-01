@@ -166,7 +166,7 @@ const IdentitiesPage: FC<{ props: any }> = (props) => {
         override individual default feature settings for your selected
         environment.{' '}
         <Button
-          theme='text'
+          variant='text'
           target='_blank'
           href='https://docs.flagsmith.com/basic-features/managing-identities'
           className='fw-normal'

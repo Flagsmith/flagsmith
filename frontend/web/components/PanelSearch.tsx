@@ -314,7 +314,7 @@ const PanelSearch = <T,>(props: PanelSearchProps<T>): ReactElement => {
             )}
             {onRefresh && (
               <Button
-                theme='text'
+                variant='text'
                 size='xSmall'
                 className='mr-2'
                 onClick={onRefresh}

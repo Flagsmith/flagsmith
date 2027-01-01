@@ -93,7 +93,7 @@ const ChangeReleasePipelineStatusModal = ({
       </p>
       <div className='text-right mt-5'>
         <Button
-          theme='secondary'
+          variant='secondary'
           className='mr-2'
           onClick={() => closeModal2()}
         >

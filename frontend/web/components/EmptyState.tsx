@@ -68,7 +68,7 @@ const EmptyState: FC<EmptyStateProps> = ({
       )}
       {action}
       {onRetry && (
-        <Button theme='outline' size='small' onClick={onRetry}>
+        <Button variant='outline' size='small' onClick={onRetry}>
           Try again
         </Button>
       )}

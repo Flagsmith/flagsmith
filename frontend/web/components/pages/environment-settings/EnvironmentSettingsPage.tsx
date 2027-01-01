@@ -627,7 +627,7 @@ const EnvironmentSettingsPage: React.FC = () => {
                                 deleteEnv(envToRemove)
                               })
                             }}
-                            theme='danger'
+                            variant='danger'
                           >
                             Delete Environment
                           </Button>
@@ -747,7 +747,7 @@ const EnvironmentSettingsPage: React.FC = () => {
                                 For full information on the excluded fields see
                                 documentation{' '}
                                 <Button
-                                  theme='text'
+                                  variant='text'
                                   href='https://docs.flagsmith.com/system-administration/security#hide-sensitive-data'
                                   target='_blank'
                                   className='fw-normal'
@@ -812,7 +812,7 @@ const EnvironmentSettingsPage: React.FC = () => {
                           changed. You can configure 1 or more Feature Webhooks
                           per Environment.{' '}
                           <Button
-                            theme='text'
+                            variant='text'
                             href='https://docs.flagsmith.com/system-administration/webhooks#environment-web-hooks'
                             target='_blank'
                             className='fw-normal'

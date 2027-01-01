@@ -65,7 +65,7 @@ const OnboardingOrganisationForm: FC<OnboardingOrganisationFormProps> = ({
           )}
           <ErrorMessage error={error} />
           <div className='d-flex mt-4 gap-2'>
-            <Button className='px-4' onClick={onBack} theme='secondary'>
+            <Button className='px-4' onClick={onBack} variant='secondary'>
               Back
             </Button>
             <Button type='submit' disabled={!isValid}>

@@ -174,7 +174,7 @@ const AddMetadataToEntity: FC<AddMetadataToEntityProps> = ({
       {entity === 'environment' && !isCloningEnvironment && (
         <div className='text-right'>
           <Button
-            theme='primary'
+            variant='primary'
             className='mt-2'
             disabled={
               !metadataFields.length || !hasChanges || hasUnfilledRequired

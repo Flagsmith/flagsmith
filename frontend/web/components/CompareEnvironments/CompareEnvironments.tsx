@@ -216,7 +216,7 @@ const CompareEnvironments: FC<CompareEnvironmentsProps> = ({
       return (
         <div className='text-center py-4 text-muted'>
           Could not load the comparison.{' '}
-          <Button theme='text' onClick={() => refresh()}>
+          <Button variant='text' onClick={() => refresh()}>
             Try again
           </Button>
         </div>

@@ -98,7 +98,7 @@ const UserGroupsRow: FC<UserGroupsRowType> = ({
           onClick={() => onEditPermissions(group)}
           className='table-column'
         >
-          <Button theme='text' size='small'>
+          <Button variant='text' size='small'>
             <Icon name='edit' width={18} fill='#6837FC' /> Edit Permissions
           </Button>
         </div>

@@ -27,7 +27,7 @@ const noProjects = (
     title='No projects yet'
     description='Projects hold your environments and flags.'
     action={
-      <Button theme='text' onClick={noop}>
+      <Button variant='text' onClick={noop}>
         Create a project
       </Button>
     }
@@ -160,7 +160,7 @@ export const NoProjectsNoCreatePermission: Story = {
           title='No projects yet'
           description='Projects hold your environments and flags.'
           action={
-            <Button theme='text' onClick={noop}>
+            <Button variant='text' onClick={noop}>
               Go to organisation
             </Button>
           }

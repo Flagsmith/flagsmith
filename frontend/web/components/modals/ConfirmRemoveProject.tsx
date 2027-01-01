@@ -48,11 +48,11 @@ const ConfirmRemoveProject: FC<ConfirmRemoveProjectType> = ({
 
           <ModalHR />
           <div className='modal-footer'>
-            <Button className='mr-2' onClick={closeModal} theme='secondary'>
+            <Button className='mr-2' onClick={closeModal} variant='secondary'>
               Cancel
             </Button>
             <Button
-              theme='danger'
+              variant='danger'
               disabled={challenge != project.name}
               type='submit'
             >

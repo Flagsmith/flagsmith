@@ -90,7 +90,7 @@ export const WithAction: Story = {
   render: (args: EmptyStateProps) => (
     <EmptyState
       {...args}
-      action={<Button theme='primary'>Create segment</Button>}
+      action={<Button variant='primary'>Create segment</Button>}
     />
   ),
 }

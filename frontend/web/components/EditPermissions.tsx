@@ -960,7 +960,7 @@ const _EditPermissionsModal: FC<EditPermissionModalType> = withAdminPermissions(
                       </Row>
                     ))}
                     <Button
-                      theme='text'
+                      variant='text'
                       onClick={() => setShowRoles(true)}
                       style={{ width: 70 }}
                     >
@@ -1084,7 +1084,7 @@ const EditPermissions: FC<EditPermissionsType> = (props) => {
         Flagsmith lets you manage fine-grained permissions for your projects and
         environments.{' '}
         <Button
-          theme='text'
+          variant='text'
           href='https://docs.flagsmith.com/system-administration/rbac'
           target='_blank'
           className='fw-normal'

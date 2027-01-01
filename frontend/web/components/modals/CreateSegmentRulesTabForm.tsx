@@ -272,7 +272,7 @@ const CreateSegmentRulesTabForm: React.FC<CreateSegmentRulesTabFormProps> = ({
           <Row className='justify-content-end'>
             {condensed && (
               <Button
-                theme='secondary'
+                variant='secondary'
                 type='button'
                 onClick={onCancel}
                 className='mr-2'

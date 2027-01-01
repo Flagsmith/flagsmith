@@ -148,7 +148,7 @@ const EnvironmentRow: FC<EnvironmentRowProps> = ({
         <Button
           onClick={() => onManage(environment.api_key, currentState)}
           size='small'
-          theme='outline'
+          variant='outline'
         >
           Manage
         </Button>
@@ -255,7 +255,7 @@ const FlagEnvironmentsPage: FC = () => {
                 : '',
             }}
           >
-            <Button theme='text' size='small'>
+            <Button variant='text' size='small'>
               <Icon name='arrow-left' width={16} />
               Back to Release Manager
             </Button>

@@ -124,7 +124,7 @@ const TagFilter: FC<TagFilterType> = ({
                 onClearAll && onClearAll()
               }}
               className='mr-2'
-              theme='outline'
+              variant='outline'
               size='xSmall'
             >
               Clear Filters

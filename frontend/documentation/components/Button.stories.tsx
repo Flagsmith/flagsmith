@@ -3,18 +3,11 @@ import type { Meta, StoryObj } from 'storybook'
 
 import {
   Button,
-  themeClassNames,
-  sizeClassNames,
+  buttonSizes,
+  buttonVariants,
 } from 'components/base/forms/Button'
 import type { ButtonType } from 'components/base/forms/Button'
 import { Icon } from 'components/icons'
-
-const themeOptions = Object.keys(themeClassNames) as Array<
-  keyof typeof themeClassNames
->
-const sizeOptions = Object.keys(sizeClassNames) as Array<
-  keyof typeof sizeClassNames
->
 
 const meta: Meta<ButtonType> = {
   argTypes: {
@@ -29,13 +22,13 @@ const meta: Meta<ButtonType> = {
     size: {
       control: 'select',
       description: 'Size of the button.',
-      options: sizeOptions,
+      options: buttonSizes,
       table: { defaultValue: { summary: 'default' } },
     },
-    theme: {
+    variant: {
       control: 'select',
       description: 'Visual variant of the button.',
-      options: themeOptions,
+      options: buttonVariants,
       table: { defaultValue: { summary: 'primary' } },
     },
   },
@@ -43,7 +36,7 @@ const meta: Meta<ButtonType> = {
     children: 'Button',
     disabled: false,
     size: 'default',
-    theme: 'primary',
+    variant: 'primary',
   },
   component: Button,
   parameters: { chromatic: { disableSnapshot: false }, layout: 'centered' },
@@ -61,19 +54,19 @@ export const Variants: Story = {
     docs: {
       description: {
         story:
-          'All available button themes. Use `primary` for main actions, `secondary` for alternatives, `outline` for low-emphasis actions, `danger` for destructive actions, and `success` for positive confirmations.',
+          'All available button variants. Use `primary` for main actions, `secondary` for alternatives, `outline` for low-emphasis actions, `danger` for destructive actions, and `success` for positive confirmations.',
       },
     },
   },
   render: () => (
     <div className='d-flex align-items-center flex-wrap gap-2'>
-      <Button theme='primary'>Primary</Button>
-      <Button theme='secondary'>Secondary</Button>
-      <Button theme='outline'>Outline</Button>
-      <Button theme='danger'>Danger</Button>
-      <Button theme='success'>Success</Button>
-      <Button theme='tertiary'>Tertiary</Button>
-      <Button theme='text'>Text</Button>
+      <Button variant='primary'>Primary</Button>
+      <Button variant='secondary'>Secondary</Button>
+      <Button variant='outline'>Outline</Button>
+      <Button variant='danger'>Danger</Button>
+      <Button variant='success'>Success</Button>
+      <Button variant='tertiary'>Tertiary</Button>
+      <Button variant='text'>Text</Button>
     </div>
   ),
 }
@@ -107,16 +100,16 @@ export const Disabled: Story = {
   },
   render: () => (
     <div className='d-flex align-items-center flex-wrap gap-2'>
-      <Button theme='primary' disabled>
+      <Button variant='primary' disabled>
         Primary
       </Button>
-      <Button theme='secondary' disabled>
+      <Button variant='secondary' disabled>
         Secondary
       </Button>
-      <Button theme='danger' disabled>
+      <Button variant='danger' disabled>
         Danger
       </Button>
-      <Button theme='outline' disabled>
+      <Button variant='outline' disabled>
         Outline
       </Button>
     </div>
@@ -134,15 +127,15 @@ export const WithIcons: Story = {
   },
   render: () => (
     <div className='d-flex align-items-center flex-wrap gap-2'>
-      <Button theme='primary'>
+      <Button variant='primary'>
         <Icon name='plus' />
         Add Item
       </Button>
-      <Button theme='danger'>
+      <Button variant='danger'>
         <Icon name='trash-2' />
         Delete
       </Button>
-      <Button theme='outline'>
+      <Button variant='outline'>
         Next
         <Icon name='chevron-right' />
       </Button>

@@ -32,7 +32,7 @@ const ScimTokenModal: FC<ScimTokenModalProps> = ({ token }) => {
             Have you saved the token? It cannot be retrieved later.
           </span>
           <Button
-            theme='secondary'
+            variant='secondary'
             onClick={() => setIsConfirming(false)}
             data-test='scim-token-cancel'
           >

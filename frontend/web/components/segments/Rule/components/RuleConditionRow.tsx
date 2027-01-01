@@ -140,7 +140,7 @@ const RuleConditionRow: React.FC<RuleConditionRowProps> = ({
         >
           {isLastRule && !readOnly ? (
             <Button
-              theme='outline'
+              variant='outline'
               data-test={`${dataTest}-or`}
               type='button'
               onClick={addRule}

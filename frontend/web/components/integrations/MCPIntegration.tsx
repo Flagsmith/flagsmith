@@ -54,7 +54,7 @@ const MCPIntegration: FC = () => {
         Allow AI assistants and agents to interact with your feature flags,
         including managing flags, segments, and release workflows.{' '}
         <Button
-          theme='text'
+          variant='text'
           href={DOCS_URL}
           target='_blank'
           className='fw-normal'
@@ -93,7 +93,7 @@ const MCPIntegration: FC = () => {
                 {tab.description && <p className='mb-1'>{tab.description}</p>}
                 {tab.deepLink && (
                   <div className='mb-3'>
-                    <Button href={tab.deepLink.href} theme='primary'>
+                    <Button href={tab.deepLink.href} variant='primary'>
                       {tab.deepLink.label}
                     </Button>
                   </div>

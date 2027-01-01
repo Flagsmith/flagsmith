@@ -13,7 +13,7 @@ const StepsCreateAction: FC<{ label: string; onClick?: () => void }> = ({
   onClick,
 }) =>
   onClick ? (
-    <Button theme='outline' className='w-100' onClick={onClick}>
+    <Button variant='outline' className='w-100' onClick={onClick}>
       <Icon name='plus' width={20} /> {label}
     </Button>
   ) : null

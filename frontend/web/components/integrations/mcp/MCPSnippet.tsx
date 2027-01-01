@@ -17,7 +17,7 @@ const MCPSnippet: FC<MCPSnippetProps> = ({ code, language = 'bash' }) => (
     <div className='flex-column hljs-docs'>
       <Button
         onClick={() => Utils.copyToClipboard(code)}
-        theme='primary'
+        variant='primary'
         size='xSmall'
       >
         <Icon name='copy' width={16} fill='white' />

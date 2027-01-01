@@ -117,7 +117,7 @@ export const VariationKeyLabel: FC<VariationKeyLabelProps> = ({
           />
           <div className='d-flex align-items-center gap-1'>
             <Button
-              theme='text'
+              variant='text'
               disabled={!!error}
               onClick={commit}
               onMouseDown={(e) => e.preventDefault()}
@@ -131,7 +131,7 @@ export const VariationKeyLabel: FC<VariationKeyLabelProps> = ({
               />
             </Button>
             <Button
-              theme='text'
+              variant='text'
               onClick={cancel}
               onMouseDown={(e) => e.preventDefault()}
               aria-label='Cancel'
@@ -155,7 +155,7 @@ export const VariationKeyLabel: FC<VariationKeyLabelProps> = ({
       </span>
       {canEdit && (
         <Button
-          theme='text'
+          variant='text'
           className='text-action ml-2'
           onClick={startEditing}
           data-test={`featureVariationKeyEdit${index}`}

@@ -20,7 +20,7 @@ const SystemSegmentOverrideLink: FC<SystemSegmentOverrideLinkProps> = ({
 }) => {
   if (managedBy === 'dependency' && onViewDependencies) {
     return (
-      <Button theme='secondary' size='small' onClick={onViewDependencies}>
+      <Button variant='secondary' size='small' onClick={onViewDependencies}>
         View dependencies
       </Button>
     )
@@ -28,7 +28,7 @@ const SystemSegmentOverrideLink: FC<SystemSegmentOverrideLinkProps> = ({
   if (managedBy === 'experiment') {
     return (
       <Button
-        theme='secondary'
+        variant='secondary'
         size='small'
         href={`/project/${projectId}/environment/${environmentId}/experiments`}
       >
@@ -39,7 +39,7 @@ const SystemSegmentOverrideLink: FC<SystemSegmentOverrideLinkProps> = ({
   if (managedBy === 'release_pipeline') {
     return (
       <Button
-        theme='secondary'
+        variant='secondary'
         size='small'
         href={`/project/${projectId}/release-pipelines`}
       >

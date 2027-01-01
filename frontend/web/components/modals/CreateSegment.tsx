@@ -529,7 +529,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
         {!isReadOnly && (
           <div className='d-flex flex-column flex-sm-row justify-content-sm-end gap-2'>
             <Button
-              theme='outline'
+              variant='outline'
               data-test='add-rule'
               type='button'
               onClick={() =>
@@ -542,7 +542,7 @@ const CreateSegment: FC<CreateSegmentType> = ({
             </Button>
             {topLevelRuleType !== 'ANY' && (
               <Button
-                theme='outlineDanger'
+                variant='outlineDanger'
                 data-test='add-rule'
                 type='button'
                 onClick={() => addRule('NONE')}

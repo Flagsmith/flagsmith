@@ -35,7 +35,7 @@ const CodeCard: FC<CodeCardProps> = ({
       <div className='d-flex align-items-center py-2 px-3 border-bottom'>
         <div className='d-flex align-items-center gap-2'>{headerLeft}</div>
         <Button
-          theme='primary'
+          variant='primary'
           size='small'
           className='ms-auto'
           aria-label={copyLabel}

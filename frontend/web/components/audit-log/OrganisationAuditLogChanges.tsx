@@ -39,7 +39,7 @@ const OrganisationAuditLogChanges: FC<OrganisationAuditLogChangesProps> = ({
       <Banner
         type='error'
         action={
-          <Button theme='outline' size='small' onClick={refetch}>
+          <Button variant='outline' size='small' onClick={refetch}>
             Try again
           </Button>
         }

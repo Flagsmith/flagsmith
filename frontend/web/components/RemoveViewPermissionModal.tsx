@@ -27,7 +27,7 @@ const RemoveViewPermissionModal = ({
           Cancel
         </Button>
         <Button
-          theme='danger'
+          variant='danger'
           onClick={() => {
             onConfirm()
           }}

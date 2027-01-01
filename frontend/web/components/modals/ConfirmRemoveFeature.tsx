@@ -63,14 +63,14 @@ const ConfirmRemoveFeature: FC<ConfirmRemoveFeatureType> = ({
 
           <ModalHR />
           <div className='modal-footer'>
-            <Button className='mr-2' theme='secondary' onClick={closeModal2}>
+            <Button className='mr-2' variant='secondary' onClick={closeModal2}>
               Cancel
             </Button>
             <Button
               id='confirm-remove-feature-btn'
               type='submit'
               disabled={challenge != projectFlag.name}
-              theme='danger'
+              variant='danger'
             >
               Confirm
             </Button>

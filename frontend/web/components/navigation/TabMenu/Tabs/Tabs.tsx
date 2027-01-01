@@ -11,6 +11,7 @@ import ModalHR from 'components/modals/ModalHR'
 import Utils from 'common/utils/utils'
 import { useHistory } from 'react-router-dom'
 import TabButton from 'components/navigation/TabMenu/TabButton'
+import { ButtonVariant } from 'components/base/forms/Button'
 import { TabItemProps } from 'components/navigation/TabMenu/TabItem'
 import TabSelectedContext from 'components/navigation/TabMenu/TabSelectedContext'
 import TabLabel from 'components/navigation/TabMenu/TabLabel'
@@ -36,7 +37,7 @@ interface TabsProps {
   className?: string
   urlParam?: string
   hideNavOnSingleTab?: boolean
-  buttonTheme?: string
+  buttonVariant?: ButtonVariant
   noFocus?: boolean
   isRoles?: boolean
   history?: any
@@ -45,7 +46,7 @@ interface TabsProps {
 }
 
 const Tabs: React.FC<TabsProps> = ({
-  buttonTheme,
+  buttonVariant,
   children,
   className = '',
   cta,
@@ -163,7 +164,7 @@ const Tabs: React.FC<TabsProps> = ({
                   handleChange(tabLabelOf(child), i)
                 }}
                 child={child}
-                buttonTheme={buttonTheme}
+                buttonVariant={buttonVariant}
               >
                 {child.props.tabLabel}
               </TabButton>

@@ -205,7 +205,7 @@ const SegmentsPage: FC = () => {
       >
         Create and manage groups of identities with similar{' '}
         <Button
-          theme='text'
+          variant='text'
           href='https://docs.flagsmith.com/basic-features/managing-identities#identity-traits'
           target='_blank'
         >
@@ -214,7 +214,7 @@ const SegmentsPage: FC = () => {
         . Segments can be used to override features within the features page for
         any environment.{' '}
         <Button
-          theme='text'
+          variant='text'
           target='_blank'
           href='https://docs.flagsmith.com/basic-features/segments'
           className='fw-normal'

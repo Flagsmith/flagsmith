@@ -115,7 +115,7 @@ const AuditLog: FC<AuditLogType> = (props) => {
       ? isVersionOverLimit(versionLimitDays, created_date)
       : false
     const VersionButton = (
-      <Button disabled={isOverLimit} theme='text'>
+      <Button disabled={isOverLimit} variant='text'>
         View version
       </Button>
     )

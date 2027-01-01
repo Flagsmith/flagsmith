@@ -19,7 +19,7 @@ export const AddVariationButton: React.FC<AddVariationButtonProps> = ({
       data-test='add-variation'
       type='button'
       size='xSmall'
-      theme={multivariateOptions?.length ? 'primary' : 'outline'}
+      variant={multivariateOptions?.length ? 'primary' : 'outline'}
       onClick={onClick}
     >
       <Icon name='plus' width={16} />

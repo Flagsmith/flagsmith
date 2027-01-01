@@ -281,7 +281,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
           type='error'
           title='We couldn’t check your app’s connection'
           action={
-            <Button size='small' theme='text' onClick={connection.retry}>
+            <Button size='small' variant='text' onClick={connection.retry}>
               Retry
             </Button>
           }
@@ -343,7 +343,7 @@ const OnboardingFlow: FC<OnboardingFlowProps> = ({ askQuestions = false }) => {
                 </header>
                 <div>
                   <Button
-                    theme='text'
+                    variant='text'
                     aria-expanded={showCode}
                     aria-controls='onboarding-code'
                     onClick={() => setShowCode(!showCode)}

@@ -190,7 +190,7 @@ const ChangeRequestModal: FC<ChangeRequestModalProps> = ({
                   <Button
                     className='ml-2'
                     onClick={handleClear}
-                    theme='secondary'
+                    variant='secondary'
                   >
                     Clear
                   </Button>
@@ -243,7 +243,7 @@ const ChangeRequestModal: FC<ChangeRequestModalProps> = ({
                             </Row>
                           ))}
                           <Button
-                            theme='text'
+                            variant='text'
                             onClick={() => setShowUsers(true)}
                           >
                             Add user
@@ -266,7 +266,7 @@ const ChangeRequestModal: FC<ChangeRequestModalProps> = ({
                           </Row>
                         ))}
                         <Button
-                          theme='text'
+                          variant='text'
                           onClick={() => setShowGroups(true)}
                         >
                           Add group

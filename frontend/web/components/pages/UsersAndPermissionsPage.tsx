@@ -176,7 +176,7 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
             and environments, invite members as a user or an administrator and
             then set permission in your Project and Environment settings.{' '}
             <Button
-              theme='text'
+              variant='text'
               href='https://docs.flagsmith.com/system-administration/rbac'
               target='_blank'
               className='fw-normal'
@@ -361,7 +361,7 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
                                       </Flex>
                                       <Row>
                                         <Button
-                                          theme='secondary'
+                                          variant='secondary'
                                           size='small'
                                           onClick={() => {
                                             Utils.copyToClipboard(
@@ -409,7 +409,7 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
                                 once they have joined you can edit their role
                                 from the team members panel.{' '}
                                 <Button
-                                  theme='text'
+                                  variant='text'
                                   target='_blank'
                                   href='https://docs.flagsmith.com/system-administration/rbac'
                                   className='fw-normal'
@@ -508,7 +508,7 @@ const UsersAndPermissionsInner: FC<UsersAndPermissionsInnerType> = ({
                                             )
                                           })
                                       }
-                                      theme='text'
+                                      variant='text'
                                       size='small'
                                     >
                                       Resend

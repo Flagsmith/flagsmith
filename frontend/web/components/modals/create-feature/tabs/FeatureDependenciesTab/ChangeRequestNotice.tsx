@@ -42,7 +42,7 @@ const ChangeRequestNotice: FC<ChangeRequestNoticeProps> = ({
         title={`Read only in ${environmentName}`}
         action={
           <Button
-            theme='outline'
+            variant='outline'
             size='small'
             href={`/project/${projectId}/environment/${environmentId}/settings`}
           >
