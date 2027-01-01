@@ -214,7 +214,7 @@ def test_map_environment_to_sdk_document__multivariate_override__returns_served_
     [served] = get_identity_feature_states(identity)
 
     # When
-    result: dict[str, Any] = map_environment_to_sdk_document(environment)
+    result: Any = map_environment_to_sdk_document(environment)
 
     # Then
     [environment_default] = result["feature_states"]
