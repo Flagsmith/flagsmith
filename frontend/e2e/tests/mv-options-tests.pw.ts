@@ -13,7 +13,7 @@ const openFeature = async (page: Page, name: string) => {
     has: page.locator(`span:text-is("${name}")`),
   }).first();
   await featureRow.waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
-  await featureRow.dispatchEvent('click');
+  await featureRow.getByRole('button', { name: `Edit ${name}`, exact: true }).click();
   await page.locator(byId('update-feature-btn')).first().waitFor({ state: 'visible', timeout: LONG_TIMEOUT });
 };
 

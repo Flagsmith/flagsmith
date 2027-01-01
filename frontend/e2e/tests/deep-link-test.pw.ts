@@ -202,7 +202,7 @@ test.describe('Deep link to feature slideout', () => {
     await page.getByRole('combobox', { name: 'Feature' }).click()
     await page.getByRole('option', { name: featureName, exact: true }).click()
 
-    // The compare rows are condensed, so the value is the row's own handle.
+    // One condensed row per environment, each showing that environment's value.
     const rows = page.locator('[data-test^="feature-value-"]')
     await expect(rows).toHaveCount(COMPARE_ENVIRONMENTS.length, {
       timeout: LONG_TIMEOUT,
@@ -220,7 +220,11 @@ test.describe('Deep link to feature slideout', () => {
     const shown = await rows.locator('.feature-value').allInnerTexts()
     expect(new Set(shown).size).toBe(COMPARE_ENVIRONMENTS.length)
 
-    await firstRow.click()
+    // The row opens from its edit button, which covers the value
+    await page
+      .getByRole('button', { name: `Edit ${featureName} in ` })
+      .first()
+      .click()
 
     // The slideout takes its tab from the same `tab` param the compare page
     // uses for its own tabs, so it opens on one that does not exist here.

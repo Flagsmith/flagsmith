@@ -1,12 +1,13 @@
-import React, { FC, MouseEvent } from 'react'
+import React, { FC } from 'react'
 import { ProjectFlag, VCSProvider } from 'common/types/responses'
 import Format from 'common/utils/format'
+import BareButton from 'components/base/forms/BareButton'
 import Tooltip from 'components/Tooltip'
 import VCSProviderTag from './VCSProviderTag'
 
 type CodeReferencesTagProps = {
   counts: ProjectFlag['code_references_counts'] | undefined
-  onClick?: (e: MouseEvent<HTMLDivElement>) => void
+  onClick?: () => void
 }
 
 const CodeReferencesTag: FC<CodeReferencesTagProps> = ({ counts, onClick }) => {
@@ -29,20 +30,22 @@ const CodeReferencesTag: FC<CodeReferencesTagProps> = ({ counts, onClick }) => {
     />
   )
 
+  const label = `${references} found in ${repositories}`
+
   return (
     <Tooltip
       title={
         onClick ? (
-          <div onClick={onClick} className='cursor-pointer'>
+          <BareButton aria-label={label} onClick={onClick}>
             {tag}
-          </div>
+          </BareButton>
         ) : (
           tag
         )
       }
       place='top'
     >
-      {`${references} found in ${repositories}`}
+      {label}
     </Tooltip>
   )
 }
