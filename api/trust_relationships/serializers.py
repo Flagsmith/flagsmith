@@ -16,8 +16,8 @@ from trust_relationships.types import ClaimRule
 class TokenExchangeRequestSerializer(serializers.Serializer[None]):
     token = serializers.CharField(
         help_text="An OIDC token issued by a trusted identity provider, "
-        "e.g. a GitHub Actions job token. Its `aud` claim must be this "
-        "instance's API URL, e.g. `https://api.flagsmith.com`.",
+        "e.g. a GitHub Actions job token. With `organisation`, its `aud` claim "
+        "must be this instance's API URL, e.g. `https://api.flagsmith.com`.",
     )
     organisation = serializers.IntegerField(
         required=False,
@@ -107,6 +107,24 @@ class TrustRelationshipSerializer(serializers.ModelSerializer[TrustRelationship]
         )
         if error := get_claim_rules_error(issuer, claim_rules):
             raise serializers.ValidationError({"claim_rules": [error]})
+        # Legacy exchanges match on (issuer, audience), which must stay unique.
+        legacy_audience = getattr(self.instance, "audience", None)
+        if (
+            legacy_audience
+            and TrustRelationship.objects.filter(
+                issuer=issuer, audience=legacy_audience
+            )
+            .exclude(id=self.instance.id)  # type: ignore[union-attr]
+            .exists()
+        ):
+            raise serializers.ValidationError(
+                {
+                    "issuer": [
+                        "Another trust relationship with this issuer uses the "
+                        "same legacy audience."
+                    ]
+                }
+            )
         return attrs
 
     def create(self, validated_data: dict[str, Any]) -> TrustRelationship:

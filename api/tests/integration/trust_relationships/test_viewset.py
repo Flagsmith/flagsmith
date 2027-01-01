@@ -8,8 +8,8 @@ from rest_framework.test import APIClient
 from trust_relationships.models import TrustRelationship
 
 GITHUB_BINDING_ERROR = (
-    "GitHub Actions trust relationships need a rule on `repository_id`, "
-    "`repository_owner_id`, `repository_owner` or `repository` that fixes the "
+    "GitHub Actions trust relationships need a rule on repository_id, "
+    "repository_owner_id, repository_owner or repository that fixes the "
     "repository owner, without wildcards."
 )
 
@@ -358,6 +358,45 @@ def test_update_trust_relationship__legacy_audience__preserves_audience(
     assert response.json()["audience"] == "https://github.com/Flagsmith"
 
 
+def test_partial_update_trust_relationship__legacy_audience_taken_for_issuer__returns_400(
+    admin_client: APIClient,
+    organisation: int,
+    trust_relationship: int,
+) -> None:
+    # Given: two legacy trust relationships with the same audience under
+    # different issuers
+    TrustRelationship.objects.filter(id=trust_relationship).update(audience="flagsmith")
+    create_response = admin_client.post(
+        f"/api/v1/organisations/{organisation}/trust-relationships/",
+        data={
+            "name": "CI",
+            "issuer": "https://gitlab.com",
+            "claim_rules": [{"claim": "project_id", "values": ["123"]}],
+            "is_admin": True,
+        },
+        format="json",
+    )
+    assert create_response.status_code == status.HTTP_201_CREATED
+    other_id = create_response.json()["id"]
+    TrustRelationship.objects.filter(id=other_id).update(audience="flagsmith")
+
+    # When
+    response = admin_client.patch(
+        f"/api/v1/organisations/{organisation}/trust-relationships/{other_id}/",
+        data={
+            "issuer": "https://token.actions.githubusercontent.com",
+            "claim_rules": [{"claim": "repository_id", "values": ["123456"]}],
+        },
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["issuer"] == [
+        "Another trust relationship with this issuer uses the same legacy audience."
+    ]
+
+
 def test_create_trust_relationship__same_claim_rules_twice__returns_201(
     admin_client: APIClient,
     organisation: int,
@@ -391,12 +430,9 @@ def test_create_trust_relationship__same_claim_rules_twice__returns_201(
         ),
         pytest.param(
             "https://gitlab.com",
-            [
-                {"claim": "project_path", "values": ["flagsmith/flagsmith"]},
-                {"claim": "ref", "values": ["*"]},
-            ],
-            "The `ref` rule must not match every value.",
-            id="match-all-value",
+            [{"claim": "sub", "values": ["?*"]}],
+            "At least one claim rule must match exact values, without wildcards.",
+            id="wildcards-only",
         ),
         pytest.param(
             "https://token.actions.githubusercontent.com",

@@ -1,4 +1,18 @@
+from django.apps.registry import Apps
 from django.db import migrations, models
+from django.db.backends.base.schema import BaseDatabaseSchemaEditor
+
+
+def restore_audiences(apps: Apps, schema_editor: BaseDatabaseSchemaEditor) -> None:
+    # `audience` is required again after reversing, and unique per live issuer,
+    # so give trust relationships created without one an audience of their own
+    # that no token requests.
+    TrustRelationship = apps.get_model("trust_relationships", "TrustRelationship")
+    for trust_relationship in TrustRelationship.objects.filter(audience__isnull=True):
+        trust_relationship.audience = (
+            f"urn:flagsmith:trust-relationship:{trust_relationship.id}"
+        )
+        trust_relationship.save(update_fields=["audience"])
 
 
 class Migration(migrations.Migration):
@@ -21,4 +35,5 @@ class Migration(migrations.Migration):
                 null=True,
             ),
         ),
+        migrations.RunPython(migrations.RunPython.noop, reverse_code=restore_audiences),
     ]

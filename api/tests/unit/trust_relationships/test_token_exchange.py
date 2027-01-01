@@ -17,6 +17,7 @@ from trust_relationships.services import (
     decode_access_token,
     exchange_oidc_token,
 )
+from trust_relationships.types import ClaimRule
 
 
 def test_exchange_oidc_token__matching_token__returns_access_token(
@@ -123,8 +124,7 @@ def test_exchange_oidc_token__other_organisation__raises_no_match(
     instance_audience: str,
     log: StructuredLogCapture,
 ) -> None:
-    # Given: another organisation with a trust relationship for the same
-    # repository, and a token naming that organisation
+    # Given: a token naming an organisation with no trust relationships
     other_organisation = Organisation.objects.create(name="Other")
     token = oidc_issuer.sign_token(
         aud=instance_audience,
@@ -196,25 +196,49 @@ def test_exchange_oidc_token__legacy_trust_relationship__matches_with_organisati
     )
 
 
-def test_exchange_oidc_token__unbound_legacy_claim_rules__raises_no_match(
+@pytest.mark.parametrize(
+    "claim_rules",
+    [
+        pytest.param([], id="no-rules"),
+        pytest.param(
+            [{"claim": "environment", "values": ["production"]}],
+            id="github-without-repository-rule",
+        ),
+        pytest.param(
+            [{"claim": "repository", "values": ["*/*"]}],
+            id="github-repository-any-owner",
+        ),
+    ],
+)
+@pytest.mark.parametrize("name_organisation", [True, False])
+def test_exchange_oidc_token__unbound_persisted_claim_rules__raises_no_match(
     oidc_issuer: OIDCIssuerStub,
     legacy_github_trust_relationship: TrustRelationship,
     instance_audience: str,
+    claim_rules: list[ClaimRule],
+    name_organisation: bool,
 ) -> None:
-    # Given: a trust relationship saved before claim rules were validated,
-    # which any repository's token would match
-    legacy_github_trust_relationship.claim_rules = []
+    # Given: a legacy trust relationship saved before claim rules were
+    # validated, and a token its rules would match from another repository
+    legacy_github_trust_relationship.claim_rules = claim_rules
     legacy_github_trust_relationship.save()
     token = oidc_issuer.sign_token(
-        aud=instance_audience,
+        aud=(
+            instance_audience if name_organisation else "https://github.com/Flagsmith"
+        ),
         repository="SomeoneElse/repo",
+        environment="production",
     )
 
     # When / Then
     with pytest.raises(NoMatchingTrustRelationshipError):
         exchange_oidc_token(
             token,
-            organisation_id=legacy_github_trust_relationship.organisation_id,
+            organisation_id=(
+                legacy_github_trust_relationship.organisation_id
+                if name_organisation
+                else None
+            ),
         )
 
 
@@ -479,24 +503,6 @@ def test_exchange_oidc_token__legacy_trust_relationship_without_audience__raises
     with pytest.raises(NoMatchingTrustRelationshipError):
         exchange_oidc_token(token)
     assert log.has("token.rejected", reason="unknown_issuer", organisation__id=None)
-
-
-def test_exchange_oidc_token__legacy_unbound_claim_rules__raises_no_match(
-    oidc_issuer: OIDCIssuerStub,
-    legacy_github_trust_relationship: TrustRelationship,
-) -> None:
-    # Given: a legacy trust relationship saved before claim rules were
-    # validated, and a token from another repository requesting its audience
-    legacy_github_trust_relationship.claim_rules = []
-    legacy_github_trust_relationship.save()
-    token = oidc_issuer.sign_token(
-        aud="https://github.com/Flagsmith",
-        repository="SomeoneElse/repo",
-    )
-
-    # When / Then
-    with pytest.raises(NoMatchingTrustRelationshipError):
-        exchange_oidc_token(token)
 
 
 def test_exchange_oidc_token__legacy_audience_mismatch__raises_no_match(

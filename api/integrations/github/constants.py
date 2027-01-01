@@ -21,6 +21,15 @@ DELETED_SEGMENT_OVERRIDE_TEXT = (
 FEATURE_ENVIRONMENT_URL = "%s/project/%s/environment/%s/features?feature=%s&tab=%s"
 GITHUB_API_CALLS_TIMEOUT = 10
 
+GITHUB_ACTIONS_OIDC_ISSUER = "https://token.actions.githubusercontent.com"
+# Claims that tie a GitHub Actions OIDC token to a repository or its owner.
+GITHUB_ACTIONS_OIDC_BINDING_CLAIMS = (
+    "repository_id",
+    "repository_owner_id",
+    "repository",
+    "repository_owner",
+)
+
 CLEANUP_ISSUE_TITLE = "Remove stale feature flag: %s"
 CLEANUP_ISSUE_BODY = """\
 We need to clean up feature flag usage in the code.

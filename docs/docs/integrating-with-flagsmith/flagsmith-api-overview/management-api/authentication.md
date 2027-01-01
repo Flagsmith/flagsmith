@@ -71,9 +71,9 @@ The form shows a ready-made workflow snippet reflecting your configuration.
 The freeform option supports any OIDC identity provider, such as GitLab CI or Kubernetes:
 
 - **Trusted issuer URL**: the OIDC issuer. The issuer must serve OIDC discovery metadata over HTTPS.
-- **Claim matching rules**: claims the token must match. At least one rule is required, and it must identify your
-  workload, for example a GitLab `project_id`. Values support `*` wildcards, but a value of only `*` is rejected. A rule
-  matches if any of its values match, and all rules must match.
+- **Claim matching rules**: claims the token must match. At least one rule must identify your workload with exact
+  values, for example a GitLab `project_id`. Values support `*` wildcards, a rule matches if any of its values match,
+  and all rules must match.
 - **Is admin / roles**: as above.
 
 Configure your provider to issue tokens whose audience (`aud` claim) is your Flagsmith API URL, e.g.

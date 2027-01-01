@@ -189,8 +189,16 @@ GITHUB_ISSUER = "https://token.actions.githubusercontent.com"
         ),
         pytest.param(
             "https://gitlab.com",
-            [{"claim": "project_path", "values": ["flagsmith/*"]}],
-            id="other-issuer-any-rule",
+            [{"claim": "project_id", "values": ["123", "456"]}],
+            id="other-issuer-exact-rule",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [
+                {"claim": "project_id", "values": ["123"]},
+                {"claim": "ref", "values": ["*"]},
+            ],
+            id="other-issuer-exact-plus-wildcard-rule",
         ),
     ],
 )
@@ -213,8 +221,26 @@ def test_get_claim_rules_error__bound_rules__returns_none(
         pytest.param(
             "https://gitlab.com",
             [{"claim": "project_path", "values": ["flagsmith/flagsmith", "**"]}],
-            "The `project_path` rule",
-            id="match-all-value",
+            "At least one claim rule must match exact values",
+            id="other-issuer-one-wildcard-value",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [{"claim": "sub", "values": ["?*"]}],
+            "At least one claim rule must match exact values",
+            id="other-issuer-question-mark-star",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [{"claim": "sub", "values": ["[!x]*"]}],
+            "At least one claim rule must match exact values",
+            id="other-issuer-negated-character-class",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [{"claim": "project_path", "values": ["flagsmith/*"]}],
+            "At least one claim rule must match exact values",
+            id="other-issuer-wildcard-name",
         ),
         pytest.param(
             GITHUB_ISSUER,
