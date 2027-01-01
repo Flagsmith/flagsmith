@@ -2,6 +2,7 @@ import json
 from typing import TYPE_CHECKING, TypeAlias
 
 from environments.constants import IDENTITY_INTEGRATIONS_RELATION_NAMES
+from evaluation.services import get_edge_identity_override_value
 from util.mappers.engine import (
     map_environment_to_engine,
     map_identity_to_engine,
@@ -45,6 +46,16 @@ def map_environment_to_sdk_document(environment: "Environment") -> SDKDocument:
             map_identity_to_engine(identity, with_traits=False)
             for identity in identities_with_overrides.values()
         ]
+        # Deferred: `edge_api.identities.models` imports this module's package.
+        from edge_api.identities.models import EdgeIdentity
+
+        # SDKs serve the value of an identity override as is, ignoring its variants.
+        for identity in engine_environment.identity_overrides:
+            for override in identity.identity_features:
+                if override.multivariate_feature_state_values:
+                    override.feature_state_value = get_edge_identity_override_value(
+                        EdgeIdentity(identity), override, environment=environment
+                    )
 
     return engine_environment.model_dump(exclude=SDK_DOCUMENT_EXCLUDE)
 
