@@ -1,41 +1,17 @@
 .project-tile {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
   height: 76px;
-  padding: 0 8px;
-  border-radius: var(--radius-lg);
   background-color: var(--color-surface-muted);
-  color: var(--color-text-default);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--color-text-default);
-  }
 
   &__letter {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
     width: 60px;
     height: 60px;
-    border-radius: var(--radius-md);
     background-color: var(--project-tile-colour, var(--color-surface-action));
     color: var(--slate-0);
     font-size: 34px;
-    font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
   }
 
   &__icon {
-    display: flex;
-    flex-shrink: 0;
     padding: 12px 14px;
-    border-radius: var(--radius-md);
-    background-color: var(--color-surface-muted);
-    color: var(--color-icon-secondary);
   }
 
   &--action {
@@ -49,7 +25,10 @@
 
     &:disabled {
       border-color: var(--color-border-disabled);
-      color: var(--color-text-disabled);
+
+      .project-tile__title {
+        color: var(--color-text-disabled);
+      }
 
       .project-tile__icon {
         color: var(--color-icon-disabled);

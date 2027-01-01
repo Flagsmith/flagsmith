@@ -28,23 +28,30 @@ const ProjectTile: FC<ProjectTileProps> = ({
   title,
   to,
 }) => {
-  const className = cn('project-tile', { 'project-tile--action': !!icon })
+  const className = cn(
+    'project-tile d-flex align-items-center gap-3 w-100 px-2 rounded-lg text-decoration-none',
+    { 'project-tile--action': !!icon },
+  )
   const content: ReactNode = (
     <>
       {icon ? (
-        <span className='project-tile__icon'>
+        <span className='project-tile__icon d-flex flex-shrink-0 rounded-md bg-surface-muted icon-secondary'>
           <Icon name={icon} width={32} />
         </span>
       ) : (
         <span
           aria-hidden
-          className='project-tile__letter'
+          className='project-tile__letter d-flex flex-shrink-0 align-items-center justify-content-center rounded-md fw-bold text-uppercase'
           style={{ '--project-tile-colour': colour }}
         >
           {title[0]}
         </span>
       )}
-      <BodyText inline weight='medium' className='overflow-hidden'>
+      <BodyText
+        inline
+        weight='medium'
+        className='project-tile__title overflow-hidden text-default'
+      >
         {title}
       </BodyText>
     </>
