@@ -2082,7 +2082,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganisationSerializerFull"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectList"
+                  }
                 }
               }
             }
@@ -2220,7 +2223,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectList"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnvironmentSerializerLight"
+                  }
                 }
               }
             }
@@ -2841,7 +2847,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeatureFlagCodeReferencesRepositorySummary"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeatureFlagCodeReferencesRepositorySummary"
+                  }
                 }
               }
             }
@@ -3352,7 +3361,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeatureEvaluationData"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeatureEvaluationData"
+                  }
                 }
               }
             }
