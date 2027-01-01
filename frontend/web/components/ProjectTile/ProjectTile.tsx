@@ -17,17 +17,16 @@ export type ProjectTileProps = {
   onClick?: () => void
   disabled?: boolean
   id?: string
-  'data-test'?: string
 }
 
 const ProjectTile: FC<ProjectTileProps> = ({
   colour,
   disabled,
   icon,
+  id,
   onClick,
   title,
   to,
-  ...rest
 }) => {
   const className = cn('project-tile', { 'project-tile--action': !!icon })
   const content: ReactNode = (
@@ -53,7 +52,7 @@ const ProjectTile: FC<ProjectTileProps> = ({
 
   if (to) {
     return (
-      <Link {...rest} to={to} className={className}>
+      <Link id={id} to={to} className={className}>
         {content}
       </Link>
     )
@@ -61,7 +60,7 @@ const ProjectTile: FC<ProjectTileProps> = ({
 
   return (
     <BareButton
-      {...rest}
+      id={id}
       disabled={disabled}
       onClick={onClick}
       className={className}

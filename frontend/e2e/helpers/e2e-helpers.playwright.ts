@@ -842,7 +842,7 @@ export class E2EHelpers {
   async createOrganisationAndProject(organisationName: string, projectName: string) {
     log('Create Organisation');
     await this.click(byId('home-link'));
-    await this.click(byId('create-organisation-btn'));
+    await this.click('role=button[name="Create Organisation"]');
     await this.setText('[name="orgName"]', organisationName);
     await this.click('#create-org-btn');
     await this.page.waitForURL(/\/organisation\/\d+/, { timeout: LONG_TIMEOUT });

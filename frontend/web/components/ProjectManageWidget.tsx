@@ -143,7 +143,6 @@ const ProjectManageWidget: FC<SegmentsPageType> = ({ organisationId }) => {
                           >
                             <ProjectTile
                               id={`project-select-${i}`}
-                              data-test={`project-${Utils.toKebabCase(name)}`}
                               to={`/project/${id}`}
                               title={name}
                               colour={Utils.getProjectColour(i)}
@@ -179,8 +178,6 @@ const ProjectManageWidget: FC<SegmentsPageType> = ({ organisationId }) => {
                               title='Create Project'
                               disabled={!canCreateProject}
                               onClick={handleCreateProjectClick}
-                              data-test='create-first-project-btn'
-                              id='create-first-project-btn'
                             />
                           </div>,
                         )}

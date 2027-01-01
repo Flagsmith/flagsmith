@@ -56,7 +56,7 @@ test.describe('Signup', () => {
     await click(byId('create-project'));
 
     log('Create Project');
-    await click(byId('create-first-project-btn'));
+    await click('role=button[name="Create Project"]');
     await setText(byId('projectName'), 'My Test Project');
     await click(byId('create-project-btn'));
     await waitForElementVisible(byId('features-page'));

@@ -36,7 +36,6 @@ const OrganisationsPage: FC = () => {
                     <ProjectTile
                       icon='bar-chart'
                       title='Platform Hub'
-                      data-test='admin-dashboard-btn'
                       to={routes['admin-dashboard']}
                     />
                   </div>
@@ -75,7 +74,6 @@ const OrganisationsPage: FC = () => {
                           <ProjectTile
                             icon='plus'
                             title='Create Organisation'
-                            data-test='create-organisation-btn'
                             onClick={handleCreateOrganisationClick}
                           />
                         )}
@@ -87,7 +85,6 @@ const OrganisationsPage: FC = () => {
                       style={{ minWidth: '190px' }}
                     >
                       <ProjectTile
-                        id={`organisation-select-${i}`}
                         title={name}
                         colour={Utils.getProjectColour(i)}
                         onClick={() => {
