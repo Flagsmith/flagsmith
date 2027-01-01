@@ -18,6 +18,9 @@ This glossary provides concise definitions for some of the key concepts within F
 - [**Edge Proxy**](/performance/edge-proxy): A self-hosted service that provides a local, low-latency interface to the
   Flagsmith API.
 
+- [**Edge Server Enterprise**](/deployment-self-hosting/edge-server-enterprise) (beta): A service for self-hosted
+  Enterprise customers that serves flags close to your applications, using the traits stored in your Flagsmith database.
+
 - [**Environment**](/flagsmith-concepts/data-model#environments): Environments are a way to separate the configuration
   of your features. A project can have any number of environments.
 

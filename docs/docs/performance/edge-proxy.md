@@ -58,6 +58,8 @@ curl -X "POST" "http://localhost:8000/api/v1/identities/?identifier=do_it_all_in
 
 Note that the Edge Proxy will currently _not_ send the Trait data back to the Core API.
 
+If you self-host Flagsmith Enterprise, [Edge Server Enterprise](/deployment-self-hosting/edge-server-enterprise) (beta) can use and save stored traits.
+
 ## Deployment and Configuration
 
 Please see the [hosting documentation](/deployment-self-hosting/edge-proxy).
