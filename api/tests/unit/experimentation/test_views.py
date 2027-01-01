@@ -207,13 +207,20 @@ def test_get__exists__returns_200_with_list(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
+    # Keep the list assertions aligned with the standard paginated response envelope.
     data = response.json()
-    assert len(data) == 1
-    assert data[0]["warehouse_type"] == "flagsmith"
-    assert data[0]["status"] == "created"
-    assert data[0]["name"] == f"Flagsmith Warehouse - {environment.name}"
-    assert data[0]["id"] == warehouse_connection.id
-    assert "created_at" in data[0]
+    assert data["count"] == 1
+    assert data["next"] is None
+    assert data["previous"] is None
+
+    connections = data["results"]
+    assert len(connections) == 1
+    connection = connections[0]
+    assert connection["warehouse_type"] == "flagsmith"
+    assert connection["status"] == "created"
+    assert connection["name"] == f"Flagsmith Warehouse - {environment.name}"
+    assert connection["id"] == warehouse_connection.id
+    assert "created_at" in connection
 
 
 def test_get__not_exists__returns_200_with_empty_list(
@@ -225,7 +232,11 @@ def test_get__not_exists__returns_200_with_empty_list(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
-    assert response.json() == []
+    data = response.json()
+    assert data["count"] == 0
+    assert data["next"] is None
+    assert data["previous"] is None
+    assert data["results"] == []
 
 
 def test_delete__exists__returns_204(
@@ -728,7 +739,7 @@ def test_get__warehouse_type__returns_expected_event_stats(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
-    data = response.json()[0]
+    data = response.json()["results"][0]
     assert data["total_events_received"] == expected_total
     assert data["unique_events_count"] == expected_unique
 
@@ -758,7 +769,7 @@ def test_get__pending_connection_with_events__shows_stats_but_does_not_flip(
     response = admin_client.get(warehouse_connection_url)
 
     # Then
-    data = response.json()[0]
+    data = response.json()["results"][0]
     assert data["total_events_received"] == 1
     assert data["unique_events_count"] == 1
     # GET is read-only: the flip happens on the POST endpoint, not here.
@@ -1013,7 +1024,7 @@ def test_get__clickhouse_unconfigured__returns_200_without_stats(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
-    data = response.json()[0]
+    data = response.json()["results"][0]
     assert data["total_events_received"] is None
     assert data["unique_events_count"] is None
     stats_spy.assert_not_called()
@@ -1034,7 +1045,7 @@ def test_get__exclude_event_stats__returns_200_without_querying_warehouse(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
-    data = response.json()[0]
+    data = response.json()["results"][0]
     assert data["id"] == warehouse_connection.id
     assert data["total_events_received"] is None
     assert data["unique_events_count"] is None
@@ -1064,7 +1075,7 @@ def test_get__clickhouse_errors__returns_200_without_stats(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
-    data = response.json()[0]
+    data = response.json()["results"][0]
     assert data["total_events_received"] is None
     assert data["unique_events_count"] is None
     # connection stays pending (GET never writes)
@@ -1395,7 +1406,7 @@ def test_get__clickhouse__credentials_not_in_response(
 
     # Then
     assert response.status_code == status.HTTP_200_OK
-    (data,) = response.json()
+    (data,) = response.json()["results"]
     assert "credentials" not in data
     assert "password" not in str(data)
 
@@ -1755,7 +1766,7 @@ def test_list__verified_connection_failing_delivery__shows_errored_without_savin
 
     # Then the dashboard sees the failure, while the stored verification stands
     assert response.status_code == status.HTTP_200_OK
-    (connection,) = response.json()
+    (connection,) = response.json()["results"]
     assert connection["status"] == "errored"
     assert connection["status_detail"] == "Authentication failed."
     clickhouse_connection.refresh_from_db()

@@ -1,4 +1,4 @@
-import { Res } from 'common/types/responses'
+import { PagedResponse, Res } from 'common/types/responses'
 import { Req } from 'common/types/requests'
 import { service } from 'common/service'
 
@@ -46,6 +46,9 @@ export const warehouseConnectionService = service
             exclude_event_stats ? '?exclude_event_stats=true' : ''
           }`,
         }),
+        transformResponse: (
+          response: PagedResponse<Res['warehouseConnections'][number]>,
+        ) => response.results,
       }),
       testWarehouseConnection: builder.mutation<
         Res['warehouseConnections'][number],
