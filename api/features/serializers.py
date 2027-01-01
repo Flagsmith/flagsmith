@@ -65,6 +65,13 @@ from .multivariate.serializers import NestedMultivariateFeatureOptionSerializer
 
 class FeatureStateSerializerSmall(serializers.ModelSerializer):  # type: ignore[type-arg]
     feature_state_value = serializers.SerializerMethodField()
+    multivariate_feature_state_values = MultivariateFeatureStateValueSerializer(
+        many=True,
+        read_only=True,
+        help_text="The multivariate split for this state, when the feature is "
+        "multivariate. The `id` values are required to change an existing "
+        "split through the API.",
+    )
 
     class Meta:
         model = FeatureState
@@ -75,6 +82,7 @@ class FeatureStateSerializerSmall(serializers.ModelSerializer):  # type: ignore[
             "identity",
             "feature_segment",
             "enabled",
+            "multivariate_feature_state_values",
         )
 
     @extend_schema_field({"type": ["string", "integer", "boolean"], "nullable": True})
