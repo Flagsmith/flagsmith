@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.305.0](https://github.com/Flagsmith/flagsmith/compare/v2.304.0...v2.305.0) (2027-01-02)
+
+
+### Features
+
+* **Environments:** Flag stored environment documents that have identity integration ([#9496](https://github.com/Flagsmith/flagsmith/issues/9496)) ([3b9f46a](https://github.com/Flagsmith/flagsmith/commit/3b9f46a1fb79337e44f85521204185089854a73a))
+
+
+### Bug Fixes
+
+* **Environments:** Serve the chosen variant of identity overrides in the environment document ([#9477](https://github.com/Flagsmith/flagsmith/issues/9477)) ([faa6b82](https://github.com/Flagsmith/flagsmith/commit/faa6b824b99b1db45aeaf839b4fd202a9cb5f56d))
+* **Onboarding:** Polish setup ([#9471](https://github.com/Flagsmith/flagsmith/issues/9471)) ([18a54e1](https://github.com/Flagsmith/flagsmith/commit/18a54e12179c514e25af125c2abb6c0a9a1aa7f1))
+
+
+### Dependency Updates
+
+* **API:** Update dependency flagsmith-private to &gt;=0.21.0,&lt;1 ([#9495](https://github.com/Flagsmith/flagsmith/issues/9495)) ([ed63943](https://github.com/Flagsmith/flagsmith/commit/ed639438d541b9bcf8205b2eea222b72bc562299))
+
+
+### Refactoring
+
+* **Environments:** Return V1EnvironmentDocumentResponse from the SDK document mapper ([#9478](https://github.com/Flagsmith/flagsmith/issues/9478)) ([6ad55f8](https://github.com/Flagsmith/flagsmith/commit/6ad55f833d8fc9b6c11f70145c8565e9fc542e1a))
+
 ## [2.304.0](https://github.com/Flagsmith/flagsmith/compare/v2.303.0...v2.304.0) (2026-12-31)
 
 
