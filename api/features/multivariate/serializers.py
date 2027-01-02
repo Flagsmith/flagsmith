@@ -27,10 +27,21 @@ class NestedMultivariateFeatureOptionSerializer(serializers.ModelSerializer):  #
             "default_percentage_allocation",
             "key",
         )
-        # `key` is only writable via the dedicated mv-options endpoint
-        # (`MultivariateFeatureOptionSerializer`), where its uniqueness is
-        # validated.
+        # `key` is writable only when creating a feature or through the
+        # dedicated mv-options endpoint, where uniqueness is validated.
         read_only_fields = ("uuid", "key")
+
+    def validate_key(self, value: str | None) -> str | None:
+        if value == CONTROL_VARIANT_KEY:
+            raise serializers.ValidationError(RESERVED_VARIANT_KEY_MESSAGE)
+        return value
+
+
+class CreateNestedMultivariateFeatureOptionSerializer(
+    NestedMultivariateFeatureOptionSerializer
+):
+    class Meta(NestedMultivariateFeatureOptionSerializer.Meta):
+        read_only_fields = ("uuid",)  # type: ignore[assignment]
 
 
 class MultivariateOptionValuesSerializer(serializers.ModelSerializer):  # type: ignore[type-arg]
@@ -74,11 +85,6 @@ class MultivariateFeatureOptionSerializer(NestedMultivariateFeatureOptionSeriali
         # ourselves in `validate()`, with the database constraint as the final
         # guard, so drop it.
         return []
-
-    def validate_key(self, value: str | None) -> str | None:
-        if value == CONTROL_VARIANT_KEY:
-            raise serializers.ValidationError(RESERVED_VARIANT_KEY_MESSAGE)
-        return value
 
     def validate(self, attrs):  # type: ignore[no-untyped-def]
         attrs = super().validate(attrs)
