@@ -55,9 +55,10 @@ growing one means users are slipping between variations.
 
 ## Pausing the experiment
 
-Pausing an experiment (**Pause Experiment**, or the `pause` API action) changes its status to **Paused**. The flag
-keeps splitting new identities across the variations as configured, but exposure events are not collected anymore. To
-stop serving a variation, end the experiment and choose what the flag serves next.
+Pausing an experiment (**Pause Experiment**, or the `pause` API action) changes its status to **Paused** and suspends
+its rollout split, so identities fall back to the flag's environment default (control) instead of receiving treatment
+variations. Exposure events are not collected while paused. Resuming the experiment (**Resume Experiment**, or the
+`start` API action) restores the configured rollout percentage and variation split.
 
 ## Ending the experiment
 
