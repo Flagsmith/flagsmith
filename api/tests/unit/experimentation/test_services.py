@@ -4073,6 +4073,7 @@ def test_transition_experiment_status__legacy_rollout_empty_rules_data__pauses_a
     admin_user: FFAdminUser,
     rollout_spec: RolloutSpecFactory,
     mocker: MockerFixture,
+    django_capture_on_commit_callbacks,
 ) -> None:
     # Given
     option_a, option_b, option_c = multivariate_options
@@ -4120,14 +4121,16 @@ def test_transition_experiment_status__legacy_rollout_empty_rules_data__pauses_a
     )
 
     # When
-    services.transition_experiment_status(
-        experiment, ExperimentStatus.PAUSED, admin_user
-    )
+    with django_capture_on_commit_callbacks(execute=True):
+        services.transition_experiment_status(
+            experiment, ExperimentStatus.PAUSED, admin_user
+        )
     rollout_while_paused = services.get_experiment_rollout(experiment)
     flag_while_paused = _identity_flag_value(identity, multivariate_feature)
-    services.transition_experiment_status(
-        experiment, ExperimentStatus.RUNNING, admin_user
-    )
+    with django_capture_on_commit_callbacks(execute=True):
+        services.transition_experiment_status(
+            experiment, ExperimentStatus.RUNNING, admin_user
+        )
     flag_after_resume = _identity_flag_value(identity, multivariate_feature)
 
     # Then
@@ -4135,7 +4138,9 @@ def test_transition_experiment_status__legacy_rollout_empty_rules_data__pauses_a
     assert rollout_while_paused["rollout_percentage"] == 100.0
     assert flag_while_paused == (multivariate_feature.initial_value, None)
     assert flag_after_resume == (option_b.value, experiment.rollout_segment_id)
+    assert mock_env_seg_cache.delete.call_count == 2
     mock_env_seg_cache.delete.assert_called_with(environment.id)
+    assert mock_proj_seg_cache.delete.call_count == 2
     mock_proj_seg_cache.delete.assert_called_with(experiment.feature.project_id)
 
 

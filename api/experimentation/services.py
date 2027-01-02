@@ -1077,9 +1077,16 @@ def _set_rollout_segment_serving(experiment: Experiment, *, serving: bool) -> No
     Condition.objects.filter(
         rule__segment_id=segment.id, operator=PERCENTAGE_SPLIT
     ).update(value=str(configured_percentage if serving else 0.0))
-    environment_segments_cache.delete(experiment.environment_id)
-    project_segments_cache.delete(segment.project_id)
-    segment.project.clear_environments_cache()
+    environment_id = experiment.environment_id
+    project = segment.project
+    project_id = segment.project_id
+
+    def _invalidate_segment_caches() -> None:
+        environment_segments_cache.delete(environment_id)
+        project_segments_cache.delete(project_id)
+        project.clear_environments_cache()
+
+    transaction.on_commit(_invalidate_segment_caches)
 
 
 def _is_noop_rollout(
