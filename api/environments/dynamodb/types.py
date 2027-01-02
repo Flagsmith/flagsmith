@@ -78,7 +78,7 @@ class DynamoProjectMetadata:
     def _save(self):  # type: ignore[no-untyped-def]
         return project_metadata_table.put_item(Item=asdict(self))  # type: ignore[union-attr]
 
-    def delete(self):  # type: ignore[no-untyped-def]
+    def delete(self) -> None:
         if project_metadata_table:
             project_metadata_table.delete_item(Key={"id": self.id})
 

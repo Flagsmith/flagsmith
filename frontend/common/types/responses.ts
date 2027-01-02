@@ -555,6 +555,7 @@ export type GroupPermission = Omit<UserPermission, 'user'> & {
 
 // Mirrors api/audit/related_object_type.py (the enum names are stored).
 export type AuditLogRelatedObjectType =
+  | 'PROJECT'
   | 'FEATURE'
   | 'FEATURE_STATE'
   | 'SEGMENT'

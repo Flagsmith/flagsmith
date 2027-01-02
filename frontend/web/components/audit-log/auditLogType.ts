@@ -20,6 +20,7 @@ const TYPES: Record<
   FEATURE_STATE: { icon: 'features', label: 'Feature' },
   IMPORT_REQUEST: { icon: 'file-text', label: 'Other' },
   METRIC: { icon: 'bar-chart', label: 'Experiment' },
+  PROJECT: { icon: 'list', label: 'Project' },
   RELEASE_PIPELINE: { icon: 'rocket', label: 'Release pipeline' },
   SEGMENT: { icon: 'pie-chart', label: 'Segment' },
   WAREHOUSE_CONNECTION: { icon: 'code', label: 'Other' },

@@ -85,6 +85,7 @@ describe('getAuditLogTypeIcon', () => {
     ${'FEATURE_STATE'}  | ${true}    | ${'features'}
     ${'SEGMENT'}        | ${true}    | ${'pie-chart'}
     ${'CHANGE_REQUEST'} | ${true}    | ${'request'}
+    ${'PROJECT'}        | ${true}    | ${'list'}
     ${null}             | ${false}   | ${'people'}
     ${null}             | ${true}    | ${'list'}
   `('$type with project $hasProject: $icon', ({ hasProject, icon, type }) => {
@@ -102,6 +103,7 @@ describe('getAuditLogTypeLabel', () => {
     type               | hasProject | label
     ${'FEATURE_STATE'} | ${true}    | ${'Feature'}
     ${'EF_VERSION'}    | ${true}    | ${'Feature'}
+    ${'PROJECT'}       | ${true}    | ${'Project'}
     ${null}            | ${false}   | ${'Organisation'}
     ${null}            | ${true}    | ${'Project'}
   `('$type with project $hasProject: $label', ({ hasProject, label, type }) => {

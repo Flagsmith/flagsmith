@@ -112,7 +112,7 @@ class AuditLogsQueryParamSerializer(serializers.Serializer):  # type: ignore[typ
         required=False,
         allow_null=True,
         default=None,
-        help_text="Filter on events unrelated to projects or environments.",
+        help_text="Filter on events recorded at the organisation level.",
     )
     search = serializers.CharField(min_length=3, max_length=256, required=False)
 

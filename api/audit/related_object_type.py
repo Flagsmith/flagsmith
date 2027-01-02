@@ -2,6 +2,7 @@ import enum
 
 
 class RelatedObjectType(enum.Enum):
+    PROJECT = "Project"
     FEATURE = "Feature"
     FEATURE_STATE = "Feature state"
     SEGMENT = "Segment"

@@ -104,7 +104,7 @@ def test_get_logs__logs_indirectly_associated_with_organisation__responds_200_wi
             {"project": "project"},
             [
                 "Flag `squeeze` enabled",
-                "Project `Orangify website` created",
+                "Flag `squeeze` created",
             ],
         ),
         (
@@ -137,7 +137,7 @@ def test_get_logs__mixed_logs_with_filter__responds_200_with_filtered_logs(
     )
     AuditLog.objects.create(
         project_id=project,
-        log="Project `Orangify website` created",
+        log="Flag `squeeze` created",
     )
     AuditLog.objects.create(
         environment_id=environment,
@@ -168,7 +168,7 @@ def test_get_logs__mixed_logs_with_filter__responds_200_with_filtered_logs(
             False,
             [
                 "Flag `squeeze` enabled",
-                "Project `Orangify website` created",
+                "Flag `squeeze` created",
             ],
         ),
     ],
@@ -188,7 +188,7 @@ def test_get_logs__mixed_logs_filtered_by_is_organisation_level__responds_200_wi
     )
     AuditLog.objects.create(
         project_id=project,
-        log="Project `Orangify website` created",
+        log="Flag `squeeze` created",
     )
     AuditLog.objects.create(
         environment_id=environment,
