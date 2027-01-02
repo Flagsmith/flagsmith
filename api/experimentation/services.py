@@ -22,8 +22,7 @@ from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
 from cohorts.models import Cohort
 from core.dataclasses import AuthorData
-from environments.models import Environment
-from environments.models import environment_segments_cache
+from environments.models import Environment, environment_segments_cache
 from environments.tasks import rebuild_environment_document
 from experimentation.constants import (
     CONTROL_VARIANT_KEY,
