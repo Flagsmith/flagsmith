@@ -1211,7 +1211,7 @@ Attributes:
 ### `trust_relationships.created`
 
 Logged at `info` from:
- - `api/trust_relationships/services.py:63`
+ - `api/trust_relationships/services.py:65`
 
 Attributes:
  - `organisation.id`
@@ -1230,9 +1230,10 @@ Attributes:
 ### `trust_relationships.token.exchanged`
 
 Logged at `info` from:
- - `api/trust_relationships/services.py:234`
+ - `api/trust_relationships/services.py:260`
 
 Attributes:
+ - `legacy`
  - `organisation.id`
  - `token.sub`
  - `trust_relationship.id`
@@ -1240,15 +1241,17 @@ Attributes:
 ### `trust_relationships.token.rejected`
 
 Logged at `info` from:
- - `api/trust_relationships/services.py:172`
- - `api/trust_relationships/services.py:176`
- - `api/trust_relationships/services.py:186`
- - `api/trust_relationships/services.py:203`
- - `api/trust_relationships/services.py:208`
- - `api/trust_relationships/services.py:224`
- - `api/trust_relationships/services.py:229`
+ - `api/trust_relationships/services.py:187`
+ - `api/trust_relationships/services.py:191`
+ - `api/trust_relationships/services.py:204`
+ - `api/trust_relationships/services.py:225`
+ - `api/trust_relationships/services.py:230`
+ - `api/trust_relationships/services.py:242`
+ - `api/trust_relationships/services.py:250`
+ - `api/trust_relationships/services.py:300`
 
 Attributes:
+ - `organisation.id`
  - `reason`
  - `token.issuer`
 

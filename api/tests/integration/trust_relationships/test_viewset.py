@@ -1,6 +1,17 @@
+from typing import Any
+
+import pytest
 from pytest_django.fixtures import SettingsWrapper
 from rest_framework import status
 from rest_framework.test import APIClient
+
+from trust_relationships.models import TrustRelationship
+
+GITHUB_BINDING_ERROR = (
+    "GitHub Actions trust relationships need a rule on repository_id, "
+    "repository_owner_id, repository_owner or repository that fixes the "
+    "repository owner, without wildcards."
+)
 
 
 def test_create_trust_relationship__valid_data__returns_backing_key_details(
@@ -12,7 +23,6 @@ def test_create_trust_relationship__valid_data__returns_backing_key_details(
     data = {
         "name": "GitHub Actions",
         "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith",
         "claim_rules": [{"claim": "repository", "values": ["Flagsmith/flagsmith"]}],
         "is_admin": True,
     }
@@ -43,7 +53,7 @@ def test_create_trust_relationship__trailing_slash_issuer__returns_issuer_verbat
     data = {
         "name": "Auth0",
         "issuer": "https://tenant.eu.auth0.com/",
-        "audience": "https://api.flagsmith.com",
+        "claim_rules": [{"claim": "sub", "values": ["client-id@clients"]}],
         "is_admin": True,
     }
 
@@ -64,7 +74,6 @@ def test_create_trust_relationship__http_issuer__returns_400(
     data = {
         "name": "GitHub Actions",
         "issuer": "http://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith",
         "is_admin": True,
     }
 
@@ -87,7 +96,6 @@ def test_create_trust_relationship__non_admin_without_rbac__returns_400(
     data = {
         "name": "GitHub Actions",
         "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith",
         "is_admin": False,
     }
 
@@ -110,7 +118,6 @@ def test_create_trust_relationship__malformed_claim_rules__returns_400(
     data = {
         "name": "GitHub Actions",
         "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith",
         "claim_rules": [{"claim": "repository", "values": []}],
         "is_admin": True,
     }
@@ -155,8 +162,10 @@ def test_update_trust_relationship__new_values__returns_updated_values(
     data = {
         "name": "GitHub Actions (prod)",
         "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "flagsmith-prod",
-        "claim_rules": [{"claim": "environment", "values": ["production"]}],
+        "claim_rules": [
+            {"claim": "repository_id", "values": ["123456"]},
+            {"claim": "environment", "values": ["production"]},
+        ],
         "is_admin": True,
     }
 
@@ -166,9 +175,9 @@ def test_update_trust_relationship__new_values__returns_updated_values(
     # Then
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["name"] == "GitHub Actions (prod)"
-    assert response.json()["audience"] == "flagsmith-prod"
     assert response.json()["claim_rules"] == [
-        {"claim": "environment", "values": ["production"]}
+        {"claim": "repository_id", "values": ["123456"]},
+        {"claim": "environment", "values": ["production"]},
     ]
 
 
@@ -181,7 +190,6 @@ def test_create_trust_relationship__missing_is_admin__returns_400(
     data = {
         "name": "GitHub Actions",
         "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith",
     }
 
     # When
@@ -206,7 +214,6 @@ def test_update_trust_relationship__missing_is_admin__returns_400(
     data = {
         "name": "GitHub Actions (prod)",
         "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "flagsmith-prod",
     }
 
     # When
@@ -292,7 +299,6 @@ def test_create_trust_relationship__master_api_key_auth__returns_401(
     data = {
         "name": "GitHub Actions",
         "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith",
         "is_admin": True,
     }
 
@@ -303,17 +309,158 @@ def test_create_trust_relationship__master_api_key_auth__returns_401(
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
-def test_create_trust_relationship__duplicate_issuer_and_audience__returns_400(
+def test_create_trust_relationship__audience_given__ignores_audience(
+    admin_client: APIClient,
+    organisation: int,
+) -> None:
+    # Given: an audience, as the GitHub form sent before exchanges named an
+    # organisation
+    url = f"/api/v1/organisations/{organisation}/trust-relationships/"
+    data = {
+        "name": "GitHub Actions",
+        "issuer": "https://token.actions.githubusercontent.com",
+        "audience": "https://github.com/Flagsmith",
+        "claim_rules": [{"claim": "repository", "values": ["Flagsmith/flagsmith"]}],
+        "is_admin": True,
+    }
+
+    # When
+    response = admin_client.post(url, data=data, format="json")
+
+    # Then
+    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["audience"] is None
+
+
+def test_update_trust_relationship__legacy_audience__preserves_audience(
     admin_client: APIClient,
     organisation: int,
     trust_relationship: int,
 ) -> None:
     # Given
+    TrustRelationship.objects.filter(id=trust_relationship).update(
+        audience="https://github.com/Flagsmith"
+    )
+    url = (
+        f"/api/v1/organisations/{organisation}"
+        f"/trust-relationships/{trust_relationship}/"
+    )
+
+    # When
+    response = admin_client.patch(
+        url,
+        data={"name": "GitHub Actions (prod)", "audience": "flagsmith-prod"},
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["audience"] == "https://github.com/Flagsmith"
+
+
+def test_partial_update_trust_relationship__legacy_audience_taken_for_issuer__returns_400(
+    admin_client: APIClient,
+    organisation: int,
+    trust_relationship: int,
+) -> None:
+    # Given: two legacy trust relationships with the same audience under
+    # different issuers
+    TrustRelationship.objects.filter(id=trust_relationship).update(audience="flagsmith")
+    create_response = admin_client.post(
+        f"/api/v1/organisations/{organisation}/trust-relationships/",
+        data={
+            "name": "CI",
+            "issuer": "https://gitlab.com",
+            "claim_rules": [{"claim": "project_id", "values": ["123"]}],
+            "is_admin": True,
+        },
+        format="json",
+    )
+    assert create_response.status_code == status.HTTP_201_CREATED
+    other_id = create_response.json()["id"]
+    TrustRelationship.objects.filter(id=other_id).update(audience="flagsmith")
+
+    # When
+    response = admin_client.patch(
+        f"/api/v1/organisations/{organisation}/trust-relationships/{other_id}/",
+        data={
+            "issuer": "https://token.actions.githubusercontent.com",
+            "claim_rules": [{"claim": "repository_id", "values": ["123456"]}],
+        },
+        format="json",
+    )
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["issuer"] == [
+        "Another trust relationship with this issuer uses the same legacy audience."
+    ]
+
+
+def test_create_trust_relationship__same_claim_rules_twice__returns_201(
+    admin_client: APIClient,
+    organisation: int,
+    trust_relationship: int,
+) -> None:
+    # Given: a second trust relationship identical to the first. Tokens
+    # matching both are rejected as ambiguous at exchange time.
     url = f"/api/v1/organisations/{organisation}/trust-relationships/"
     data = {
         "name": "GitHub Actions (duplicate)",
         "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith",
+        "claim_rules": [{"claim": "repository", "values": ["Flagsmith/flagsmith"]}],
+        "is_admin": True,
+    }
+
+    # When
+    response = admin_client.post(url, data=data, format="json")
+
+    # Then
+    assert response.status_code == status.HTTP_201_CREATED
+
+
+@pytest.mark.parametrize(
+    "issuer, claim_rules, expected_error",
+    [
+        pytest.param(
+            "https://gitlab.com",
+            [],
+            "At least one claim rule is required.",
+            id="no-rules",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [{"claim": "sub", "values": ["?*"]}],
+            "At least one claim rule must match exact values, without wildcards.",
+            id="wildcards-only",
+        ),
+        pytest.param(
+            "https://token.actions.githubusercontent.com",
+            [{"claim": "environment", "values": ["production"]}],
+            GITHUB_BINDING_ERROR,
+            id="github-without-repository-rule",
+        ),
+        pytest.param(
+            "https://token.actions.githubusercontent.com",
+            [{"claim": "repository", "values": ["*/flagsmith"]}],
+            GITHUB_BINDING_ERROR,
+            id="github-repository-any-owner",
+        ),
+    ],
+)
+def test_create_trust_relationship__unbound_claim_rules__returns_400(
+    admin_client: APIClient,
+    organisation: int,
+    issuer: str,
+    claim_rules: list[dict[str, Any]],
+    expected_error: str,
+) -> None:
+    # Given
+    url = f"/api/v1/organisations/{organisation}/trust-relationships/"
+    data = {
+        "name": "CI",
+        "issuer": issuer,
+        "claim_rules": claim_rules,
         "is_admin": True,
     }
 
@@ -322,23 +469,43 @@ def test_create_trust_relationship__duplicate_issuer_and_audience__returns_400(
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.json()["non_field_errors"] == [
-        "The fields issuer, audience must make a unique set."
-    ]
+    assert response.json()["claim_rules"] == [expected_error]
 
 
-def test_update_trust_relationship__duplicate_issuer_and_audience__returns_400(
+def test_create_trust_relationship__omitted_claim_rules__returns_400(
     admin_client: APIClient,
     organisation: int,
-    trust_relationship: int,
 ) -> None:
     # Given
+    url = f"/api/v1/organisations/{organisation}/trust-relationships/"
+    data = {
+        "name": "GitHub Actions",
+        "issuer": "https://token.actions.githubusercontent.com",
+        "is_admin": True,
+    }
+
+    # When
+    response = admin_client.post(url, data=data, format="json")
+
+    # Then
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["claim_rules"] == ["At least one claim rule is required."]
+
+
+def test_partial_update_trust_relationship__issuer_change_unbinds__returns_400(
+    admin_client: APIClient,
+    organisation: int,
+) -> None:
+    # Given: a GitLab trust relationship whose rules don't bind a GitHub
+    # repository
     create_response = admin_client.post(
         f"/api/v1/organisations/{organisation}/trust-relationships/",
         data={
-            "name": "GitLab CI",
+            "name": "CI",
             "issuer": "https://gitlab.com",
-            "audience": "https://gitlab.com/Flagsmith",
+            "claim_rules": [
+                {"claim": "project_path", "values": ["flagsmith/flagsmith"]}
+            ],
             "is_admin": True,
         },
         format="json",
@@ -348,47 +515,17 @@ def test_update_trust_relationship__duplicate_issuer_and_audience__returns_400(
         f"/api/v1/organisations/{organisation}"
         f"/trust-relationships/{create_response.json()['id']}/"
     )
-    data = {
-        "name": "GitLab CI",
-        "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith",
-        "is_admin": True,
-    }
 
     # When
-    response = admin_client.put(url, data=data, format="json")
+    response = admin_client.patch(
+        url,
+        data={"issuer": "https://token.actions.githubusercontent.com"},
+        format="json",
+    )
 
     # Then
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert response.json()["non_field_errors"] == [
-        "The fields issuer, audience must make a unique set."
-    ]
-
-
-def test_create_trust_relationship__same_issuer_and_audience_as_deleted__returns_201(
-    admin_client: APIClient,
-    organisation: int,
-    trust_relationship: int,
-) -> None:
-    # Given
-    delete_response = admin_client.delete(
-        f"/api/v1/organisations/{organisation}"
-        f"/trust-relationships/{trust_relationship}/"
-    )
-    assert delete_response.status_code == status.HTTP_204_NO_CONTENT
-    url = f"/api/v1/organisations/{organisation}/trust-relationships/"
-    data = {
-        "name": "GitHub Actions (recreated)",
-        "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith",
-        "is_admin": True,
-    }
-
-    # When
-    response = admin_client.post(url, data=data, format="json")
-
-    # Then
-    assert response.status_code == status.HTTP_201_CREATED
+    assert response.json()["claim_rules"] == [GITHUB_BINDING_ERROR]
 
 
 def test_create_trust_relationship__long_name__returns_201(
@@ -401,7 +538,9 @@ def test_create_trust_relationship__long_name__returns_201(
     data = {
         "name": "GitHub Actions (Flagsmith/flagsmith-workflow-tools)",
         "issuer": "https://token.actions.githubusercontent.com",
-        "audience": "https://github.com/Flagsmith/flagsmith-workflow-tools",
+        "claim_rules": [
+            {"claim": "repository", "values": ["Flagsmith/flagsmith-workflow-tools"]}
+        ],
         "is_admin": True,
     }
 
@@ -421,7 +560,6 @@ def test_create_trust_relationship__issuer_with_query_string__returns_400(
     data = {
         "name": "GitHub Actions",
         "issuer": "https://token.actions.githubusercontent.com?ref=main",
-        "audience": "https://github.com/Flagsmith",
         "is_admin": True,
     }
 

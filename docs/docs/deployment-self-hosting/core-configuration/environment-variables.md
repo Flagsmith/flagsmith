@@ -16,7 +16,8 @@ relevant section below for more details.
 - `SSRF_ALLOWED_HOSTS`: Comma-separated list of trusted hosts that webhook and integration URLs can target, even if they
   resolve to a private network address, e.g. `.internal.example.com`.
 - `FLAGSMITH_API_URL`: The public URL of this API, e.g. `https://api.flagsmith.example.com`, without an `/api/v1/`
-  suffix. Used as the OAuth issuer and for its token and registration endpoints. Defaults to `http://localhost:8000`.
+  suffix. Used as the OAuth issuer and for its token and registration endpoints, and as the audience OIDC tokens must
+  carry to be exchanged through a trust relationship. Defaults to `http://localhost:8000`.
 - `FLAGSMITH_FRONTEND_URL`: The URL users open the dashboard at, e.g. `https://flagsmith.example.com`. OAuth clients,
   such as MCP clients and the Flagsmith CLI, are sent there to sign in. Defaults to `http://localhost:8080`.
 - `DATABASE_URL`: The URL of your PostgreSQL database. Both `postgres://` and `postgresql://` schemas are supported.
@@ -30,8 +31,8 @@ relevant section below for more details.
 - `ENV`: The environment the application is running in, e.g. "prod".
 - `SENTRY_DSN`: If you want to send errors to Sentry, specify the DSN here.
 - `SENTRY_TRACE_SAMPLE_RATE`: The percentage of transactions to trace in Sentry. See
-  [Sentry's documentation](https://docs.sentry.io/platforms/python/configuration/options/#traces_sample_rate) for
-  more info.
+  [Sentry's documentation](https://docs.sentry.io/platforms/python/configuration/options/#traces_sample_rate) for more
+  info.
 - `LOG_LEVEL`: The log level to output at. One of `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`.
 - `LOG_FORMAT`: The format to use for logging. One of `generic` or `json`.
 - `DJANGO_SECRET_KEY`: A long, random and unique string used for cryptographic signing.

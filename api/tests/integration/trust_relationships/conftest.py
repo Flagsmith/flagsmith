@@ -3,6 +3,7 @@ from typing import Generator
 import jwt
 import pytest
 import responses as responses_lib
+from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -21,7 +22,6 @@ def trust_relationship(
         data={
             "name": "GitHub Actions",
             "issuer": "https://token.actions.githubusercontent.com",
-            "audience": "https://github.com/Flagsmith",
             "claim_rules": [{"claim": "repository", "values": ["Flagsmith/flagsmith"]}],
             "is_admin": True,
         },
@@ -29,6 +29,12 @@ def trust_relationship(
     )
     assert response.status_code == status.HTTP_201_CREATED
     return response.json()["id"]  # type: ignore[no-any-return]
+
+
+@pytest.fixture()
+def instance_audience(settings: SettingsWrapper) -> str:
+    settings.FLAGSMITH_API_URL = "https://flagsmith.example.com"
+    return "https://flagsmith.example.com"
 
 
 @pytest.fixture(autouse=True)

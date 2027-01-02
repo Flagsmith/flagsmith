@@ -5,7 +5,12 @@ import responses as responses_lib
 
 from trust_relationships.constants import DISCOVERY_TIMEOUT_SECONDS
 from trust_relationships.exceptions import InvalidTokenError
-from trust_relationships.oidc import get_jwks_client, match_claim_rules
+from trust_relationships.oidc import (
+    get_claim_rules_error,
+    get_jwks_client,
+    match_claim_rules,
+)
+from trust_relationships.types import ClaimRule
 
 
 @pytest.mark.parametrize(
@@ -67,7 +72,7 @@ from trust_relationships.oidc import get_jwks_client, match_claim_rules
 )
 def test_match_claim_rules__various_rules__returns_expected(
     claims: dict[str, Any],
-    claim_rules: list[dict[str, Any]],
+    claim_rules: list[ClaimRule],
     expected: bool,
 ) -> None:
     # Given / When
@@ -141,3 +146,148 @@ def test_get_jwks_client__non_https_jwks_uri__raises_invalid(
     # When / Then
     with pytest.raises(InvalidTokenError):
         get_jwks_client(issuer)
+
+
+GITHUB_ISSUER = "https://token.actions.githubusercontent.com"
+
+
+@pytest.mark.parametrize(
+    "issuer, claim_rules",
+    [
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository_id", "values": ["123456"]}],
+            id="github-repository-id",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository_owner_id", "values": ["654321"]}],
+            id="github-repository-owner-id",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository_owner", "values": ["Flagsmith", "Acme"]}],
+            id="github-repository-owner",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository", "values": ["Flagsmith/flagsmith"]}],
+            id="github-repository",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository", "values": ["Flagsmith/*"]}],
+            id="github-repository-wildcard-name",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [
+                {"claim": "repository_id", "values": ["123456"]},
+                {"claim": "workflow_ref", "values": ["*/deploy.yml@*"]},
+            ],
+            id="github-binding-plus-wildcard-rule",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [{"claim": "project_id", "values": ["123", "456"]}],
+            id="other-issuer-exact-rule",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [
+                {"claim": "project_id", "values": ["123"]},
+                {"claim": "ref", "values": ["*"]},
+            ],
+            id="other-issuer-exact-plus-wildcard-rule",
+        ),
+    ],
+)
+def test_get_claim_rules_error__bound_rules__returns_none(
+    issuer: str,
+    claim_rules: list[ClaimRule],
+) -> None:
+    # Given / When
+    error = get_claim_rules_error(issuer, claim_rules)
+
+    # Then
+    assert error is None
+
+
+@pytest.mark.parametrize(
+    "issuer, claim_rules, expected_error_prefix",
+    [
+        pytest.param(GITHUB_ISSUER, [], "At least one", id="github-no-rules"),
+        pytest.param("https://gitlab.com", [], "At least one", id="other-no-rules"),
+        pytest.param(
+            "https://gitlab.com",
+            [{"claim": "project_path", "values": ["flagsmith/flagsmith", "**"]}],
+            "At least one claim rule must match exact values",
+            id="other-issuer-one-wildcard-value",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [{"claim": "sub", "values": ["?*"]}],
+            "At least one claim rule must match exact values",
+            id="other-issuer-question-mark-star",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [{"claim": "sub", "values": ["[!x]*"]}],
+            "At least one claim rule must match exact values",
+            id="other-issuer-negated-character-class",
+        ),
+        pytest.param(
+            "https://gitlab.com",
+            [{"claim": "project_path", "values": ["flagsmith/*"]}],
+            "At least one claim rule must match exact values",
+            id="other-issuer-wildcard-name",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "environment", "values": ["production"]}],
+            "GitHub Actions",
+            id="github-no-binding-claim",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository", "values": ["*/flagsmith"]}],
+            "GitHub Actions",
+            id="github-repository-wildcard-owner",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository", "values": ["Flagsmith/flagsmith", "Flag?mith/x"]}],
+            "GitHub Actions",
+            id="github-repository-one-wildcard-owner",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository", "values": ["flagsmith"]}],
+            "GitHub Actions",
+            id="github-repository-without-owner",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository_id", "values": ["1234*"]}],
+            "GitHub Actions",
+            id="github-repository-id-wildcard",
+        ),
+        pytest.param(
+            GITHUB_ISSUER,
+            [{"claim": "repository_owner", "values": ["[FA]lagsmith"]}],
+            "GitHub Actions",
+            id="github-repository-owner-character-class",
+        ),
+    ],
+)
+def test_get_claim_rules_error__unbound_rules__returns_error(
+    issuer: str,
+    claim_rules: list[ClaimRule],
+    expected_error_prefix: str,
+) -> None:
+    # Given / When
+    error = get_claim_rules_error(issuer, claim_rules)
+
+    # Then
+    assert error is not None
+    assert error.startswith(expected_error_prefix)

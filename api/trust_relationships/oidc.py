@@ -6,8 +6,13 @@ from urllib.parse import urlparse
 import jwt
 import requests
 
-from trust_relationships.constants import DISCOVERY_TIMEOUT_SECONDS
+from integrations.github import constants as github_constants
+from trust_relationships.constants import (
+    CLAIM_RULE_WILDCARD_CHARACTERS,
+    DISCOVERY_TIMEOUT_SECONDS,
+)
 from trust_relationships.exceptions import InvalidTokenError
+from trust_relationships.types import ClaimRule
 
 
 @lru_cache(maxsize=128)
@@ -36,7 +41,7 @@ def get_jwks_client(issuer: str) -> jwt.PyJWKClient:
 
 def match_claim_rules(
     claims: dict[str, Any],
-    claim_rules: list[dict[str, Any]],
+    claim_rules: list[ClaimRule],
 ) -> bool:
     """Check token claims against a trust relationship's claim rules.
 
@@ -56,3 +61,52 @@ def match_claim_rules(
         ):
             return False
     return True
+
+
+def _has_wildcard(value: str) -> bool:
+    return any(character in CLAIM_RULE_WILDCARD_CHARACTERS for character in value)
+
+
+def _is_exact(rule: ClaimRule) -> bool:
+    return not any(_has_wildcard(value) for value in rule["values"])
+
+
+def _binds_github_identity(rule: ClaimRule) -> bool:
+    if rule["claim"] not in github_constants.GITHUB_ACTIONS_OIDC_BINDING_CLAIMS:
+        return False
+    if rule["claim"] == "repository":
+        # `owner/name`: a wildcard in the name still pins the owner.
+        return all(
+            "/" in value and not _has_wildcard(value.split("/", 1)[0])
+            for value in rule["values"]
+        )
+    return _is_exact(rule)
+
+
+def get_claim_rules_error(issuer: str, claim_rules: list[ClaimRule]) -> str | None:
+    """Explain why claim rules don't pin down who may exchange tokens, if so.
+
+    Audiences are chosen by whoever requests the token, and the instance
+    audience and organisation IDs are public, so claim rules are the only
+    thing binding a trust relationship to a workload.
+    """
+    if not claim_rules:
+        return "At least one claim rule is required."
+    # Wildcards can match any value (`*`, `?*`, `[!x]*`...), so a rule only
+    # binds a workload when it pins its identity without them.
+    match issuer:
+        case github_constants.GITHUB_ACTIONS_OIDC_ISSUER:
+            binds_workload = _binds_github_identity
+            error = (
+                "GitHub Actions trust relationships need a rule on "
+                "repository_id, repository_owner_id, repository_owner or "
+                "repository that fixes the repository owner, without wildcards."
+            )
+        case _:
+            binds_workload = _is_exact
+            error = (
+                "At least one claim rule must match exact values, without wildcards."
+            )
+    if any(binds_workload(rule) for rule in claim_rules):
+        return None
+    return error

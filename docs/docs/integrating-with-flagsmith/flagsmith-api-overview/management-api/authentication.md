@@ -36,14 +36,14 @@ An API token acts with the permissions selected when it was created: either full
 projects within that organisation — or a set of RBAC roles. Be sure to keep it secure and never expose it in client-side
 applications.
 
-For SaaS customers, the base URL for the Management API is `https://api.flagsmith.com/`. If you are self-hosting, you will
-need to use your own API URL.
+For SaaS customers, the base URL for the Management API is `https://api.flagsmith.com/`. If you are self-hosting, you
+will need to use your own API URL.
 
 ## OIDC trust relationships
 
 Trust relationships let a workload that already has an OIDC identity — for example, a GitHub Actions job — call the
-Management API without any stored secrets. The workload exchanges its OIDC token for a short-lived Flagsmith access token, in
-the same way cloud providers implement workload identity federation.
+Management API without any stored secrets. The workload exchanges its OIDC token for a short-lived Flagsmith access
+token, in the same way cloud providers implement workload identity federation.
 
 ### Configuring a trust relationship
 
@@ -71,23 +71,41 @@ The form shows a ready-made workflow snippet reflecting your configuration.
 The freeform option supports any OIDC identity provider, such as GitLab CI or Kubernetes:
 
 - **Trusted issuer URL**: the OIDC issuer. The issuer must serve OIDC discovery metadata over HTTPS.
-- **Expected audience**: the `aud` claim the token must carry. Each issuer and audience pair must be unique, so use a
-  distinct audience per trust relationship.
-- **Claim matching rules**: additional claims the token must match. Values support `*` wildcards, and a rule matches if
-  any of its values match. All rules must match.
+- **Claim matching rules**: claims the token must match. At least one rule must identify your workload with exact
+  values, for example a GitLab `project_id`. Values support `*` wildcards, a rule matches if any of its values match,
+  and all rules must match.
 - **Is admin / roles**: as above.
+
+Configure your provider to issue tokens whose audience (`aud` claim) is your Flagsmith API URL, e.g.
+`https://api.flagsmith.com`, without a trailing slash or `/api/v1/`.
 
 ### Exchanging a token
 
-`POST /api/v1/auth/oidc/token/` with the OIDC token in the request body:
+`POST /api/v1/auth/oidc/token/` with the OIDC token and your organisation ID in the request body:
 
 ```bash
 curl -X POST 'https://api.flagsmith.com/api/v1/auth/oidc/token/' \
   -H 'Content-Type: application/json' \
-  -d '{"token": "<OIDC TOKEN>"}'
+  -d '{"token": "<OIDC TOKEN>", "organisation": <ORGANISATION ID>}'
 ```
 
-If you are self-hosting, replace `https://api.flagsmith.com` with your own API URL.
+The token's audience must be the API URL, here `https://api.flagsmith.com`.
+
+:::note Self-hosting
+
+Set the API's `FLAGSMITH_API_URL` environment variable to the public URL of your API, e.g.
+`https://flagsmith.example.com`, without `/api/v1/`.
+
+Replace `https://api.flagsmith.com` with the same URL in the examples above and in your workflows. The token's audience
+must match it exactly, including the scheme and any port.
+
+:::
+
+:::caution
+
+Exchanges without `organisation` are deprecated.
+
+:::
 
 A successful exchange returns a short-lived access token:
 

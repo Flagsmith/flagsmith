@@ -83,7 +83,10 @@ class OIDCTokenExchangeView(APIView):
     def post(self, request: Request) -> Response:
         serializer = TokenExchangeRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        result = exchange_oidc_token(serializer.validated_data["token"])
+        result = exchange_oidc_token(
+            serializer.validated_data["token"],
+            organisation_id=serializer.validated_data.get("organisation"),
+        )
         response_serializer = TokenExchangeResponseSerializer(
             {
                 "access_token": result.access_token,

@@ -6,3 +6,6 @@ ALLOWED_SIGNING_ALGORITHMS = ["RS256", "ES256"]
 ACCESS_TOKEN_TYPE = "trust_relationship"
 
 DISCOVERY_TIMEOUT_SECONDS = 5
+
+# Characters `fnmatch` treats as pattern syntax in claim rule values.
+CLAIM_RULE_WILDCARD_CHARACTERS = frozenset("*?[")

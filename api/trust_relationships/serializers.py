@@ -3,9 +3,9 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 from rest_framework import serializers
-from rest_framework.validators import UniqueTogetherValidator
 
 from trust_relationships.models import TrustRelationship
+from trust_relationships.oidc import get_claim_rules_error
 from trust_relationships.services import (
     create_trust_relationship,
     update_trust_relationship,
@@ -16,7 +16,14 @@ from trust_relationships.types import ClaimRule
 class TokenExchangeRequestSerializer(serializers.Serializer[None]):
     token = serializers.CharField(
         help_text="An OIDC token issued by a trusted identity provider, "
-        "e.g. a GitHub Actions job token.",
+        "e.g. a GitHub Actions job token. With `organisation`, its `aud` claim "
+        "must be this instance's API URL, e.g. `https://api.flagsmith.com`.",
+    )
+    organisation = serializers.IntegerField(
+        required=False,
+        help_text="ID of the organisation whose trust relationships the token "
+        "is matched against. Omitting it is deprecated, and only works for "
+        "trust relationships created before it was introduced.",
     )
 
 
@@ -62,17 +69,8 @@ class TrustRelationshipSerializer(serializers.ModelSerializer[TrustRelationship]
             "created_at",
             "created_by",
         )
-        read_only_fields = ("id", "created_at", "created_by")
-        # Declared manually — since DRF 3.16 it can't auto-generate a validator
-        # for `unique_live_issuer_audience`, whose condition is on `deleted_at`,
-        # a field not writable here. `objects` excludes soft-deleted rows.
-        # https://github.com/encode/django-rest-framework/discussions/9777
-        validators = [
-            UniqueTogetherValidator(
-                queryset=TrustRelationship.objects.all(),
-                fields=("issuer", "audience"),
-            )
-        ]
+        # `audience` is only set on legacy trust relationships; see the model.
+        read_only_fields = ("id", "audience", "created_at", "created_by")
 
     def validate_issuer(self, issuer: str) -> str:
         parsed = urlparse(issuer)
@@ -101,6 +99,34 @@ class TrustRelationshipSerializer(serializers.ModelSerializer[TrustRelationship]
             for rule in claim_rules
         ]
 
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        # Partial updates are validated as the trust relationship they leave.
+        issuer = attrs.get("issuer", getattr(self.instance, "issuer", ""))
+        claim_rules = attrs.get(
+            "claim_rules", getattr(self.instance, "claim_rules", [])
+        )
+        if error := get_claim_rules_error(issuer, claim_rules):
+            raise serializers.ValidationError({"claim_rules": [error]})
+        # Legacy exchanges match on (issuer, audience), which must stay unique.
+        legacy_audience = getattr(self.instance, "audience", None)
+        if (
+            legacy_audience
+            and TrustRelationship.objects.filter(
+                issuer=issuer, audience=legacy_audience
+            )
+            .exclude(id=self.instance.id)  # type: ignore[union-attr]
+            .exists()
+        ):
+            raise serializers.ValidationError(
+                {
+                    "issuer": [
+                        "Another trust relationship with this issuer uses the "
+                        "same legacy audience."
+                    ]
+                }
+            )
+        return attrs
+
     def create(self, validated_data: dict[str, Any]) -> TrustRelationship:
         validated_data.setdefault("claim_rules", [])
         return create_trust_relationship(**validated_data)
@@ -112,7 +138,6 @@ class TrustRelationshipSerializer(serializers.ModelSerializer[TrustRelationship]
             trust_relationship=instance,
             name=validated_data.get("name", instance.name),
             issuer=validated_data.get("issuer", instance.issuer),
-            audience=validated_data.get("audience", instance.audience),
             is_admin=validated_data.get("is_admin", instance.is_admin),
             claim_rules=validated_data.get("claim_rules", instance.claim_rules),
         )
