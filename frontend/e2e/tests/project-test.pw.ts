@@ -21,7 +21,7 @@ test.describe('Project Tests', () => {
     await login(E2E_USER, PASSWORD)
 
     log('Create test project')
-    await click('.btn-project-create')
+    await click('role=button[name="Create Project"]')
     await waitForElementVisible(byId('projectName'))
     await setText(byId('projectName'), 'Project Settings Test')
     await click(byId('create-project-btn'))

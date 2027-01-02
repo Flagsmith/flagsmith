@@ -1,0 +1,38 @@
+.project-tile {
+  height: 76px;
+  background-color: var(--color-surface-muted);
+
+  &__letter {
+    width: 60px;
+    height: 60px;
+    background-color: var(--project-tile-colour, var(--color-surface-action));
+    color: var(--slate-0);
+    font-size: 34px;
+  }
+
+  &__icon {
+    padding: 12px 14px;
+  }
+
+  &--action {
+    border: 1px dashed var(--color-border-strong);
+    background-color: transparent;
+
+    &:hover .project-tile__icon {
+      background-color: var(--color-surface-action-subtle);
+      color: var(--color-icon-action);
+    }
+
+    &:disabled {
+      border-color: var(--color-border-disabled);
+
+      .project-tile__title {
+        color: var(--color-text-disabled);
+      }
+
+      .project-tile__icon {
+        color: var(--color-icon-disabled);
+      }
+    }
+  }
+}

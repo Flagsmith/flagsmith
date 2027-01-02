@@ -11,6 +11,7 @@ import Input from 'components/base/forms/Input'
 import Utils from 'common/utils/utils'
 import Button from 'components/base/forms/Button'
 import PanelSearch from 'components/PanelSearch'
+import ProjectTile from 'components/ProjectTile'
 import TabItem from 'components/navigation/TabMenu/TabItem'
 import FeatureImport from './FeatureImport'
 import Constants from 'common/constants'
@@ -176,8 +177,9 @@ const ImportPage: FC<ImportPageType> = ({ projectId, projectName }) => {
                 renderRow={({ key, name }, i) => {
                   return (
                     <>
-                      <Button
-                        className='btn-project'
+                      <ProjectTile
+                        title={name}
+                        colour={Utils.getProjectColour(i)}
                         onClick={() =>
                           openConfirm({
                             body: (
@@ -196,21 +198,7 @@ const ImportPage: FC<ImportPageType> = ({ projectId, projectName }) => {
                             title: 'Import LaunchDarkly project',
                           })
                         }
-                      >
-                        <Row className='flex-nowrap'>
-                          <h2
-                            style={{
-                              backgroundColor: Utils.getProjectColour(i),
-                            }}
-                            className='btn-project-letter mb-0'
-                          >
-                            {name[0]}
-                          </h2>
-                          <div className='font-weight-medium btn-project-title'>
-                            {name}
-                          </div>
-                        </Row>
-                      </Button>
+                      />
                     </>
                   )
                 }}

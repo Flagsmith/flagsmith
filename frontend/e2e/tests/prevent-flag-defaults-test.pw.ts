@@ -21,7 +21,7 @@ test.describe('Prevent Flag Defaults', () => {
 
     // Its own project, so the setting never leaks into another test.
     log('Create test project')
-    await click('.btn-project-create')
+    await click('role=button[name="Create Project"]')
     await waitForElementVisible(byId('projectName'))
     await setText(byId('projectName'), 'Prevent Flag Defaults Test')
     await click(byId('create-project-btn'))

@@ -22,7 +22,7 @@ test.describe('Organisation Permission Tests', () => {
     log('User without permissions cannot see any Project')
     await expect(page.locator('#project-select-0')).not.toBeVisible()
     log('User with permissions can Create a Project')
-    await waitForElementClickable(byId('create-first-project-btn'))
+    await waitForElementClickable('role=button[name="Create Project"]')
 
     log('User can manage groups')
     await click(byId('users-and-permissions'))

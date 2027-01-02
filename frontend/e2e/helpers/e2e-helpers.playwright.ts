@@ -831,7 +831,7 @@ export class E2EHelpers {
   // where login lands.
   async createProject(name: string) {
     log(`Create project ${name}`);
-    await this.click('.btn-project-create');
+    await this.click('role=button[name="Create Project"]');
     await this.waitForElementVisible(byId('projectName'));
     await this.setText(byId('projectName'), name);
     await this.click(byId('create-project-btn'));
@@ -842,7 +842,7 @@ export class E2EHelpers {
   async createOrganisationAndProject(organisationName: string, projectName: string) {
     log('Create Organisation');
     await this.click(byId('home-link'));
-    await this.click(byId('create-organisation-btn'));
+    await this.click('role=button[name="Create Organisation"]');
     await this.setText('[name="orgName"]', organisationName);
     await this.click('#create-org-btn');
     await this.page.waitForURL(/\/organisation\/\d+/, { timeout: LONG_TIMEOUT });
@@ -855,7 +855,7 @@ export class E2EHelpers {
     }, { timeout: LONG_TIMEOUT });
 
     log('Create Project');
-    await this.click('.btn-project-create');
+    await this.click('role=button[name="Create Project"]');
     await this.setText(byId('projectName'), projectName);
     await this.click(byId('create-project-btn'));
     await this.waitForElementVisible(byId('features-page'));

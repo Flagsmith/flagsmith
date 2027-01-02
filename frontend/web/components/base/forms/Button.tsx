@@ -7,7 +7,6 @@ export const themeClassNames = {
   danger: 'btn-danger',
   outline: 'btn--outline',
   primary: 'btn-primary',
-  project: 'btn-project',
   secondary: 'btn-secondary',
   success: 'btn-success',
   tertiary: 'btn-tertiary',
