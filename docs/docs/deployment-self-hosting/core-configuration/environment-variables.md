@@ -32,6 +32,7 @@ relevant section below for more details.
 - `SENTRY_TRACE_SAMPLE_RATE`: The percentage of transactions to trace in Sentry. See
   [Sentry's documentation](https://docs.sentry.io/platforms/python/configuration/options/#traces_sample_rate) for
   more info.
+- `SENTRY_DATA_SCRUBBING_ENABLED`: Set to `True` to limit the customer data sent to Sentry. Defaults to `False`.
 - `LOG_LEVEL`: The log level to output at. One of `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`.
 - `LOG_FORMAT`: The format to use for logging. One of `generic` or `json`.
 - `DJANGO_SECRET_KEY`: A long, random and unique string used for cryptographic signing.
