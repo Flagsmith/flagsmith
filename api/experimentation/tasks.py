@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import structlog
 from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 from task_processor.decorators import (
     register_recurring_task,
@@ -72,7 +73,22 @@ def compute_experiment_exposures(experiment_id: int) -> None:
             raise TaskBackoffError() from exc
         return
 
-    exposures.record_refresh(summary, as_of)
+    with transaction.atomic():
+        exposures.refresh_from_db(
+            from_queryset=ExperimentExposures.objects.select_for_update()
+        )
+        already_exposed = exposures.has_exposed_identities
+        exposures.record_refresh(summary, as_of)
+    if exposures.has_exposed_identities and not already_exposed:
+        logger.info(
+            "experiment.first_exposed",
+            organisation__id=experiment.environment.project.organisation_id,
+            project__id=experiment.environment.project_id,
+            environment__id=experiment.environment_id,
+            experiment__id=experiment.id,
+            feature__id=experiment.feature_id,
+            first_exposed_at=summary.timeseries.points[0].bucket,
+        )
 
 
 @register_task_handler(timeout=COMPUTE_TASK_TIMEOUT)

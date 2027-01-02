@@ -10,6 +10,7 @@ from django.test.utils import CaptureQueriesContext
 from flag_engine.segments.constants import EQUAL, PERCENTAGE_SPLIT
 from freezegun import freeze_time
 from prometheus_client import REGISTRY
+from pytest_django import DjangoCaptureOnCommitCallbacks
 from pytest_django.fixtures import SettingsWrapper
 from pytest_mock import MockerFixture
 from pytest_structlog import StructuredLogCapture
@@ -3958,6 +3959,8 @@ def test_transition_experiment_status__complete__serves_decision_and_removes_rol
         {
             "level": "info",
             "event": "experiment.completed",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
             "experiment__id": experiment.id,
             "environment__id": environment.id,
             "feature__id": multivariate_feature.id,
@@ -3971,6 +3974,62 @@ def test_transition_experiment_status__complete__serves_decision_and_removes_rol
     compute_exposures.delay.assert_called_once_with(
         kwargs={"experiment_id": experiment.id}
     )
+
+
+@pytest.mark.parametrize(
+    "from_status, started_at, to_status, expected_event",
+    [
+        (
+            ExperimentStatus.CREATED,
+            None,
+            ExperimentStatus.RUNNING,
+            "experiment.started",
+        ),
+        (
+            ExperimentStatus.RUNNING,
+            datetime(2026, 6, 1, tzinfo=timezone.utc),
+            ExperimentStatus.PAUSED,
+            "experiment.paused",
+        ),
+        (
+            ExperimentStatus.PAUSED,
+            datetime(2026, 6, 1, tzinfo=timezone.utc),
+            ExperimentStatus.RUNNING,
+            "experiment.resumed",
+        ),
+    ],
+)
+def test_transition_experiment_status__start_pause_or_resume__logs_what_happened(
+    experiment: Experiment,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+    from_status: str,
+    started_at: datetime | None,
+    to_status: str,
+    expected_event: str,
+) -> None:
+    # Given
+    experiment.status = from_status
+    experiment.started_at = started_at
+    experiment.save()
+
+    # When
+    with django_capture_on_commit_callbacks(execute=True):
+        services.transition_experiment_status(experiment, to_status, admin_user)
+
+    # Then
+    assert log.events == [
+        {
+            "level": "info",
+            "event": expected_event,
+            "organisation__id": experiment.environment.project.organisation_id,
+            "project__id": experiment.environment.project_id,
+            "environment__id": experiment.environment_id,
+            "experiment__id": experiment.id,
+            "feature__id": experiment.feature_id,
+        }
+    ]
 
 
 def test_transition_experiment_status__complete_without_rollout_decision__raises(
