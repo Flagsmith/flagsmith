@@ -1,3 +1,4 @@
+import json
 import os
 from importlib import resources
 
@@ -11,6 +12,46 @@ from respx import MockRouter
 
 from flagsmith_mcp import config, constants, server
 from flagsmith_mcp.middleware import ClientInfoSessionMiddleware, RootRouterMiddleware
+
+
+def test_bundled_openapi_spec__experiment_lifecycle__exposes_mcp_operations() -> None:
+    # Given
+    spec = json.loads(
+        resources.files("flagsmith_mcp")
+        .joinpath(constants.OPENAPI_SPEC_FILENAME)
+        .read_text()
+    )
+    path = "/api/v1/environments/{environment_api_key}/experiments/{experiment_id}/"
+
+    # When
+    start = spec["paths"][f"{path}start/"]["post"]
+
+    # Then
+    assert start["operationId"] == "start_experiment"
+    assert start["tags"] == ["mcp"]
+    assert "requestBody" not in start
+    complete_path = f"{path}complete/"
+    complete = spec["paths"][complete_path]["post"]
+    assert complete["operationId"] == "complete_experiment"
+    assert complete["tags"] == ["mcp"]
+    assert complete["requestBody"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/ExperimentRolloutDecision"
+    }
+    rollout_decision = spec["components"]["schemas"]["ExperimentRolloutDecision"]
+    assert rollout_decision["properties"].keys() == {
+        "rollout_decision",
+        "rollout_variant",
+    }
+    assert rollout_decision["required"] == ["rollout_decision"]
+
+
+async def test_create_server__bundled_experiment_lifecycle__exposes_tools() -> None:
+    # When
+    async with Client(transport=server.create_server(config.Settings())) as client:
+        tool_names = {tool.name for tool in await client.list_tools()}
+
+    # Then
+    assert {"start_experiment", "complete_experiment"} <= tool_names
 
 
 @pytest.mark.parametrize(
