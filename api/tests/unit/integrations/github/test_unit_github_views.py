@@ -96,6 +96,8 @@ def test_get_github_configuration__non_admin_user__returns_configuration(
 def test_create_github_configuration__valid_data__returns_201(
     admin_client_new: APIClient,
     organisation: Organisation,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
 ) -> None:
     # Given
     data = {
@@ -109,6 +111,18 @@ def test_create_github_configuration__valid_data__returns_201(
     response = admin_client_new.post(url, data)
     # Then
     assert response.status_code == status.HTTP_201_CREATED
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "integration.created",
+            "organisation__id": organisation.id,
+            "integration__type": "github",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/organisations/{organisation_pk}/integrations/github/",
+            **admin_client_new_user_context,
+        }
+    ]
 
 
 def test_create_github_configuration__duplicate_installation_id__returns_400(

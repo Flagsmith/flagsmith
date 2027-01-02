@@ -1,4 +1,14 @@
 
+### `api_keys.master_api_key.created`
+
+Logged at `info` from:
+ - `api/api_keys/views.py:58`
+
+Attributes:
+ - `has_expiry`
+ - `is_admin`
+ - `organisation.id`
+
 ### `api_usage.email.send_failed`
 
 Logged at `exception` from:
@@ -300,7 +310,7 @@ Attributes:
 ### `code_references.cleanup_issues.created`
 
 Logged at `info` from:
- - `api/integrations/github/views.py:391`
+ - `api/integrations/github/views.py:397`
 
 Attributes:
  - `issues_created.count`
@@ -436,6 +446,16 @@ Logged at `error` from:
 Attributes:
  - `environment.id`
  - `exc_info`
+ - `organisation.id`
+ - `project.id`
+
+### `environments.server_side_key.created`
+
+Logged at `info` from:
+ - `api/environments/views.py:393`
+
+Attributes:
+ - `environment.id`
  - `organisation.id`
  - `project.id`
 
@@ -905,6 +925,26 @@ Attributes:
  - `gitlab.project.path`
  - `organisation.id`
  - `project.id`
+
+### `identities.identity.created`
+
+Logged at `info` from:
+ - `api/edge_api/identities/views.py:165`
+ - `api/environments/identities/views.py:99`
+
+Attributes:
+ - `environment.id`
+ - `organisation.id`
+ - `project.id`
+
+### `integrations.integration.created`
+
+Logged at `info` from:
+ - `api/integrations/github/views.py:122`
+
+Attributes:
+ - `integration.type`
+ - `organisation.id`
 
 ### `invites.invite.accept_failed`
 

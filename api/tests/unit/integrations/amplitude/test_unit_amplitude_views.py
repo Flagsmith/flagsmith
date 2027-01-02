@@ -1,16 +1,20 @@
 import json
 
 from django.urls import reverse
+from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from environments.models import Environment
 from integrations.amplitude.models import AmplitudeConfiguration
+from users.models import FFAdminUser
 
 
 def test_create_amplitude_config__post_valid_data__returns_created(  # type: ignore[no-untyped-def]
     admin_client: APIClient,
     environment: Environment,
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ):
     # Given
     data = {"api_key": "abc-123"}
@@ -30,6 +34,21 @@ def test_create_amplitude_config__post_valid_data__returns_created(  # type: ign
     # Then
     assert response.status_code == status.HTTP_201_CREATED
     assert AmplitudeConfiguration.objects.filter(environment=environment).count() == 1
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "integration.created",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "integration__type": "amplitude",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/integrations/amplitude/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_create_amplitude_config__duplicate_config__returns_bad_request(

@@ -1386,6 +1386,42 @@ def test_identity_list__user_without_view_identities_permission__returns_403(
     assert response.status_code == status.HTTP_403_FORBIDDEN
 
 
+def test_create_identity__admin__returns_201(
+    admin_client_new: APIClient,
+    environment: Environment,
+    log: StructuredLogCapture,
+    admin_client_new_user_context: dict[str, str],
+) -> None:
+    # Given
+    url = reverse(
+        "api-v1:environments:environment-identities-list",
+        args=(environment.api_key,),
+    )
+
+    # When
+    response = admin_client_new.post(url, data={"identifier": "new-identity"})
+
+    # Then
+    assert response.status_code == status.HTTP_201_CREATED
+    assert Identity.objects.filter(
+        environment=environment, identifier="new-identity"
+    ).exists()
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "identity.created",
+            "organisation__id": environment.project.organisation_id,
+            "project__id": environment.project_id,
+            "environment__id": environment.id,
+            "environment__key": environment.api_key,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/environments/{environment_api_key}/identities/",
+            **admin_client_new_user_context,
+        }
+    ]
+
+
 def test_identity_view_set__get_permissions__returns_expected_permissions():  # type: ignore[no-untyped-def]
     # Given
     view_set = views.IdentityViewSet()
