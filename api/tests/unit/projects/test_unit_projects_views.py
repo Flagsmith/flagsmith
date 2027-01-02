@@ -47,6 +47,7 @@ def test_create_project__valid_data__returns_201_and_creates_project(
     admin_client: APIClient,
     organisation: Organisation,
     enterprise_subscription: Subscription,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     settings.PROJECT_METADATA_TABLE_NAME_DYNAMO = None
@@ -71,6 +72,18 @@ def test_create_project__valid_data__returns_201_and_creates_project(
     project = Project.objects.get(name=project_name)
     assert project.stale_flags_limit_days == stale_flags_limit_days
 
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "project.created",
+            "organisation__id": organisation.id,
+            "project__id": project.id,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
+
     assert (
         response.json()["migration_status"]
         == ProjectIdentityMigrationStatus.NOT_APPLICABLE.value
@@ -89,7 +102,7 @@ def test_create_project__valid_data__returns_201_and_creates_project(
 
 
 def test_create_project__admin_master_api_key_client__returns_201_and_creates_project(  # type: ignore[no-untyped-def]
-    settings, organisation, admin_master_api_key_client
+    settings, organisation, admin_master_api_key_client, log
 ):
     # Given
     project_name = "project1"
@@ -102,7 +115,17 @@ def test_create_project__admin_master_api_key_client__returns_201_and_creates_pr
 
     # Then
     assert response.status_code == status.HTTP_201_CREATED
-    assert Project.objects.filter(name=project_name).count() == 1
+    project = Project.objects.get(name=project_name)
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "project.created",
+            "organisation__id": organisation.id,
+            "project__id": project.id,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/",
+        }
+    ]
     assert (
         response.json()["migration_status"]
         == ProjectIdentityMigrationStatus.NOT_APPLICABLE.value

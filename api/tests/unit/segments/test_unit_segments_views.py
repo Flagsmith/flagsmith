@@ -85,6 +85,8 @@ def test_create_segment__valid_rules__creates_segment_with_rules(
     project: Project,
     mocker: MockerFixture,
     segment_rules: list[SegmentRuleType],
+    admin_user: FFAdminUser,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     timestamp = "2099-01-01T00:00:00Z"
@@ -108,6 +110,21 @@ def test_create_segment__valid_rules__creates_segment_with_rules(
     assert created_segment.name == "chosen people"
     assert created_segment.description == "Can star in Matrix 5"
     assert created_segment.rules_data == segment_rules
+
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "segment.created",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "segment__id": created_segment.id,
+            "is_feature_specific": False,
+            "is_clone": False,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/segments/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
     assert response.data == {
         "id": created_segment.id,
         "uuid": str(created_segment.uuid),
@@ -714,7 +731,10 @@ def test_associated_features__v2_versioning_with_multiple_versions__returns_only
     [lazy_fixture("admin_master_api_key_client"), lazy_fixture("admin_client")],
 )
 def test_create_segment__feature_based__returns_201_with_feature_id(  # type: ignore[no-untyped-def]
-    project, client, feature
+    project,
+    client,
+    feature,
+    log,
 ):
     # Given
     url = reverse("api-v1:projects:project-segments-list", args=[project.id])
@@ -731,6 +751,7 @@ def test_create_segment__feature_based__returns_201_with_feature_id(  # type: ig
     # Then
     assert res.status_code == status.HTTP_201_CREATED
     assert res.json()["feature"] == feature.id
+    assert [event["is_feature_specific"] for event in log.events] == [True]
 
 
 @pytest.mark.parametrize(
@@ -2268,8 +2289,10 @@ def test_list_segments__include_feature_specific_false__excludes_feature_specifi
 def test_clone_segment__valid_name__returns_cloned_segment(
     project: Project,
     admin_client: APIClient,
+    admin_user: FFAdminUser,
     segment: Segment,
     mocker: MockerFixture,
+    log: StructuredLogCapture,
 ) -> None:
     # Given
     url = reverse(
@@ -2318,6 +2341,20 @@ def test_clone_segment__valid_name__returns_cloned_segment(
             "rules": [],  # TODO: Should contain rules as per https://github.com/Flagsmith/flagsmith/issues/7818
         }
     )
+    assert log.events == [
+        {
+            "level": "info",
+            "event": "segment.created",
+            "organisation__id": project.organisation_id,
+            "project__id": project.id,
+            "segment__id": cloned_segment.id,
+            "is_feature_specific": False,
+            "is_clone": True,
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/segments/{id}/clone/",
+            "user__id": str(admin_user.uuid),
+        }
+    ]
 
 
 def test_clone_segment__no_name_provided__returns_400(

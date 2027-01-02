@@ -1835,6 +1835,7 @@ def test_update_flag__unknown_segment__responds_400(
 ) -> None:
     # Given
     unknown_segment = segment + 1
+    log.events.clear()
 
     # When
     response = admin_client_new.patch(
@@ -1873,7 +1874,10 @@ def test_update_flag__duplicate_segment_overrides__responds_400(
     segment: int,
     versioned_environment: Environment,
 ) -> None:
-    # Given / When
+    # Given
+    log.events.clear()
+
+    # When
     response = admin_client_new.patch(
         f"/api/__future__/environments/{environment_api_key}/features/{feature}/",
         UpdateFlagRequest(
@@ -1911,7 +1915,10 @@ def test_update_flag__segment_from_another_project__responds_400(
     segment_in_other_project: int,
     versioned_environment: Environment,
 ) -> None:
-    # Given / When
+    # Given
+    log.events.clear()
+
+    # When
     response = admin_client_new.patch(
         f"/api/__future__/environments/{environment_api_key}/features/{feature}/",
         UpdateFlagRequest(
@@ -2064,6 +2071,7 @@ def test_update_flag__unknown_variant__responds_400(
     # Given
     variant_a, variant_b = mv_feature_variants
     unknown_variant = variant_b + 1
+    log.events.clear()
 
     # When
     response = admin_client_new.patch(
@@ -2111,6 +2119,7 @@ def test_update_flag__duplicate_variant__responds_400(
 ) -> None:
     # Given
     variant_a, variant_b = mv_feature_variants
+    log.events.clear()
 
     # When
     response = admin_client_new.patch(
@@ -2157,6 +2166,7 @@ def test_update_flag__variant_omitted__responds_400(
 ) -> None:
     # Given
     variant_a, variant_b = mv_feature_variants
+    log.events.clear()
 
     # When
     response = admin_client_new.patch(
@@ -2197,6 +2207,7 @@ def test_update_flag__put_environment_default_without_variants__responds_400(
 ) -> None:
     # Given
     variant_a, variant_b = mv_feature_variants
+    log.events.clear()
 
     # When
     response = admin_client_new.put(
@@ -2236,6 +2247,7 @@ def test_update_flag__variant_weights_over_100__responds_400(
 ) -> None:
     # Given
     variant_a, variant_b = mv_feature_variants
+    log.events.clear()
 
     # When
     response = admin_client_new.patch(
@@ -2283,6 +2295,7 @@ def test_update_flag__variants_on_standard_feature__responds_400(
 ) -> None:
     # Given
     variant_a, _ = mv_feature_variants
+    log.events.clear()
 
     # When
     response = admin_client_new.patch(
@@ -2410,6 +2423,7 @@ def test_delete_segment_override__no_override__responds_404(
         environment=versioned_environment, feature_id=feature
     )
     version_count = versions.count()
+    log.events.clear()
 
     # When
     response = admin_client_new.delete(
@@ -2434,6 +2448,7 @@ def test_delete_segment_override__unknown_feature__responds_404(
 ) -> None:
     # Given
     unknown_feature = feature + 1
+    log.events.clear()
 
     # When
     response = admin_client_new.delete(
@@ -2457,7 +2472,10 @@ def test_delete_segment_override__unknown_environment__responds_404(
     segment: int,
     versioned_environment: Environment,
 ) -> None:
-    # Given / When
+    # Given
+    log.events.clear()
+
+    # When
     response = admin_client_new.delete(
         f"/api/__future__/environments/unknown-api-key/features/{feature}"
         f"/segment-overrides/{segment}/",

@@ -107,6 +107,17 @@ def test_sentry_change_tracking__flag_created__sends_update_to_sentry(
             "level": "info",
             "sentry_action": "created",
         },
+        {
+            "event": "feature.created",
+            "http__request__method": "POST",
+            "http__route": "/api/v1/projects/{project_pk}/features/",
+            "user__id": str(admin_user.uuid),
+            "organisation__id": organisation,
+            "project__id": project,
+            "feature__id": response.json()["id"],
+            "feature__type": "STANDARD",
+            "level": "info",
+        },
     ]
 
 
