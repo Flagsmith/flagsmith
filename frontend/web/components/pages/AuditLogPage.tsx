@@ -1,5 +1,4 @@
 import React, { FC, useEffect, useState } from 'react'
-import ConfigProvider from 'common/providers/ConfigProvider'
 import Utils from 'common/utils/utils'
 import { useHistory } from 'react-router-dom'
 import AuditLog from 'components/AuditLog'
@@ -81,4 +80,4 @@ const AuditLogPage: FC = () => {
   )
 }
 
-export default ConfigProvider(AuditLogPage)
+export default AuditLogPage

@@ -1,7 +1,6 @@
 import React, { FC } from 'react'
 import ProjectManageWidget from './ProjectManageWidget'
 import OrganisationProvider from 'common/providers/OrganisationProvider'
-import ConfigProvider from 'common/providers/ConfigProvider'
 import Project from 'common/project'
 import { onPaymentLoad } from './modals/payment/onPaymentLoad'
 import makeAsyncScriptLoader from 'react-async-script'
@@ -29,12 +28,11 @@ const ProjectsPage: FC = () => {
   )
 }
 
-const InnerComponent = ConfigProvider(ProjectsPage)
 const WrappedPayment = Project.chargebee?.site
   ? makeAsyncScriptLoader('https://js.chargebee.com/v2/chargebee.js', {
       removeOnUnmount: true,
-    })(InnerComponent)
-  : InnerComponent
+    })(ProjectsPage)
+  : ProjectsPage
 export default (props) => (
   <WrappedPayment {...props} asyncScriptOnLoad={onPaymentLoad} />
 )
