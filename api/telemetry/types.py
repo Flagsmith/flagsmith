@@ -1,4 +1,7 @@
-from typing import NamedTuple, TypedDict
+from typing import Literal, NamedTuple, TypedDict
+
+ClientName = Literal["dashboard", "cli", "mcp", "api"]
+ActivityAction = Literal["read", "change"]
 
 
 class ResolvedTelemetryAttributes(TypedDict, total=False):

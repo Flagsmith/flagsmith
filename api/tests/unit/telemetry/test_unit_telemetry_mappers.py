@@ -28,6 +28,10 @@ from telemetry.types import ApiErrorInfo, ResolvedTelemetryAttributes
             {"environment_api_key": "key", "feature_pk": "3"},
             {"environment__key": "key", "feature__id": 3},
         ),
+        (
+            {"environment_key": "key", "feature_id": 3},
+            {"environment__key": "key", "feature__id": 3},
+        ),
         ({"project_pk": "not-an-id", "feature_pk": "3"}, {"feature__id": 3}),
         # Digits that `int` can't parse, e.g. captured by routers
         ({"organisation_pk": "²", "project_pk": "²", "feature_pk": "²"}, {}),
