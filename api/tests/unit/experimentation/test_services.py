@@ -4072,6 +4072,7 @@ def test_transition_experiment_status__legacy_rollout_empty_rules_data__pauses_a
     multivariate_options: list[MultivariateFeatureOption],
     admin_user: FFAdminUser,
     rollout_spec: RolloutSpecFactory,
+    mocker: MockerFixture,
 ) -> None:
     # Given
     option_a, option_b, option_c = multivariate_options
@@ -4111,6 +4112,13 @@ def test_transition_experiment_status__legacy_rollout_empty_rules_data__pauses_a
         experiment.rollout_segment_id,
     )
 
+    mock_env_seg_cache = mocker.patch(
+        "experimentation.services.environment_segments_cache"
+    )
+    mock_proj_seg_cache = mocker.patch(
+        "experimentation.services.project_segments_cache"
+    )
+
     # When
     services.transition_experiment_status(
         experiment, ExperimentStatus.PAUSED, admin_user
@@ -4127,6 +4135,8 @@ def test_transition_experiment_status__legacy_rollout_empty_rules_data__pauses_a
     assert rollout_while_paused["rollout_percentage"] == 100.0
     assert flag_while_paused == (multivariate_feature.initial_value, None)
     assert flag_after_resume == (option_b.value, experiment.rollout_segment_id)
+    mock_env_seg_cache.delete.assert_called_with(environment.id)
+    mock_proj_seg_cache.delete.assert_called_with(experiment.feature.project_id)
 
 
 def test_transition_experiment_status__pause_without_percentage_split__handles_gracefully(

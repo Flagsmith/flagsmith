@@ -23,6 +23,7 @@ from audit.related_object_type import RelatedObjectType
 from cohorts.models import Cohort
 from core.dataclasses import AuthorData
 from environments.models import Environment
+from environments.models import environment_segments_cache
 from environments.tasks import rebuild_environment_document
 from experimentation.constants import (
     CONTROL_VARIANT_KEY,
@@ -91,6 +92,7 @@ from features.value_types import BOOLEAN, STRING
 from features.versioning.versioning_service import get_environment_flags_list
 from integrations.flagsmith.client import get_openfeature_client
 from organisations.subscriptions.constants import PLAN_RANK, SubscriptionPlanFamily
+from projects.services import project_segments_cache
 from segments.models import Condition, Segment, SegmentManagedBy, SegmentRule
 from segments.services import write_segment_rules
 
@@ -1076,6 +1078,8 @@ def _set_rollout_segment_serving(experiment: Experiment, *, serving: bool) -> No
     Condition.objects.filter(
         rule__segment_id=segment.id, operator=PERCENTAGE_SPLIT
     ).update(value=str(configured_percentage if serving else 0.0))
+    environment_segments_cache.delete(experiment.environment_id)
+    project_segments_cache.delete(segment.project_id)
     segment.project.clear_environments_cache()
 
 
