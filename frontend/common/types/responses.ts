@@ -1625,7 +1625,8 @@ export type TrustRelationship = {
   id: number
   name: string
   issuer: string
-  audience: string
+  // Deprecated.
+  audience: string | null
   claim_rules: TrustRelationshipClaimRule[]
   is_admin: boolean
   master_api_key_id: string

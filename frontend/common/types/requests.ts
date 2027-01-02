@@ -628,7 +628,6 @@ export type Req = {
     body: {
       name: string
       issuer: string
-      audience: string
       claim_rules: TrustRelationshipClaimRule[]
       is_admin: boolean
     }
@@ -639,7 +638,6 @@ export type Req = {
     body: {
       name: string
       issuer: string
-      audience: string
       claim_rules: TrustRelationshipClaimRule[]
       is_admin: boolean
     }

@@ -2,6 +2,7 @@ import React, { FC, useId, useMemo, useState } from 'react'
 import IconButton from 'components/base/IconButton'
 import Button from 'components/base/forms/Button'
 import ErrorMessage from 'components/ErrorMessage'
+import FieldError from 'components/base/forms/FieldError'
 import FieldLabel from 'components/base/forms/FieldLabel'
 import Icon from 'components/icons/Icon'
 import Input from 'components/base/forms/Input'
@@ -18,7 +19,10 @@ import {
 } from 'components/pages/organisation-settings/tabs/trust-relationships/errors'
 import useTrustRelationshipRoles from 'components/pages/organisation-settings/tabs/trust-relationships/hooks/useTrustRelationshipRoles'
 import TrustRelationshipPermissionsFields from 'components/pages/organisation-settings/tabs/trust-relationships/TrustRelationshipPermissionsFields'
-import WorkflowSetupSnippet from 'components/pages/organisation-settings/tabs/trust-relationships/WorkflowSetupSnippet'
+import WorkflowSetupSnippet, {
+  getTokenAudience,
+} from 'components/pages/organisation-settings/tabs/trust-relationships/WorkflowSetupSnippet'
+import LegacyAudienceWarning from 'components/pages/organisation-settings/tabs/trust-relationships/LegacyAudienceWarning'
 import { GITHUB_ISSUER } from 'components/pages/organisation-settings/tabs/trust-relationships/github'
 import Row from 'components/base/grid/Row'
 import Flex from 'components/base/grid/Flex'
@@ -37,9 +41,9 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
   const isEdit = !!trustRelationship
   const claimRulesLabelId = useId()
   const valuesHintId = useId()
+  const claimRulesErrorId = useId()
   const [name, setName] = useState(trustRelationship?.name || '')
   const [issuer, setIssuer] = useState(trustRelationship?.issuer || '')
-  const [audience, setAudience] = useState(trustRelationship?.audience || '')
   const [claimRules, setClaimRules] = useState<ClaimRuleRow[]>(
     trustRelationship?.claim_rules.map((rule) => ({
       claim: rule.claim,
@@ -80,7 +84,6 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
   }
 
   const body = {
-    audience,
     claim_rules: claimRules
       .filter((rule) => rule.claim)
       .map((rule) => ({
@@ -132,6 +135,7 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
 
   return (
     <div className='p-4'>
+      <LegacyAudienceWarning trustRelationship={trustRelationship} />
       <InputGroup
         title='Name'
         inputProps={{ className: 'full-width', error: fieldErrors.name }}
@@ -147,14 +151,19 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
         placeholder='e.g. https://token.actions.githubusercontent.com'
       />
       <InputGroup
-        title='Expected audience'
-        inputProps={{ className: 'full-width', error: fieldErrors.audience }}
-        value={audience}
-        onChange={(e: InputEvent) => setAudience(Utils.safeParseEventValue(e))}
-        placeholder='e.g. https://github.com/YourOrg'
+        title='Token audience'
+        tooltip='Configure your identity provider to issue tokens with this audience. Exchanges must also name this organisation.'
+        value={getTokenAudience()}
+        inputProps={{ className: 'full-width', readOnly: true }}
       />
       <FieldLabel id={claimRulesLabelId}>Claim matching rules</FieldLabel>
-      <div role='group' aria-labelledby={claimRulesLabelId}>
+      <div
+        role='group'
+        aria-labelledby={claimRulesLabelId}
+        aria-describedby={
+          fieldErrors.claim_rules ? claimRulesErrorId : undefined
+        }
+      >
         {claimRules.map((rule, index) => (
           <Row key={index} className='mb-2 gap-2'>
             <Flex>
@@ -205,8 +214,15 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
           </Row>
         ))}
       </div>
+      <FieldError
+        id={claimRulesErrorId}
+        error={fieldErrors.claim_rules}
+        className='mb-2'
+      />
       <div id={valuesHintId} className='text-muted mb-2'>
-        Values support * wildcards; separate alternatives with commas.
+        At least one rule must identify your workload with exact values, e.g. a
+        project ID. Values support * wildcards; separate alternatives with
+        commas.
       </div>
       <Button
         theme='outline'
@@ -216,9 +232,15 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
       >
         Add rule
       </Button>
-      {issuer.trim().replace(/\/+$/, '') === GITHUB_ISSUER && !!audience && (
+      {issuer.trim().replace(/\/+$/, '') === GITHUB_ISSUER && (
         <WorkflowSetupSnippet
-          audience={audience}
+          organisationId={organisationId}
+          repository={
+            claimRules
+              .find((rule) => rule.claim.trim() === 'repository')
+              ?.values.split(',')[0]
+              ?.trim() || undefined
+          }
           environment={
             claimRules
               .find((rule) => rule.claim.trim() === 'environment')
@@ -239,7 +261,7 @@ const TrustRelationshipModal: FC<TrustRelationshipModalProps> = ({
       <div className='text-right mt-4'>
         <Button
           onClick={save}
-          disabled={!name || !issuer || !audience}
+          disabled={!name || !issuer}
           isLoading={isCreating || isUpdating}
         >
           {isEdit ? 'Save trust relationship' : 'Create trust relationship'}

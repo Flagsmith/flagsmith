@@ -1,5 +1,5 @@
 // The fields the forms render errors against inline.
-const FIELD_NAMES = ['audience', 'issuer', 'name'] as const
+const FIELD_NAMES = ['claim_rules', 'issuer', 'name'] as const
 
 export type TrustRelationshipFieldName = (typeof FIELD_NAMES)[number]
 export type TrustRelationshipFieldErrors = Partial<
@@ -29,6 +29,33 @@ const firstMessage = (value: unknown): string | undefined => {
   return undefined
 }
 
+// Claim rule errors are either a message for all rules, or one entry per rule
+// keyed by its fields, e.g. [{}, {values: ["..."]}]. The latter names the rule
+// and field, as the message alone ("This field...") doesn't.
+const claimRulesMessage = (value: unknown): string | undefined => {
+  const message = firstMessage(value)
+  if (message || !Array.isArray(value)) {
+    return message
+  }
+  for (const [index, rule] of value.entries()) {
+    if (rule && typeof rule === 'object') {
+      for (const [field, fieldValue] of Object.entries(rule)) {
+        const fieldMessage = firstMessage(fieldValue)
+        if (fieldMessage) {
+          return `Rule ${index + 1} ${field}: ${fieldMessage}`
+        }
+      }
+    }
+  }
+  return undefined
+}
+
+const fieldMessage = (
+  name: TrustRelationshipFieldName,
+  value: unknown,
+): string | undefined =>
+  name === 'claim_rules' ? claimRulesMessage(value) : firstMessage(value)
+
 // Extracts the first human-readable message from an error body.
 export const trustRelationshipErrorMessage = (
   error: unknown,
@@ -48,7 +75,7 @@ export const trustRelationshipFieldErrors = (
     return {}
   }
   return FIELD_NAMES.reduce<TrustRelationshipFieldErrors>((errors, name) => {
-    const message = firstMessage(body[name])
+    const message = fieldMessage(name, body[name])
     return message ? { ...errors, [name]: message } : errors
   }, {})
 }
@@ -66,7 +93,11 @@ export const trustRelationshipAlertError = (
   if (!body || !Object.keys(body).length) {
     return fallback
   }
-  const rest = Object.entries(body).filter(([key]) => !isFieldName(key))
+  // A field whose message can't be extracted, e.g. a nested claim rule
+  // error, has nothing rendered inline, so it falls back to the alert.
+  const rest = Object.entries(body).filter(
+    ([key, value]) => !isFieldName(key) || !fieldMessage(key, value),
+  )
   if (!rest.length) {
     return null
   }

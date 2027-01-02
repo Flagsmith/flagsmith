@@ -1,12 +1,14 @@
-import React, { FC, useMemo } from 'react'
+import React, { FC, useId, useMemo, useState } from 'react'
+import FieldLabel from 'components/base/forms/FieldLabel'
 import CodeCard from 'components/connect/CodeCard'
-import Icon from 'components/icons/Icon'
-import Project from 'common/project'
-import { isDefaultGithubAudience } from 'components/pages/organisation-settings/tabs/trust-relationships/github'
+import Link from 'components/base/link'
 import Row from 'components/base/grid/Row'
-import Tooltip from 'components/Tooltip'
+import Switch from 'components/Switch'
+import Project from 'common/project'
 
-const SAAS_API_HOST = 'api.flagsmith.com'
+const SAAS_API_URL = 'https://api.flagsmith.com'
+const CLI_QUICKSTART_URL =
+  'https://docs.flagsmith.com/integrating-with-flagsmith/CLI#quickstart'
 
 // The CLI defaults to the SaaS API, so the snippet only needs an explicit
 // api-url on other instances. It takes the base URL without /api/v1, which
@@ -14,74 +16,84 @@ const SAAS_API_HOST = 'api.flagsmith.com'
 export const getNonDefaultApiUrl = (): string | undefined => {
   // Project.api can be relative, e.g. /api/v1/
   const resolved = new URL(Project.api, window.location.origin)
-  if (resolved.host === SAAS_API_HOST) {
-    return undefined
-  }
-  return resolved.href.replace(/\/api\/v1\/?$/, '')
+  const apiUrl = resolved.href.replace(/\/api\/v1\/?$/, '')
+  return apiUrl === SAAS_API_URL ? undefined : apiUrl
 }
 
+// Exchanged tokens must carry the API's base URL as their audience. On a
+// self-hosted instance this is the API's `FLAGSMITH_API_URL`, which should
+// match the URL the dashboard uses.
+export const getTokenAudience = (): string =>
+  getNonDefaultApiUrl() || SAAS_API_URL
+
 type WorkflowSetupSnippetProps = {
-  audience: string
+  organisationId: number
   environment?: string
+  // The repository's `owner/name`, when known.
+  repository?: string
 }
 
 const WorkflowSetupSnippet: FC<WorkflowSetupSnippetProps> = ({
-  audience,
   environment,
+  organisationId,
+  repository,
 }) => {
-  const isDefaultAudience = isDefaultGithubAudience(audience)
+  // With a committed flagsmith.json, setup-cli reads the organisation and API
+  // URL from it after checkout, and later steps also get the project and
+  // environment.
+  const [hasConfig, setHasConfig] = useState(true)
+  const hasConfigId = useId()
+
   const code = useMemo(() => {
     const lines = ['jobs:', '  flagsmith:', '    runs-on: ubuntu-latest']
     if (environment) {
       lines.push(`    environment: ${environment}`)
     }
-    lines.push(
-      '    permissions:',
-      '      id-token: write',
-      '    steps:',
-      '      - uses: Flagsmith/setup-cli@v1',
-    )
-    const withInputs: string[] = []
-    if (!isDefaultAudience) {
-      withInputs.push(`audience: ${audience}`)
+    // Listing permissions sets the rest to none, and checkout needs contents.
+    lines.push('    permissions:', '      id-token: write')
+    if (hasConfig) {
+      lines.push('      contents: read')
     }
-    const apiUrl = getNonDefaultApiUrl()
-    if (apiUrl) {
-      withInputs.push(`api-url: ${apiUrl}`)
+    lines.push('    steps:')
+    if (hasConfig) {
+      lines.push('      - uses: actions/checkout@v7')
     }
-    if (withInputs.length) {
-      lines.push(
-        '        with:',
-        ...withInputs.map((input) => `          ${input}`),
-      )
+    lines.push('      - uses: Flagsmith/setup-cli@v1')
+    if (!hasConfig) {
+      lines.push('        with:', `          organisation: ${organisationId}`)
+      const apiUrl = getNonDefaultApiUrl()
+      if (apiUrl) {
+        lines.push(`          api-url: ${apiUrl}`)
+      }
     }
     return lines.join('\n')
-  }, [environment, isDefaultAudience, audience])
+  }, [environment, hasConfig, organisationId])
 
-  const header = <strong className='fs-small'>Workflow setup</strong>
   return (
     <div className='mt-3'>
+      <FieldLabel>Workflow setup</FieldLabel>
       <CodeCard
         code={code}
         language='yaml'
         copyLabel='Copy workflow setup'
         headerLeft={
-          isDefaultAudience ? (
-            header
-          ) : (
-            <Tooltip
-              title={
-                <Row className='gap-1 align-items-center flex-nowrap'>
-                  {header}
-                  <Icon name='info-outlined' />
-                </Row>
-              }
-            >
-              {
-                'The default audience for this owner is already in use, so the workflow must request this audience explicitly.'
-              }
-            </Tooltip>
-          )
+          <Row className='gap-2'>
+            <FieldLabel htmlFor={hasConfigId} className='mb-0'>
+              {/* One element: the label lays out its children in a row. */}
+              <span>
+                {repository || 'Your repository'} has flagsmith.json (
+                <Link href={CLI_QUICKSTART_URL} target='_blank'>
+                  docs
+                </Link>
+                )
+              </span>
+            </FieldLabel>
+            <Switch
+              id={hasConfigId}
+              checked={hasConfig}
+              onChange={setHasConfig}
+            />
+          </Row>
         }
       />
     </div>

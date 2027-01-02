@@ -61,13 +61,51 @@ describe('trustRelationshipAlertError', () => {
   it('carries the messages that have no field of their own', () => {
     // Given
     const error = {
-      data: { claim_rules: ['Duplicate claim.'], name: ['Taken'] },
+      data: { name: ['Taken'], non_field_errors: ['Something else.'] },
     }
 
     // When / Then
-    expect(trustRelationshipAlertError(error, FALLBACK)).toBe(
-      'Duplicate claim.',
-    )
+    expect(trustRelationshipAlertError(error, FALLBACK)).toBe('Something else.')
+  })
+
+  it('leaves claim rule messages to render on the claim rules', () => {
+    // Given
+    const error = {
+      data: { claim_rules: ['At least one claim rule is required.'] },
+    }
+
+    // When / Then
+    expect(trustRelationshipAlertError(error, FALLBACK)).toBeNull()
+    expect(trustRelationshipFieldErrors(error)).toEqual({
+      claim_rules: 'At least one claim rule is required.',
+    })
+  })
+
+  it('names the rule and field of a nested claim rule error', () => {
+    // Given
+    const error = {
+      data: {
+        claim_rules: [
+          {},
+          { values: ['Ensure this field has at least 1 elements.'] },
+        ],
+      },
+    }
+
+    // When / Then
+    expect(trustRelationshipAlertError(error, FALLBACK)).toBeNull()
+    expect(trustRelationshipFieldErrors(error)).toEqual({
+      claim_rules: 'Rule 2 values: Ensure this field has at least 1 elements.',
+    })
+  })
+
+  it('falls back for a claim rule error with no message', () => {
+    // Given
+    const error = { data: { claim_rules: [{}, { values: [] }] } }
+
+    // When / Then
+    expect(trustRelationshipAlertError(error, FALLBACK)).toBe(FALLBACK)
+    expect(trustRelationshipFieldErrors(error)).toEqual({})
   })
 
   it('falls back rather than rendering a body it cannot read', () => {
