@@ -45,6 +45,7 @@ from features.versioning.versioning_service import (
     get_environment_flags_queryset,
 )
 from features.workflows.core.models import ChangeRequest
+from integrations.heap.models import HeapConfiguration
 from organisations.models import Organisation, OrganisationRole
 from projects.models import EdgeV2MigrationStatus, Project
 from segments.models import Segment
@@ -1499,6 +1500,39 @@ def test_write_environment_documents__variant_weights_over_100__logs_error(
         "project__id": environment.project_id,
         "organisation__id": environment.project.organisation_id,
     }
+
+
+def test_write_environment_documents__identity_integration_lifecycle__updates_stored_flag(
+    environment: Environment,
+    stored_environment_document: StoredEnvironmentDocument,
+) -> None:
+    # Given
+    assert stored_environment_document.has_identity_integrations is False
+
+    # When
+    configuration = HeapConfiguration.objects.create(
+        environment=environment, api_key="heap-key"
+    )
+
+    # Then
+    stored_environment_document.refresh_from_db()
+    assert stored_environment_document.has_identity_integrations is True
+    assert "has_identity_integrations" not in stored_environment_document.document
+
+    # When
+    configuration.delete()
+
+    # Then
+    stored_environment_document.refresh_from_db()
+    assert stored_environment_document.has_identity_integrations is False
+
+    # When
+    configuration.deleted_at = None
+    configuration.save()
+
+    # Then
+    stored_environment_document.refresh_from_db()
+    assert stored_environment_document.has_identity_integrations is True
 
 
 @pytest.mark.parametrize("overrides_count", [1, 10])
