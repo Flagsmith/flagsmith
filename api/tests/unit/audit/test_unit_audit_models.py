@@ -245,6 +245,38 @@ def test_audit_log_save__environment_set_without_project__sets_project_from_envi
     assert audit_log.project == environment.project
 
 
+@pytest.mark.parametrize("related_object", ["project", "environment"])
+def test_audit_log_save__organisation_not_provided__sets_organisation_from_related_object(
+    organisation: Organisation,
+    related_object: str,
+    request: pytest.FixtureRequest,
+) -> None:
+    # Given
+    audit_log = AuditLog(**{related_object: request.getfixturevalue(related_object)})
+
+    # When
+    audit_log.save()
+
+    # Then
+    audit_log.refresh_from_db()
+    assert audit_log.organisation == organisation
+
+
+def test_audit_log_save__organisation_provided__keeps_organisation(
+    organisation_two: Organisation,
+    project: Project,
+) -> None:
+    # Given
+    audit_log = AuditLog(organisation=organisation_two, project=project)
+
+    # When
+    audit_log.save()
+
+    # Then
+    audit_log.refresh_from_db()
+    assert audit_log.organisation == organisation_two
+
+
 def test_audit_log_save__environment_provided__creates_process_environment_update_task(  # type: ignore[no-untyped-def]
     environment, mocker
 ):

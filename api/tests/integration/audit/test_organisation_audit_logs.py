@@ -169,6 +169,8 @@ def test_get_logs__mixed_logs_with_filter__responds_200_with_filtered_logs(
             [
                 "Flag `squeeze` enabled",
                 "Project `Orangify website` created",
+                "Flag `peel` enabled",
+                "Project `Orangify app` created",
             ],
         ),
     ],
@@ -182,6 +184,15 @@ def test_get_logs__mixed_logs_filtered_by_is_organisation_level__responds_200_wi
     project: int,
 ) -> None:
     # Given
+    AuditLog.objects.create(
+        project_id=project,
+        log="Project `Orangify app` created",
+    )
+    AuditLog.objects.create(
+        environment_id=environment,
+        log="Flag `peel` enabled",
+    )
+    AuditLog.objects.update(organisation=None)
     AuditLog.objects.create(
         organisation_id=organisation,
         log="User `alice@example.com` joined the organisation",
