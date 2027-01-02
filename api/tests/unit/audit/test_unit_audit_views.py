@@ -12,6 +12,7 @@ from pytest_structlog import StructuredLogCapture
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from api_keys.models import MasterAPIKey
 from audit.constants import ENVIRONMENT_FEATURE_VERSION_PUBLISHED_MESSAGE
 from audit.models import AuditLog
 from audit.related_object_type import RelatedObjectType
@@ -229,6 +230,52 @@ def test_list_audit_log__admin_of_another_organisation__returns_empty(
 
     # Then
     assert response.json()["count"] == 0
+
+
+def test_list_audit_log__admin_master_api_key__returns_matching_logs(
+    admin_master_api_key_client: APIClient,
+    project: Project,
+    organisation: Organisation,
+) -> None:
+    # Given
+    another_project = Project.objects.create(
+        name="another_project", organisation=organisation
+    )
+    AuditLog.objects.create(project=project, log="Flag created")
+    AuditLog.objects.create(project=project, log="Flag updated")
+    AuditLog.objects.create(project=another_project, log="Other flag created")
+
+    url = reverse("api-v1:audit-list")
+
+    # When
+    response = admin_master_api_key_client.get(url, {"project": project.id})
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["count"] == 2
+    assert {result["project"]["id"] for result in response.json()["results"]} == {
+        project.id
+    }
+
+
+def test_list_audit_log__non_admin_master_api_key__returns_empty(
+    master_api_key: tuple[MasterAPIKey, str],
+    project: Project,
+) -> None:
+    # Given
+    AuditLog.objects.create(project=project, log="Flag created")
+
+    url = reverse("api-v1:audit-list")
+    api_client = APIClient()
+    api_client.credentials(HTTP_AUTHORIZATION="Api-Key " + master_api_key[1])
+
+    # When
+    response = api_client.get(url, {"project": project.id})
+
+    # Then
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json()["count"] == 0
+    assert response.json()["results"] == []
 
 
 def test_retrieve_audit_log__environment_feature_version_published__includes_required_fields(

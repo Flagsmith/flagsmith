@@ -47,6 +47,14 @@ class APIKeyUser(UserABC):
         # subject to membership deactivation.
         return self.organisations
 
+    def get_admin_organisations(self) -> QuerySet[Organisation]:
+        # Master API keys are scoped to a single organisation (see
+        # `get_active_organisations`); they administer it only when the key
+        # itself is an admin key.
+        if self.key.is_admin:
+            return self.organisations
+        return Organisation.objects.none()  # type: ignore[no-any-return]
+
     def belongs_to(self, organisation_id: int) -> bool:
         return self.key.organisation_id == organisation_id
 
