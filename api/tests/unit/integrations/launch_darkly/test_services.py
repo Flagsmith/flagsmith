@@ -17,7 +17,7 @@ from requests.exceptions import HTTPError, RequestException, Timeout
 from environments.identities.models import Identity
 from environments.identities.traits.models import Trait
 from environments.models import Environment
-from features.models import Feature, FeatureState
+from features.models import Feature, FeatureSegment, FeatureState
 from integrations.launch_darkly.models import LaunchDarklyImportRequest
 from integrations.launch_darkly.services import (
     _serialize_variation_value,
@@ -886,6 +886,64 @@ def test_process_import_request__valid_rules__imports_correctly(
     # Then
     segment = Segment.objects.get(name=segment_name, project=project)
     assert segment.rules_data == expected_rules_data
+
+
+@pytest.mark.django_db(transaction=True)
+def test_process_import_request__segment_match_rules__override_own_environment_segments(
+    project: Project,
+    import_request: LaunchDarklyImportRequest,
+) -> None:
+    # Given / When
+    process_import_request(import_request)
+
+    # Then
+    assert set(
+        FeatureSegment.objects.filter(
+            feature__project=project,
+            feature__name="TEST_SEGMENT_TARGET",
+        ).values_list("environment__name", "segment__name")
+    ) == {
+        ("Test", "User List (Override for test)"),
+        ("Test", "Dynamic List (Override for test)"),
+        ("Test", "Dynamic List 2 (Override for test)"),
+        ("Production", "User List (Override for production)"),
+        ("Production", "Dynamic List (Override for production)"),
+        ("Production", "Dynamic List 2 (Override for production)"),
+    }
+
+
+@pytest.mark.django_db(transaction=True)
+def test_process_import_request__segment_deleted_in_one_environment__skips_and_logs_error(
+    project: Project,
+    ld_client_mock: MagicMock,
+    import_request: LaunchDarklyImportRequest,
+) -> None:
+    # Given
+    ld_segments = ld_client_mock.get_segments.return_value
+    ld_client_mock.get_segments.side_effect = lambda project_key, environment_key: [
+        {
+            **ld_segment,
+            "deleted": ld_segment["key"] == "user-list" and environment_key == "test",
+        }
+        for ld_segment in ld_segments
+    ]
+
+    # When
+    process_import_request(import_request)
+
+    # Then
+    assert set(
+        FeatureSegment.objects.filter(
+            feature__project=project,
+            feature__name="TEST_SEGMENT_TARGET",
+            segment__name__startswith="User List",
+        ).values_list("environment__name", "segment__name")
+    ) == {("Production", "User List (Override for production)")}
+    assert import_request.status["result"] == "incomplete"
+    assert (
+        "Segment user-list not found, skipping for TEST_SEGMENT_TARGET in Test"
+        in import_request.status["error_messages"]
+    )
 
 
 @pytest.mark.django_db(transaction=True)
