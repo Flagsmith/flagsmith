@@ -15,7 +15,6 @@ import { CustomFieldsTab } from './tabs/CustomFieldsTab'
 import { APIKeysTab } from './tabs/APIKeysTab'
 import { WebhooksTab } from './tabs/WebhooksTab'
 import { SSOTab } from './tabs/sso'
-import EdgeServerTab, { isEdgeServerTabVisible } from './tabs/edge-server'
 import Loader from 'components/Loader'
 
 type OrganisationSettingsTab = {
@@ -126,12 +125,6 @@ const OrganisationSettingsPage: FC = () => {
       isVisible: true,
       key: 'keys',
       label: 'API Access',
-    },
-    {
-      component: <EdgeServerTab organisationId={organisation.id} />,
-      isVisible: isEdgeServerTabVisible(),
-      key: 'edge-server',
-      label: 'Edge Server',
     },
     {
       component: <WebhooksTab organisationId={organisation.id} />,
