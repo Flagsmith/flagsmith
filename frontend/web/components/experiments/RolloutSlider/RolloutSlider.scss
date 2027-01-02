@@ -121,3 +121,28 @@
     color: var(--color-text-secondary);
   }
 }
+
+// Field beside a full-width track, for lists of sliders such as plan stages
+.rollout-slider--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  padding: 4px 4px 28px;
+
+  .rollout-slider__field {
+    align-self: center;
+  }
+
+  .rollout-slider__row {
+    flex: 1;
+  }
+
+  .rollout-slider__track {
+    width: 100%;
+  }
+}
+
+// Without tick labels there is nothing to make room for below the track
+.rollout-slider--no-ticks {
+  padding-bottom: 4px;
+}

@@ -46,6 +46,7 @@ export type IconName =
   | 'list'
   | 'minus-circle'
   | 'moon'
+  | 'minus'
   | 'more-vertical'
   | 'open-external-link'
   | 'options-2'
@@ -200,6 +201,25 @@ const Icon: FC<IconType> = ({
               fill={fill || 'currentColor'}
             />
           </g>
+        </svg>
+      )
+    }
+    case 'minus': {
+      return (
+        <svg
+          xmlns='http://www.w3.org/2000/svg'
+          width={width || '21'}
+          height={width || '20'}
+          viewBox='0 0 21 20'
+          fill='none'
+          {...rest}
+        >
+          <path
+            fillRule='evenodd'
+            clipRule='evenodd'
+            d='M16.4429 9.16658H4.7762C4.3162 9.16658 3.94287 9.53909 3.94287 9.99992C3.94287 10.4608 4.3162 10.8333 4.7762 10.8333H16.4429C16.9029 10.8333 17.2762 10.4608 17.2762 9.99992C17.2762 9.53909 16.9029 9.16658 16.4429 9.16658Z'
+            fill={fill || 'currentColor'}
+          />
         </svg>
       )
     }

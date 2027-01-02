@@ -1,10 +1,14 @@
 // The entry animation grows from the side nearest the trigger.
 .ds-popover {
-  position: absolute;
+  // Shown in the top layer (popover='manual'), so it sits above every modal.
+  // Resets the browser's popover styles: centred, padded, bordered
+  position: fixed;
+  inset: auto;
   top: var(--ds-popover-y, 0);
   left: var(--ds-popover-x, 0);
-  // Same layer as portaled react-select menus (styles.scss): above every modal.
-  z-index: 200000000001;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-default);
   min-width: 200px;
   max-width: calc(100vw - 16px);
   max-height: var(--ds-popover-max-height, none);
@@ -18,6 +22,11 @@
   box-shadow: var(--shadow-lg);
   transform-origin: top left;
   animation: ds-popover-in var(--duration-normal) var(--easing-entrance);
+
+  // Focused itself only when nothing inside can take focus (loading, empty)
+  &:focus {
+    outline: none;
+  }
 
   &[data-placement$='end'] {
     transform-origin: top right;

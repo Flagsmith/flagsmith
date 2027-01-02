@@ -1,6 +1,11 @@
 .ds-bottom-sheet__overlay {
-  // Same layer as .ds-popover: above every modal, so it works inside one.
-  z-index: 200000000001;
+  // Shown in the top layer (popover='manual'), so it sits above every modal.
+  // Resets the browser's popover styles; FloatingOverlay sets inset: 0
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
   display: flex;
   align-items: flex-end;
   background: oklch(from var(--slate-1000) l c h / 0.5);

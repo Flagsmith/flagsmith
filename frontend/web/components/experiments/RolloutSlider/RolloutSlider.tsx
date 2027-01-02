@@ -4,16 +4,29 @@ import Input from 'components/base/forms/Input'
 import Utils from 'common/utils/utils'
 import './RolloutSlider.scss'
 
+type RolloutSliderLayout = 'stacked' | 'inline'
+
 type RolloutSliderProps = {
   value: number
   onChange: (value: number) => void
+  // inline puts the field beside a full-width track, for dense lists
+  layout?: RolloutSliderLayout
+  // Tick marks at 0, 25, 50, 75 and 100%; lists of sliders can drop them
+  ticks?: boolean
+  'aria-label'?: string
 }
 
 const TICKS = [0, 25, 50, 75, 100]
 
 const clamp = (value: number): number => Math.min(100, Math.max(0, value))
 
-const RolloutSlider: FC<RolloutSliderProps> = ({ onChange, value }) => {
+const RolloutSlider: FC<RolloutSliderProps> = ({
+  'aria-label': ariaLabel = 'Rollout percentage',
+  layout = 'stacked',
+  onChange,
+  ticks = true,
+  value,
+}) => {
   const fill = `linear-gradient(to right, ${colorTextAction} ${value}%, ${colorSurfaceEmphasis} ${value}%)`
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -22,7 +35,15 @@ const RolloutSlider: FC<RolloutSliderProps> = ({ onChange, value }) => {
   }
 
   return (
-    <div className='rollout-slider'>
+    <div
+      className={[
+        'rollout-slider',
+        layout === 'inline' && 'rollout-slider--inline',
+        !ticks && 'rollout-slider--no-ticks',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <div className='rollout-slider__field'>
         <Input
           type='number'
@@ -33,7 +54,7 @@ const RolloutSlider: FC<RolloutSliderProps> = ({ onChange, value }) => {
           value={value}
           onChange={handleInputChange}
           inputClassName='rollout-slider__field-input'
-          aria-label='Rollout percentage'
+          aria-label={ariaLabel}
         />
         <span className='rollout-slider__field-suffix'>%</span>
       </div>
@@ -51,23 +72,25 @@ const RolloutSlider: FC<RolloutSliderProps> = ({ onChange, value }) => {
             }
             className='rollout-slider__input'
             style={{ background: fill }}
-            aria-label='Rollout percentage'
+            aria-label={ariaLabel}
           />
-          <div className='rollout-slider__ticks'>
-            {TICKS.map((tick) => (
-              <button
-                type='button'
-                key={tick}
-                className='rollout-slider__tick'
-                style={{ left: `${tick}%` }}
-                onClick={() => onChange(tick)}
-                aria-label={`Set rollout to ${tick} percent`}
-              >
-                <span className='rollout-slider__tick-mark' />
-                <span className='rollout-slider__tick-label'>{tick}%</span>
-              </button>
-            ))}
-          </div>
+          {ticks && (
+            <div className='rollout-slider__ticks'>
+              {TICKS.map((tick) => (
+                <button
+                  type='button'
+                  key={tick}
+                  className='rollout-slider__tick'
+                  style={{ left: `${tick}%` }}
+                  onClick={() => onChange(tick)}
+                  aria-label={`Set rollout to ${tick} percent`}
+                >
+                  <span className='rollout-slider__tick-mark' />
+                  <span className='rollout-slider__tick-label'>{tick}%</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

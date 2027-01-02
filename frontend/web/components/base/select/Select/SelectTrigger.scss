@@ -1,0 +1,26 @@
+.ds-select-trigger {
+  min-height: 44px;
+  border: 1px solid var(--color-border-default);
+  color: var(--color-text-default);
+  font-weight: var(--font-weight-medium);
+
+  &:disabled {
+    border-color: var(--color-border-disabled);
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  // Room for the clear button before the chevron
+  &--clearable {
+    padding-right: 76px;
+  }
+
+  // Sits left of the chevron: padding 12 + chevron 20 + gap 8
+  &__clear {
+    right: 40px;
+  }
+
+  &--open {
+    border-color: var(--color-border-action);
+  }
+}

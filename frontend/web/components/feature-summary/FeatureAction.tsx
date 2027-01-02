@@ -29,10 +29,13 @@ export interface FeatureActionProps {
   onCopyName: () => void
   onShowAudit: () => void
   onRemove: () => void
+  // Prototype: gradual rollout entry point. Label changes when one is live.
+  rolloutLabel?: string
+  onRollout?: () => void
   disableE2E?: boolean
 }
 
-type ActionType = 'copy' | 'audit' | 'history' | 'remove'
+type ActionType = 'copy' | 'audit' | 'history' | 'remove' | 'rollout'
 
 const FeatureAction: FC<FeatureActionProps> = ({
   disableE2E,
@@ -43,11 +46,13 @@ const FeatureAction: FC<FeatureActionProps> = ({
   hideRemove,
   onCopyName,
   onRemove,
+  onRollout,
   onShowAudit,
   onShowHistory,
   projectId,
   protectedTags,
   readOnly,
+  rolloutLabel,
   tags,
 }) => {
   const [isOpen, setIsOpen] = useState<boolean>(false)
@@ -71,11 +76,13 @@ const FeatureAction: FC<FeatureActionProps> = ({
         onShowAudit()
       } else if (action === 'remove') {
         onRemove()
+      } else if (action === 'rollout') {
+        onRollout?.()
       }
 
       close()
     },
-    [close, onCopyName, onRemove, onShowHistory, onShowAudit],
+    [close, onCopyName, onRemove, onRollout, onShowHistory, onShowAudit],
   )
 
   useOutsideClick(listRef, handleOutsideClick)
@@ -104,6 +111,20 @@ const FeatureAction: FC<FeatureActionProps> = ({
 
       {isOpen && (
         <div ref={listRef} className='feature-action__list'>
+          {onRollout && rolloutLabel && (
+            <ActionItem
+              disableE2E={disableE2E}
+              icon={<Icon name='rocket' width={18} fill={colorIconSecondary} />}
+              label={rolloutLabel}
+              handleActionClick={() => {
+                handleActionClick('rollout')
+              }}
+              entity='feature'
+              index={featureIndex}
+              action='rollout'
+              disabled={readOnly}
+            />
+          )}
           <ActionItem
             disableE2E={disableE2E}
             icon={<Icon name='copy' width={18} fill={colorIconSecondary} />}

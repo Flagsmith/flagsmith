@@ -50,6 +50,11 @@ import CreateReleasePipelinePage from './components/pages/CreateReleasePipelineP
 import ReleasePipelineDetailPage from './components/pages/ReleasePipelineDetailPage'
 import SegmentPage from './components/pages/SegmentPage'
 import ExperimentsPage from './components/pages/ExperimentsPage'
+import GradualRolloutsPage from './components/pages/GradualRolloutsPage'
+import GradualRolloutPlansPage from './components/pages/GradualRolloutPlansPage'
+import GradualRolloutDetailPage from './components/pages/GradualRolloutDetailPage'
+import GradualRolloutPlanPage from './components/pages/GradualRolloutPlanPage'
+import CreateRolloutPlanPage from './components/pages/CreateRolloutPlanPage'
 import ExperimentDetailPage from './components/pages/ExperimentDetailPage'
 import MetricsPage from './components/pages/MetricsPage'
 import MetricDetailPage from './components/pages/MetricDetailPage'
@@ -96,6 +101,16 @@ export const routes = {
   'flag-environments': '/project/:projectId/flag/:flagId/environments',
   'gettingStarted': '/getting-started',
   'github-setup': '/github-setup',
+  'gradual-rollout':
+    '/project/:projectId/environment/:environmentId/gradual-rollouts/:rolloutId',
+  'gradual-rollout-plan':
+    '/project/:projectId/environment/:environmentId/gradual-rollouts/plans/:planId',
+  'gradual-rollout-plan-new':
+    '/project/:projectId/environment/:environmentId/gradual-rollouts/plans/new',
+  'gradual-rollout-plans':
+    '/project/:projectId/environment/:environmentId/gradual-rollouts/plans',
+  'gradual-rollouts':
+    '/project/:projectId/environment/:environmentId/gradual-rollouts',
   'home': '/home',
   'identities': '/project/:projectId/environment/:environmentId/identities',
   'identity':
@@ -180,6 +195,31 @@ export default (
           path={routes.features}
           exact
           component={FlagsPage}
+        />
+        <ParameterizedRoute
+          path={routes['gradual-rollouts']}
+          exact
+          component={GradualRolloutsPage}
+        />
+        <ParameterizedRoute
+          path={routes['gradual-rollout-plans']}
+          exact
+          component={GradualRolloutPlansPage}
+        />
+        <ParameterizedRoute
+          path={routes['gradual-rollout-plan-new']}
+          exact
+          component={CreateRolloutPlanPage}
+        />
+        <ParameterizedRoute
+          path={routes['gradual-rollout-plan']}
+          exact
+          component={GradualRolloutPlanPage}
+        />
+        <ParameterizedRoute
+          path={routes['gradual-rollout']}
+          exact
+          component={GradualRolloutDetailPage}
         />
         <ParameterizedRoute
           path={routes.experiments}

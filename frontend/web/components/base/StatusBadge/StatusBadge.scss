@@ -1,4 +1,4 @@
-.status-badge {
+.ds-status-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -6,46 +6,38 @@
   border-radius: var(--radius-full);
   font-size: var(--font-caption-xs-size);
   font-weight: var(--font-weight-medium);
+  white-space: nowrap;
 
   &__dot {
     width: 6px;
     height: 6px;
+    flex-shrink: 0;
     border-radius: var(--radius-full);
+    background: currentColor;
   }
 
-  &--created {
-    background: var(--color-surface-info);
-    color: var(--color-text-info);
-
-    .status-badge__dot {
-      background: var(--color-text-info);
-    }
-  }
-
-  &--running {
-    background: var(--color-surface-success);
-    color: var(--color-text-success);
-
-    .status-badge__dot {
-      background: var(--color-text-success);
-    }
-  }
-
-  &--paused {
-    background: var(--color-surface-warning);
-    color: var(--color-text-warning);
-
-    .status-badge__dot {
-      background: var(--color-text-warning);
-    }
-  }
-
-  &--completed {
+  &--neutral {
     background: var(--color-surface-muted);
     color: var(--color-text-secondary);
+  }
 
-    .status-badge__dot {
-      background: var(--color-text-secondary);
-    }
+  &--info {
+    background: var(--color-surface-info);
+    color: var(--color-text-info);
+  }
+
+  &--success {
+    background: var(--color-surface-success);
+    color: var(--color-text-success);
+  }
+
+  &--warning {
+    background: var(--color-surface-warning);
+    color: var(--color-text-warning);
+  }
+
+  &--danger {
+    background: var(--color-surface-danger);
+    color: var(--color-text-danger);
   }
 }

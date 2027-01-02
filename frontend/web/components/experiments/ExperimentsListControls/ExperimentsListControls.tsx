@@ -1,24 +1,27 @@
-import { ChangeEvent, FC } from 'react'
+import { ChangeEvent } from 'react'
 import Utils from 'common/utils/utils'
-import { FilterTab } from 'components/experiments/constants'
 import './ExperimentsListControls.scss'
 import Input from 'components/base/forms/Input'
 
-type ExperimentsListControlsProps = {
-  tabs: { value: FilterTab; label: string }[]
-  activeTab: FilterTab
-  onTabChange: (tab: FilterTab) => void
+// Status tabs and a search field above a list. Shared by Experiments and
+// Gradual Rollouts so both lists filter the same way.
+type ExperimentsListControlsProps<T extends string> = {
+  tabs: { value: T; label: string }[]
+  activeTab: T
+  onTabChange: (tab: T) => void
   searchInput: string
   onSearchChange: (value: string) => void
+  searchPlaceholder?: string
 }
 
-const ExperimentsListControls: FC<ExperimentsListControlsProps> = ({
+function ExperimentsListControls<T extends string>({
   activeTab,
   onSearchChange,
   onTabChange,
   searchInput,
+  searchPlaceholder = 'Search experiments...',
   tabs,
-}) => {
+}: ExperimentsListControlsProps<T>) {
   return (
     <div className='experiments-controls'>
       <div className='experiments-controls__tabs'>
@@ -41,7 +44,7 @@ const ExperimentsListControls: FC<ExperimentsListControlsProps> = ({
           onChange={(e: ChangeEvent<HTMLInputElement>) =>
             onSearchChange(Utils.safeParseEventValue(e))
           }
-          placeholder='Search experiments...'
+          placeholder={searchPlaceholder}
           search
           size='small'
         />
