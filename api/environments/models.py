@@ -404,7 +404,7 @@ class Environment(
             == EnvironmentDocumentCacheMode.PERSISTENT
         ):
             environment_document_cache.set_many(document_by_api_key)
-        store_environment_documents(document_by_api_key)
+        store_environment_documents(document_by_api_key, environments)
 
     def get_feature_state(
         self,
@@ -653,6 +653,7 @@ class Environment(
 class StoredEnvironmentDocument(models.Model):
     api_key = models.CharField(primary_key=True, max_length=100)
     document = models.JSONField()
+    has_identity_integrations = models.BooleanField(default=False, db_default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
 

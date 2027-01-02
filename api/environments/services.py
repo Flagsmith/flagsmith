@@ -4,6 +4,7 @@ import structlog
 from flagsmith_schemas.api import V1EnvironmentDocumentResponse
 from pydantic import ValidationError
 
+from environments.constants import IDENTITY_INTEGRATIONS_RELATION_NAMES
 from environments.exceptions import EnvironmentNotFoundError
 from environments.models import Environment, StoredEnvironmentDocument
 from util.mappers.sdk import (
@@ -44,18 +45,26 @@ def build_valid_environment_documents(
 
 def store_environment_documents(
     document_by_api_key: dict[str, V1EnvironmentDocumentResponse],
+    environments: Iterable[Environment],
 ) -> None:
     StoredEnvironmentDocument.objects.bulk_create(
         [
             StoredEnvironmentDocument(
-                api_key=api_key,
+                api_key=environment.api_key,
                 document=map_sdk_document_to_json(document),
+                has_identity_integrations=any(
+                    not configuration.deleted
+                    for relation in IDENTITY_INTEGRATIONS_RELATION_NAMES
+                    if (configuration := getattr(environment, relation, None))
+                    is not None
+                ),
             )
-            for api_key, document in document_by_api_key.items()
+            for environment in environments
+            if (document := document_by_api_key.get(environment.api_key)) is not None
         ],
         update_conflicts=True,
         unique_fields=["api_key"],
-        update_fields=["document", "updated_at"],
+        update_fields=["document", "has_identity_integrations", "updated_at"],
     )
 
 
