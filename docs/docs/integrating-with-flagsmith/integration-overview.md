@@ -24,7 +24,7 @@ Server-side SDKs run in your trusted back-end environment. They are ideal for co
 - **Pros:** Secure environment, full access to all targeting rules, can be used to control critical application logic.
 - **Cons:** May require an additional API call from the front-end to the back-end to get the flag state if it's needed in the UI.
 
-You can read more about the differences in our [SDKs Overview documentation](/integrating-with-flagsmith/integration-overview).
+You can read more about the differences in our [SDKs Overview documentation](/integrating-with-flagsmith/sdks/).
 
 ## Identities and Traits
 
@@ -51,7 +51,7 @@ Learn more about this feature in our [Transient Traits and Identities documentat
 
 ## Local Evaluation Mode {#local-evaluation-mode}
 
-For low-latency, high-throughput back-end use cases, you can run SDKs in Local Evaluation mode or use the [Edge Proxy](/deployment-self-hosting/edge-proxy). In this mode the SDK periodically fetches an environment document and evaluates flags locally without making per-request calls to the Flagsmith API. See the [Server-side SDKs documentation](/integrating-with-flagsmith/sdks/server-side#local-evaluation-mode-network-behaviour) for detailed behaviour and trade-offs.
+Server-side SDKs can also evaluate flags in memory, without calling the Flagsmith API each time you fetch them. See [Local vs Remote Evaluation](/integrating-with-flagsmith/local-vs-remote-evaluation) to decide whether that suits your application.
 
 ## Third-party Integrations
 

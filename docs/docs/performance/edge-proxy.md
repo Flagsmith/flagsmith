@@ -4,14 +4,9 @@ sidebar_label: Edge Proxy
 sidebar_position: 10
 ---
 
-The Flagsmith Edge Proxy is a service that you host yourself, that allows you to run an instance of the Flagsmith Engine close to your servers. If you are running Flagsmith within a server-side environment and you want to have very low latency flags, you have two options:
+The Flagsmith Edge Proxy is a service that you host yourself, that allows you to run an instance of the Flagsmith Engine close to your servers. Use it when many servers need very low latency flags and can share a proxy, instead of each one polling the Flagsmith API.
 
-1. Run the Edge Proxy within in your own infrastructure and connect to it from your server-side SDKs
-2. Run your server-side SDKs in [Local Evaluation Mode](/integrating-with-flagsmith/sdks/#local-evaluation).
-
-The main benefit to running the Edge Proxy is that you reduce your polling requests against the Flagsmith API itself.
-
-The main benefit to running server side SDKs in [Local Evaluation Mode](/integrating-with-flagsmith/sdks/#local-evaluation) is that you get the lowest possible latency.
+For the lowest possible latency, your server-side SDKs can evaluate flags themselves instead. See [Local vs Remote Evaluation](/integrating-with-flagsmith/local-vs-remote-evaluation).
 
 ## How does it work
 

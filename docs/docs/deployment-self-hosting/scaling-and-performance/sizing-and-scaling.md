@@ -56,7 +56,7 @@ per flag check.
 :::tip Local or remote evaluation?
 
 This pattern assumes _local evaluation_. Unsure which mode fits your application?
-[Learn more here](/integrating-with-flagsmith/integration-overview#local-evaluation-mode).
+[Learn more here](/integrating-with-flagsmith/local-vs-remote-evaluation).
 
 :::
 
@@ -77,11 +77,10 @@ This pattern assumes _local evaluation_. Unsure which mode fits your application
 <details>
 <summary>SDK polling defaults</summary>
 
-| SDK                                             | Default                                        |
-| ----------------------------------------------- | ---------------------------------------------- |
-| Python, Node.js, Java, Ruby, .NET, Elixir, Rust | 60 s                                           |
-| Go                                              | On-demand (no background poll unless opted in) |
-| PHP                                             | No local-evaluation polling                    |
+| SDK                                                 | Default                     |
+| --------------------------------------------------- | --------------------------- |
+| Python, Node.js, Java, Go, Ruby, .NET, Elixir, Rust | 60 s                        |
+| PHP                                                 | No local-evaluation polling |
 
 </details>
 
