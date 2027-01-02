@@ -324,7 +324,10 @@ class SegmentViewSet(LogCreateFailureMixin, viewsets.ModelViewSet):  # type: ign
     )
     def clone(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         source_segment = self.get_object()
-        serializer = CloneSegmentSerializer(data=request.data)
+        serializer = CloneSegmentSerializer(
+            data=request.data,
+            context={"project": source_segment.project},
+        )
         serializer.is_valid(raise_exception=True)
         clone = source_segment.clone(name=serializer.validated_data["name"])
         enqueue_membership_refresh(clone.project)

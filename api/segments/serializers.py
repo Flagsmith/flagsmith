@@ -219,6 +219,7 @@ class SegmentSerializer(MetadataSerializerMixin, WritableNestedModelSerializer):
 
         self._validate_required_metadata(organisation, metadata, project)
         self._validate_project_segment_limit(project)
+        self._validate_unique_name(attrs, project)
 
         if "rules" in attrs:
             self._validate_rules_condition_count(attrs["rules"])
@@ -364,6 +365,33 @@ class SegmentSerializer(MetadataSerializerMixin, WritableNestedModelSerializer):
             if not rule_data.get("delete")
         ]
 
+    def _validate_unique_name(self, attrs: dict[str, Any], project: Project) -> None:
+        name = attrs.get("name")
+        if name is None:
+            return
+
+        instance = cast(Segment | None, self.instance)
+        # Existing duplicates stay valid until someone tries to reuse the name.
+        if instance is not None and instance.name == name:
+            return
+
+        # A non-canonical version is not a new visible segment.
+        if instance is None and attrs.get("version_of") is not None:
+            return
+
+        existing_segments = Segment.live_objects.filter(
+            project=project,
+            name=name,
+            is_system_segment=False,
+        )
+        if instance is not None:
+            existing_segments = existing_segments.exclude(pk=instance.pk)
+
+        if existing_segments.exists():
+            raise ValidationError(
+                {"name": "A segment with this name already exists in this project."}
+            )
+
     def _validate_project_segment_limit(self, project: Project) -> None:
         if not is_edge_enabled():
             return
@@ -399,6 +427,21 @@ class CloneSegmentSerializer(serializers.ModelSerializer[Segment]):
     class Meta:
         model = Segment
         fields = ("name",)
+
+    def validate_name(self, name: str) -> str:
+        project = self.context.get("project")
+        if project is None:
+            return name
+
+        if Segment.live_objects.filter(
+            project=project,
+            name=name,
+            is_system_segment=False,
+        ).exists():
+            raise ValidationError(
+                "A segment with this name already exists in this project."
+            )
+        return name
 
 
 class SegmentMembersQuerySerializer(serializers.Serializer):  # type: ignore[type-arg]
