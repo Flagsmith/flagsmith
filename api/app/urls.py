@@ -1,6 +1,5 @@
 import importlib
 
-from common.core.utils import is_saas
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
@@ -117,15 +116,6 @@ if settings.EDGE_CONTROL_PLANE_INSTALLED:  # pragma: no cover
     urlpatterns += [
         path("api/v1/proxy/", include("edge_control_plane.urls")),
     ]
-    # SaaS images ship the private wheel too, but managing proxy keys via the
-    # API is not released on SaaS yet. Until then, keys are made in Django admin.
-    if not is_saas():
-        urlpatterns += [
-            path(
-                "api/v1/organisations/<int:organisation_pk>/edge-proxy/",
-                include("edge_control_plane.management_urls"),
-            ),
-        ]
 
 if settings.WORKFLOWS_LOGIC_INSTALLED:  # pragma: no cover
     workflow_views = importlib.import_module("workflows_logic.views")
